@@ -91,6 +91,8 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--cy);filter:none}
 .cal button.out{visibility:hidden}.cal button.fut{opacity:.45}.cal button.td{box-shadow:0 0 0 2px var(--cy);background:#fff}.cal .ln{display:flex;flex-direction:column;gap:2px;width:70%}.cal .ln i{display:block;height:4px;border-radius:2px;background:transparent}
 .cal .ln i.w{background:var(--bl)}.cal .ln i.n{background:#16a34a}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .calh{display:flex;align-items:center;justify-content:space-between}.calh button{min-height:36px;width:40px;padding:0}
+.oauth{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;font-size:16px;font-weight:600;margin-top:10px;border-radius:14px}.oauth.g{background:#fff;border:1px solid #d6d6e0;color:#1f1f1f}.oauth.ap{background:#000;border:1px solid #000;color:#fff}
+.ordiv{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0 12px}.ordiv::before,.ordiv::after{content:'';flex:1;height:1px;background:var(--line)}
 .feat div:nth-child(1){animation:wIn .5s .1s both}.feat div:nth-child(2){animation:wIn .5s .2s both}.feat div:nth-child(3){animation:wIn .5s .3s both}
 </style>
 <main id="app"><p class="empty">Loading…</p></main>
@@ -247,7 +249,7 @@ V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,N=5,ph=(id,l,v,a='')=>`<input i
     <div><b>Eat with a plan</b><span>Calorie and macro targets made for your body, full meal plans built for you, and one-tap logging.</span></div>
     <div><b>See your progress</b><span>Body-weight trend, weekly averages and personal records — all in one place.</span></div></div>
     <p class="note" style="text-align:center">Takes about one minute.</p></div>
-    <button class="pri wgo" data-a="wnext">Get started</button><button class="ghost" style="width:100%;margin-top:6px" data-a="auth" data-v="in">I already have an account — sign in</button>${legalFoot()}`,
+    <button class="pri wgo" data-a="wnext">Get started</button>${legalFoot()}`,
   ()=>`<h1>About you</h1><p class="lead">We use this to calculate your energy needs.</p><div class="grid2" style="margin-top:16px"><input id="o_name" placeholder="Your name" aria-label="Name" value="${esc(O.name)}" style="grid-column:1/-1">
     <select id="o_sex" aria-label="Sex"><option value="m"${O.sex==='m'?' selected':''}>Male</option><option value="f"${O.sex==='f'?' selected':''}>Female</option></select>${ph('o_age','Age',O.age)}${ph('o_h','Height (cm)',O.height)}${ph('o_w','Weight (kg)',O.weight,'step="0.1"')}</div>
     <button class="pri wgo" data-a="wnext">Continue</button>`,
@@ -486,7 +488,7 @@ const site=()=>location.origin+location.pathname;
 function schedulePush(){if(!sb||!USER||S.cloud!==USER.id)return;clearTimeout(pushT);syncMsg='Saving…';pushT=setTimeout(push,1500)}
 async function push(){if(!sb||!USER||S.cloud!==USER.id)return;const st=S;try{const {error}=await sb.from('profiles').update({name:st.name,data:st,updated_at:new Date().toISOString()}).eq('id',USER.id);syncMsg=error?'Not synced — will retry':'Synced ✓'}catch(e){syncMsg='Offline — will sync when online'}const el=$('#syncm');if(el)el.textContent=syncMsg}
 addEventListener('online',()=>push());
-async function loadMe(){if(!sb||!USER)return;const {data,error}=await sb.from('profiles').select('*').eq('id',USER.id).maybeSingle();if(error||!data){render();return}
+async function loadMe(){if(!sb||!USER)return;let data=null,error=null;try{({data,error}=await sb.from('profiles').select('*').eq('id',USER.id).maybeSingle())}catch(e){error=e}if(error||!data){ME_READY=true;render();return}
   const remote=migrate(data.data);ME=Object.assign({},data,{data:null});
   let k=Object.keys(ALL.p).find(x=>ALL.p[x].cloud===USER.id);
   const rt=data.updated_at?Date.parse(data.updated_at):0;
@@ -496,13 +498,31 @@ async function loadMe(){if(!sb||!USER)return;const {data,error}=await sb.from('p
     else{k=uid();ALL.p[k]=Object.assign(remote,{cloud:USER.id})}
     ALL.cur=k;S=ALL.p[k];try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}
     if(!(rt>(S._t||0)+2000))push();else syncMsg='Synced ✓';
-  }else{if(!k){S.cloud=USER.id;k=ALL.cur}else{ALL.cur=k;S=ALL.p[k]}save();push()}
+  }else{if(!k){if(S.cloud&&S.cloud!==USER.id){k=uid();ALL.p[k]=fresh('');ALL.cur=k;S=ALL.p[k];W.O=null}S.cloud=USER.id;k=ALL.cur}else{ALL.cur=k;S=ALL.p[k]}save();push()}
   if(ME.coach_id&&!isCoach()){try{const r=await sb.rpc('my_coach');myCoach=r.data||'Your coach'}catch(e){}}else myCoach=null;
-  PH=null;render();if(tab==='body')loadPhotos()}
-if(sb){sb.auth.onAuthStateChange((ev,session)=>{const was=USER&&USER.id;USER=session?session.user:null;
+  PH=null;ME_READY=true;render();if(tab==='body')loadPhotos()}
+let AUTH_READY=!sb,ME_READY=false;
+if(sb){sb.auth.onAuthStateChange((ev,session)=>{const was=USER&&USER.id,first=!AUTH_READY;AUTH_READY=true;USER=session?session.user:null;
   if(ev==='PASSWORD_RECOVERY')setTimeout(newPwModal,50);
-  if(USER&&USER.id!==was)setTimeout(loadMe,0);
-  if(!USER&&was){ME=null;PH=null;CL=null;myCoach=null;if(tab==='coach')tab='more';render()}})}
+  if(USER&&USER.id!==was){ME_READY=false;setTimeout(loadMe,0);setTimeout(()=>{if(!ME_READY){ME_READY=true;render()}},7000)}
+  if(!USER&&was){ME=null;PH=null;CL=null;myCoach=null;tab='today';W.O=null;W.edit=false}
+  if(first||!USER||USER.id!==was)render()});
+  setTimeout(()=>{if(!AUTH_READY){AUTH_READY=true;render()}},4000)}
+
+/* sign-in screen (required before using the app) */
+let gateMode='up';
+const G_ICON='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const A_ICON='<svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>';
+V.gate=()=>`<div class="wiz"><div class="row" style="justify-content:flex-end"><button class="sm langb" data-a="langm">🌐 <span data-noi18n>${esc(langName())}</span> ▾</button></div>
+  <div class="wel" style="padding-top:4vh"><div class="wlogo"><svg viewBox="0 0 100 100"><rect x="20" y="47" width="60" height="6" rx="2" fill="#ffc928"/><rect x="26" y="28" width="7" height="44" rx="2" fill="#6d3df2"/><rect x="34" y="35" width="5" height="30" rx="2" fill="#2f6bff"/><rect x="61" y="35" width="5" height="30" rx="2" fill="#2f6bff"/><rect x="67" y="28" width="7" height="44" rx="2" fill="#6d3df2"/></svg></div>
+  <h1 style="font-size:34px">${gateMode==='up'?'Create your account':'Welcome back'}</h1><p class="lead">${gateMode==='up'?'Sign up to start. Your training and food are saved safely and work on all your devices.':'Sign in to continue where you left off.'}</p></div>
+  <button class="oauth g" data-a="oauth" data-v="google">${G_ICON}<span>Continue with Google</span></button>
+  <button class="oauth ap" data-a="oauth" data-v="apple">${A_ICON}<span>Continue with Apple</span></button>
+  <div class="ordiv"><span>or</span></div>
+  <input id="ge" type="email" autocomplete="email" placeholder="Email" aria-label="Email"><input id="gp" type="password" autocomplete="${gateMode==='up'?'new-password':'current-password'}" placeholder="Password (min. 6 characters)" aria-label="Password" style="margin-top:8px">
+  <button class="pri wgo" style="margin-top:12px" data-a="gemail">${gateMode==='up'?'Create account':'Sign in'}</button>
+  <div class="row between" style="margin-top:8px"><button class="sm ghost" data-a="gmode">${gateMode==='up'?'I already have an account':'Create a new account'}</button>${gateMode==='in'?'<button class="sm ghost" data-a="gforgot">Forgot password?</button>':''}</div>
+  <p class="note" style="text-align:center;margin-top:14px">By continuing you agree to the <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="terms">Terms of use</button> and <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="privacy">Privacy policy</button>. You must be 16 or older.</p></div>`;
 
 /* auth modal */
 function openAuth(mode){if(!sb){toast('Accounts need an internet connection');return}openModal(mode==='up'?'Create account':'Sign in',`<p class="note" style="margin-top:6px">${mode==='up'?'Your training, nutrition and body data will be stored in the cloud so you can use them on any device and share them with a coach you choose.':'Welcome back. Your data will sync to this phone.'}</p>
@@ -568,7 +588,10 @@ function draw(c){const s=document.getElementById(c.id);if(!s)return;const go=()=
   const pts=P.map(p=>X(dn(p.d))+','+Y(p.y)).join(' ');g+=`<polygon points="${X(xs[0])},${H-B} ${pts} ${X(xs[xs.length-1])},${H-B}" fill="url(#ga)"/><polyline points="${pts}" fill="none" stroke="#6d3df2" stroke-width="2.5" stroke-linejoin="round" />`+(P.length<60?P.map(p=>`<circle cx="${X(dn(p.d))}" cy="${Y(p.y)}" r="3.5" fill="#ffffff" stroke="#6d3df2" stroke-width="2"/>`).join(''):'');
   g+=`<text x="${L}" y="${H-4}" font-size="11" fill="#6b6e8c">${fmtD(P[0].d,{day:'numeric',month:'short'})}</text><text x="${W-R}" y="${H-4}" font-size="11" fill="#6b6e8c" text-anchor="end">${fmtD(P[P.length-1].d,{day:'numeric',month:'short'})}</text>`;s.innerHTML=g};
   const ro=new ResizeObserver(go);ro.observe(s);ros.push(ro)}
-function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];const onb=!S.onb||W.edit;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));$('#app').innerHTML=onb?V.onb():V[tab]();charts.forEach(draw)}
+function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
+  if(sb&&(!AUTH_READY||(USER&&!ME_READY))){$('#nav').hidden=true;$('#app').innerHTML='<p class="empty" style="padding-top:40vh">Loading…</p>';return}
+  if(sb&&!USER){$('#nav').hidden=true;$('#app').innerHTML=V.gate();return}
+  const onb=!S.onb||W.edit;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));$('#app').innerHTML=onb?V.onb():V[tab]();charts.forEach(draw)}
 const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}render();scrollTo(0,0)};
 let undoFn=null;function toast(t,undo){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;undoFn=undo||null;if(undo){const b=document.createElement('button');b.className='sm';b.dataset.a='undo';b.textContent='Undo';b.style.cssText='margin-left:10px;min-height:30px;background:var(--ye);border-color:var(--ye);color:#1c1d3a';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>d.remove(),undo?6000:2600)}
 let tEnd=0,tInt=null;
@@ -590,12 +613,18 @@ const A={
   langm:()=>langModal(),
   setlang:d=>{closeModal();setLang(d.v)},
   auth:d=>openAuth(d.v),
+  gmode:()=>{gateMode=gateMode==='up'?'in':'up';render()},
+  oauth:async d=>{try{const {error}=await sb.auth.signInWithOAuth({provider:d.v,options:{redirectTo:site()}});if(error)throw error}catch(e){toast(/not enabled|provider/i.test((e&&e.message)||'')?(d.v==='apple'?'Apple sign-in is not set up yet':'Google sign-in is not set up yet'):authErr(e))}},
+  gemail:async()=>{const e=$('#ge').value.trim(),p=$('#gp').value;if(!e||p.length<6){toast('Enter an email and a password of 6+ characters');return}
+    const r=gateMode==='up'?await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:site()}}):await sb.auth.signInWithPassword({email:e,password:p});
+    if(r.error){toast(authErr(r.error));return}if(gateMode==='up'&&!r.data.session)toast('Check your email to confirm your account')},
+  gforgot:async()=>{const e=$('#ge').value.trim();if(!e){toast('Type your email first');$('#ge').focus();return}const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:site()});toast(error?authErr(error):'If that email has an account, a reset link is on its way')},
   legal:d=>openLegal(d.v),
   signin:async()=>{const e=$('#ae').value.trim(),p=$('#ap').value;if(!e||!p){toast('Enter email and password');return}const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error){toast(authErr(error));return}closeModal();toast('Signed in')},
   signup:async()=>{const e=$('#ae').value.trim(),p=$('#ap').value;if(!e||p.length<6){toast('Enter an email and a password of 6+ characters');return}const {data,error}=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:site()}});if(error){toast(authErr(error));return}closeModal();toast(data.session?'Account created ✓':'Check your email to confirm your account')},
   forgot:async()=>{const e=$('#ae').value.trim();if(!e){toast('Type your email first');return}const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:site()});toast(error?authErr(error):'If that email has an account, a reset link is on its way')},
   setpw:async()=>{const p=$('#np').value;if(p.length<6){toast('Use 6+ characters');return}const {error}=await sb.auth.updateUser({password:p});if(error){toast(authErr(error));return}closeModal();toast('Password updated')},
-  signout:async()=>{await sb.auth.signOut();toast('Signed out — your data stays on this phone')},
+  signout:async()=>{await sb.auth.signOut();toast('Signed out')},
   linkme:()=>{Object.values(ALL.p).forEach(x=>{if(x.cloud===USER.id)delete x.cloud});S.cloud=USER.id;save();push();render()},
   delacct:(d,b)=>arm(b,async()=>{try{const L=await listPhotos(USER.id);if(L.length)await sb.storage.from('progress').remove(L.map(x=>x.path));const {error}=await sb.rpc('delete_my_account');if(error)throw error;delete S.cloud;save();await sb.auth.signOut();toast('Account and photos deleted')}catch(e){toast('Could not delete — check your connection')}}),
   joincoach:async()=>{const c=$('#cc').value.trim();if(!c)return;const {data,error}=await sb.rpc('join_coach',{code:c});if(error){toast(/not found/i.test(error.message)?'Coach code not found':error.message);return}toast('You joined '+data);await loadMe()},
@@ -715,7 +744,7 @@ const C={
 document.addEventListener('click',e=>{if(e.target.id==='modal'){closeModal();return}const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;e.preventDefault();A[b.dataset.a](b.dataset,b)});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.files[0]){el.files[0].text().then(restore);return}if(el.id==='phf'&&el.files[0]){uploadPhoto(el.files[0]);el.value='';return}const k=el.dataset&&el.dataset.c;if(!k||!C[k])return;const re=C[k](el.dataset,el.value,el);save();if(re===1)render()});
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='fq'){foodQ=e.target.value;$('#fl').innerHTML=foodRows(foodQ,foodCat,'fnop');clearTimeout(offT);offT=setTimeout(()=>runOff(foodQ,'#offl','offsave'),700)}if(id==='mq'){pickQ=e.target.value;$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick');clearTimeout(offT);offT=setTimeout(()=>runOff(pickQ,'#moffl','moff'),700)}});
-document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key!=='Enter')return;if(id==='qw')A.qw();if(id==='mg')A.mok();if(id==='mxq')A.mxok();if(id==='mq')A.offp();if(id==='fq')A.offf()});
+document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key!=='Enter')return;if(id==='gp')A.gemail();if(id==='qw')A.qw();if(id==='mg')A.mok();if(id==='mxq')A.mxok();if(id==='mq')A.offp();if(id==='fq')A.offf()});
 trObs.observe(document.body,{childList:true,subtree:true,characterData:true});setLang(pickLang());
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!rl&&!document.querySelector('#modal:not([hidden])')){rl=1;location.reload()}})}catch(e){}}
 }

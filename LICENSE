@@ -1,0 +1,17 @@
+Copyright (c) 2026 Ironbook. All rights reserved.
+
+Ironbook (the "Software"), including its source code, design, name, logo,
+text and other content, is proprietary.
+
+No license is granted to copy, modify, merge, publish, distribute, sublicense,
+sell, host, or create derivative works from the Software or any part of it,
+in whole or in part, without prior written permission from the copyright holder.
+
+Viewing the source code in a browser or in this repository does not grant any
+right to use it. Users may use the published Ironbook app for personal use in
+accordance with its Terms of Use.
+
+Third-party components keep their own licenses:
+- supabase-js (MIT License, Copyright (c) Supabase)
+- Food product data shown from Open Food Facts is available under the
+  Open Database License (ODbL).

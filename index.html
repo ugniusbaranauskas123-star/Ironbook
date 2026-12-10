@@ -110,6 +110,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--cy);filter:none}
 <script src="foods.js"></script>
 <script src="planner.js"></script>
 <script src="lang/master.js"></script>
+<script src="lang/rev.js"></script>
 <script src="supabase.js"></script>
 <script>
 {
@@ -192,7 +193,14 @@ function progTemplates(k){return PROGS[k].t.map(([name,ex])=>({id:uid(),name,rot
 let ALL;
 try{ALL=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!ALL||!ALL.p||!ALL.p[ALL.cur]){const id=uid();ALL={cur:id,p:{[id]:fresh('Me')}}}
+/* names saved in another language → English (they are translated on screen) */
+const REVP=(window.I18N_REVP||[]).map(([en,L])=>[en,L.map(t=>new RegExp('^'+t.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace('\\{0\\}','(.+)').replace('{0}','(.+)')+'$'))]);
+function toEn(n){if(typeof n!=='string')return n;const R=window.I18N_REV||{};if(R[n])return R[n];
+  for(const [en,res] of REVP)for(const re of res){const m=n.match(re);if(m)return en.replace('{0}',toEn(m[1]))}return n}
 function migrate(x){if(!x)return x;const p=x.profile||(x.profile={});
+  (x.plans||[]).forEach(pl=>{pl.name=toEn(pl.name);(pl.meals||[]).forEach(m=>m.name=toEn(m.name))});
+  Object.values(x.log||{}).forEach(l=>(l.items||[]).forEach(it=>{if(it.meal)it.meal=toEn(it.meal)}));
+  (x.sessions||[]).concat(x.active?[x.active]:[]).forEach(se=>se.name=toEn(se.name));(x.templates||[]).forEach(t=>t.name=toEn(t.name));
   if(!Array.isArray(p.goals)){const g=+p.goal||0;p.goals=[g<=-.15?'lose':g<=-.05?'lose_s':g<0?'tone':g===0?'keep':g<.1?'gain_s':'gain']}
   if(!Array.isArray(p.train))p.train=['gym'];if(!Array.isArray(p.cardio))p.cardio=[];if(!Array.isArray(p.fav))p.fav=[];
   if(!Array.isArray(p.diet))p.diet=({pes:['pes'],veg:['veg'],vgn:['vgn'],df:['df'],gf:['gf'],lc:['lc']})[p.style]||['all'];
@@ -218,7 +226,7 @@ const seg=(a,cur,opts,extra='')=>`<div class="seg">${opts.map(([v,l])=>`<button 
 function meters(t,g){const row=(l,v,tv,col,u)=>{const p=tv?Math.min(100,v/tv*100):0;return `<div class="mt${tv&&v>tv*1.05?' over':''}"><span>${l}</span><div class="bar"><i style="width:${p}%;background:${col};box-shadow:none"></i></div><b>${r0(v)} / ${r0(tv)}${u}</b></div>`};
   return row('Calories',t.kcal,g.kcal,'var(--ye)','')+row('Protein',t.p,g.p,'var(--bl)',' g')+row('Carbs',t.c,g.c,'var(--gr)',' g')+row('Fat',t.f,g.f,'var(--mg)',' g')}
 function nextTpl(){const rot=S.templates.filter(t=>t.rot);if(!rot.length)return S.templates[0];const last=byDateDesc().find(s=>rot.some(t=>t.id===s.tpl));if(!last)return rot[0];const i=rot.findIndex(t=>t.id===last.tpl);return rot[(i+1)%rot.length]}
-function newSession(t){return {id:uid(),date:today(),name:trText(t?t.name:'Workout'),tpl:t?t.id:null,rest:120,notes:'',ex:(t?t.ex:[]).map(e=>mkEx(e.name,+e.sets||3,e.reps))}}
+function newSession(t){return {id:uid(),date:today(),name:t?t.name:'Workout',tpl:t?t.id:null,rest:120,notes:'',ex:(t?t.ex:[]).map(e=>mkEx(e.name,+e.sets||3,e.reps))}}
 function mkEx(name,n,reps){const l=lastSets(name),ls=l?l.sets.filter(x=>x.r):[];return {name,unit:isCardio(name)?'min':'kg',target:reps?`${n} × ${reps}`:'',sets:Array.from({length:n},(_,i)=>({w:(ls[i]||ls[ls.length-1]||{}).w||'',r:'',done:false}))}}
 
 /* ---------- targets & diet generator (see planner.js) ---------- */
@@ -226,7 +234,7 @@ const calcTargets=p=>window.IB_PLAN.targets(p);
 function genPlan(type,meals,diet){const p=S.profile;meals=Math.max(1,Math.min(6,Math.round(+meals||p.meals||4)));diet=diet||p.diet||['all'];
   const r=window.IB_PLAN.generate(S.targets[type],{meals,diet,fav:p.fav||[],lc:diet.includes('lc'),train:type==='train'});
   const nm=trains(p)?(type==='train'?'Training day plan':'Rest day plan'):'Daily plan';
-  return {id:uid(),name:trText(nm),type,meals:r.meals.map(m=>({name:trText(m.name),items:m.items.map(x=>({food:ID(x.name),g:x.g}))})),auto:{meals,diet}}}
+  return {id:uid(),name:nm,type,meals:r.meals.map(m=>({name:m.name,items:m.items.map(x=>({food:ID(x.name),g:x.g}))})),auto:{meals,diet}}}
 const eggs=(x)=>{if(food(x.food).name!=='Eggs, whole'||x.g<50)return '';const k=Math.round(x.g/50);return ` <span class="small mute">${trText(k===1?'≈ {0} egg':'≈ {0} eggs').replace('{0}',k)}</span>`};
 const planText=p=>{const t=macros(p.meals.flatMap(m=>m.items));return `${p.name} (${p.type==='train'?'training':'rest'} day)\n${r0(t.kcal)} kcal · P ${r0(t.p)} g · C ${r0(t.c)} g · F ${r0(t.f)} g\n\n`+p.meals.map(m=>{const mt=macros(m.items);return `${m.name} — ${r0(mt.kcal)} kcal, P ${r0(mt.p)} g\n`+m.items.map(x=>`• ${food(x.food).name}: ${x.g} g`).join('\n')}).join('\n\n')};
 
@@ -313,7 +321,7 @@ V.today=()=>{const d=today(),p=S.profile,tr=trains(p),t=tr?dayType(d):'rest',g=S
 
 V.train=()=>`<header class="top"><h1>Train</h1></header>${seg('sub',sub.train,[['workout','Workout'],['history','History'],['progress','Progress'],['program','Program']],'data-k="train" ')}<div style="height:14px"></div>`+({workout:wkView,history:histView,progress:progView,program:progrView})[sub.train]();
 function wkView(){const s=S.active;if(!s)return `<section class="card glow"><h2>Build your own workout</h2><p class="note">Pick a focus, choose exercises from the library, then train or save it to your program.</p><div class="grid2" style="margin-top:12px">${Object.entries(FOCUS).map(([k,[l]])=>`<button data-a="bopen" data-v="${k}">${l}</button>`).join('')}</div></section><section class="card"><h2>Start a workout</h2>${S.templates.length?'':'<p class="note">No workout days yet — build one above.</p>'}${S.templates.map(t=>`<button class="tpl" data-a="start" data-v="${t.id}"><span><b>${esc(t.name)}</b><br><span class="small mute">${t.ex.map(e=>esc(trText(e.name))).slice(0,4).join(', ')}${t.ex.length>4?'…':''}</span></span>${t.id===(nextTpl()||{}).id?'<span class="tag hot">Next</span>':''}</button>`).join('')}<button class="tpl" data-a="start" data-v=""><b>Empty workout</b><span>+</span></button></section>`;
-  return `<section class="card glow"><input data-c="sname" value="${esc(s.name)}" aria-label="Workout name" style="font:700 22px Inter,system-ui,sans-serif"><p class="note">${fmtD(s.date)} · <span>Rest timer</span> <select data-c="rest" style="width:auto;min-height:32px;padding:2px 6px">${[60,90,120,150,180,240].map(v=>`<option${v==s.rest?' selected':''} value="${v}">${v/60} min</option>`).join('')}</select></p></section>
+  return `<section class="card glow"><input data-c="sname" value="${esc(trText(s.name))}" aria-label="Workout name" style="font:700 22px Inter,system-ui,sans-serif"><p class="note">${fmtD(s.date)} · <span>Rest timer</span> <select data-c="rest" style="width:auto;min-height:32px;padding:2px 6px">${[60,90,120,150,180,240].map(v=>`<option${v==s.rest?' selected':''} value="${v}">${v/60} min</option>`).join('')}</select></p></section>
   ${s.ex.map((e,i)=>{const l=lastSets(e.name),cd=e.unit==='min';return `<section class="card"><div class="row between nw"><h3 class="grow">${esc(e.name)}</h3>${e.target?`<span class="tag">${esc(e.target)}</span>`:''}<button class="x" data-a="delex" data-i="${i}" aria-label="Remove exercise">×</button></div>
     <div class="hint">${l?'Last time: <b>'+esc(setsTxt(l))+'</b>':'First time — find your working weight.'}</div>
     <div class="sets"><span class="h">Set</span><span class="h">${cd?'level':'kg'}</span><span class="h">${cd?'minutes':'reps'}</span><span></span><span></span>
@@ -334,12 +342,12 @@ function progView(){const names=[...new Set(S.sessions.flatMap(s=>s.ex.filter(e=
   <div class="grid2" style="margin-top:12px"><div class="stat"><b style="color:var(--yl)">${best.y} kg</b><span>best est. 1RM (${best.top.w}×${best.top.r})</span></div><div class="stat"><b style="color:var(--cy)">${heavy} kg</b><span>heaviest set</span></div></div>
   <div class="fig"><svg id="pc"></svg></div><p class="note">Estimated 1-rep max per session (Epley: weight × (1 + reps ÷ 30)).</p></section>`}
 function progrView(){const cur=progName(S);return `<section class="card glow"><button class="ddh" data-a="ddt" data-v="pgl" aria-expanded="false"><span><span class="small mute">Training program · tap to change</span><b>${esc(cur)}</b></span><i>▾</i></button><div class="pick" id="pgl" hidden style="margin-top:12px"><p class="note" style="margin:0 2px">Switching replaces your workout days. Your history stays.</p>${Object.entries(PROGS).map(([k,g])=>`<button data-a="setprog" data-v="${k}" class="${S.program===k?'on':''}"><b>${g.name}</b><span>${g.days} · ${g.t.map(x=>trText(x[0])).join(', ')}</span></button>`).join('')}<button data-a="setprog" data-v="custom" class="${S.program==='custom'?'on':''}"><b>Custom program</b><span>Start empty and build every workout day yourself</span></button></div></section>
-  <h2 style="margin:22px 2px 12px">Your workout days</h2>`+S.templates.map((t,i)=>`<section class="card"><div class="row nw"><input class="grow" data-c="tn" data-i="${i}" value="${esc(t.name)}" aria-label="Day name" style="font-weight:700"><button class="sm ghost" data-a="deltpl" data-i="${i}">Delete</button></div>
-  ${t.ex.map((e,j)=>`<div class="row nw" style="margin-top:8px"><input class="grow" data-c="te" data-k="name" data-i="${i}" data-j="${j}" value="${esc(e.name)}" list="exl" aria-label="Exercise"><input style="width:50px;text-align:center" type="number" data-c="te" data-k="sets" data-i="${i}" data-j="${j}" value="${esc(e.sets)}" aria-label="Sets"><input style="width:66px;text-align:center" data-c="te" data-k="reps" data-i="${i}" data-j="${j}" value="${esc(e.reps)}" aria-label="Reps"><button class="x" data-a="delte" data-i="${i}" data-j="${j}" aria-label="Remove">×</button></div>`).join('')}
+  <h2 style="margin:22px 2px 12px">Your workout days</h2>`+S.templates.map((t,i)=>`<section class="card"><div class="row nw"><input class="grow" data-c="tn" data-i="${i}" value="${esc(trText(t.name))}" aria-label="Day name" style="font-weight:700"><button class="sm ghost" data-a="deltpl" data-i="${i}">Delete</button></div>
+  ${t.ex.map((e,j)=>`<div class="row nw" style="margin-top:8px"><input class="grow" data-c="te" data-k="name" data-i="${i}" data-j="${j}" value="${esc(trText(e.name))}" list="exl" aria-label="Exercise"><input style="width:50px;text-align:center" type="number" data-c="te" data-k="sets" data-i="${i}" data-j="${j}" value="${esc(e.sets)}" aria-label="Sets"><input style="width:66px;text-align:center" data-c="te" data-k="reps" data-i="${i}" data-j="${j}" value="${esc(e.reps)}" aria-label="Reps"><button class="x" data-a="delte" data-i="${i}" data-j="${j}" aria-label="Remove">×</button></div>`).join('')}
   <button class="sm" style="margin-top:10px" data-a="exmodal" data-v="t${i}">+ Exercise</button></section>`).join('')+`<button class="pri" style="width:100%" data-a="bopen" data-v="upper">+ Build a new workout day</button><datalist id="exl">${Object.values(EXLIB).flat().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
 
 V.diet=()=>`<header class="top"><h1>Diet</h1></header>${seg('sub',sub.diet,[['plans','Meal plans'],['log','Food log'],['foods','Foods']],'data-k="diet" ')}<div style="height:14px"></div>`+({log:logView,plans:planView,foods:foodView})[sub.diet]();
-function logView(){const l=S.log[logDate]||{items:[]},t=dayType(logDate),tot=macros(l.items),meals=[...new Set(['Breakfast','Lunch','Snack','Dinner'].map(trText).concat(l.items.map(x=>x.meal)))];
+function logView(){const l=S.log[logDate]||{items:[]},t=dayType(logDate),tot=macros(l.items),meals=[...new Set(['Breakfast','Lunch','Snack','Dinner'].concat(l.items.map(x=>x.meal)))];
   return `<section class="card glow"><input type="date" data-c="logdate" value="${logDate}" aria-label="Date"><div style="margin-top:10px">${seg('dtype',t,[['train','Training day'],['rest','Rest day']],`data-d="${logDate}" `)}</div>
   <div class="big">${r0(tot.kcal)}<small>of ${r0(S.targets[t].kcal)} kcal</small></div>${meters(tot,S.targets[t])}
   <button class="pri" style="width:100%;margin-top:10px" data-a="addfood">+ Add food</button>${S.plans.length?`<div class="row" style="margin-top:10px">${S.plans.map(p=>`<button class="sm${p.type===t?' qp':''}" data-a="applyplan" data-v="${p.id}">⚡ Log ${esc(p.name)}</button>`).join('')}</div>`:''}${l.items.length?`<button class="sm ghost" style="margin-top:8px;color:#c2410c" data-a="clearday">🗑 Clear this day</button>`:''}</section>
@@ -351,9 +359,9 @@ function planView(){const p=S.profile,D=DIETS();return `<section class="card glo
   <button class="pri" style="width:100%;margin-top:14px" data-a="gen">⚡ Generate plan</button></section>`+
   S.plans.map((p,i)=>{const tot=macros(p.meals.flatMap(m=>m.items)),g=S.targets[p.type],op=planOpen===p.id;
   return `<section class="card"><button class="tpl" style="margin:0;border:0;padding:0;background:none" data-a="openplan" data-v="${p.id}"><span><b style="font-size:17px">${esc(p.name)}</b><br><span class="small mute">${trains(S.profile)?(p.type==='train'?'Training day':'Rest day'):'Every day'} · ${p.meals.length} meals</span>${macTags(tot)}</span><span class="mute">${op?'▴':'▾'}</span></button>
-  ${op?`<div class="grid2" style="margin-top:12px"><input data-c="pn" data-i="${i}" value="${esc(p.name)}" aria-label="Plan name">${trains(S.profile)?`<select data-c="pt" data-i="${i}"><option value="train"${p.type==='train'?' selected':''}>Training day</option><option value="rest"${p.type==='rest'?' selected':''}>Rest day</option></select>`:''}</div>
+  ${op?`<div class="grid2" style="margin-top:12px"><input data-c="pn" data-i="${i}" value="${esc(trText(p.name))}" aria-label="Plan name">${trains(S.profile)?`<select data-c="pt" data-i="${i}"><option value="train"${p.type==='train'?' selected':''}>Training day</option><option value="rest"${p.type==='rest'?' selected':''}>Rest day</option></select>`:''}</div>
   <div style="margin-top:8px">${meters(tot,g)}</div>
-  ${p.meals.map((m,j)=>{const mt=macros(m.items);return `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="row nw"><input class="grow" data-c="pm" data-i="${i}" data-j="${j}" value="${esc(m.name)}" style="font-weight:700" aria-label="Meal name"><button class="x" data-a="delmeal" data-i="${i}" data-j="${j}" aria-label="Remove meal">×</button></div>${macTags(mt)}
+  ${p.meals.map((m,j)=>{const mt=macros(m.items);return `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="row nw"><input class="grow" data-c="pm" data-i="${i}" data-j="${j}" value="${esc(trText(m.name))}" style="font-weight:700" aria-label="Meal name"><button class="x" data-a="delmeal" data-i="${i}" data-j="${j}" aria-label="Remove meal">×</button></div>${macTags(mt)}
     ${m.items.map((x,k)=>`<div class="item"><div><span>${esc(food(x.food).name)}</span>${eggs(x)}</div><input type="number" inputmode="decimal" data-c="pig" data-i="${i}" data-j="${j}" data-k="${k}" value="${esc(x.g)}" aria-label="grams"><button class="x" data-a="delitem" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="Remove">×</button></div>`).join('')}
     <button class="sm" style="margin-top:8px" data-a="additem" data-i="${i}" data-j="${j}">+ Food</button></div>`}).join('')}
   <div class="row" style="margin-top:14px"><button class="sm" data-a="addmeal" data-i="${i}">+ Meal</button>${p.auto?`<button class="sm" data-a="regen" data-i="${i}">⚡ New mix</button>`:''}<button class="sm" data-a="useplan" data-v="${p.id}">Use today</button><button class="sm" data-a="copyplan" data-i="${i}">Copy as text</button><button class="sm" data-a="dupplan" data-i="${i}">Duplicate</button><button class="sm ghost" data-a="delplan" data-i="${i}">Delete</button></div>`:''}</section>`}).join('')+`<button style="width:100%" data-a="addplan">+ Empty plan</button><p class="note">Grams are raw/dry weight unless the food says cooked.</p>`}
@@ -398,9 +406,9 @@ V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="n
 /* ---------- picker modal ---------- */
 function openModal(title,html){$('#mtitle').textContent=title;$('#mbody').innerHTML=html;$('#modal').hidden=false}
 const closeModal=()=>{$('#modal').hidden=true;pickCb=null;pickSel=null};
-function foodPicker(cb,withMeal,meal){pickCb=cb;pickSel=null;pickQ='';pickCat='';const d=tab==='diet'?logDate:today(),ml=[...new Set(['Breakfast','Lunch','Snack','Dinner'].map(trText).concat(((S.log[d]||{}).items||[]).map(x=>x.meal)))];
+function foodPicker(cb,withMeal,meal){pickCb=cb;pickSel=null;pickQ='';pickCat='';const d=tab==='diet'?logDate:today(),ml=[...new Set(['Breakfast','Lunch','Snack','Dinner'].concat(((S.log[d]||{}).items||[]).map(x=>x.meal)))];
   openModal('Add food',`<input id="mq" type="search" placeholder="Search food, brand or barcode" style="margin-top:10px">${chips('pcat','')}
-  <div id="msel" hidden style="padding:10px 0"><b id="mname"></b><div id="mmac"></div><div class="row nw" style="margin-top:8px"><input id="mg" type="number" inputmode="decimal" placeholder="Grams" style="width:110px">${withMeal?`<select id="mmeal" class="grow">${ml.map(m=>`<option${m===meal?' selected':''}>${esc(m)}</option>`).join('')}</select>`:''}<button class="pri" data-a="mok">Add</button></div></div>
+  <div id="msel" hidden style="padding:10px 0"><b id="mname"></b><div id="mmac"></div><div class="row nw" style="margin-top:8px"><input id="mg" type="number" inputmode="decimal" placeholder="Grams" style="width:110px">${withMeal?`<select id="mmeal" class="grow">${ml.map(m=>`<option value="${esc(m)}"${m===meal?' selected':''}>${esc(m)}</option>`).join('')}</select>`:''}<button class="pri" data-a="mok">Add</button></div></div>
   <div id="mlist"><div id="mloc">${foodRows('','','mpick')}</div><div id="moffl" class="pick" style="gap:0"></div></div>`);setTimeout(()=>{const q=$('#mq');if(q&&innerWidth>700)q.focus()},50)}
 function exPicker(cb){pickCb=cb;openModal('Add exercise',`<input id="mxq" placeholder="Type a name or pick below" style="margin-top:10px"><button class="pri" style="width:100%;margin-top:8px" data-a="mxok">Add typed exercise</button><div id="mlist">${Object.entries(EXLIB).map(([g,l])=>`<h3 style="margin:14px 4px 4px;color:var(--cy)">${g}</h3>`+l.map(n=>`<button data-a="mxpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')).join('')}</div>`)}
 
@@ -438,14 +446,17 @@ function trText(t){if(!TR)return t;const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),cor
   if(r===undefined){for(const [re,out] of TRP){const x=core.match(re);if(x){r=out.replace(/\{(\d)\}/g,(_,i)=>{const v=x[+i+1];const tv=TR.get(v);return tv===undefined?v:tv});break}}}
   if(r===undefined&&core.includes(' · ')){const parts=core.split(' · '),tp=parts.map(x=>trText(x));if(tp.some((x,i)=>x!==parts[i]))r=tp.join(' · ')}
   return r===undefined?t:m[1]+r+m[3]}
-function trNode(root){if(!TR||!root)return;if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest('[data-noi18n],script,style')){const v=trText(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v}return}
+/* remember each piece of text in English, so switching language always starts from English */
+const ORIG=new WeakMap(),LAST=new WeakMap(),AORIG=new WeakMap();
+function trTextNode(n){const cur=n.nodeValue;let o=ORIG.get(n);if(o===undefined||cur!==LAST.get(n)){o=cur;ORIG.set(n,o)}const v=TR?trText(o):o;LAST.set(n,v);if(v!==cur)n.nodeValue=v}
+function trAttrs(e){if(!e.getAttribute)return;let m=AORIG.get(e);for(const a of ['placeholder','aria-label','title','alt']){const cur=e.getAttribute(a);if(!cur)continue;if(!m){m={};AORIG.set(e,m)}const rec=m[a];let o=rec&&cur===rec[1]?rec[0]:cur;const v=TR?trText(o):o;m[a]=[o,v];if(v!==cur)e.setAttribute(a,v)}}
+function trNode(root){if(!root)return;if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest('[data-noi18n],script,style'))trTextNode(root);return}
   if(root.nodeType!==1||root.closest('[data-noi18n]'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&(n.hasAttribute('data-noi18n')||/^(SCRIPT|STYLE)$/.test(n.tagName))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
-  const doEl=e=>{for(const a of ['placeholder','aria-label','title','alt']){const v=e.getAttribute&&e.getAttribute(a);if(v){const t=trText(v);if(t!==v)e.setAttribute(a,t)}}};doEl(root);
-  let n;while(n=w.nextNode()){if(n.nodeType===3){const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else doEl(n)}}
+  trAttrs(root);let n;while(n=w.nextNode()){if(n.nodeType===3)trTextNode(n);else trAttrs(n)}}
 const trObs=new MutationObserver(ms=>{if(!TR)return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)}});
 function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0];document.documentElement.lang=code;document.documentElement.dir=L[2]?'rtl':'ltr';
   ALL.lang=code;try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}
-  if(code==='en'){TR=null;TRP=[];render();cb&&cb();return}
+  if(code==='en'){TR=null;TRP=[];render();trNode(document.body);cb&&cb();return}
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
@@ -719,11 +730,11 @@ const A={
   gen:()=>{const p=genPlan(trains(S.profile)?genType:'rest',S.profile.meals,S.profile.diet);S.plans.unshift(p);planOpen=p.id;save();render();toast('Plan built ⚡')},
   regen:d=>{const o=S.plans[d.i],p=genPlan(o.type,o.auto.meals,o.auto.diet);p.id=o.id;p.name=o.name;S.plans[d.i]=p;save();render()},
   openplan:d=>{planOpen=planOpen===d.v?null:d.v;render()},
-  addplan:()=>{const p={id:uid(),name:trText('My plan'),type:'train',meals:['Breakfast','Lunch','Snack','Dinner'].map(m=>({name:trText(m),items:[]}))};S.plans.push(p);planOpen=p.id;save();render()},
-  dupplan:d=>{const p=JSON.parse(JSON.stringify(S.plans[d.i]));p.id=uid();p.name=trText(p.name+' (copy)');delete p.auto;S.plans.splice(d.i+1,0,p);planOpen=p.id;save();render()},
+  addplan:()=>{const p={id:uid(),name:'My plan',type:'train',meals:['Breakfast','Lunch','Snack','Dinner'].map(m=>({name:m,items:[]}))};S.plans.push(p);planOpen=p.id;save();render()},
+  dupplan:d=>{const p=JSON.parse(JSON.stringify(S.plans[d.i]));p.id=uid();p.name=p.name+' (copy)';delete p.auto;S.plans.splice(d.i+1,0,p);planOpen=p.id;save();render()},
   copyplan:d=>copyText(planText(S.plans[d.i]),'Plan copied — paste it anywhere'),
   delplan:(d,b)=>arm(b,()=>{S.plans.splice(d.i,1);save();render()}),
-  addmeal:d=>{S.plans[d.i].meals.push({name:trText('Meal '+(S.plans[d.i].meals.length+1)),items:[]});save();render()},
+  addmeal:d=>{S.plans[d.i].meals.push({name:'Meal '+(S.plans[d.i].meals.length+1),items:[]});save();render()},
   delmeal:(d,b)=>arm(b,()=>{S.plans[d.i].meals.splice(d.j,1);save();render()}),
   additem:d=>foodPicker((id,g)=>{S.plans[d.i].meals[d.j].items.push({food:id,g});save();closeModal();render()},false),
   delitem:d=>{S.plans[d.i].meals[d.j].items.splice(d.k,1);save();render()},

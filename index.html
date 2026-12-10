@@ -91,6 +91,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--cy);filter:none}
 .cal button.out{visibility:hidden}.cal button.fut{opacity:.45}.cal button.td{box-shadow:0 0 0 2px var(--cy);background:#fff}.cal .ln{display:flex;flex-direction:column;gap:2px;width:70%}.cal .ln i{display:block;height:4px;border-radius:2px;background:transparent}
 .cal .ln i.w{background:var(--bl)}.cal .ln i.n{background:#16a34a}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .calh{display:flex;align-items:center;justify-content:space-between}.calh button{min-height:36px;width:40px;padding:0}
+.splash{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}.splash h1{font-size:38px;margin-top:6px}.splash h1 span{color:var(--cy)}
 .oauth{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;font-size:16px;font-weight:600;margin-top:10px;border-radius:14px}.oauth.g{background:#fff;border:1px solid #d6d6e0;color:#1f1f1f}.oauth.ap{background:#000;border:1px solid #000;color:#fff}
 .ordiv{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0 12px}.ordiv::before,.ordiv::after{content:'';flex:1;height:1px;background:var(--line)}
 .feat div:nth-child(1){animation:wIn .5s .1s both}.feat div:nth-child(2){animation:wIn .5s .2s both}.feat div:nth-child(3){animation:wIn .5s .3s both}
@@ -482,7 +483,11 @@ const legalFoot=()=>`<p class="note" style="text-align:center;margin:18px 0 0">�
 /* ---------- cloud: accounts, sync, photos, coach ---------- */
 const SB_URL='https://fssdhinrdbdwuhlrpnmw.supabase.co',SB_KEY='sb_publishable_Cifr6rboJPIBdjyjoj02dQ_QzfCRJ4H';
 let sb=null,USER=null,ME=null,syncMsg='',pushT=null,PH=null,CL=null,coachSel=null,coachPH={},myCoach=null;
-try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){sb=null}
+const REM_K='ironbook.remember',remember=()=>{try{return localStorage.getItem(REM_K)!=='0'}catch(e){return true}};
+const authStore={getItem:k=>{try{return (remember()?localStorage:sessionStorage).getItem(k)}catch(e){return null}},
+  setItem:(k,v)=>{try{(remember()?localStorage:sessionStorage).setItem(k,v);(remember()?sessionStorage:localStorage).removeItem(k)}catch(e){}},
+  removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}};
+try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:authStore}})}catch(e){sb=null}
 const isCoach=()=>!!(ME&&ME.role==='coach');
 const site=()=>location.origin+location.pathname;
 function schedulePush(){if(!sb||!USER||S.cloud!==USER.id)return;clearTimeout(pushT);syncMsg='Saving…';pushT=setTimeout(push,1500)}
@@ -501,7 +506,7 @@ async function loadMe(){if(!sb||!USER)return;let data=null,error=null;try{({data
   }else{if(!k){if(S.cloud&&S.cloud!==USER.id){k=uid();ALL.p[k]=fresh('');ALL.cur=k;S=ALL.p[k];W.O=null}S.cloud=USER.id;k=ALL.cur}else{ALL.cur=k;S=ALL.p[k]}save();push()}
   if(ME.coach_id&&!isCoach()){try{const r=await sb.rpc('my_coach');myCoach=r.data||'Your coach'}catch(e){}}else myCoach=null;
   PH=null;ME_READY=true;render();if(tab==='body')loadPhotos()}
-let AUTH_READY=!sb,ME_READY=false;
+let AUTH_READY=!sb,ME_READY=false,SPLASH=true;
 if(sb){sb.auth.onAuthStateChange((ev,session)=>{const was=USER&&USER.id,first=!AUTH_READY;AUTH_READY=true;USER=session?session.user:null;
   if(ev==='PASSWORD_RECOVERY')setTimeout(newPwModal,50);
   if(USER&&USER.id!==was){ME_READY=false;setTimeout(loadMe,0);setTimeout(()=>{if(!ME_READY){ME_READY=true;render()}},7000)}
@@ -510,7 +515,7 @@ if(sb){sb.auth.onAuthStateChange((ev,session)=>{const was=USER&&USER.id,first=!A
   setTimeout(()=>{if(!AUTH_READY){AUTH_READY=true;render()}},4000)}
 
 /* sign-in screen (required before using the app) */
-let gateMode='up';
+let gateMode='up';const setRem=()=>{const c=$('#grem');if(c)try{localStorage.setItem(REM_K,c.checked?'1':'0')}catch(e){}};
 const G_ICON='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const A_ICON='<svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>';
 V.gate=()=>`<div class="wiz"><div class="row" style="justify-content:flex-end"><button class="sm langb" data-a="langm">🌐 <span data-noi18n>${esc(langName())}</span> ▾</button></div>
@@ -520,6 +525,7 @@ V.gate=()=>`<div class="wiz"><div class="row" style="justify-content:flex-end"><
   <button class="oauth ap" data-a="oauth" data-v="apple">${A_ICON}<span>Continue with Apple</span></button>
   <div class="ordiv"><span>or</span></div>
   <input id="ge" type="email" autocomplete="email" placeholder="Email" aria-label="Email"><input id="gp" type="password" autocomplete="${gateMode==='up'?'new-password':'current-password'}" placeholder="Password (min. 6 characters)" aria-label="Password" style="margin-top:8px">
+  <label class="row nw" style="margin-top:12px;gap:10px;cursor:pointer;font-size:15px"><input type="checkbox" id="grem" style="width:22px;height:22px;min-height:0;accent-color:var(--cy)" ${remember()?'checked':''}><span>Remember me</span></label>
   <button class="pri wgo" style="margin-top:12px" data-a="gemail">${gateMode==='up'?'Create account':'Sign in'}</button>
   <div class="row between" style="margin-top:8px"><button class="sm ghost" data-a="gmode">${gateMode==='up'?'I already have an account':'Create a new account'}</button>${gateMode==='in'?'<button class="sm ghost" data-a="gforgot">Forgot password?</button>':''}</div>
   <p class="note" style="text-align:center;margin-top:14px">By continuing you agree to the <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="terms">Terms of use</button> and <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="privacy">Privacy policy</button>. You must be 16 or older.</p>
@@ -591,7 +597,9 @@ function draw(c){const s=document.getElementById(c.id);if(!s)return;const go=()=
   const ro=new ResizeObserver(go);ro.observe(s);ros.push(ro)}
 function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
   if(sb&&(!AUTH_READY||(USER&&!ME_READY))){$('#nav').hidden=true;$('#app').innerHTML='<p class="empty" style="padding-top:40vh">Loading…</p>';return}
-  if(sb&&!USER){$('#nav').hidden=true;$('#app').innerHTML=V.gate();return}
+  if(sb&&!USER){SPLASH=false;$('#nav').hidden=true;$('#app').innerHTML=V.gate();return}
+  if(SPLASH&&S.onb&&!W.edit){SPLASH=false;$('#nav').hidden=true;$('#app').innerHTML=`<div class="splash"><div class="wlogo"><svg viewBox="0 0 100 100"><rect x="20" y="47" width="60" height="6" rx="2" fill="#ffc928"/><rect x="26" y="28" width="7" height="44" rx="2" fill="#6d3df2"/><rect x="34" y="35" width="5" height="30" rx="2" fill="#2f6bff"/><rect x="61" y="35" width="5" height="30" rx="2" fill="#2f6bff"/><rect x="67" y="28" width="7" height="44" rx="2" fill="#6d3df2"/></svg></div><h1>Hey, <span>${esc(S.name)}</span> 👋</h1></div>`;setTimeout(render,1500);return}
+  SPLASH=false;
   const onb=!S.onb||W.edit;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));$('#app').innerHTML=onb?V.onb():V[tab]();charts.forEach(draw)}
 const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}render();scrollTo(0,0)};
 let undoFn=null;function toast(t,undo){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;undoFn=undo||null;if(undo){const b=document.createElement('button');b.className='sm';b.dataset.a='undo';b.textContent='Undo';b.style.cssText='margin-left:10px;min-height:30px;background:var(--ye);border-color:var(--ye);color:#1c1d3a';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>d.remove(),undo?6000:2600)}
@@ -615,8 +623,8 @@ const A={
   setlang:d=>{closeModal();setLang(d.v)},
   auth:d=>openAuth(d.v),
   gmode:()=>{gateMode=gateMode==='up'?'in':'up';render()},
-  oauth:async d=>{try{const {error}=await sb.auth.signInWithOAuth({provider:d.v,options:{redirectTo:site()}});if(error)throw error}catch(e){toast(/not enabled|provider/i.test((e&&e.message)||'')?(d.v==='apple'?'Apple sign-in is not set up yet':'Google sign-in is not set up yet'):authErr(e))}},
-  gemail:async()=>{const e=$('#ge').value.trim(),p=$('#gp').value;if(!e||p.length<6){toast('Enter an email and a password of 6+ characters');return}
+  oauth:async d=>{setRem();try{const {error}=await sb.auth.signInWithOAuth({provider:d.v,options:{redirectTo:site()}});if(error)throw error}catch(e){toast(/not enabled|provider/i.test((e&&e.message)||'')?(d.v==='apple'?'Apple sign-in is not set up yet':'Google sign-in is not set up yet'):authErr(e))}},
+  gemail:async()=>{setRem();const e=$('#ge').value.trim(),p=$('#gp').value;if(!e||p.length<6){toast('Enter an email and a password of 6+ characters');return}
     const r=gateMode==='up'?await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:site()}}):await sb.auth.signInWithPassword({email:e,password:p});
     if(r.error){toast(authErr(r.error));return}if(gateMode==='up'&&!r.data.session)toast('Check your email to confirm your account')},
   gforgot:async()=>{const e=$('#ge').value.trim();if(!e){toast('Type your email first');$('#ge').focus();return}const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:site()});toast(error?authErr(error):'If that email has an account, a reset link is on its way')},

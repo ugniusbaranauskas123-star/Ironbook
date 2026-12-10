@@ -658,7 +658,7 @@ document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.f
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='fq'){foodQ=e.target.value;$('#fl').innerHTML=foodRows(foodQ,foodCat,'fnop');clearTimeout(offT);offT=setTimeout(()=>runOff(foodQ,'#offl','offsave'),700)}if(id==='mq'){pickQ=e.target.value;$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick');clearTimeout(offT);offT=setTimeout(()=>runOff(pickQ,'#moffl','moff'),700)}});
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key!=='Enter')return;if(id==='qw')A.qw();if(id==='mg')A.mok();if(id==='mxq')A.mxok();if(id==='mq')A.offp();if(id==='fq')A.offf()});
 trObs.observe(document.body,{childList:true,subtree:true,characterData:true});setLang(pickLang());
-if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!rl&&!document.querySelector('#modal:not([hidden])')){rl=1;location.reload()}})}catch(e){}}
 }
 </script>
 </body>

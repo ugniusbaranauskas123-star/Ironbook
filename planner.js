@@ -58,73 +58,102 @@ const FAV={
    role: p protein · c carb · v veg/fruit · f fat · x sauce/extra (not scaled)
    min/max are for a ~600 kcal meal (~300 kcal snack) and are scaled to the meal's size. */
 const I=(alts,lo,hi,r)=>[Array.isArray(alts)?alts:[alts],lo,hi,r];
-const MILK=['Milk 1.5%','Soy milk, unsweetened','Oat milk','Almond milk, unsweetened'];
+/* Every dish is something people actually cook: one main protein, one carb, a vegetable or fruit,
+   and at most one fat. No condiments (soy sauce, syrups, honey) — nobody weighs those. */
+const MILK=['Milk 1.5%','Soy milk, unsweetened','Oat milk'];
 const YOG=['Greek yogurt 0%','Skyr','Quark (curd cheese) 0.5%','High-protein yogurt'];
 const BERRY=['Blueberries','Mixed berries, frozen','Strawberries','Raspberries'];
 const RICE=['White rice, dry','Basmati rice, dry','Jasmine rice, dry','Brown rice, dry'];
 const OIL=['Olive oil','Rapeseed oil'];
+const BREAD=['Whole wheat bread','Rye bread','Dark rye bread','Rice cakes'];
 const B=[ // breakfasts
- [I('Oats',40,110,'c'),I(MILK,150,300,'p'),I(['Whey protein','Vegan protein powder'],0,40,'p'),I(['Banana','Apple'],60,130,'v'),I(['Peanut butter','Almond butter'],0,25,'f')],
- [I('Eggs, whole',100,200,'p'),I('Egg whites',0,200,'p'),I(['Whole wheat bread','Rye bread','Rice cakes'],50,130,'c'),I(['Tomato','Cucumber'],80,150,'v'),I(['Avocado','Butter'],0,60,'f')],
- [I(YOG,170,400,'p'),I(['Muesli','Granola','Oats'],30,90,'c'),I(BERRY,80,160,'v'),I(['Walnuts','Almonds','Chia seeds'],0,25,'f')],
- [I(['Cottage cheese','Quark (curd cheese) 0.5%'],150,300,'p'),I(['Rye bread','Dark rye bread','Whole wheat bread','Rice cakes'],50,130,'c'),I(['Cucumber','Tomato','Bell pepper'],80,150,'v'),I(['Butter','Avocado'],0,25,'f')],
- [I('Eggs, whole',100,200,'p'),I(['Turkey ham, deli','Chicken ham, deli','Salmon, smoked'],0,90,'p'),I(['Whole wheat bread','Toast bread','Rye bread'],50,130,'c'),I(['Spinach','Tomato'],60,120,'v'),I(['Gouda cheese','Mozzarella light'],0,30,'f')],
- [I('Protein pancake mix',50,110,'c'),I(YOG,100,250,'p'),I(BERRY,80,150,'v'),I(['Maple syrup','Honey','Zero-calorie syrup'],0,20,'x')],
- [I('Tofu, firm',150,300,'p'),I(['Whole wheat bread','Rye bread','Rice cakes'],50,130,'c'),I(['Spinach','Tomato','Mushrooms'],80,150,'v'),I(OIL,0,10,'f')],
- [I('Oats',40,110,'c'),I(['Soy milk, unsweetened','Oat milk'],150,300,'p'),I('Vegan protein powder',15,40,'p'),I(BERRY,80,150,'v'),I(['Peanut butter','Chia seeds'],0,25,'f')],
- [I(['Buckwheat, dry','Millet, dry','Quinoa, dry'],40,100,'c'),I(YOG,150,300,'p'),I(['Banana','Apple'],60,130,'v'),I(['Walnuts','Almonds'],0,20,'f')],
+ // oatmeal with milk, fruit (protein powder stirred in is optional)
+ [I('Oats',40,110,'c'),I(MILK,150,300,'p'),I(['Whey protein','Vegan protein powder'],0,35,'p'),I(['Banana','Apple','Blueberries'],60,150,'v'),I(['Peanut butter','Almond butter'],0,20,'f')],
+ // scrambled eggs on bread with vegetables
+ [I('Eggs, whole',100,200,'p'),I('Egg whites',0,150,'p'),I(BREAD,50,130,'c'),I(['Tomato','Cucumber','Bell pepper'],80,150,'v')],
+ // yogurt with muesli and berries
+ [I(YOG,170,400,'p'),I(['Muesli','Granola','Oats'],30,90,'c'),I(BERRY,80,160,'v'),I(['Walnuts','Almonds'],0,20,'f')],
+ // curd cheese / cottage cheese sandwiches
+ [I(['Cottage cheese','Quark (curd cheese) 0.5%'],150,300,'p'),I(BREAD,50,130,'c'),I(['Cucumber','Tomato','Radish'],80,150,'v')],
+ // omelette with ham and toast
+ [I('Eggs, whole',100,200,'p'),I(['Turkey ham, deli','Chicken ham, deli','Salmon, smoked'],0,90,'p'),I(['Whole wheat bread','Toast bread','Rye bread'],50,120,'c'),I(['Tomato','Spinach','Bell pepper'],60,130,'v')],
+ // protein pancakes with yogurt and berries
+ [I('Protein pancake mix',50,110,'c'),I(YOG,100,250,'p'),I(BERRY,80,150,'v')],
+ // tofu scramble on bread
+ [I('Tofu, firm',150,300,'p'),I(BREAD,50,130,'c'),I(['Spinach','Tomato','Mushrooms'],80,150,'v'),I(OIL,0,10,'f')],
+ // vegan protein oatmeal
+ [I('Oats',40,110,'c'),I(['Soy milk, unsweetened','Oat milk'],150,300,'p'),I('Vegan protein powder',15,40,'p'),I(BERRY,80,150,'v'),I('Peanut butter',0,20,'f')],
  // overnight oats
- [I('Oats',40,100,'c'),I(['Skyr','Greek yogurt 0%','High-protein yogurt'],150,300,'p'),I(BERRY,80,150,'v'),I('Chia seeds',0,15,'f'),I(['Milk 1.5%','Soy milk, unsweetened'],0,150,'p')],
- // kefir/yogurt bowl with fruit
- [I(['Quark (curd cheese) 0.5%','Cottage cheese'],150,300,'p'),I(['Kiwi','Peach','Pear','Mango'],100,200,'v'),I(['Granola','Muesli'],20,60,'c'),I(['Walnuts','Almonds','Chia seeds'],0,20,'f')]];
+ [I('Oats',40,100,'c'),I(['Skyr','Greek yogurt 0%','High-protein yogurt'],150,300,'p'),I(BERRY,80,150,'v'),I('Chia seeds',0,15,'f')],
+ // curd cheese with fruit and granola
+ [I(['Quark (curd cheese) 0.5%','Cottage cheese'],150,300,'p'),I(['Banana','Peach','Pear','Kiwi'],100,200,'v'),I(['Granola','Muesli'],20,60,'c'),I(['Walnuts','Almonds'],0,20,'f')]];
 const M=[ // lunches & dinners
- [I(['Chicken breast, raw','Turkey breast, raw'],120,260,'p'),I(RICE,50,140,'c'),I(['Broccoli','Green beans','Mixed vegetables, frozen'],120,250,'v'),I(OIL,0,15,'f'),I(['Soy sauce','Sweet chili sauce'],0,20,'x')],
- [I(['Beef mince 5%, raw','Turkey mince 7%, raw','Chicken mince, raw'],120,240,'p'),I(['Pasta, dry','Whole wheat pasta, dry'],60,150,'c'),I('Tomato pasta sauce',80,180,'v'),I(['Parmesan','Mozzarella light'],0,20,'f'),I(OIL,0,10,'f')],
- [I(['Salmon, raw','Trout, raw','Mackerel, raw'],120,220,'p'),I(['Potatoes, raw','Sweet potato, raw'],200,500,'c'),I(['Green beans','Asparagus','Broccoli'],120,250,'v'),I(OIL,0,10,'f')],
- [I(['Chicken breast, raw','Turkey breast, raw'],100,230,'p'),I(['Tortilla wrap','Pita bread'],60,150,'c'),I(['Bell pepper','Lettuce','Tomato'],100,200,'v'),I(['Hummus','Light mayonnaise','Garlic sauce'],0,40,'f'),I(['Mozzarella light','Feta'],0,30,'f')],
- [I(['Beef sirloin steak, raw','Beef tenderloin, raw'],120,240,'p'),I(['Sweet potato, raw','Potatoes, raw'],200,500,'c'),I(['Mixed vegetables, frozen','Broccoli','Brussels sprouts'],120,250,'v'),I(OIL,0,15,'f')],
- [I(['Turkey breast, raw','Chicken breast, raw','Shrimp, raw'],120,250,'p'),I(['Rice noodles, dry','Egg noodles, dry'],50,130,'c'),I('Stir-fry vegetable mix',150,300,'v'),I(OIL,0,15,'f'),I('Soy sauce',0,20,'x')],
- [I('Tuna, canned in water',100,200,'p'),I(['Pasta, dry','Whole wheat pasta, dry'],60,140,'c'),I(['Sweetcorn, canned','Green peas, frozen'],50,120,'c'),I(['Cucumber','Tomato'],80,150,'v'),I(['Light mayonnaise','Olive oil'],0,30,'f')],
- [I(['Pork tenderloin, raw','Chicken breast, raw'],120,240,'p'),I(['Buckwheat, dry','Pearl barley, dry','Potatoes, raw'],50,140,'c'),I(['Cucumber','Tomato','Cabbage'],100,200,'v'),I(['Sour cream 20%','Olive oil'],0,30,'f')],
- [I(['Cod, raw','Pollock, raw','Hake, raw','Tilapia, raw'],150,300,'p'),I(RICE,50,140,'c'),I(['Spinach','Broccoli','Green beans'],120,250,'v'),I(['Butter','Olive oil'],0,15,'f')],
- [I('Shrimp, raw',120,260,'p'),I(RICE,50,140,'c'),I(['Stir-fry vegetable mix','Zucchini','Bell pepper'],150,300,'v'),I(OIL,0,15,'f'),I(['Soy sauce','Sweet chili sauce'],0,20,'x')],
- [I(['Chicken breast, raw','Turkey breast, raw'],120,240,'p'),I(['Quinoa, dry','Bulgur, dry','Couscous, dry'],50,130,'c'),I(['Cucumber','Tomato','Bell pepper'],150,250,'v'),I('Feta',0,40,'f'),I('Olive oil',0,15,'f')],
- [I(['Lentils, dry'],60,130,'p'),I(RICE,30,110,'c'),I(['Spinach','Cauliflower','Carrot'],120,250,'v'),I(['Tomato pasta sauce','Tomato'],80,150,'v'),I(['Coconut oil','Olive oil'],0,15,'f')],
- [I(['Tofu, firm','Tempeh'],150,320,'p'),I(RICE,50,140,'c'),I('Stir-fry vegetable mix',150,300,'v'),I(['Rapeseed oil','Olive oil'],0,15,'f'),I('Soy sauce',0,20,'x')],
- [I('Chickpeas, canned, drained',130,300,'p'),I(['Quinoa, dry','Bulgur, dry','Couscous, dry'],40,120,'c'),I(['Bell pepper','Cucumber','Tomato'],150,250,'v'),I(['Feta','Hummus'],0,40,'f'),I('Olive oil',0,15,'f')],
- [I('Tempeh',120,250,'p'),I(['Sweet potato, raw','Potatoes, raw'],200,450,'c'),I(['Broccoli','Kale','Green beans'],120,250,'v'),I(OIL,0,15,'f')],
- [I('Eggs, whole',100,200,'p'),I('Egg whites',0,200,'p'),I(RICE,50,130,'c'),I(['Green peas, frozen','Mixed vegetables, frozen'],100,220,'v'),I(OIL,0,12,'f'),I('Soy sauce',0,20,'x')],
+ // chicken, rice and vegetables
+ [I(['Chicken breast, raw','Turkey breast, raw'],120,260,'p'),I(RICE,50,150,'c'),I(['Broccoli','Green beans','Mixed vegetables, frozen'],120,250,'v'),I(OIL,0,15,'f')],
+ // pasta bolognese
+ [I(['Beef mince 5%, raw','Turkey mince 7%, raw','Chicken mince, raw'],120,240,'p'),I(['Pasta, dry','Whole wheat pasta, dry'],60,150,'c'),I('Tomato pasta sauce',80,180,'v'),I('Parmesan',0,20,'f')],
+ // salmon, potatoes and green beans
+ [I(['Salmon, raw','Trout, raw'],120,220,'p'),I(['Potatoes, raw','Sweet potato, raw'],200,500,'c'),I(['Green beans','Asparagus','Broccoli'],120,250,'v')],
+ // chicken wrap
+ [I(['Chicken breast, raw','Turkey breast, raw'],100,230,'p'),I('Tortilla wrap',60,150,'c'),I(['Lettuce','Tomato','Bell pepper'],100,200,'v'),I(['Light mayonnaise','Hummus'],0,40,'f')],
+ // steak, potatoes and vegetables
+ [I(['Beef sirloin steak, raw','Beef tenderloin, raw'],120,240,'p'),I(['Potatoes, raw','Sweet potato, raw'],200,500,'c'),I(['Mixed vegetables, frozen','Broccoli','Brussels sprouts'],120,250,'v'),I(OIL,0,15,'f')],
+ // noodle stir-fry
+ [I(['Chicken breast, raw','Turkey breast, raw','Shrimp, raw'],120,250,'p'),I(['Rice noodles, dry','Egg noodles, dry'],50,130,'c'),I('Stir-fry vegetable mix',150,300,'v'),I(OIL,0,15,'f')],
+ // tuna pasta salad
+ [I('Tuna, canned in water',100,200,'p'),I(['Pasta, dry','Whole wheat pasta, dry'],60,140,'c'),I(['Sweetcorn, canned','Cucumber','Tomato'],80,180,'v'),I('Light mayonnaise',0,30,'f')],
+ // pork or chicken with buckwheat / potatoes and a fresh salad
+ [I(['Pork tenderloin, raw','Chicken breast, raw'],120,240,'p'),I(['Buckwheat, dry','Potatoes, raw'],50,140,'c'),I(['Cucumber','Tomato','Cabbage'],100,200,'v'),I(['Sour cream 20%','Olive oil'],0,25,'f')],
+ // white fish, rice and vegetables
+ [I(['Cod, raw','Pollock, raw','Hake, raw'],150,300,'p'),I(RICE,50,150,'c'),I(['Broccoli','Green beans','Spinach'],120,250,'v'),I(['Butter','Olive oil'],0,15,'f')],
+ // shrimp with rice and vegetables
+ [I('Shrimp, raw',120,260,'p'),I(RICE,50,150,'c'),I(['Zucchini','Bell pepper','Stir-fry vegetable mix'],150,300,'v'),I(OIL,0,15,'f')],
+ // chicken with couscous / bulgur salad
+ [I(['Chicken breast, raw','Turkey breast, raw'],120,240,'p'),I(['Couscous, dry','Bulgur, dry','Quinoa, dry'],50,130,'c'),I(['Cucumber','Tomato','Bell pepper'],150,250,'v'),I(['Feta','Olive oil'],0,30,'f')],
+ // lentil curry with rice
+ [I('Lentils, dry',60,130,'p'),I(RICE,30,110,'c'),I(['Cauliflower','Spinach','Carrot'],120,250,'v'),I(OIL,0,15,'f')],
+ // tofu stir-fry with rice
+ [I(['Tofu, firm','Tempeh'],150,320,'p'),I(RICE,50,150,'c'),I('Stir-fry vegetable mix',150,300,'v'),I(OIL,0,15,'f')],
+ // chickpea couscous salad
+ [I('Chickpeas, canned, drained',130,300,'p'),I(['Couscous, dry','Bulgur, dry','Quinoa, dry'],40,120,'c'),I(['Cucumber','Tomato','Bell pepper'],150,250,'v'),I(['Feta','Olive oil'],0,30,'f')],
+ // tempeh with potatoes and broccoli
+ [I('Tempeh',120,250,'p'),I(['Potatoes, raw','Sweet potato, raw'],200,450,'c'),I(['Broccoli','Green beans'],120,250,'v'),I(OIL,0,15,'f')],
+ // egg fried rice
+ [I('Eggs, whole',100,200,'p'),I('Egg whites',0,150,'p'),I(RICE,50,130,'c'),I(['Mixed vegetables, frozen','Green peas, frozen'],100,220,'v'),I(OIL,0,10,'f')],
+ // oven chicken thighs with potatoes and vegetables
  [I(['Chicken thigh, skinless, raw','Chicken breast, raw'],140,260,'p'),I(['Potatoes, raw','Sweet potato, raw'],200,500,'c'),I(['Carrot','Zucchini','Cauliflower'],120,250,'v'),I(OIL,0,12,'f')],
- [I('Black beans, canned',120,280,'p'),I(['Chicken breast, raw','Tofu, firm'],0,180,'p'),I(RICE,40,120,'c'),I('Sweetcorn, canned',40,100,'c'),I(['Salsa','Tomato'],50,120,'v'),I('Avocado',0,80,'f')],
- [I(['Salmon, raw','Tuna steak, raw'],120,220,'p'),I(RICE,50,130,'c'),I(['Edamame','Cucumber'],60,150,'v'),I('Avocado',0,70,'f'),I('Soy sauce',0,20,'x')],
- [I(['Turkey breast, raw','Chicken breast, raw','Beef sirloin steak, raw'],120,240,'p'),I(['Buckwheat, dry','Brown rice, dry'],50,130,'c'),I(['Mushrooms','Onion','Bell pepper'],120,250,'v'),I(OIL,0,15,'f')],
+ // burrito bowl
+ [I(['Chicken breast, raw','Tofu, firm'],100,220,'p'),I('Black beans, canned',0,150,'p'),I(RICE,40,120,'c'),I(['Salsa','Tomato'],60,150,'v'),I('Avocado',0,60,'f')],
+ // salmon rice bowl
+ [I(['Salmon, raw','Tuna steak, raw'],120,220,'p'),I(RICE,50,130,'c'),I(['Cucumber','Edamame'],80,150,'v'),I('Avocado',0,60,'f')],
+ // meat with buckwheat and mushrooms
+ [I(['Turkey breast, raw','Chicken breast, raw','Beef sirloin steak, raw'],120,240,'p'),I(['Buckwheat, dry','Brown rice, dry'],50,130,'c'),I(['Mushrooms','Bell pepper'],120,250,'v'),I(OIL,0,15,'f')],
  // burger bowl
- [I(['Beef mince 5%, raw','Turkey mince 7%, raw'],120,220,'p'),I(['Potatoes, raw','Sweet potato, raw'],200,450,'c'),I(['Lettuce','Tomato','Cucumber'],120,220,'v'),I(['Light mayonnaise','Cheddar cheese'],0,30,'f')],
- // cod, potatoes & cabbage salad
- [I(['Cod, raw','Pollock, raw','Hake, raw'],150,300,'p'),I('Potatoes, raw',200,500,'c'),I(['Cabbage','Carrot','Cucumber'],120,230,'v'),I(['Sour cream 20%','Olive oil'],0,30,'f')],
+ [I(['Beef mince 5%, raw','Turkey mince 7%, raw'],120,220,'p'),I(['Potatoes, raw','Sweet potato, raw'],200,450,'c'),I(['Lettuce','Tomato','Cucumber'],120,220,'v'),I(['Cheddar cheese','Light mayonnaise'],0,30,'f')],
+ // cod, potatoes and cabbage salad
+ [I(['Cod, raw','Pollock, raw','Hake, raw'],150,300,'p'),I('Potatoes, raw',200,500,'c'),I(['Cabbage','Carrot','Cucumber'],120,230,'v'),I(['Sour cream 20%','Olive oil'],0,25,'f')],
  // tuna rice bowl
- [I('Tuna, canned in water',100,200,'p'),I(RICE,50,130,'c'),I(['Edamame','Cucumber','Sweetcorn, canned'],80,180,'v'),I(['Avocado','Light mayonnaise'],0,60,'f'),I('Soy sauce',0,15,'x')]];
+ [I('Tuna, canned in water',100,200,'p'),I(RICE,50,130,'c'),I(['Cucumber','Sweetcorn, canned'],80,180,'v'),I(['Avocado','Light mayonnaise'],0,50,'f')]];
 const SN=[ // snacks
- [I(YOG,150,350,'p'),I(BERRY,80,160,'v'),I(['Honey','Granola'],0,25,'c')],
- [I(['Cottage cheese','Quark (curd cheese) 0.5%'],150,300,'p'),I(['Banana','Apple','Pineapple','Peach'],80,160,'v')],
- [I(['Whey protein','Whey isolate','Vegan protein powder'],20,45,'p'),I(['Milk 1.5%','Soy milk, unsweetened','Oat milk'],0,300,'p'),I('Banana',60,140,'v')],
- [I(['Skyr','Greek yogurt 0%'],150,300,'p'),I(['Granola','Muesli'],20,60,'c')],
- [I(['Rice cakes','Whole wheat bread','Rye bread'],25,80,'c'),I(['Turkey ham, deli','Chicken ham, deli','Cottage cheese'],50,150,'p'),I(['Cucumber','Tomato'],50,120,'v')],
+ [I(YOG,150,350,'p'),I(BERRY,80,160,'v'),I('Granola',0,30,'c')],
+ [I(['Cottage cheese','Quark (curd cheese) 0.5%'],150,300,'p'),I(['Banana','Apple','Peach','Blueberries'],80,160,'v')],
+ [I(['Whey protein','Whey isolate','Vegan protein powder'],20,45,'p'),I(['Milk 1.5%','Soy milk, unsweetened'],0,300,'p'),I('Banana',60,140,'v')],
+ [I(['Skyr','Greek yogurt 0%'],150,300,'p'),I(['Muesli','Granola'],20,60,'c')],
+ [I(BREAD,25,80,'c'),I(['Turkey ham, deli','Chicken ham, deli'],50,150,'p'),I(['Cucumber','Tomato'],50,120,'v')],
  [I('Protein pudding',150,250,'p'),I(BERRY,50,150,'v')],
  [I('Eggs, whole',50,150,'p'),I(['Rice cakes','Rye bread'],20,70,'c'),I(['Cucumber','Tomato'],50,120,'v')],
- [I('Edamame',100,250,'p'),I(['Apple','Orange','Mandarin'],100,200,'v')],
- [I('Hummus',40,100,'f'),I(['Carrot','Bell pepper','Cucumber'],100,200,'v'),I(['Pita bread','Rice cakes'],25,80,'c'),I('Vegan protein powder',0,30,'p')],
- [I(['Apple','Banana','Orange'],100,200,'v'),I(['Almonds','Walnuts','Cashews','Mixed nuts'],15,40,'f'),I(['Whey protein','Vegan protein powder'],0,35,'p')],
- [I(['Tofu, silken','Tofu, firm'],150,300,'p'),I(BERRY,80,150,'v'),I('Maple syrup',0,15,'x')],
- [I('Tuna, canned in water',60,140,'p'),I('Rice cakes',20,60,'c'),I(['Cucumber','Tomato'],60,120,'v'),I('Light mayonnaise',0,15,'f')],
- [I('Tortilla wrap',30,70,'c'),I(['Turkey ham, deli','Chicken ham, deli'],50,120,'p'),I(['Lettuce','Bell pepper','Cucumber'],40,100,'v'),I(['Cottage cheese','Hummus'],0,60,'p')],
- [I(['Kefir 2.5%','Natural yogurt 2%'],200,400,'p'),I(['Banana','Mixed berries, frozen','Peach'],80,150,'v'),I(['Oats','Muesli'],0,40,'c')]];
+ [I('Hummus',40,100,'f'),I(['Carrot','Bell pepper','Cucumber'],100,200,'v'),I(['Pita bread','Rice cakes'],25,80,'c')],
+ [I(['Apple','Banana','Orange'],100,200,'v'),I(['Almonds','Walnuts','Cashews','Mixed nuts'],15,35,'f')],
+ [I('Tuna, canned in water',60,140,'p'),I('Rice cakes',20,60,'c'),I(['Cucumber','Tomato'],60,120,'v')],
+ [I('Tortilla wrap',30,70,'c'),I(['Turkey ham, deli','Chicken ham, deli'],50,120,'p'),I(['Lettuce','Bell pepper','Cucumber'],40,100,'v')],
+ [I(['Kefir 2.5%','Natural yogurt 2%'],200,400,'p'),I(['Banana','Mixed berries, frozen'],80,150,'v')],
+ [I('Rice cakes',20,50,'c'),I('Peanut butter',10,30,'f'),I('Banana',80,130,'v')]];
 // evening snack: slow-digesting protein before sleep (ISSN: 30–40 g casein pre-sleep)
 const EV=[
  [I(['Quark (curd cheese) 0.5%','Cottage cheese'],200,350,'p'),I(BERRY,60,130,'v'),I(['Walnuts','Almonds'],0,20,'f')],
- [I('Casein protein',25,45,'p'),I(['Milk 1.5%','Soy milk, unsweetened'],0,250,'p'),I(['Kiwi','Apple','Banana'],0,130,'v')],
- [I(['Skyr','Greek yogurt 0%'],200,350,'p'),I(['Kiwi','Mixed berries, frozen'],60,130,'v'),I(['Peanut butter','Chia seeds'],0,15,'f')],
- [I(['Tofu, silken','Tofu, firm'],180,320,'p'),I(['Vegan protein powder'],0,25,'p'),I(BERRY,60,120,'v')]];
+ [I('Casein protein',25,45,'p'),I(['Milk 1.5%','Soy milk, unsweetened'],0,250,'p')],
+ [I(['Skyr','Greek yogurt 0%'],200,350,'p'),I(['Kiwi','Mixed berries, frozen'],60,130,'v'),I('Peanut butter',0,15,'f')],
+ [I('Vegan protein powder',25,45,'p'),I('Soy milk, unsweetened',200,300,'p'),I('Peanut butter',0,15,'f')]];
 
 /* ---------- meal structure ---------- */
 const SHARES={1:[1],2:[.45,.55],3:[.28,.36,.36],4:[.25,.3,.15,.3],5:[.22,.12,.27,.12,.27],6:[.2,.1,.23,.12,.23,.12]};
@@ -135,7 +164,7 @@ function shares(n){if(SHARES[n])return SHARES[n];const k=[],s=[];for(let i=0;i<n
 function kinds(n){if(KINDS[n])return KINDS[n];return Array.from({length:n},(_,i)=>i===0?'B':i%2?'S':'M')}
 
 /* ---------- build a dish from a template ---------- */
-const RANGE_STEP={x:5,f:5};
+const RANGE_STEP={f:5};
 /* fiber, g per 100 g (raw/dry), estimated from USDA-type values; animal foods have none */
 const FIB={'Almond butter':10,'Almond milk, unsweetened':.3,'Almonds':12.5,'Apple':2.4,'Asparagus':2.1,'Avocado':6.7,'Banana':2.6,'Basmati rice, dry':1,'Bell pepper':2.1,'Black beans, canned':7,'Blueberries':2.4,'Broccoli':2.6,'Brown rice, dry':3.5,'Brussels sprouts':3.8,'Buckwheat, dry':10,'Bulgur, dry':12.5,'Cabbage':2.5,'Carrot':2.8,'Cashews':3.3,'Cauliflower':2,'Chia seeds':34,'Chickpeas, canned, drained':6.5,'Couscous, dry':5,'Cucumber':.5,'Dark rye bread':7,'Edamame':5,'Egg noodles, dry':3.3,'Granola':7,'Green beans':2.7,'Green peas, frozen':5,'Hummus':6,'Kale':4,'Lentils, dry':10.7,'Lettuce':1.3,'Mandarin':1.8,'Mango':1.6,'Millet, dry':8.5,'Mixed berries, frozen':4,'Mixed nuts':7,'Mixed vegetables, frozen':4,'Muesli':8,'Mushrooms':1,'Oat milk':.8,'Oats':10,'Olives':3.2,'Onion':1.7,'Orange':2.4,'Pasta, dry':3.2,'Peach':1.5,'Peanut butter':6,'Pearl barley, dry':15.6,'Pineapple':1.4,'Pita bread':2.2,'Potatoes, raw':2.2,'Protein pancake mix':4,'Pumpkin seeds':6,'Quinoa, dry':7,'Raspberries':6.5,'Rice cakes':3.5,'Rice noodles, dry':1.6,'Rye bread':6,'Salsa':1.6,'Soy milk, unsweetened':.6,'Soy sauce':.8,'Spinach':2.2,'Stir-fry vegetable mix':2.5,'Strawberries':2,'Sweet chili sauce':.5,'Sweet potato, raw':3,'Sweetcorn, canned':2.4,'Tempeh':5,'Tofu, firm':2,'Tofu, silken':.3,'Tomato':1.2,'Tomato pasta sauce':1.8,'Tortilla wrap':3.5,'Vegan protein powder':5,'Walnuts':6.7,'White rice, dry':1.3,'Jasmine rice, dry':1,'Whole wheat bread':7,'Whole wheat pasta, dry':9,'Zucchini':1,'Toast bread':2.5,'Honey':.2,'Jam':1,'Kiwi':3,'Gouda cheese':0};
 FOODS.forEach(f=>f.fib=FIB[f.name]||0);
@@ -148,25 +177,25 @@ const CAP=(n,mode)=>{const f=BY[n]||{},c=f.cat,cut=mode==='cut';
   if(/Parmesan|Feta|Gouda|Cheddar|Mozzarella/.test(n))return cut?35:60;if(n==='Avocado')return cut?80:150;if(/Potatoes|Sweet potato/.test(n))return 600;
   if(/, dry$/.test(n))return 180;if(n==='Eggs, whole')return 250;if(c==='Meat'||c==='Fish')return 350;if(/Tofu|Tempeh/.test(n))return 350;
   if(/bread|wrap|Pita|Rice cakes/.test(n))return 160;return 450};
-const LC_FAT=[['Avocado','Almonds','Walnuts','Cheddar cheese','Mixed nuts','Olives','Pumpkin seeds'],0,60,'f'];
-/* pre-workout: lean protein + easy carbs + fruit, little fat (Nippard: ~0.5 g/kg protein, 1–1.5 g/kg carbs, a fruit; Israetel: ~1/8 of the day, protein:carbs ≈ 1:3) */
+const LC_FAT={M:[['Avocado','Olives','Cheddar cheese'],0,60,'f'],B:[['Almonds','Walnuts','Mixed nuts','Pumpkin seeds'],0,35,'f']};
+/* pre-workout: lean protein + easy carbs, little fat (Nippard: ~0.5 g/kg protein, 1–1.5 g/kg carbs; Israetel: ~1/8 of the day, protein:carbs ≈ 1:3) */
 const PW=[
- [I(['Chicken breast, raw','Turkey breast, raw'],70,170,'p'),I(['Jasmine rice, dry','White rice, dry','Basmati rice, dry'],40,120,'c'),I(['Banana','Pineapple','Mango'],80,160,'v'),I('Soy sauce',0,15,'x')],
- [I(['Turkey ham, deli','Chicken ham, deli'],50,130,'p'),I(['Rice cakes','Whole wheat bread','Toast bread'],40,110,'c'),I(['Banana','Apple'],80,160,'v'),I(['Jam','Honey'],0,25,'x')],
+ [I(['Chicken breast, raw','Turkey breast, raw'],70,170,'p'),I(['Jasmine rice, dry','White rice, dry','Basmati rice, dry'],40,120,'c'),I(['Cucumber','Tomato','Bell pepper'],60,150,'v')],
+ [I(['Turkey ham, deli','Chicken ham, deli'],50,130,'p'),I(['Whole wheat bread','Toast bread','Rice cakes'],40,110,'c'),I(['Tomato','Cucumber'],50,120,'v')],
  [I(['Whey protein','Whey isolate','Vegan protein powder'],20,40,'p'),I('Oats',40,100,'c'),I(['Banana','Blueberries','Mixed berries, frozen'],80,160,'v'),I(['Milk 1.5%','Soy milk, unsweetened','Oat milk'],0,250,'p')],
- [I(['Skyr','Greek yogurt 0%','Quark (curd cheese) 0.5%'],150,320,'p'),I(['Granola','Muesli','Oats'],30,80,'c'),I(['Banana','Blueberries','Strawberries'],80,160,'v'),I('Honey',0,20,'x')],
- [I(['Tofu, firm'],120,260,'p'),I(['Jasmine rice, dry','White rice, dry'],40,120,'c'),I(['Pineapple','Mango','Banana'],80,160,'v'),I('Soy sauce',0,15,'x')]];
+ [I(['Skyr','Greek yogurt 0%','Quark (curd cheese) 0.5%'],150,320,'p'),I(['Granola','Muesli','Oats'],30,80,'c'),I(['Banana','Blueberries','Strawberries'],80,160,'v')],
+ [I('Tofu, firm',120,260,'p'),I(['Jasmine rice, dry','White rice, dry'],40,120,'c'),I(['Stir-fry vegetable mix','Bell pepper'],80,180,'v')]];
 const ONCE=n=>(BY[n]||{}).cat==='Supplements';
 const dens=n=>(BY[n]||{kcal:0}).kcal;
 function realise(tpl,bl,lc,scale,any,dayUsed,mode){const out=[];dayUsed=dayUsed||new Map();
   for(const [alts,lo,hi,role] of tpl){let ok=alts.filter(n=>okFood(n,bl)&&!(ONCE(n)&&dayUsed.get(n)));
     if(!ok.length){if(lo>0)return null;continue}
-    const fresh=ok.filter(n=>!dayUsed.get(n)||role==='x'||role==='f');if(fresh.length)ok=fresh;else if(lo===0)continue;
+    const fresh=ok.filter(n=>!dayUsed.get(n)||role==='f');if(fresh.length)ok=fresh;else if(lo===0)continue;
     // cutting: more filling, less dense choices (potatoes over rice, lean over fatty); bulking: denser choices
     if(lc&&role==='p')mode='bulk';
     let name;if((mode==='cut'||mode==='bulk')&&(role==='c'||role==='p')&&ok.length>1&&Math.random()<.7){const srt=ok.slice().sort((a,b)=>dens(a)-dens(b));name=mode==='cut'?srt[0]:srt[srt.length-1]}
     else name=ok[Math.random()<.65?0:Math.floor(Math.random()*ok.length)];
-    const sc=(role==='x'||role==='f')?Math.sqrt(scale):scale;
+    const sc=(role==='f')?Math.sqrt(scale):scale;
     let l=lo*Math.min(1,sc),h=hi*Math.max(1,sc);if(lc&&role==='c'){l=0;h*=.7}if(lc&&role==='f')h*=1.8;
     if(role==='v'){if(mode==='cut'){l*=1.3;h*=1.5}else if(mode==='bulk'){l*=.8;h*=.8}}
     h=Math.min(h,CAP(name,lc?'lc':mode));l=Math.min(l,h);out.push({name,f:BY[name],lo:l,hi:h,role})}
@@ -212,7 +241,8 @@ const FILLING=t=>t.some(([alts,lo])=>lo>0&&alts.some(a=>/^(Potatoes|Sweet potato
 function choose(pool,fav,used,meaty,mode){const c=pool.map((t,i)=>[t,i]).filter(([t,i])=>!used.has(t));const L=c.length?c:pool.map((t,i)=>[t,i]);
   const ws=L.map(([t])=>favWeight(t,fav)*(meaty&&ANIMAL(t)?4:1)*(mode==='cut'&&FILLING(t)?1.8:1)*(PROT(t)?1.8:1)),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<L.length;i++){r-=ws[i];if(r<=0)return L[i][0]}return L[L.length-1][0]}
 
-const LC_SKIP=new Set([M[1],M[5],M[6],M[11],M[13],M[15],M[17],M[22]]); // bean / pasta-salad dishes don't suit low-carb
+// pasta, noodle, wrap, couscous and bean dishes don't suit low-carb
+const LC_SKIP=new Set(M.filter(t=>t.some(([alts,lo,hi,role])=>(role==='c'&&lo>0&&alts.some(a=>/Pasta|pasta|noodles|Tortilla|Couscous|Bulgur/.test(a)))||(role==='p'&&lo>0&&alts.some(a=>/Lentils|Chickpeas|beans/.test(a))))));
 function buildDay(T,o,bl){const n=Math.max(1,Math.min(8,Math.round(+o.meals||4))),K=kinds(n),SH=shares(n),nm=names(n,o.train)||Array.from({length:n},(_,i)=>i?'Meal '+(i+1):'Breakfast'),used=new Set(),lc=!!o.lc,dayUsed=new Map(),mode=o.mode;
   const ok=pool=>{const L=pool.filter(t=>!(lc&&LC_SKIP.has(t))&&realise(t,bl,lc,1,false));return L.length?L:pool.filter(t=>realise(t,bl,lc,1,false))};
   const POOL={B:ok(B),M:ok(M),S:ok(SN),P:lc?[]:ok(PW),E:ok(EV)};if(!POOL.B.length)POOL.B=POOL.S.length?POOL.S:POOL.M;if(!POOL.S.length)POOL.S=POOL.B;
@@ -223,15 +253,14 @@ function buildDay(T,o,bl){const n=Math.max(1,Math.min(8,Math.round(+o.meals||4))
     let items=null;for(let tries=0;tries<10&&!items;tries++){const t=choose(pool,o.fav,used,o.meaty,mode);items=realise(t,bl,lc,scale,false,dayUsed,mode);if(items&&tries<7&&items.some(x=>x.role==='p'&&x.lo>0&&dayUsed.get(x.name)))items=null;if(items)used.add(t)}
     if(!items)for(const t of pool){items=realise(t,bl,lc,scale,false,new Map(),mode);if(items)break}
     items=items||[];mark(items);
-    // a very big meal (few meals, high calories) gets a side or dessert instead of giant portions
-    if(k!=='S'&&scale>1.45&&!lc){let side=null;for(let tries=0;tries<8&&!side;tries++){const t=choose(POOL.S,o.fav,used,false,mode);side=realise(t,bl,lc,Math.min(2.2,(scale-1)*1.6),false,dayUsed,mode);if(side&&side.some(s=>items.some(x=>x.name===s.name)))side=null}if(side){items=items.concat(side);mark(side)}}
-    if(lc)for(let j=0;j<(k==='S'?1:Math.min(4,1+Math.ceil(scale)));j++){const ft=realise([LC_FAT],bl,false,scale,true,dayUsed,mode);if(ft&&ft.length&&!items.some(x=>x.name===ft[0].name)){items=items.concat(ft);mark(ft)}}
+    // low-carb: one extra fat source per meal (avocado/olives/cheese with mains, nuts otherwise)
+    if(lc&&!items.some(x=>x.role==='f')){const ft=realise([LC_FAT[k==='M'?'M':'B']],bl,false,scale,true,dayUsed,mode);if(ft&&ft.length){items=items.concat(ft);mark(ft)}}
     meals.push({name:nm[i]||('Meal '+(i+1)),share:SH[i],items,kind:k,pw:isPw})}
   return meals}
 
 function generate(T,o){o=o||{};const bl=blocked(o.diet);let best=null;
   T=Object.assign({},T);if(T.fib==null)T.fib=Math.min(50,Math.round(14*T.kcal/1000));
-  const MINU={p:40,c:20,v:40,f:10,x:5};o.meaty=!o.diet||!o.diet.some(d=>['veg','vgn','pes'].includes(d));
+  const MINU={p:40,c:20,v:40,f:10};o.meaty=!o.diet||!o.diet.some(d=>['veg','vgn','pes'].includes(d));
   for(let a=0;a<(o.tries||22);a++){const meals=buildDay(T,o,bl);let items=solve(meals,T);
     if(items.some(it=>it.lo===0&&it.x<MINU[it.role])){meals.forEach(m=>{m.items=m.items.filter(it=>!(it.lo===0&&it.x<MINU[it.role]))});items=solve(meals,T)}
     const t=totals(items),s=score(t,T)+quality(meals,o);if(!best||s<best.s)best={s,meals,t}}
@@ -247,7 +276,7 @@ function swapMeal(T,mealName,o,avoid){o=o||{};const bl=blocked(o.diet),lc=(o.die
   for(let a=0;a<24;a++){const tpl=pool[Math.floor(Math.random()*pool.length)],items=realise(tpl,bl,lc,scale,false,new Map(),o.mode);if(!items)continue;
     const same=items.filter(x=>x.role==='p'&&x.lo>0&&avoidS.has(x.name)).length;if(same&&a<18)continue;
     const meal={name:mealName,share:1,items,kind:k==='M'||k==='B'?k:'S',pw:k==='P'};let it=solve([meal],t);
-    const MINU={p:40,c:20,v:40,f:10,x:5};if(it.some(x=>x.lo===0&&x.x<MINU[x.role])){meal.items=meal.items.filter(x=>!(x.lo===0&&x.x<MINU[x.role]));it=solve([meal],t)}
+    const MINU={p:40,c:20,v:40,f:10};if(it.some(x=>x.lo===0&&x.x<MINU[x.role])){meal.items=meal.items.filter(x=>!(x.lo===0&&x.x<MINU[x.role]));it=solve([meal],t)}
     const tt=totals(it),sc=score(tt,t)+(it.filter(x=>avoidS.has(x.name)).length*.08);if(!best||sc<best.sc)best={sc,items:it.filter(x=>x.x>=5).map(x=>({name:x.name,g:x.x}))}}
   return best?best.items:null}
 

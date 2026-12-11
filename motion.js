@@ -1,0 +1,96 @@
+/* Ironbook motion layer — 10 UI animations, phone-first.
+   On touch screens the mouse-based effects become tap effects; with "Reduce motion" on, nothing moves.
+   1 magnetic button   2 spotlight   3 tilt card   4 scroll reveal   5 sticky header
+   6 hover/press feedback   7 animated menus & sheets   8 custom cursor (mouse only)
+   9 smooth scrolling   10 back-to-top button */
+(function(){
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const scr=()=>document.getElementById('scr');
+  const app=()=>document.getElementById('app');
+  const curTab=()=>{const b=document.querySelector('nav button.on');return b?b.dataset.v:''};
+  document.documentElement.classList.add(FINE?'mfine':'mtouch');
+  if(RM)document.documentElement.classList.add('mreduce');
+
+  /* 4 — scroll reveal: cards rise in as they enter the screen.
+     A re-render on the same tab doesn't re-animate what you're already looking at. */
+  let io=null,lastTab=null;
+  function reveal(){
+    const s=scr(),a=app();if(!s||!a||RM)return;
+    const tab=curTab(),fresh=tab!==lastTab;lastTab=tab;
+    if(io)io.disconnect();
+    io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root:s,rootMargin:'0px 0px -6% 0px'});
+    const vh=s.clientHeight;let n=0;
+    a.querySelectorAll('.card').forEach(el=>{
+      const top=el.getBoundingClientRect().top,inView=top<vh;
+      if(inView&&!fresh)return;
+      el.classList.add('rv');
+      if(inView){el.style.transitionDelay=Math.min(n++,6)*55+'ms';requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));setTimeout(()=>{el.style.transitionDelay=''},900)}
+      else io.observe(el)});
+  }
+  let rq=0;const queue=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{reveal();sticky()})};
+
+  /* 5 — sticky header: the page title stays on top and condenses as you scroll */
+  function sticky(){const s=scr();if(!s)return;document.documentElement.classList.toggle('mscrolled',s.scrollTop>12);
+    /* 10 — back to top appears after scrolling down a bit */
+    const b=document.getElementById('btt'),nav=document.getElementById('nav');
+    if(b)b.classList.toggle('show',s.scrollTop>600&&nav&&!nav.hidden)}
+
+  function boot(){
+    const s=scr(),a=app();if(!s||!a){setTimeout(boot,50);return}
+    new MutationObserver(queue).observe(a,{childList:true});
+    s.addEventListener('scroll',()=>sticky(),{passive:true});
+    queue();
+
+    /* 10 — back-to-top button (smooth) */
+    const b=document.createElement('button');b.id='btt';b.type='button';b.setAttribute('aria-label','Back to top');
+    b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    b.addEventListener('click',()=>s.scrollTo({top:0,behavior:RM?'auto':'smooth'}));
+    document.body.appendChild(b);
+
+    /* 9 — smooth scrolling: tapping the tab you're already on glides back to the top, like iOS */
+    document.addEventListener('click',e=>{const t=e.target.closest('nav button[data-a="tab"]');
+      if(t&&t.classList.contains('on')&&s.scrollTop>0){e.stopImmediatePropagation();e.preventDefault();s.scrollTo({top:0,behavior:RM?'auto':'smooth'})}},true);
+
+    if(RM)return;
+
+    /* 1 — magnetic button: primary buttons lean toward the pointer (mouse) */
+    if(FINE){
+      document.addEventListener('pointermove',e=>{const btn=e.target.closest('.pri');
+        document.querySelectorAll('.pri.mag').forEach(x=>{if(x!==btn){x.classList.remove('mag');x.style.transform=''}});
+        if(!btn)return;const r=btn.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+        btn.classList.add('mag');btn.style.transform=`translate(${dx*.18}px,${dy*.3}px)`},{passive:true});
+    }
+
+    /* 2 — spotlight: a soft light follows the mouse over cards; on a phone it blooms where you tap */
+    const spot=(el,x,y)=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',(x-r.left)+'px');el.style.setProperty('--my',(y-r.top)+'px')};
+    if(FINE)document.addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(c){spot(c,e.clientX,e.clientY);c.classList.add('lit')}
+      document.querySelectorAll('.card.lit').forEach(x=>{if(x!==c)x.classList.remove('lit')})},{passive:true});
+    document.addEventListener('pointerdown',e=>{
+      const t=e.target.closest('button, .card');if(!t)return;
+      if(!FINE){spot(t,e.clientX,e.clientY);t.classList.remove('tap');void t.offsetWidth;t.classList.add('tap');setTimeout(()=>t.classList.remove('tap'),520)}
+      /* 3 — tilt card: highlighted cards tilt toward your finger while pressed */
+      const c=e.target.closest('.card.glow, .card.tilt');if(c&&!e.target.closest('input,select,textarea')){
+        const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+        c.style.transform=`perspective(700px) rotateX(${(-py*5).toFixed(2)}deg) rotateY(${(px*6).toFixed(2)}deg) scale(.99)`;
+        const up=()=>{c.style.transform='';removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
+        addEventListener('pointerup',up);addEventListener('pointercancel',up)}
+    },{passive:true});
+    if(FINE)document.addEventListener('pointermove',e=>{const c=e.target.closest('.card.glow, .card.tilt');
+      document.querySelectorAll('.card.tilting').forEach(x=>{if(x!==c){x.classList.remove('tilting');x.style.transform=''}});
+      if(!c)return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+      c.classList.add('tilting');c.style.transform=`perspective(900px) rotateX(${(-py*4).toFixed(2)}deg) rotateY(${(px*5).toFixed(2)}deg)`},{passive:true});
+
+    /* 8 — custom cursor: a dot and a ring that grows over anything you can click (mouse only) */
+    if(FINE){
+      const dot=document.createElement('div'),ring=document.createElement('div');dot.className='cdot';ring.className='cring';
+      document.body.append(dot,ring);let rx=0,ry=0,mx=0,my=0;
+      addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px)`;
+        ring.classList.toggle('big',!!e.target.closest('button,a,input,select,label,[data-a]'))},{passive:true});
+      (function loop(){rx+=(mx-rx)*.2;ry+=(my-ry)*.2;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(loop)})();
+      document.addEventListener('mouseleave',()=>{dot.style.opacity=ring.style.opacity=0});
+      document.addEventListener('mouseenter',()=>{dot.style.opacity=ring.style.opacity=''});
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();

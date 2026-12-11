@@ -37,6 +37,49 @@ button.pri{background:var(--cy);border:0;color:#fff;font-weight:700;box-shadow:0
 button.ghost{background:none;border-color:transparent;color:var(--mute)}button.sm{min-height:36px;padding:4px 11px;font-size:14px}
 :focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- motion (motion.js): 10 UI animations ---------- */
+#scr{scroll-behavior:smooth}
+/* 5 sticky header */
+main .top{position:sticky;top:0;z-index:4;margin:0 -14px;padding:10px 16px 14px;background:transparent;transition:background .25s,box-shadow .25s,backdrop-filter .25s}
+.top h1{transform-origin:left center;transition:transform .25s cubic-bezier(.2,.8,.2,1)}.top p{transition:opacity .2s}
+.mscrolled .top{background:#ffffffe6;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 1px 0 var(--line),0 8px 20px #1c1d3a0f}
+.mscrolled .top h1{transform:scale(.82)}.mscrolled .top p{opacity:0}
+/* 4 scroll reveal */
+.card.rv{opacity:0;transform:translateY(18px) scale(.985);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.card.rv.in{opacity:1;transform:none}
+/* 2 spotlight (mouse) / tap bloom (touch) */
+.card{position:relative}
+.card::after,.pri::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),#4f46e51a,transparent 65%)}
+.pri{position:relative;overflow:hidden}.pri::after{background:radial-gradient(160px circle at var(--mx,50%) var(--my,50%),#ffffff59,transparent 60%)}
+.card.lit::after{opacity:1}
+.tap::after{animation:bloom .52s ease-out}
+@keyframes bloom{0%{opacity:.9;background-size:20% 20%}100%{opacity:0}}
+/* 3 tilt cards */
+.card.glow,.card.tilt{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .3s;will-change:transform}
+/* 1 magnetic button + 6 press/hover feedback */
+button{transition:transform .22s cubic-bezier(.2,1.6,.4,1),box-shadow .2s,background-color .2s,border-color .2s,color .2s}
+button:active{transform:scale(.96)}
+.pri.mag{transition:transform .15s ease-out}
+.mfine button:hover{transform:translateY(-1px)}.mfine .pri:hover{box-shadow:0 10px 24px #4f46e540}
+.mfine .card:hover{border-color:#4f46e533}
+/* 7 menus & sheets: fade the backdrop, slide the sheet up */
+#modal:not([hidden]){animation:mfade .2s ease-out}#modal:not([hidden]) .sheet{animation:mup .32s cubic-bezier(.2,.9,.25,1)}
+@keyframes mfade{from{background:#1c1d3a00}}@keyframes mup{from{transform:translateY(40px);opacity:.4}}
+.toast{animation:mup .3s cubic-bezier(.2,.9,.25,1)}
+.ddh i{transition:transform .25s}.ddh:active i{transform:rotate(180deg)}
+/* 10 back to top */
+#btt{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--cy);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px #4f46e555;opacity:0;transform:translateY(16px) scale(.8);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.5,.4,1)}
+#btt.show{opacity:1;transform:none;pointer-events:auto}
+/* 8 custom cursor (mouse only) */
+.cdot,.cring{position:fixed;left:0;top:0;pointer-events:none;z-index:99;border-radius:50%}
+.cdot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--cy)}
+.cring{width:30px;height:30px;margin:-15px 0 0 -15px;border:1.5px solid #4f46e580;transition:width .2s,height .2s,margin .2s,background .2s}
+.cring.big{width:46px;height:46px;margin:-23px 0 0 -23px;background:#4f46e514}
+.mtouch .cdot,.mtouch .cring{display:none}
+/* status bar strip so the sticky header never sits under the clock/notch */
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:5;background:#ffffffd9;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}#scr{scroll-behavior:auto}.card.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -104,7 +147,7 @@ body:has(#nav[hidden]) main{padding-bottom:calc(16px + env(safe-area-inset-botto
 .ordiv{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0 12px}.ordiv::before,.ordiv::after{content:'';flex:1;height:1px;background:var(--line)}
 .feat div:nth-child(1){animation:wIn .5s .1s both}.feat div:nth-child(2){animation:wIn .5s .2s both}.feat div:nth-child(3){animation:wIn .5s .3s both}
 </style>
-<div id="scr"><main id="app"><p class="empty">Loading…</p></main></div>
+<div class="sbar"></div><div id="scr"><main id="app"><p class="empty">Loading…</p></main></div>
 <div id="timer" hidden><b>2:00</b><span class="small mute">rest</span><button class="sm" data-a="t30">+30s</button><button class="sm" data-a="tskip">Skip</button></div>
 <div id="modal" hidden><div class="sheet"><div class="row nw"><h2 class="grow" id="mtitle">Add food</h2><button class="sm ghost" data-a="mclose">Close</button></div><div id="mbody"></div></div></div>
 <nav id="nav">
@@ -115,11 +158,12 @@ body:has(#nav[hidden]) main{padding-bottom:calc(16px + env(safe-area-inset-botto
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=36"></script>
-<script src="planner.js?v=36"></script>
-<script src="lang/master.js?v=36"></script>
-<script src="lang/rev.js?v=36"></script>
-<script src="supabase.js?v=36"></script>
+<script src="foods.js?v=37"></script>
+<script src="planner.js?v=37"></script>
+<script src="lang/master.js?v=37"></script>
+<script src="lang/rev.js?v=37"></script>
+<script src="supabase.js?v=37"></script>
+<script src="motion.js?v=37" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -534,7 +578,7 @@ function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0]
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=36';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=37';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:700':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -694,7 +738,7 @@ function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
   if(SPLASH&&S.onb&&!W.edit){SPLASH=false;$('#nav').hidden=true;$('#app').innerHTML=`<div class="splash"><div class="wlogo"><svg viewBox="0 0 100 100"><rect x="20" y="47" width="60" height="6" rx="2" fill="#ffc928"/><rect x="26" y="28" width="7" height="44" rx="2" fill="#6d3df2"/><rect x="34" y="35" width="5" height="30" rx="2" fill="#2f6bff"/><rect x="61" y="35" width="5" height="30" rx="2" fill="#2f6bff"/><rect x="67" y="28" width="7" height="44" rx="2" fill="#6d3df2"/></svg></div><h1>Hey, <span>${esc(S.name)}</span> 👋</h1></div>`;setTimeout(render,1500);return}
   SPLASH=false;
   const onb=!S.onb||W.edit;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));$('#app').innerHTML=onb?V.onb():V[tab]();charts.forEach(draw)}
-const scrTop=y=>{const e=document.getElementById('scr');if(e)e.scrollTop=y};
+const scrTop=y=>{const e=document.getElementById('scr');if(e)e.scrollTo({top:y,behavior:'instant'})};
 const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}render();scrTop(0)};
 let undoFn=null;function toast(t,undo){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;undoFn=undo||null;if(undo){const b=document.createElement('button');b.className='sm';b.dataset.a='undo';b.textContent='Undo';b.style.cssText='margin-left:10px;min-height:30px;background:var(--ye);border-color:var(--ye);color:#1c1d3a';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>d.remove(),undo?6000:2600)}
 let tEnd=0,tInt=null;

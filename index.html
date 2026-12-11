@@ -232,7 +232,8 @@ function mkEx(name,n,reps){const l=lastSets(name),ls=l?l.sets.filter(x=>x.r):[];
 /* ---------- targets & diet generator (see planner.js) ---------- */
 const calcTargets=p=>window.IB_PLAN.targets(p);
 function genPlan(type,meals,diet){const p=S.profile;meals=Math.max(1,Math.min(6,Math.round(+meals||p.meals||4)));diet=diet||p.diet||['all'];
-  const r=window.IB_PLAN.generate(S.targets[type],{meals,diet,fav:p.fav||[],lc:diet.includes('lc'),train:type==='train'});
+  const adj=window.IB_PLAN.goalAdj(p.goals||[]),mode=adj<=-.05?'cut':adj>=.06?'bulk':'keep';
+  const r=window.IB_PLAN.generate(S.targets[type],{meals,diet,fav:p.fav||[],lc:diet.includes('lc'),train:type==='train'&&trains(p),mode,weight:+p.weight||75});
   const nm=trains(p)?(type==='train'?'Training day plan':'Rest day plan'):'Daily plan';
   return {id:uid(),name:nm,type,meals:r.meals.map(m=>({name:m.name,items:m.items.map(x=>({food:ID(x.name),g:x.g}))})),auto:{meals,diet}}}
 const eggs=(x)=>{if(food(x.food).name!=='Eggs, whole'||x.g<50)return '';const k=Math.round(x.g/50);return ` <span class="small mute">${trText(k===1?'≈ {0} egg':'≈ {0} eggs').replace('{0}',k)}</span>`};
@@ -357,8 +358,8 @@ function planView(){const p=S.profile,D=DIETS();return `<section class="card glo
   <h3 class="wsec" style="margin-top:14px">Meals per day</h3><div class="mnum" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1,2,3,4,5,6].map(v=>`<button class="${+p.meals===v?'on':''}" data-a="gmeals" data-v="${v}">${v}</button>`).join('')}</div>
   <h3 class="wsec">How do you eat?</h3><div class="chipw">${Object.entries(D).map(([k,d])=>`<button data-a="gdiet" data-v="${k}" class="${(p.diet||[]).includes(k)?'on':''}">${esc(d.name)}</button>`).join('')}</div>
   <button class="pri" style="width:100%;margin-top:14px" data-a="gen">⚡ Generate plan</button></section>`+
-  S.plans.map((p,i)=>{const tot=macros(p.meals.flatMap(m=>m.items)),g=S.targets[p.type],op=planOpen===p.id;
-  return `<section class="card"><button class="tpl" style="margin:0;border:0;padding:0;background:none" data-a="openplan" data-v="${p.id}"><span><b style="font-size:17px">${esc(p.name)}</b><br><span class="small mute">${trains(S.profile)?(p.type==='train'?'Training day':'Rest day'):'Every day'} · ${p.meals.length} meals</span>${macTags(tot)}</span><span class="mute">${op?'▴':'▾'}</span></button>
+  S.plans.map((p,i)=>{const tot=macros(p.meals.flatMap(m=>m.items)),g=S.targets[p.type],op=planOpen===p.id,fib=Math.round(p.meals.flatMap(m=>m.items).reduce((a,x)=>a+window.IB_PLAN.fiberOf(food(x.food).name,x.g),0));
+  return `<section class="card"><button class="tpl" style="margin:0;border:0;padding:0;background:none" data-a="openplan" data-v="${p.id}"><span><b style="font-size:17px">${esc(p.name)}</b><br><span class="small mute">${trains(S.profile)?(p.type==='train'?'Training day':'Rest day'):'Every day'} · ${p.meals.length} meals</span>${macTags(tot)}${fib?`<span class="small mute">${trText('Fiber ≈ {0} g').replace('{0}',fib)}</span>`:''}</span><span class="mute">${op?'▴':'▾'}</span></button>
   ${op?`<div class="grid2" style="margin-top:12px"><input data-c="pn" data-i="${i}" value="${esc(trText(p.name))}" aria-label="Plan name">${trains(S.profile)?`<select data-c="pt" data-i="${i}"><option value="train"${p.type==='train'?' selected':''}>Training day</option><option value="rest"${p.type==='rest'?' selected':''}>Rest day</option></select>`:''}</div>
   <div style="margin-top:8px">${meters(tot,g)}</div>
   ${p.meals.map((m,j)=>{const mt=macros(m.items);return `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="row nw"><input class="grow" data-c="pm" data-i="${i}" data-j="${j}" value="${esc(trText(m.name))}" style="font-weight:700" aria-label="Meal name"><button class="x" data-a="delmeal" data-i="${i}" data-j="${j}" aria-label="Remove meal">×</button></div>${macTags(mt)}

@@ -32,6 +32,13 @@ const DIETS={
  halal:{name:'Halal / no pork',desc:'No pork and no alcohol',no:['pork','alcohol']},
  lc:{name:'Low-carb',desc:'Fewer carbs, more protein and healthy fats',no:[],lc:true}};
 const blocked=diet=>{const s=new Set();(diet||[]).forEach(d=>(DIETS[d]||{no:[]}).no.forEach(x=>s.add(x)));return s};
+/* Generated plans use only popular, everyday foods. Everything else stays in the food search,
+   it just never shows up in a generated plan. Plant proteins and plant milks only appear
+   for vegetarian, vegan or dairy-free diets. */
+const RARE=new Set(['Tempeh','Edamame','Chia seeds','Quinoa, dry','Bulgur, dry','Couscous, dry','Hake, raw','Pollock, raw','Tilapia, raw','Trout, raw','Tuna steak, raw','Mackerel, raw','Salsa','Asparagus','Brussels sprouts','Protein pancake mix','Protein pudding','Casein protein','Whey isolate','High-protein yogurt','Rice noodles, dry','Egg noodles, dry','Beef tenderloin, raw','Almond butter','Pumpkin seeds','Olives','Radish','Black beans, canned','Rapeseed oil']);
+const PLANT=new Set(['Tofu, firm','Tofu, silken','Lentils, dry','Chickpeas, canned, drained','Hummus','Vegan protein powder','Soy milk, unsweetened','Oat milk']);
+FOODS.forEach(f=>{if(RARE.has(f.name))TAGS[f.name].add('rare');if(PLANT.has(f.name))TAGS[f.name].add('plant')});
+const genBlocked=diet=>{const s=blocked(diet);s.add('rare');if(!(diet||[]).some(d=>['veg','vgn','df'].includes(d)))s.add('plant');return s};
 const okFood=(n,bl)=>!!BY[n]&&![...TAGS[n]].some(t=>bl.has(t));
 
 /* ---------- favourite food groups ---------- */
@@ -175,7 +182,7 @@ const CAP=(n,mode)=>{const f=BY[n]||{},c=f.cat,cut=mode==='cut';
   if(/oil|Ghee|Butter$|^Butter/.test(n)&&c==='Oils & fats')return cut?12:mode==='lc'?35:25;if(/butter$/.test(n))return cut?20:40;if(c==='Nuts & seeds')return cut?25:50;
   if(/Mayonnaise|mayonnaise|sauce|Salsa|Hummus/.test(n))return 80;if(/Honey|syrup|Jam/.test(n))return 25;if(c==='Supplements')return /pudding|ready/.test(n)?300:50;
   if(/Parmesan|Feta|Gouda|Cheddar|Mozzarella/.test(n))return cut?35:60;if(n==='Avocado')return cut?80:150;if(/Potatoes|Sweet potato/.test(n))return 600;
-  if(/, dry$/.test(n))return 180;if(n==='Eggs, whole')return 250;if(c==='Meat'||c==='Fish')return 350;if(/Tofu|Tempeh/.test(n))return 350;
+  if(/, dry$/.test(n))return mode==='bulk'?230:180;if(n==='Eggs, whole')return 250;if(c==='Meat'||c==='Fish')return 350;if(/Tofu|Tempeh/.test(n))return 350;
   if(/bread|wrap|Pita|Rice cakes/.test(n))return 160;return 450};
 const LC_FAT={M:[['Avocado','Olives','Cheddar cheese'],0,60,'f'],B:[['Almonds','Walnuts','Mixed nuts','Pumpkin seeds'],0,35,'f']};
 /* pre-workout: lean protein + easy carbs, little fat (Nippard: ~0.5 g/kg protein, 1–1.5 g/kg carbs; Israetel: ~1/8 of the day, protein:carbs ≈ 1:3) */
@@ -258,7 +265,7 @@ function buildDay(T,o,bl){const n=Math.max(1,Math.min(8,Math.round(+o.meals||4))
     meals.push({name:nm[i]||('Meal '+(i+1)),share:SH[i],items,kind:k,pw:isPw})}
   return meals}
 
-function generate(T,o){o=o||{};const bl=blocked(o.diet);let best=null;
+function generate(T,o){o=o||{};const bl=genBlocked(o.diet);let best=null;
   T=Object.assign({},T);if(T.fib==null)T.fib=Math.min(50,Math.round(14*T.kcal/1000));
   const MINU={p:40,c:20,v:40,f:10};o.meaty=!o.diet||!o.diet.some(d=>['veg','vgn','pes'].includes(d));
   for(let a=0;a<(o.tries||22);a++){const meals=buildDay(T,o,bl);let items=solve(meals,T);
@@ -269,7 +276,7 @@ function generate(T,o){o=o||{};const bl=blocked(o.diet);let best=null;
 
 /* ---------- swap one meal: new dish, same calories and macros ---------- */
 function kindOf(name){return name==='Breakfast'?'B':name==='Pre-workout'?'P':name==='Evening snack'?'E':/^Snack/.test(name)?'S':'M'}
-function swapMeal(T,mealName,o,avoid){o=o||{};const bl=blocked(o.diet),lc=(o.diet||[]).includes('lc'),k=kindOf(mealName),avoidS=new Set(avoid||[]);
+function swapMeal(T,mealName,o,avoid){o=o||{};const bl=genBlocked(o.diet),lc=(o.diet||[]).includes('lc'),k=kindOf(mealName),avoidS=new Set(avoid||[]);
   const pools={B,M,S:SN,P:PW,E:EV},base=(pools[k]||M).filter(t=>realise(t,bl,lc,1,false)),pool=base.length?base:M.filter(t=>realise(t,bl,lc,1,false));
   const ref=k==='M'||k==='B'?600:300,scale=Math.max(.4,Math.min(2.6,T.kcal/ref));let best=null;
   const t=Object.assign({fib:Math.round(14*T.kcal/1000)},T);

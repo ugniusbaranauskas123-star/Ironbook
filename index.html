@@ -186,7 +186,7 @@ const progName=x=>PROGS[x.program]?PROGS[x.program].name:gymOn(x.profile||{})?'C
 
 /* ---------- state & profiles ---------- */
 function fresh(name){return {v:3,name:name||'Me',onb:false,program:'ul',
-  profile:{sex:'m',age:25,height:178,weight:78,act:1.55,goal:0,goals:['keep'],train:['gym'],cardio:[],diet:['all'],fav:[],pk:null,extra:null,meals:4},
+  profile:{sex:'m',age:25,height:178,weight:78,act:1.55,goal:0,goals:['keep'],train:['gym'],cardio:[],diet:['all'],fav:[],pk:null,extra:null,meals:4,stepGoal:8000},steps:{},
   targets:{train:{kcal:2700,p:156,c:330,f:62},rest:{kcal:2400,p:156,c:255,f:62}},
   templates:progTemplates('ul'),sessions:[],active:null,weights:[],custom:[],plans:[],log:{}}}
 function progTemplates(k){return PROGS[k].t.map(([name,ex])=>({id:uid(),name,rot:true,ex:ex.map(([n,s,r])=>({name:n,sets:s,reps:r}))}))}
@@ -202,6 +202,7 @@ function migrate(x){if(!x)return x;const p=x.profile||(x.profile={});
   Object.values(x.log||{}).forEach(l=>(l.items||[]).forEach(it=>{if(it.meal)it.meal=toEn(it.meal)}));
   (x.sessions||[]).concat(x.active?[x.active]:[]).forEach(se=>se.name=toEn(se.name));(x.templates||[]).forEach(t=>t.name=toEn(t.name));
   if(!Array.isArray(p.goals)){const g=+p.goal||0;p.goals=[g<=-.15?'lose':g<=-.05?'lose_s':g<0?'tone':g===0?'keep':g<.1?'gain_s':'gain']}
+  if(!x.steps||typeof x.steps!=='object')x.steps={};if(!(+p.stepGoal>0))p.stepGoal=8000;
   if(!Array.isArray(p.train))p.train=['gym'];if(!Array.isArray(p.cardio))p.cardio=[];if(!Array.isArray(p.fav))p.fav=[];
   if(!Array.isArray(p.diet))p.diet=({pes:['pes'],veg:['veg'],vgn:['vgn'],df:['df'],gf:['gf'],lc:['lc']})[p.style]||['all'];
   (x.plans||[]).forEach(pl=>{if(pl.auto&&!pl.auto.diet)pl.auto.diet=p.diet});return x}
@@ -303,7 +304,14 @@ function shopModal(){let cat='';const L=shopItems().map(x=>{let h='';if(x.f.cat!
 /* ---------- calendar ---------- */
 let calM=null;
 const didTrain=d=>S.sessions.some(s=>s.date===d);
-function onTarget(d){const l=S.log[d];if(!l||!l.items.length)return false;const t=macros(l.items),g=S.targets[dayType(d)]||{kcal:0};return g.kcal>0&&t.kcal>=g.kcal*.9&&t.kcal<=g.kcal*1.1}
+/* ---------- steps ---------- */
+const STEP_BASE=[[1.2,4000],[1.375,6000],[1.465,8500],[1.55,11000],[1.725,14000],[1.9,15000]];
+const stepBase=act=>{let b=STEP_BASE[0][1];for(const [a,n] of STEP_BASE)if(+act>=a-1e-6)b=n;return b};
+const stepKcal=(steps,p)=>{const st=(+p.height||175)/100*(p.sex==='f'?.413:.415);return steps*st/1000*(+p.weight||75)*.5};
+const stepsOf=d=>Math.max(0,Math.min(100000,+((S.steps||{})[d])||0));
+function stepBonus(d){const p=S.profile;return Math.round(stepKcal(Math.max(0,stepsOf(d)-stepBase(p.act)),p))}
+function dayTarget(d){const g=S.targets[dayType(d)]||{kcal:0,p:0,c:0,f:0},b=stepBonus(d);return {kcal:g.kcal+b,p:g.p,c:Math.round(g.c+b*.7/4),f:Math.round(g.f+b*.3/9),bonus:b}}
+function onTarget(d){const l=S.log[d];if(!l||!l.items.length)return false;const t=macros(l.items),g=dayTarget(d);return g.kcal>0&&t.kcal>=g.kcal*.9&&t.kcal<=g.kcal*1.1}
 function calendar(){const now=pd(today());if(!calM)calM=new Date(now.getFullYear(),now.getMonth(),1);const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),t=today();
   const wd=Array.from({length:7},(_,i)=>new Date(2024,0,1+i).toLocaleDateString(LANG!=='en'?LANG:undefined,{weekday:'narrow'}));let cells='',nw=0,nn=0;
   for(let i=0;i<start;i++)cells+='<button class="out" tabindex="-1" aria-hidden="true"></button>';
@@ -314,7 +322,7 @@ function calendar(){const now=pd(today());if(!calM)calM=new Date(now.getFullYear
   <div class="cal">${wd.map(x=>`<span class="wd" data-noi18n>${esc(x)}</span>`).join('')}${cells}</div>
   <div class="legend">${trains(S.profile)?`<span><i style="background:var(--bl)"></i>Workout or cardio done</span>`:''}<span><i style="background:#16a34a"></i>Calories on target</span></div>
   <p class="note">${trains(S.profile)?`Training days this month: <b>${nw}</b> · On target: <b>${nn}</b>`:`Days on target this month: <b>${nn}</b>`}</p></section>`}
-function dayModal(d){const ses=S.sessions.filter(s=>s.date===d),l=S.log[d],t=l?macros(l.items):null,g=S.targets[dayType(d)];
+function dayModal(d){const ses=S.sessions.filter(s=>s.date===d),l=S.log[d],t=l?macros(l.items):null,g=dayTarget(d);
   openModal(fmtD(d,{weekday:'long',day:'numeric',month:'long'}),`<div style="padding-top:6px;overflow-y:auto">
   ${trains(S.profile)?`<h3 style="margin:8px 4px 4px">Training</h3>${ses.length?ses.map(s=>`<div class="small" style="padding:4px"><b style="color:var(--bl)">✓ ${esc(s.name)}</b> <span class="mute">${s.ex.map(e=>e.unit==='min'?`${e.sets.reduce((a,x)=>a+(+x.r||0),0)} min`:'').filter(Boolean).join(' ')||s.ex.length+' exercises'}</span></div>`).join(''):'<p class="note" style="margin:0 4px">No workout this day.</p>'}`:''}
   <h3 style="margin:14px 4px 4px">Nutrition</h3>${t&&l.items.length?`<p style="margin:0 4px"><b style="color:${onTarget(d)?'#16a34a':'var(--ink)'}">${r0(t.kcal)} / ${r0(g.kcal)} kcal</b></p>${macTags(t)}`:'<p class="note" style="margin:0 4px">Nothing logged.</p>'}
@@ -607,7 +615,7 @@ async function uploadPhoto(file){if(!USER)return;const g=$('#phg');if(g)g.insert
 /* coach dashboard */
 function withS(st,fn){const o=S;S=migrate(Object.assign({custom:[],sessions:[],weights:[],log:{},plans:[],targets:{train:{kcal:0,p:0,c:0,f:0},rest:{kcal:0,p:0,c:0,f:0}},profile:{}},st||{}));try{return fn()}finally{S=o}}
 async function loadClients(){if(!sb||!isCoach())return;const {data,error}=await sb.from('profiles').select('id,name,email,updated_at,data').eq('coach_id',USER.id).order('name');CL=error?[]:data||[];render()}
-function clientSummary(c){return withS(c.data,()=>{const W=S.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)),lw=W[W.length-1],t=today(),d7=ds(new Date(pd(t)-7*864e5)),wk=S.sessions.filter(s=>s.date>d7).length,tl=S.log[t],tot=tl?macros(tl.items):null,tg=S.targets[dayType(t)]||{kcal:0};
+function clientSummary(c){return withS(c.data,()=>{const W=S.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)),lw=W[W.length-1],t=today(),d7=ds(new Date(pd(t)-7*864e5)),wk=S.sessions.filter(s=>s.date>d7).length,tl=S.log[t],tot=tl?macros(tl.items):null,tg=dayTarget(t);
   const w7=W.filter(w=>w.date>d7),w0=W.filter(w=>w.date<=d7&&w.date>ds(new Date(pd(t)-14*864e5))),av=a=>a.length?a.reduce((x,w)=>x+ +w.kg,0)/a.length:null,ch=av(w7)!=null&&av(w0)!=null?av(w7)-av(w0):null;
   return {lw,wk,tot,tg,ch,prog:progName(S)}})}
 V.coach=()=>{if(!isCoach())return '<p class="empty">Coach access only.</p>';if(CL===null){setTimeout(loadClients,0);return '<header class="top"><h1>Clients</h1></header><p class="empty">Loading clients…</p>'}
@@ -617,7 +625,7 @@ V.coach=()=>{if(!isCoach())return '<p class="empty">Coach access only.</p>';if(C
     <div class="small mute">${esc(m.prog)}</div><div class="grid2" style="margin-top:10px"><div class="stat"><b>${m.lw?esc(m.lw.kg)+' kg':'—'}</b><span>${m.ch==null?'latest weight':(m.ch>0?'+':'')+r1(m.ch)+' kg vs last week'}</span></div><div class="stat"><b>${m.wk}</b><span>workouts in 7 days</span></div></div>
     <p class="small" style="margin:8px 0 0">Today: ${m.tot?`${r0(m.tot.kcal)} / ${r0(m.tg.kcal)} kcal · ${r0(m.tot.p)} g protein`:'nothing logged yet'}</p></button>`}).join(''):`<section class="card"><p class="note" style="margin:0">No clients yet. Give people your code <b>${esc(ME.coach_code||'')}</b> — they enter it under Me → Account → Join a coach.</p></section>`}`};
 function coachDetail(c){const html=withS(c.data,()=>{const W=S.weights.slice().sort((a,b)=>a.date.localeCompare(b.date));if(W.length)charts.push({id:'cwc',pts:W.map(w=>({d:w.date,y:+w.kg}))});
-  const days=[];for(let i=0;i<7;i++){const d=ds(new Date(pd(today())-i*864e5)),l=S.log[d],t=l?macros(l.items):null,g=S.targets[dayType(d)]||{kcal:0,p:0};days.push(`<tr><td>${fmtD(d)}</td><td>${dayType(d)==='train'?'Training':'Rest'}</td><td>${t?r0(t.kcal)+' / '+r0(g.kcal):'—'}</td><td>${t?r0(t.p)+' / '+r0(g.p)+' g':'—'}</td></tr>`)}
+  const days=[];for(let i=0;i<7;i++){const d=ds(new Date(pd(today())-i*864e5)),l=S.log[d],t=l?macros(l.items):null,g=dayTarget(d);days.push(`<tr><td>${fmtD(d)}</td><td>${dayType(d)==='train'?'Training':'Rest'}</td><td>${t?r0(t.kcal)+' / '+r0(g.kcal):'—'}</td><td>${t?r0(t.p)+' / '+r0(g.p)+' g':'—'}</td></tr>`)}
   const ses=byDateDesc().slice(0,8),p=S.profile||{};
   return `<header class="top"><button class="sm ghost" data-a="csel" data-v="">‹ All clients</button><h1 style="margin-top:6px">${esc(c.name||c.email)}</h1><p>${esc(c.email||'')} · ${esc(progName(S))}</p></header>
   <section class="card glow"><h2>Body weight</h2>${W.length?'<div class="fig"><svg id="cwc"></svg></div>':'<p class="note">No weigh-ins yet.</p>'}<p class="note">${p.age?`${esc(p.age)} y · ${esc(p.height)} cm · goal: ${esc((p.goals||[]).map(g=>(GL()[g]||{}).name||g).join(', ')||'—')}`:''}</p></section>
@@ -806,6 +814,8 @@ document.addEventListener('input',e=>{const id=e.target.id;if(id==='fq'){foodQ=e
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key!=='Enter')return;if(id==='gp')A.gemail();if(id==='qw')A.qw();if(id==='mg')A.mok();if(id==='mxq')A.mxok();if(id==='mq')A.offp();if(id==='fq')A.offf()});
 trObs.observe(document.body,{childList:true,subtree:true,characterData:true});setLang(pickLang());
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!rl&&!document.querySelector('#modal:not([hidden])')){rl=1;location.reload()}})}catch(e){}}
+/* test hook */
+window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),stepBonus:d=>stepBonus(d),dayTarget:d=>dayTarget(d),fill:(d,p)=>fill(d,p),save:()=>save(),render:()=>render()};
 }
 </script>
 </body>

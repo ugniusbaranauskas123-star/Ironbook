@@ -89,7 +89,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--cy);filter:none}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center}.cal .wd{font-size:11px;color:var(--mute);text-transform:uppercase;padding-bottom:2px}
 .cal button{min-height:46px;padding:4px 0 6px;border:0;border-radius:10px;background:var(--field);display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
 .cal button.out{visibility:hidden}.cal button.fut{opacity:.45}.cal button.td{box-shadow:0 0 0 2px var(--cy);background:#fff}.cal .ln{display:flex;flex-direction:column;gap:2px;width:70%}.cal .ln i{display:block;height:4px;border-radius:2px;background:transparent}
-.cal .ln i.w{background:var(--bl)}.cal .ln i.n{background:#16a34a}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.cal .ln i.w{background:var(--bl)}.cal .ln i.n{background:#16a34a}.cal .ln i.s{background:#f59e0b}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .calh{display:flex;align-items:center;justify-content:space-between}.calh button{min-height:36px;width:40px;padding:0}
 .splash{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}.splash h1{font-size:38px;margin-top:6px}.splash h1 span{color:var(--cy)}
 .oauth{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;font-size:16px;font-weight:600;margin-top:10px;border-radius:14px}.oauth.g{background:#fff;border:1px solid #d6d6e0;color:#1f1f1f}.oauth.ap{background:#000;border:1px solid #000;color:#fff}
@@ -275,7 +275,7 @@ V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,N=5,ph=(id,l,v,a='')=>`<input i
   ()=>`<h1>About you</h1><p class="lead">We use this to calculate your energy needs.</p><div class="grid2" style="margin-top:16px"><input id="o_name" placeholder="Your name" aria-label="Name" value="${esc(O.name)}" style="grid-column:1/-1">
     <select id="o_sex" aria-label="Sex"><option value="m"${O.sex==='m'?' selected':''}>Male</option><option value="f"${O.sex==='f'?' selected':''}>Female</option></select>${ph('o_age','Age',O.age)}${ph('o_h','Height (cm)',O.height)}${ph('o_w','Weight (kg)',O.weight,'step="0.1"')}</div>
     <button class="pri wgo" data-a="wnext">Continue</button>`,
-  ()=>`<h1>Daily activity</h1><p class="lead">How active are you outside the gym? Training is counted separately.</p>${wOpts('act',ACT)}`,
+  ()=>`<h1>Daily activity</h1><p class="lead">How active are you outside the gym? Training is counted separately.</p>${wOpts('act',ACT.map(([v,t,d])=>[v,t,d+' · Counts as about '+stepBase(v).toLocaleString('en')+' steps a day']))}<p class="note">Steps you type in above this number give you extra calories that day.</p>`,
   ()=>`<h1>Your goals</h1><p class="lead">What do you want? Pick as many as you like.</p>${wMulti('goals',WEIGHT_G.map(k=>[k,G[k].name,G[k].desc]))}
     <h3 class="wsec">I also want to…</h3>${wMulti('goals',EXTRA_G.map(k=>[k,G[k].name,G[k].desc]))}
     <button class="pri wgo" data-a="wnext">Continue</button>`,
@@ -315,12 +315,12 @@ function onTarget(d){const l=S.log[d];if(!l||!l.items.length)return false;const 
 function calendar(){const now=pd(today());if(!calM)calM=new Date(now.getFullYear(),now.getMonth(),1);const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),t=today();
   const wd=Array.from({length:7},(_,i)=>new Date(2024,0,1+i).toLocaleDateString(LANG!=='en'?LANG:undefined,{weekday:'narrow'}));let cells='',nw=0,nn=0;
   for(let i=0;i<start;i++)cells+='<button class="out" tabindex="-1" aria-hidden="true"></button>';
-  for(let d=1;d<=days;d++){const k=ds(new Date(y,m,d)),w=didTrain(k),n=onTarget(k);if(w)nw++;if(n)nn++;
-    cells+=`<button data-a="calday" data-v="${k}" class="${k===t?'td':''}${k>t?' fut':''}" aria-label="${fmtD(k,{weekday:'long',day:'numeric',month:'long'})}"><span>${d}</span><span class="ln"><i class="${w?'w':''}"></i><i class="${n?'n':''}"></i></span></button>`}
+  for(let d=1;d<=days;d++){const k=ds(new Date(y,m,d)),w=didTrain(k),n=onTarget(k),sg=stepsOf(k)>=(+S.profile.stepGoal||8000);if(w)nw++;if(n)nn++;
+    cells+=`<button data-a="calday" data-v="${k}" class="${k===t?'td':''}${k>t?' fut':''}" aria-label="${fmtD(k,{weekday:'long',day:'numeric',month:'long'})}"><span>${d}</span><span class="ln"><i class="${w?'w':''}"></i><i class="${n?'n':''}"></i><i class="${sg?'s':''}"></i></span></button>`}
   const title=first.toLocaleDateString(LANG!=='en'?LANG:undefined,{month:'long',year:'numeric'});
   return `<section class="card"><div class="calh"><button class="sm ghost" data-a="calnav" data-v="-1" aria-label="Previous month">‹</button><b data-noi18n style="text-transform:capitalize">${esc(title)}</b><button class="sm ghost" data-a="calnav" data-v="1" aria-label="Next month">›</button></div>
   <div class="cal">${wd.map(x=>`<span class="wd" data-noi18n>${esc(x)}</span>`).join('')}${cells}</div>
-  <div class="legend">${trains(S.profile)?`<span><i style="background:var(--bl)"></i>Workout or cardio done</span>`:''}<span><i style="background:#16a34a"></i>Calories on target</span></div>
+  <div class="legend">${trains(S.profile)?`<span><i style="background:var(--bl)"></i>Workout or cardio done</span>`:''}<span><i style="background:#16a34a"></i>Calories on target</span><span><i style="background:#f59e0b"></i>Step goal reached</span></div>
   <p class="note">${trains(S.profile)?`Training days this month: <b>${nw}</b> · On target: <b>${nn}</b>`:`Days on target this month: <b>${nn}</b>`}</p></section>`}
 function dayModal(d){const ses=S.sessions.filter(s=>s.date===d),l=S.log[d],t=l?macros(l.items):null,g=dayTarget(d);
   openModal(fmtD(d,{weekday:'long',day:'numeric',month:'long'}),`<div style="padding-top:6px;overflow-y:auto">
@@ -434,7 +434,7 @@ V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="n
   <div class="row" style="margin-top:10px"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>
   ${goalsCard()}
   <section class="card"><h2>Calorie calculator</h2><div class="grid2" style="margin-top:12px">${sel('sex','Sex',[['m','Male'],['f','Female']])}${f('age','Age')}${f('height','Height (cm)')}${f('weight','Weight (kg)','step="0.1"')}
-  ${sel('act','Activity outside gym',ACT.map(([v,t])=>[v,t]))}
+  ${sel('act','Activity outside gym',ACT.map(([v,t])=>[v,t+' · Counts as about '+stepBase(v).toLocaleString('en')+' steps a day']))}${f('stepGoal','Daily step goal','step="500"')}
   ${f('bf','Body fat % (optional)','step="0.5" placeholder="—"')}${f('pk','Protein (g per kg)','step="0.1" placeholder="auto"')}${f('extra','Extra kcal on training days','placeholder="auto"')}</div>
   <button class="pri" style="margin-top:12px;width:100%" data-a="calc">Recalculate targets</button>${macroWhy()}</section>
   ${realTdeeCard()}
@@ -660,7 +660,7 @@ function tick(){const el=$('#timer'),b=el.querySelector('b'),left=Math.ceil((tEn
 function startTimer(sec){tEnd=Date.now()+sec*1000;clearInterval(tInt);tick();tInt=setInterval(tick,500)}
 function arm(b,fn){if(b.dataset.armed){fn();return}b.dataset.armed=1;const t=b.textContent;b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},3000)}
 function snap(d){const l=dayLog(d),old={items:JSON.parse(JSON.stringify(l.items)),type:l.type};return ()=>{const x=dayLog(d);x.items=old.items;x.type=old.type;save();render();toast('Restored')}}
-function fill(d,p){const l=dayLog(d);l.items=p.meals.flatMap(m=>m.items.map(x=>({food:x.food,g:x.g,meal:m.name})));l.type=p.type;save()}
+function fill(d,p){const l=dayLog(d),bk=(S.targets[p.type]||{}).kcal,r=bk?(bk+stepBonus(d))/bk:1;l.items=p.meals.flatMap(m=>m.items.map(x=>({food:x.food,g:Math.round(x.g*r),meal:m.name})));l.type=p.type;save()}
 function addW(d,v){S.weights=S.weights.filter(w=>w.date!==d);S.weights.push({date:d,kg:v});S.profile.weight=v;save()}
 function restore(txt){try{const x=JSON.parse(txt);if(x&&x.p&&x.cur){ALL=x;Object.values(ALL.p).forEach(migrate);S=ALL.p[ALL.cur]}else throw 0;save();render();toast('Backup restored')}catch(e){toast('That isn’t an Ironbook backup')}}
 const n=x=>+x;

@@ -310,7 +310,7 @@ const stepBase=act=>{let b=STEP_BASE[0][1];for(const [a,n] of STEP_BASE)if(+act>
 const stepKcal=(steps,p)=>{const st=(+p.height||175)/100*(p.sex==='f'?.413:.415);return steps*st/1000*(+p.weight||75)*.5};
 const stepsOf=d=>Math.max(0,Math.min(100000,+((S.steps||{})[d])||0));
 function stepBonus(d){const p=S.profile;return Math.round(stepKcal(Math.max(0,stepsOf(d)-stepBase(p.act)),p))}
-function dayTarget(d){const g=S.targets[dayType(d)]||{kcal:0,p:0,c:0,f:0},b=stepBonus(d);return {kcal:g.kcal+b,p:g.p,c:Math.round(g.c+b*.7/4),f:Math.round(g.f+b*.3/9),bonus:b}}
+function dayTarget(d){const g=S.targets[trains(S.profile)?dayType(d):'rest']||{kcal:0,p:0,c:0,f:0},b=stepBonus(d);return {kcal:g.kcal+b,p:g.p,c:Math.round(g.c+b*.7/4),f:Math.round(g.f+b*.3/9),bonus:b}}
 function onTarget(d){const l=S.log[d];if(!l||!l.items.length)return false;const t=macros(l.items),g=dayTarget(d);return g.kcal>0&&t.kcal>=g.kcal*.9&&t.kcal<=g.kcal*1.1}
 function calendar(){const now=pd(today());if(!calM)calM=new Date(now.getFullYear(),now.getMonth(),1);const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),t=today();
   const wd=Array.from({length:7},(_,i)=>new Date(2024,0,1+i).toLocaleDateString(LANG!=='en'?LANG:undefined,{weekday:'narrow'}));let cells='',nw=0,nn=0;
@@ -660,7 +660,10 @@ function tick(){const el=$('#timer'),b=el.querySelector('b'),left=Math.ceil((tEn
 function startTimer(sec){tEnd=Date.now()+sec*1000;clearInterval(tInt);tick();tInt=setInterval(tick,500)}
 function arm(b,fn){if(b.dataset.armed){fn();return}b.dataset.armed=1;const t=b.textContent;b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},3000)}
 function snap(d){const l=dayLog(d),old={items:JSON.parse(JSON.stringify(l.items)),type:l.type};return ()=>{const x=dayLog(d);x.items=old.items;x.type=old.type;save();render();toast('Restored')}}
-function fill(d,p){const l=dayLog(d),bk=(S.targets[p.type]||{}).kcal,r=bk?(bk+stepBonus(d))/bk:1;l.items=p.meals.flatMap(m=>m.items.map(x=>({food:x.food,g:Math.round(x.g*r),meal:m.name})));l.type=p.type;save()}
+/* step-bonus days: extra calories go to carb/fat foods, protein foods stay as planned */
+const protFood=id=>{const f=food(id);return f.kcal>0&&f.p*4/f.kcal>=.35};
+function fill(d,p){const l=dayLog(d),b=stepBonus(d),all=p.meals.flatMap(m=>m.items),K=all.filter(x=>!protFood(x.food)).reduce((a,x)=>a+food(x.food).kcal*x.g/100,0),r=K>0?(K+b)/K:1;
+  l.items=p.meals.flatMap(m=>m.items.map(x=>({food:x.food,g:protFood(x.food)?x.g:Math.round(x.g*r),meal:m.name})));l.type=p.type;save()}
 function addW(d,v){S.weights=S.weights.filter(w=>w.date!==d);S.weights.push({date:d,kg:v});S.profile.weight=v;save()}
 function restore(txt){try{const x=JSON.parse(txt);if(x&&x.p&&x.cur){ALL=x;Object.values(ALL.p).forEach(migrate);S=ALL.p[ALL.cur]}else throw 0;save();render();toast('Backup restored')}catch(e){toast('That isn’t an Ironbook backup')}}
 const n=x=>+x;

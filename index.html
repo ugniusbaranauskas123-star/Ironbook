@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Ironbook</title>
 <meta name="claude:search" content="A neon dark gym and diet tracker app for anyone. Pick a training program such as Upper/Lower or Push/Pull/Legs, log sets with a rest timer and see strength progress. Search a food database of about 300 foods with calories and macros, auto-generate meal plans from calorie targets, log food and track body weight. Supports several profiles on one phone.">
 <meta name="theme-color" content="#fff3c4">
@@ -22,7 +22,10 @@
    LAYOUT: one column max 640px, bottom tab bar like a native app. */
 :root{color-scheme:light;--bg:#f6f6fb;--card:#ffffff;--card2:#f1effd;--field:#f4f4f9;--ink:#1c1d3a;--mute:#6b6e8c;--line:#e4e3f0;--cy:#4f46e5;--bl:#1d4ed8;--gr:#8b5cf6;--mg:#0b6e99;--yl:#8a6100;--ye:#ffc928;--rd:#e0a800;--pu:#8b5cf6;--deep:#4b2fd1}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:linear-gradient(180deg,#fff3c4 0,#fffaf0 200px,#ffffff 420px) no-repeat,#ffffff;min-height:100vh;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body{margin:0;background:#ffffff;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+/* app shell: the frame never moves; only the content area scrolls (like a native app) */
+#scr{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:linear-gradient(180deg,#fff3c4 0,#fffaf0 200px,#ffffff 420px) no-repeat,#ffffff;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 main{max-width:640px;margin:0 auto;padding:12px 14px calc(170px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:Inter,system-ui,sans-serif;margin:0;line-height:1.1;font-weight:700;letter-spacing:-.01em}h1{font-size:34px;font-weight:800}h2{font-size:21px}h3{font-size:17px}
 input,select,textarea,button{font:inherit;color:inherit}
@@ -97,7 +100,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--cy);filter:none}
 .ordiv{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0 12px}.ordiv::before,.ordiv::after{content:'';flex:1;height:1px;background:var(--line)}
 .feat div:nth-child(1){animation:wIn .5s .1s both}.feat div:nth-child(2){animation:wIn .5s .2s both}.feat div:nth-child(3){animation:wIn .5s .3s both}
 </style>
-<main id="app"><p class="empty">Loading…</p></main>
+<div id="scr"><main id="app"><p class="empty">Loading…</p></main></div>
 <div id="timer" hidden><b>2:00</b><span class="small mute">rest</span><button class="sm" data-a="t30">+30s</button><button class="sm" data-a="tskip">Skip</button></div>
 <div id="modal" hidden><div class="sheet"><div class="row nw"><h2 class="grow" id="mtitle">Add food</h2><button class="sm ghost" data-a="mclose">Close</button></div><div id="mbody"></div></div></div>
 <nav id="nav">
@@ -108,11 +111,11 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--cy);filter:none}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=31"></script>
-<script src="planner.js?v=31"></script>
-<script src="lang/master.js?v=31"></script>
-<script src="lang/rev.js?v=31"></script>
-<script src="supabase.js?v=31"></script>
+<script src="foods.js?v=32"></script>
+<script src="planner.js?v=32"></script>
+<script src="lang/master.js?v=32"></script>
+<script src="lang/rev.js?v=32"></script>
+<script src="supabase.js?v=32"></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -309,7 +312,7 @@ V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,N=5,ph=(id,l,v,a='')=>`<input i
     <button class="pri wgo" data-a="onbdone">${W.edit?'Save and update my plan':'Build my plan'}</button>`][st]();
   return `<div class="wiz">${head}<div class="wstep ${W.dir>0?'fwd':W.dir<0?'wbk':''}">${body}</div></div>`};
 function wSave(){const O=W.O,g=id=>{const e=$('#'+id);return e?e.value:null};if($('#o_name')){O.name=g('o_name').trim();O.sex=g('o_sex');O.age=g('o_age');O.height=g('o_h');O.weight=g('o_w')}}
-function wGo(d){wSave();if(W.edit&&W.step+d<2){W.edit=false;W.O=null;render();scrollTo(0,0);return}W.dir=d;W.step=Math.max(0,Math.min(5,W.step+d));render();scrollTo(0,0)}
+function wGo(d){wSave();if(W.edit&&W.step+d<2){W.edit=false;W.O=null;render();scrTop(0);return}W.dir=d;W.step=Math.max(0,Math.min(5,W.step+d));render();scrTop(0)}
 /* ---------- shopping list ---------- */
 let shopPlan=0,shopDays=7;
 function shopItems(){const pl=S.plans[shopPlan];if(!pl)return [];const tot={};pl.meals.forEach(m=>m.items.forEach(x=>{tot[x.food]=(tot[x.food]||0)+x.g*shopDays}));
@@ -527,7 +530,7 @@ function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0]
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=31';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=32';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:700':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -679,7 +682,8 @@ function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
   if(SPLASH&&S.onb&&!W.edit){SPLASH=false;$('#nav').hidden=true;$('#app').innerHTML=`<div class="splash"><div class="wlogo"><svg viewBox="0 0 100 100"><rect x="20" y="47" width="60" height="6" rx="2" fill="#ffc928"/><rect x="26" y="28" width="7" height="44" rx="2" fill="#6d3df2"/><rect x="34" y="35" width="5" height="30" rx="2" fill="#2f6bff"/><rect x="61" y="35" width="5" height="30" rx="2" fill="#2f6bff"/><rect x="67" y="28" width="7" height="44" rx="2" fill="#6d3df2"/></svg></div><h1>Hey, <span>${esc(S.name)}</span> 👋</h1></div>`;setTimeout(render,1500);return}
   SPLASH=false;
   const onb=!S.onb||W.edit;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));$('#app').innerHTML=onb?V.onb():V[tab]();charts.forEach(draw)}
-const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}render();scrollTo(0,0)};
+const scrTop=y=>{const e=document.getElementById('scr');if(e)e.scrollTop=y};
+const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}render();scrTop(0)};
 let undoFn=null;function toast(t,undo){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;undoFn=undo||null;if(undo){const b=document.createElement('button');b.className='sm';b.dataset.a='undo';b.textContent='Undo';b.style.cssText='margin-left:10px;min-height:30px;background:var(--ye);border-color:var(--ye);color:#1c1d3a';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>d.remove(),undo?6000:2600)}
 let tEnd=0,tInt=null;
 function tick(){const el=$('#timer'),b=el.querySelector('b'),left=Math.ceil((tEnd-Date.now())/1000);el.hidden=false;if(left<=0){b.textContent='GO!';clearInterval(tInt);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>{if(Date.now()>=tEnd)el.hidden=true},3500);return}b.textContent=Math.floor(left/60)+':'+pad(left%60)}
@@ -724,7 +728,7 @@ const A={
   phview:d=>{const L=d.o==='1'?PH:coachPH[coachSel],p=L&&L[+d.i];if(!p)return;openModal(fmtD(p.date,{weekday:'short',day:'numeric',month:'long',year:'numeric'}),`<div id="mlist" style="text-align:center"><img src="${p.url.startsWith('https://')?esc(p.url):''}" alt="Progress photo" style="max-width:100%;border-radius:14px;margin-top:10px"></div>${d.o==='1'?`<button class="ghost" style="color:#c2410c;margin-top:8px" data-a="phdel" data-v="${esc(p.path)}">Delete photo</button>`:''}`)},
   phdel:(d,b)=>arm(b,async()=>{const {error}=await sb.storage.from('progress').remove([d.v]);closeModal();toast(error?'Could not delete':'Photo deleted');loadPhotos()}),
   cref:()=>{CL=null;coachPH={};render()},
-  csel:d=>{coachSel=d.v||null;render();scrollTo(0,0)},
+  csel:d=>{coachSel=d.v||null;render();scrTop(0)},
   rmclient:(d,b)=>arm(b,async()=>{await sb.rpc('remove_client',{p:d.v});coachSel=null;CL=null;render();toast('Client removed')}),
   wnext:()=>{wSave();const O=W.O;if(W.step===1&&(!+O.age||!+O.height||!+O.weight)){toast('Fill in age, height and weight');return}
     if(W.step===3&&!O.goals.length){toast('Pick at least one goal');return}if(W.step===4&&!O.train.length){toast('Pick how you train');return}wGo(1)},
@@ -736,7 +740,7 @@ const A={
       if(d.k==='diet'){if(v==='all')L.splice(0,L.length,'all');else{const a=L.indexOf('all');if(a>=0)L.splice(a,1);ex(['veg','vgn','pes'])}}
 }
     if(d.k==='diet'&&!L.length)L.push('all');
-    if(d.k==='train'){const y=scrollY;W.dir=0;render();scrollTo(0,y);return}
+    if(d.k==='train'){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);return}
     document.querySelectorAll(`[data-a=wtog][data-k="${d.k}"]`).forEach(x=>{const on=L.includes(x.dataset.v);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})},
   wmeals:(d,b)=>{W.O.meals=+d.v;document.querySelectorAll('[data-a=wmeals]').forEach(x=>x.classList.toggle('on',x===b))},
   calnav:d=>{calM=new Date(calM.getFullYear(),calM.getMonth()+ +d.v,1);render()},
@@ -747,14 +751,14 @@ const A={
   cdsave:d=>{const m=n($('#cdm').value),b=document.querySelector('#cdt button.on'),type=b?b.dataset.v:'Cardio';if(!(m>0)){$('#cdm').focus();return}
     S.sessions.push({id:uid(),date:d.d,name:type,tpl:null,rest:0,notes:'',cardio:true,ex:[{name:type,unit:'min',target:'',sets:[{w:'',r:String(m),done:true}]}]});
     const l=dayLog(d.d);if(!l.type)l.type='train';save();closeModal();render();toast(trText(type)+' · '+m+' min ✓')},
-  editgoals:()=>{wInit(true);render();scrollTo(0,0)},
+  editgoals:()=>{wInit(true);render();scrTop(0)},
   onbdone:()=>{wSave();const O=W.O,p=S.profile,edit=W.edit;if(!O.train.length)O.train=['none'];if(!O.goals.length)O.goals=['keep'];
     if(!edit){S.name=(O.name||'').trim()||'Me';p.sex=O.sex;p.age=+O.age;p.height=+O.height;p.weight=+O.weight}
     p.act=+O.act;p.goals=O.goals.slice();p.goal=window.IB_PLAN.goalAdj(p.goals);p.train=O.train.slice();p.cardio=O.cardio.slice();p.diet=O.diet.slice();p.fav=O.fav.slice();p.avoid=O.avoid.slice();p.bfast=O.bfast.slice();p.powder=O.powder||'';p.meals=Math.max(1,Math.min(6,+O.meals||4));
     const gym=p.train.includes('gym'),pr=gym?O.prog:'none';if(!edit||S.program!==pr){S.program=pr;S.templates=PROGS[pr]?progTemplates(pr):[]}
     S.targets=calcTargets(p);if(!S.weights.length)addW(today(),p.weight);
     const auto=trains(p)?[genPlan('train',p.meals,p.diet),genPlan('rest',p.meals,p.diet)]:[genPlan('rest',p.meals,p.diet)];
-    S.plans=(edit?S.plans.filter(x=>!x.auto):[]).concat(auto);planOpen=auto[0].id;S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrollTo(0,0);
+    S.plans=(edit?S.plans.filter(x=>!x.auto):[]).concat(auto);planOpen=auto[0].id;S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);
     toast(edit?'Plan updated ✓':'Your plan is ready 💪');if(gym&&pr==='custom'&&!S.templates.length)setTimeout(()=>openBuilder('upper'),400)},
   dtype:d=>{dayLog(d.d).type=d.v;save();render()},
   start:d=>{if(S.active){go('train','workout');return}S.active=newSession(S.templates.find(t=>t.id===d.v));save();go('train','workout')},

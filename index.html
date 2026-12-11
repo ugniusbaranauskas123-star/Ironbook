@@ -61,7 +61,7 @@ label.f{display:block;font-size:13px;color:var(--mute)}label.f input,label.f sel
 .sets .h{font-size:12px;color:var(--mute)}.sets input{text-align:center;padding:6px}
 .chk{width:48px;padding:0;font-size:20px}.chk.on{background:var(--cy);border-color:var(--cy);color:#fff;box-shadow:none}
 .x{width:34px;padding:0;border:0;background:none;color:var(--mute);font-size:20px}
-.hint{font-size:13px;color:var(--mute);margin-top:2px}.hint b{color:var(--yl);font-weight:600}
+.hint{font-size:13px;color:var(--mute);margin-top:2px}.prog{font-size:13px;margin-top:6px;padding:8px 10px;border-radius:12px;background:var(--field);color:var(--ink);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.prog.up{background:#e8fbe9;color:#166534}.prog .sm{min-height:30px;padding:4px 10px}.hint b{color:var(--yl);font-weight:600}
 .item{display:grid;grid-template-columns:minmax(0,1fr) 80px 34px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .fig{position:relative;height:220px;margin-top:10px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .stat{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.stat b{display:block;font:700 24px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}.stat span{font-size:12px;color:var(--mute)}
@@ -108,11 +108,11 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--cy);filter:none}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=29"></script>
-<script src="planner.js?v=29"></script>
-<script src="lang/master.js?v=29"></script>
-<script src="lang/rev.js?v=29"></script>
-<script src="supabase.js?v=29"></script>
+<script src="foods.js?v=30"></script>
+<script src="planner.js?v=30"></script>
+<script src="lang/master.js?v=30"></script>
+<script src="lang/rev.js?v=30"></script>
+<script src="supabase.js?v=30"></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -225,6 +225,15 @@ const macTags=m=>`<div class="mac"><span class="k">${r0(m.kcal)} kcal</span><spa
 const dayLog=d=>S.log[d]||(S.log[d]={type:null,items:[]});
 const dayType=d=>(S.log[d]&&S.log[d].type)||(S.sessions.some(s=>s.date===d)?'train':'rest');
 const byDateDesc=()=>S.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date));
+/* last time this exercise was done: its sets and date */
+const lastInfo=n=>{n=n.toLowerCase();for(const s of byDateDesc()){if(S.active&&s.id===S.active.id)continue;const e=s.ex.find(e=>e.name.toLowerCase()===n);if(e&&e.sets.some(x=>x.r))return {e,date:s.date}}return null};
+/* double progression: when every set reached the top of the rep range at the same weight, go up */
+const STEP=(n,w)=>/squat|deadlift|leg press|hip thrust|rack pull/i.test(n)?5:w>=30?2.5:w>=10?2:1;
+function progress(ex,last){const ls=last.e.sets.filter(x=>x.r&&x.w);if(!ls.length||ex.unit==='min')return null;
+  const m=(ex.target||'').match(/(\d+)\s*[-–]\s*(\d+)\s*$/),one=(ex.target||'').match(/×\s*(\d+)\s*$/),lo=m?+m[1]:one?+one[1]:0,hi=m?+m[2]:lo;if(!hi)return null;
+  const w=Math.max(...ls.map(x=>+x.w)),top=ls.filter(x=>+x.w===w);
+  if(top.every(x=>+x.r>=hi)){const nw=Math.round((w+STEP(ex.name,w))*10)/10;return {up:true,w:nw,hi}}
+  if(top.some(x=>+x.r<lo))return {up:false,lo};return {up:false}}
 const lastSets=n=>{n=n.toLowerCase();for(const s of byDateDesc()){const e=s.ex.find(e=>e.name.toLowerCase()===n);if(e&&e.sets.some(x=>x.r))return e}return null};
 const setsTxt=e=>e.sets.filter(x=>x.r).map(x=>(x.w?x.w+'×':'')+x.r).join(' · ');
 const vol=s=>s.ex.reduce((a,e)=>e.unit==='min'?a:a+e.sets.reduce((b,x)=>b+(+x.w||0)*(+x.r||0),0),0);
@@ -364,9 +373,10 @@ V.train=()=>`<header class="top"><h1>Train</h1></header>${seg('sub',sub.train,[[
 function wkView(){const s=S.active;if(!s)return `<section class="card glow"><h2>Build your own workout</h2><p class="note">Pick a focus, choose exercises from the library, then train or save it to your program.</p><div class="grid2" style="margin-top:12px">${Object.entries(FOCUS).map(([k,[l]])=>`<button data-a="bopen" data-v="${k}">${l}</button>`).join('')}</div></section><section class="card"><h2>Start a workout</h2>${S.templates.length?'':'<p class="note">No workout days yet — build one above.</p>'}${S.templates.map(t=>`<button class="tpl" data-a="start" data-v="${t.id}"><span><b>${esc(t.name)}</b><br><span class="small mute">${t.ex.map(e=>esc(trText(e.name))).slice(0,4).join(', ')}${t.ex.length>4?'…':''}</span></span>${t.id===(nextTpl()||{}).id?'<span class="tag hot">Next</span>':''}</button>`).join('')}<button class="tpl" data-a="start" data-v=""><b>Empty workout</b><span>+</span></button></section>`;
   return `<section class="card glow"><input data-c="sname" value="${esc(trText(s.name))}" aria-label="Workout name" style="font:700 22px Inter,system-ui,sans-serif"><p class="note">${fmtD(s.date)} · <span>Rest timer</span> <select data-c="rest" style="width:auto;min-height:32px;padding:2px 6px">${[60,90,120,150,180,240].map(v=>`<option${v==s.rest?' selected':''} value="${v}">${v/60} min</option>`).join('')}</select></p></section>
   ${s.ex.map((e,i)=>{const l=lastSets(e.name),cd=e.unit==='min';return `<section class="card"><div class="row between nw"><h3 class="grow">${esc(e.name)}</h3>${e.target?`<span class="tag">${esc(e.target)}</span>`:''}<button class="x" data-a="delex" data-i="${i}" aria-label="Remove exercise">×</button></div>
-    <div class="hint">${l?'Last time: <b>'+esc(setsTxt(l))+'</b>':'First time — find your working weight.'}</div>
-    <div class="sets"><span class="h">Set</span><span class="h">${cd?'level':'kg'}</span><span class="h">${cd?'minutes':'reps'}</span><span></span><span></span>
-    ${e.sets.map((x,j)=>`<span class="mute">${j+1}</span><input type="number" inputmode="decimal" step="0.5" data-c="setw" data-i="${i}" data-j="${j}" value="${esc(x.w)}" aria-label="Weight set ${j+1}"><input type="number" inputmode="numeric" data-c="setr" data-i="${i}" data-j="${j}" value="${esc(x.r)}" placeholder="${esc((e.target.split('× ')[1]||''))}" aria-label="Reps set ${j+1}"><button class="chk${x.done?' on':''}" data-a="setdone" data-i="${i}" data-j="${j}" aria-label="Set done">✓</button><button class="x" data-a="delset" data-i="${i}" data-j="${j}" aria-label="Remove set">−</button>`).join('')}</div>
+    ${(()=>{const li=lastInfo(e.name);if(!li)return `<div class="hint">First time — find your working weight.</div>`;const pg=progress(e,li);
+      return `<div class="hint"><span>Last time</span> · ${esc(fmtD(li.date))}: <b>${esc(setsTxt(li.e))}</b></div>${pg?`<div class="prog${pg.up?' up':''}">${pg.up?`<span>${esc(trText('💪 You hit {0} reps on every set — go up to {1} kg').replace('{0}',pg.hi).replace('{1}',pg.w))}</span> <button class="sm" data-a="usew" data-i="${i}" data-v="${pg.w}">${esc(trText('Use {0} kg').replace('{0}',pg.w))}</button>`:pg.lo?esc(trText('Same weight — get every set to {0} reps first').replace('{0}',pg.lo)):'Same weight — try for 1 more rep per set'}</div>`:''}`})()}
+    <div class="sets"><span class="h">#</span><span class="h">${cd?'level':'kg'}</span><span class="h">${cd?'minutes':'reps'}</span><span></span><span></span>
+    ${e.sets.map((x,j)=>`<span class="mute">${j+1}</span><input type="number" inputmode="decimal" step="0.5" data-c="setw" data-i="${i}" data-j="${j}" value="${esc(x.w)}" aria-label="Weight set ${j+1}"><input type="number" inputmode="numeric" data-c="setr" data-i="${i}" data-j="${j}" value="${esc(x.r)}" placeholder="${esc(((lastInfo(e.name)||{e:{sets:[]}}).e.sets.filter(z=>z.r)[j]||{}).r||(e.target.split('× ')[1]||''))}" aria-label="Reps set ${j+1}"><button class="chk${x.done?' on':''}" data-a="setdone" data-i="${i}" data-j="${j}" aria-label="Set done">✓</button><button class="x" data-a="delset" data-i="${i}" data-j="${j}" aria-label="Remove set">−</button>`).join('')}</div>
     <button class="sm" style="margin-top:10px" data-a="addset" data-i="${i}">+ Add set</button></section>`}).join('')}
   <button style="width:100%;margin-bottom:14px" data-a="exmodal" data-v="active">+ Add exercise</button>
   <section class="card"><textarea data-c="snotes" placeholder="Notes: how it felt, sleep, pain…">${esc(s.notes)}</textarea></section>
@@ -517,7 +527,7 @@ function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0]
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=29';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=30';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:700':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -775,6 +785,7 @@ const A={
   addfood:d=>{const dt=tab==='diet'?logDate:today();foodPicker((id,g,meal)=>{dayLog(dt).items.push({food:id,g,meal:meal||'Snack'});save();closeModal();render();toast('Added to '+(meal||'Snack'))},true,d&&d.m)},
   mpick:d=>{pickSel=d.v;const f=food(d.v);$('#msel').hidden=false;$('#mname').textContent=f.name;$('#mmac').innerHTML=macTags(f)+'<p class="note" style="margin:4px 0 0">per 100 g</p>';const g=$('#mg');g.value='';g.focus()},
   mok:()=>{const g=n($('#mg').value);if(!pickSel||!g){$('#mg').focus();return}pickCb&&pickCb(pickSel,g,$('#mmeal')&&$('#mmeal').value)},
+  usew:d=>{S.active.ex[d.i].sets.forEach(x=>{if(!x.done)x.w=d.v});save();render();toast(trText('Weights set to {0} kg').replace('{0}',d.v))},
   mclose:closeModal,
   pcat:d=>{pickCat=d.v;document.querySelectorAll('#modal .chips button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick')},
   fcat:d=>{foodCat=d.v;render()},fnop:()=>{},

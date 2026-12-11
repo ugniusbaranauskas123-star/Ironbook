@@ -230,9 +230,20 @@ function newSession(t){return {id:uid(),date:today(),name:t?t.name:'Workout',tpl
 function mkEx(name,n,reps){const l=lastSets(name),ls=l?l.sets.filter(x=>x.r):[];return {name,unit:isCardio(name)?'min':'kg',target:reps?`${n} × ${reps}`:'',sets:Array.from({length:n},(_,i)=>({w:(ls[i]||ls[ls.length-1]||{}).w||'',r:'',done:false}))}}
 
 /* ---------- targets & diet generator (see planner.js) ---------- */
-const calcTargets=p=>window.IB_PLAN.targets(p);
+const calcTargets=p=>{const t=window.IB_PLAN.targets(Object.assign({td:gymOn(p)?Math.max(2,Math.min(6,(S.templates||[]).length||4)):undefined},p));delete t.meta;return t};
+const targetMeta=p=>window.IB_PLAN.targets(Object.assign({td:gymOn(p)?Math.max(2,Math.min(6,(S.templates||[]).length||4)):undefined},p)).meta;
+/* real maintenance from the last 3 weeks of food logs + weigh-ins: TDEE = average intake − (weight trend kg/day × 7700) */
+function measureTDEE(){const end=pd(today());end.setDate(end.getDate()-1);const days=[];for(let i=0;i<21;i++){const d=new Date(end);d.setDate(end.getDate()-i);days.push(ds(d))}
+  const logged=days.map(d=>S.log[d]&&S.log[d].items.length?macros(S.log[d].items).kcal:0).filter(k=>k>=800);
+  const from=days[days.length-1],ws=S.weights.filter(w=>w.date>=from&&w.date<=days[0]).sort((a,b)=>a.date.localeCompare(b.date));
+  if(logged.length<10||ws.length<4)return {ok:false,logged:logged.length,weighs:ws.length};
+  const t0=pd(ws[0].date).getTime(),X=ws.map(w=>(pd(w.date).getTime()-t0)/864e5),Y=ws.map(w=>+w.kg),span=X[X.length-1];if(span<10)return {ok:false,logged:logged.length,weighs:ws.length};
+  const mx=X.reduce((a,b)=>a+b,0)/X.length,my=Y.reduce((a,b)=>a+b,0)/Y.length,slope=X.reduce((a,x,i)=>a+(x-mx)*(Y[i]-my),0)/X.reduce((a,x)=>a+(x-mx)*(x-mx),0);
+  const intake=logged.reduce((a,b)=>a+b,0)/logged.length,tdee=Math.round((intake-slope*7700)/10)*10,formula=targetMeta(Object.assign({},S.profile,{tdee:null})).formula;
+  if(tdee<formula*.6||tdee>formula*1.5)return {ok:false,odd:true,logged:logged.length,weighs:ws.length};
+  return {ok:true,tdee,intake:Math.round(intake),perWeek:Math.round(slope*7*100)/100,days:21,formula}}
 function genPlan(type,meals,diet){const p=S.profile;meals=Math.max(1,Math.min(6,Math.round(+meals||p.meals||4)));diet=diet||p.diet||['all'];
-  const adj=window.IB_PLAN.goalAdj(p.goals||[]),mode=adj<=-.05?'cut':adj>=.06?'bulk':'keep';
+  const adj=window.IB_PLAN.goalAdj(p.goals||[]),mode=adj<=-.05?'cut':adj>=.04?'bulk':'keep';
   const r=window.IB_PLAN.generate(S.targets[type],{meals,diet,fav:p.fav||[],lc:diet.includes('lc'),train:type==='train'&&trains(p),mode,weight:+p.weight||75});
   const nm=trains(p)?(type==='train'?'Training day plan':'Rest day plan'):'Daily plan';
   return {id:uid(),name:nm,type,meals:r.meals.map(m=>({name:m.name,items:m.items.map(x=>({food:ID(x.name),g:x.g}))})),auto:{meals,diet}}}
@@ -391,6 +402,14 @@ V.body=()=>{const W=S.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)),
   ${W.length?'<div class="fig"><svg id="wc"></svg></div>':'<p class="empty">Add weigh-ins to see your trend.</p>'}</section>
   ${photoCard()}${W.length?`<section class="card list">${W.slice().reverse().slice(0,60).map(w=>`<div class="row between nw"><span>${fmtD(w.date)}</span><span class="row nw"><b>${esc(w.kg)} kg</b><button class="x" data-a="delw" data-v="${w.date}" aria-label="Delete">×</button></span></div>`).join('')}</section>`:''}`};
 
+function macroWhy(){const p=S.profile,m=targetMeta(p),t=S.targets.rest,w=+p.weight||75,row=(a,b)=>`<div class="row between nw" style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="small">${a}</span><b class="small" data-noi18n>${b}</b></div>`;
+  return `<div style="margin-top:14px">${row(trText(m.measured?'Maintenance (measured from your logs)':'Maintenance (formula estimate)'),m.tdee+' kcal')}${row(trText('Goal change per day'),(m.delta>0?'+':'')+m.delta+' kcal')}${row(trText('Weekly average target'),m.avg+' kcal')}
+  ${row(trText('Protein'),t.p+' g · '+(t.p/w).toFixed(1)+' g/kg')}${row(trText('Fat'),t.f+' g · '+Math.round(t.f*9/t.kcal*100)+'%')}${row(trText('Carbs'),t.c+' g · '+(t.c/w).toFixed(1)+' g/kg')}</div>
+  <p class="note">Calories: Mifflin–St Jeor (or Katch–McArdle with body fat %) × activity, or your real maintenance from your logs. Fat loss is set to 0.4–0.75% of body weight a week, muscle gain to +100–450 kcal. Protein 1.4–2.2 g/kg (1 g per cm of height if heavier), fat 25% of calories (at least 0.6 g/kg), carbs the rest. Training days get a bit more, rest days a bit less.</p>`}
+function realTdeeCard(){const r=measureTDEE(),p=S.profile;
+  if(!r.ok)return `<section class="card"><h2>Real maintenance</h2><p class="note">${p.tdee?`<b>${trText('Using your real maintenance ✓')}</b> ${p.tdee} kcal<br>`:''}Log food and weigh in for 2 weeks — then the app learns your real maintenance calories.</p>${p.tdee?'<button class="sm" style="margin-top:8px" data-a="tdeeoff">Back to formula</button>':''}</section>`;
+  return `<section class="card glow"><h2>Real maintenance</h2><div class="big">${r.tdee}<small>kcal</small></div><p class="note">${trText('From your last {0} days of food logs and weigh-ins. The formula guessed {1} kcal.').replace('{0}',r.days).replace('{1}',r.formula)}</p>
+  ${+p.tdee===r.tdee?`<p class="small" style="margin-top:8px"><b>Using your real maintenance ✓</b></p><button class="sm" style="margin-top:8px" data-a="tdeeoff">Back to formula</button>`:`<button class="pri" style="width:100%;margin-top:10px" data-a="tdeeon" data-v="${r.tdee}">Use my real maintenance</button>`}</section>`}
 function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / weights',cardio:'Cardio',none:'No training'};
   const row=(l,v)=>`<div class="row nw" style="margin-top:8px;align-items:flex-start"><span class="small mute" style="width:92px;flex:none">${l}</span><span class="small">${v}</span></div>`;
   return `<section class="card glow"><h2>Goals, training & food</h2>${row('Goals',(p.goals||[]).map(g=>`<span class="tag" style="margin:0 4px 4px 0;display:inline-block">${esc((G[g]||{}).name||g)}</span>`).join(''))}
@@ -405,8 +424,9 @@ V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="n
   ${goalsCard()}
   <section class="card"><h2>Calorie calculator</h2><div class="grid2" style="margin-top:12px">${sel('sex','Sex',[['m','Male'],['f','Female']])}${f('age','Age')}${f('height','Height (cm)')}${f('weight','Weight (kg)','step="0.1"')}
   ${sel('act','Activity outside gym',ACT.map(([v,t])=>[v,t]))}
-  ${f('extra','Extra kcal on training days','placeholder="auto"')}${f('pk','Protein (g per kg)','step="0.1" placeholder="auto"')}</div>
-  <button class="pri" style="margin-top:12px;width:100%" data-a="calc">Recalculate targets</button><p class="note">Mifflin–St Jeor BMR × activity, adjusted for your goals. Protein 1.6–2.2 g/kg, fat about 27% of calories, carbs fill the rest. Check your weight trend after 2–3 weeks and adjust.</p></section>
+  ${f('bf','Body fat % (optional)','step="0.5" placeholder="—"')}${f('pk','Protein (g per kg)','step="0.1" placeholder="auto"')}${f('extra','Extra kcal on training days','placeholder="auto"')}</div>
+  <button class="pri" style="margin-top:12px;width:100%" data-a="calc">Recalculate targets</button>${macroWhy()}</section>
+  ${realTdeeCard()}
   <section class="card"><h2>Daily targets</h2><h3 style="margin-top:12px;color:var(--cy)">Training day</h3>${tg('train')}<h3 style="margin-top:14px;color:var(--bl)">Rest day</h3>${tg('rest')}</section>
   <section class="card"><h2>Backup</h2><p class="note">Data is saved on this phone only. Back up now and then, or to move phones.</p><div class="row" style="margin-top:10px"><button data-a="export">Save backup file</button><button data-a="copyx">Copy backup</button></div>
   <textarea id="imp" placeholder="Paste a backup here to restore it" style="margin-top:10px"></textarea><div class="row" style="margin-top:8px"><button data-a="import">Restore pasted backup</button><label style="display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 14px;min-height:44px;cursor:pointer;font-weight:600">Open file<input type="file" id="impf" accept=".json,application/json" style="display:none"></label></div></section>
@@ -736,7 +756,7 @@ const A={
   gtype:d=>{genType=d.v;render()},
   swapmeal:d=>{const pl=S.plans[d.i],m=pl.meals[d.j],p=S.profile;let T=macros(m.items);
     if(!T.kcal){const g=S.targets[pl.type];T={kcal:g.kcal/pl.meals.length,p:g.p/pl.meals.length,c:g.c/pl.meals.length,f:g.f/pl.meals.length}}
-    const adj=window.IB_PLAN.goalAdj(p.goals||[]),mode=adj<=-.05?'cut':adj>=.06?'bulk':'keep';
+    const adj=window.IB_PLAN.goalAdj(p.goals||[]),mode=adj<=-.05?'cut':adj>=.04?'bulk':'keep';
     const items=window.IB_PLAN.swapMeal({kcal:T.kcal,p:T.p,c:T.c,f:T.f},m.name,{diet:p.diet||['all'],mode},m.items.map(x=>food(x.food).name));
     if(!items){toast('Something went wrong');return}m.items=items.map(x=>({food:ID(x.name),g:x.g}));save();render();toast('Meal swapped ✓')},
   shop:d=>{shopPlan=d.i;shopModal()},shopdays:d=>{shopDays=+d.v;shopModal()},
@@ -761,6 +781,8 @@ const A={
   addw:()=>{const v=n($('#wk').value);if(!v)return;addW($('#wd').value||today(),v);render()},
   delw:d=>{S.weights=S.weights.filter(w=>w.date!==d.v);save();render()},
   calc:()=>{S.targets=calcTargets(S.profile);save();render();toast('Targets updated')},
+  tdeeon:d=>{S.profile.tdee=+d.v;S.targets=calcTargets(S.profile);save();render();toast('Using your real maintenance ✓')},
+  tdeeoff:()=>{S.profile.tdee=null;S.targets=calcTargets(S.profile);save();render();toast('Targets updated')},
   swprof:d=>{ALL.cur=d.v;S=ALL.p[d.v];save();render()},
   newprof:()=>{const id=uid();ALL.p[id]=fresh('');ALL.cur=id;S=ALL.p[id];S.name='';W.O=null;save();go('today')},
   delprof:(d,b)=>arm(b,()=>{delete ALL.p[ALL.cur];ALL.cur=Object.keys(ALL.p)[0];S=ALL.p[ALL.cur];save();render()}),

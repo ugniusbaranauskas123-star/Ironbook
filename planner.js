@@ -75,10 +75,6 @@ const B=[ // breakfasts
  [I(['Buckwheat, dry','Millet, dry','Quinoa, dry'],40,100,'c'),I(YOG,150,300,'p'),I(['Banana','Apple'],60,130,'v'),I(['Walnuts','Almonds'],0,20,'f')],
  // overnight oats
  [I('Oats',40,100,'c'),I(['Skyr','Greek yogurt 0%','High-protein yogurt'],150,300,'p'),I(BERRY,80,150,'v'),I('Chia seeds',0,15,'f'),I(['Milk 1.5%','Soy milk, unsweetened'],0,150,'p')],
- // breakfast egg wrap
- [I('Tortilla wrap',40,120,'c'),I('Eggs, whole',100,200,'p'),I('Egg whites',0,200,'p'),I(['Spinach','Bell pepper','Tomato'],60,130,'v'),I(['Salsa','Cheddar cheese','Mozzarella light'],0,40,'f')],
- // smoked salmon bagel
- [I(['Bagel','Rye bread','Whole wheat bread'],60,130,'c'),I(['Salmon, smoked'],50,120,'p'),I(['Cottage cheese','Cream cheese'],0,80,'p'),I(['Cucumber','Tomato'],60,120,'v')],
  // kefir/yogurt bowl with fruit
  [I(['Quark (curd cheese) 0.5%','Cottage cheese'],150,300,'p'),I(['Kiwi','Peach','Pear','Mango'],100,200,'v'),I(['Granola','Muesli'],20,60,'c'),I(['Walnuts','Almonds','Chia seeds'],0,20,'f')]];
 const M=[ // lunches & dinners
@@ -102,24 +98,12 @@ const M=[ // lunches & dinners
  [I('Black beans, canned',120,280,'p'),I(['Chicken breast, raw','Tofu, firm'],0,180,'p'),I(RICE,40,120,'c'),I('Sweetcorn, canned',40,100,'c'),I(['Salsa','Tomato'],50,120,'v'),I('Avocado',0,80,'f')],
  [I(['Salmon, raw','Tuna steak, raw'],120,220,'p'),I(RICE,50,130,'c'),I(['Edamame','Cucumber'],60,150,'v'),I('Avocado',0,70,'f'),I('Soy sauce',0,20,'x')],
  [I(['Turkey breast, raw','Chicken breast, raw','Beef sirloin steak, raw'],120,240,'p'),I(['Buckwheat, dry','Brown rice, dry'],50,130,'c'),I(['Mushrooms','Onion','Bell pepper'],120,250,'v'),I(OIL,0,15,'f')],
- // turkey chili
- [I(['Turkey mince 7%, raw','Beef mince 5%, raw'],120,230,'p'),I('Kidney beans, canned',60,160,'c'),I(RICE,30,110,'c'),I('Tomato pasta sauce',80,160,'v'),I(['Bell pepper','Onion'],60,150,'v'),I(['Sour cream 20%','Avocado'],0,40,'f')],
- // chicken curry
- [I(['Chicken breast, raw','Chicken thigh, skinless, raw'],130,250,'p'),I(['Basmati rice, dry','Jasmine rice, dry'],50,130,'c'),I(['Spinach','Cauliflower','Green peas, frozen'],120,230,'v'),I('Tomato pasta sauce',60,140,'v'),I(['Greek yogurt 0%','Natural yogurt 2%'],0,80,'p'),I(['Coconut oil','Rapeseed oil'],0,12,'f')],
- // pesto chicken pasta
- [I(['Chicken breast, raw','Turkey breast, raw'],120,240,'p'),I(['Pasta, dry','Whole wheat pasta, dry'],60,140,'c'),I(['Spinach','Tomato','Zucchini'],120,220,'v'),I('Pesto',10,30,'f'),I(['Parmesan','Mozzarella light'],0,20,'f')],
  // burger bowl
  [I(['Beef mince 5%, raw','Turkey mince 7%, raw'],120,220,'p'),I(['Potatoes, raw','Sweet potato, raw'],200,450,'c'),I(['Lettuce','Tomato','Cucumber'],120,220,'v'),I(['Light mayonnaise','Cheddar cheese'],0,30,'f')],
  // cod, potatoes & cabbage salad
  [I(['Cod, raw','Pollock, raw','Hake, raw'],150,300,'p'),I('Potatoes, raw',200,500,'c'),I(['Cabbage','Carrot','Cucumber'],120,230,'v'),I(['Sour cream 20%','Olive oil'],0,30,'f')],
- // shakshuka
- [I('Eggs, whole',100,200,'p'),I('Egg whites',0,150,'p'),I('Tomato pasta sauce',100,200,'v'),I(['Bell pepper','Onion','Spinach'],80,180,'v'),I(['Whole wheat bread','Pita bread','Rye bread'],50,130,'c'),I('Feta',0,40,'f')],
- // lentil bolognese
- [I('Lentils, dry',50,110,'p'),I(['Whole wheat pasta, dry','Pasta, dry'],50,130,'c'),I('Tomato pasta sauce',100,200,'v'),I(['Carrot','Mushrooms','Onion'],80,160,'v'),I('Olive oil',0,12,'f'),I(['Parmesan','Vegan protein powder'],0,20,'f')],
  // tuna rice bowl
- [I('Tuna, canned in water',100,200,'p'),I(RICE,50,130,'c'),I(['Edamame','Cucumber','Sweetcorn, canned'],80,180,'v'),I(['Avocado','Light mayonnaise'],0,60,'f'),I('Soy sauce',0,15,'x')],
- // herring & potatoes (Baltic classic)
- [I(['Herring, raw','Mackerel, raw','Salmon, raw'],120,220,'p'),I('Potatoes, raw',200,450,'c'),I(['Cucumber','Tomato','Beetroot'],100,200,'v'),I(['Sour cream 20%','Rapeseed oil'],0,30,'f')]];
+ [I('Tuna, canned in water',100,200,'p'),I(RICE,50,130,'c'),I(['Edamame','Cucumber','Sweetcorn, canned'],80,180,'v'),I(['Avocado','Light mayonnaise'],0,60,'f'),I('Soy sauce',0,15,'x')]];
 const SN=[ // snacks
  [I(YOG,150,350,'p'),I(BERRY,80,160,'v'),I(['Honey','Granola'],0,25,'c')],
  [I(['Cottage cheese','Quark (curd cheese) 0.5%'],150,300,'p'),I(['Banana','Apple','Pineapple','Peach'],80,160,'v')],
@@ -228,7 +212,7 @@ const FILLING=t=>t.some(([alts,lo])=>lo>0&&alts.some(a=>/^(Potatoes|Sweet potato
 function choose(pool,fav,used,meaty,mode){const c=pool.map((t,i)=>[t,i]).filter(([t,i])=>!used.has(t));const L=c.length?c:pool.map((t,i)=>[t,i]);
   const ws=L.map(([t])=>favWeight(t,fav)*(meaty&&ANIMAL(t)?4:1)*(mode==='cut'&&FILLING(t)?1.8:1)*(PROT(t)?1.8:1)),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<L.length;i++){r-=ws[i];if(r<=0)return L[i][0]}return L[L.length-1][0]}
 
-const LC_SKIP=new Set([M[1],M[5],M[6],M[11],M[13],M[15],M[17],M[20],M[22],M[26],M[27]]); // bean / pasta-salad dishes don't suit low-carb
+const LC_SKIP=new Set([M[1],M[5],M[6],M[11],M[13],M[15],M[17],M[22]]); // bean / pasta-salad dishes don't suit low-carb
 function buildDay(T,o,bl){const n=Math.max(1,Math.min(8,Math.round(+o.meals||4))),K=kinds(n),SH=shares(n),nm=names(n,o.train)||Array.from({length:n},(_,i)=>i?'Meal '+(i+1):'Breakfast'),used=new Set(),lc=!!o.lc,dayUsed=new Map(),mode=o.mode;
   const ok=pool=>{const L=pool.filter(t=>!(lc&&LC_SKIP.has(t))&&realise(t,bl,lc,1,false));return L.length?L:pool.filter(t=>realise(t,bl,lc,1,false))};
   const POOL={B:ok(B),M:ok(M),S:ok(SN),P:lc?[]:ok(PW),E:ok(EV)};if(!POOL.B.length)POOL.B=POOL.S.length?POOL.S:POOL.M;if(!POOL.S.length)POOL.S=POOL.B;
@@ -268,29 +252,45 @@ function swapMeal(T,mealName,o,avoid){o=o||{};const bl=blocked(o.diet),lc=(o.die
   return best?best.items:null}
 
 /* ---------- daily targets ----------
-   Mifflin–St Jeor BMR × activity. Goal sets the calorie change (fat loss ≈0.5–1 % of body weight a week,
-   lean gain ≈0.5–1 % a month). Protein 1.6–2.2 g/kg, capped at 1 g per cm of height for heavier people.
-   Fat ≈27 % of calories (at least 0.6 g/kg). Carbs fill the rest. */
+   1. Maintenance (TDEE): your real maintenance measured from food logs + weigh-ins if available,
+      otherwise Mifflin–St Jeor BMR (or Katch–McArdle when body fat % is known) × activity.
+   2. Goal sets the change by RATE: fat loss 0.4–0.75 % of body weight a week (7,700 kcal per kg),
+      recomp a small deficit, lean gain +100–450 kcal (Helms: 100–300 for most lifters).
+      Deficit never more than 25 % of maintenance, never below BMR or 1200/1500 kcal.
+   3. Protein: 1.8–2.2 g/kg for lifters (more when cutting), 1.4 g/kg if not training;
+      heavier people (BMI > 27) use 1 g per cm of height; with body fat % 2.2–2.7 g/kg of lean mass.
+   4. Fat 25 % of calories, at least 0.6 g/kg, at most 35 %. Lifters keep carbs ≥ 2 g/kg where possible.
+   5. Carbs fill the rest (low-carb: 20 % of calories). */
 const GOALS={
- lose:{name:'Lose fat',desc:'Drop body fat at a steady pace (about 0.5–1% of body weight a week)',kcal:-.2,w:1},
- lose_s:{name:'Lose a little fat',desc:'Slowly lean out while keeping your strength',kcal:-.1,w:1},
- tone:{name:'Get toned (recomp)',desc:'Lose some fat and build some muscle at the same time',kcal:-.05,w:1},
- keep:{name:'Stay the same weight',desc:'Keep your weight where it is now',kcal:0,w:1},
- gain_s:{name:'Gain a little',desc:'Add muscle slowly with very little fat (lean gains)',kcal:.06,w:1},
- gain:{name:'Build muscle',desc:'Grow faster with a bigger surplus (lean bulk)',kcal:.12,w:1},
+ lose:{name:'Lose fat',desc:'Drop body fat at a steady pace (about 0.5–1% of body weight a week)',kcal:-1,loss:.0075},
+ lose_s:{name:'Lose a little fat',desc:'Slowly lean out while keeping your strength',kcal:-1,loss:.004},
+ tone:{name:'Get toned (recomp)',desc:'Lose some fat and build some muscle at the same time',kcal:-1,recomp:true},
+ keep:{name:'Stay the same weight',desc:'Keep your weight where it is now',kcal:0},
+ gain_s:{name:'Gain a little',desc:'Add muscle slowly with very little fat (lean gains)',kcal:1,gain:[2,100,200]},
+ gain:{name:'Build muscle',desc:'Grow faster with a bigger surplus (lean bulk)',kcal:1,gain:[3.75,200,450]},
  strong:{name:'Get stronger',desc:'Lift heavier on the big lifts',kcal:null},
  fit:{name:'Get fitter',desc:'Better stamina, heart and lungs',kcal:null},
  health:{name:'Feel healthier',desc:'More energy, better habits, eat cleaner',kcal:null}};
-function goalAdj(goals){const L=(goals||[]).map(g=>GOALS[g]).filter(g=>g&&g.kcal!=null);return L.length?L.reduce((a,g)=>a+g.kcal,0)/L.length:0}
-function targets(p){const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.goals||[],adj=p.goals?goalAdj(goals):(+p.goal||0),
-  bmr=10*w+6.25*h-5*a+(p.sex==='f'?-161:5),tdee=bmr*(+p.act||1.465),floor=p.sex==='f'?1200:1500,
-  gym=(p.train||[]).includes('gym'),cardio=(p.train||[]).includes('cardio'),none=!gym&&!cardio&&p.train,
-  lc=(p.diet||[]).includes('lc'),cut=adj<0,pk=+p.pk||(none?1.5:cut?2.1:1.8),
-  rest=Math.max(floor,Math.round(tdee*(1+adj)/10)*10),extra=p.extra!=null&&p.extra!==''?+p.extra:(gym?250:cardio?200:0),
-  train=none?rest:rest+Math.round(extra/10)*10;
-  const mk=k=>{const pr=Math.round(Math.min(pk*w,Math.max(h,1.6*w*.85),k*.35/4)),c0=lc?Math.round(k*.2/4):null;
-    let f=lc?Math.round((k-pr*4-c0*4)/9):Math.round(Math.max(.6*w,k*.27/9));const c=lc?c0:Math.max(0,Math.round((k-pr*4-f*9)/4));return {kcal:k,p:pr,c,f}};
-  return {train:mk(train),rest:mk(rest)}}
+const wGoals=goals=>(goals||[]).map(g=>GOALS[g]).filter(g=>g&&g.kcal!=null);
+function goalAdj(goals){const L=wGoals(goals);if(!L.length)return 0;const v=L.reduce((a,g)=>a+(g.loss?-g.loss*20:g.recomp?-.05:g.gain?g.gain[0]/40:0),0)/L.length;return Math.round(v*100)/100} // rough sign/size, used for food choices
+function goalDelta(goals,w,tdee){const L=wGoals(goals);if(!L.length)return 0;
+  return L.reduce((a,g)=>a+(g.loss?-g.loss*w*7700/7:g.recomp?-Math.min(200,.05*tdee):g.gain?Math.max(g.gain[1],Math.min(g.gain[2],g.gain[0]*w)):0),0)/L.length}
+function targets(p){const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.goals||[],bf=+p.bf>3&&+p.bf<60?+p.bf:0,lbm=bf?w*(1-bf/100):0,
+  bmr=bf?370+21.6*lbm:10*w+6.25*h-5*a+(p.sex==='f'?-161:5),formula=bmr*(+p.act||1.465),measured=+p.tdee>800?+p.tdee:0,tdee=measured||formula,
+  gym=(p.train||[]).includes('gym'),cardio=(p.train||[]).includes('cardio'),none=!gym&&!cardio&&p.train,lc=(p.diet||[]).includes('lc');
+  let delta=p.goals?goalDelta(goals,w,tdee):tdee*(+p.goal||0);
+  delta=Math.max(delta,-.25*tdee);const floor=Math.max(p.sex==='f'?1200:1500,Math.round(bmr));
+  // training days get a little more, rest days a little less, so the WEEKLY average matches the goal
+  const extra=none?0:(p.extra!=null&&p.extra!==''?+p.extra:(gym?250:cardio?200:0)),td=Math.max(0,Math.min(7,+p.td||(gym?4:cardio?3:0))),avg=tdee+delta,
+    r10=x=>Math.round(x/10)*10,rest=Math.max(r10(floor),r10(avg-extra*td/7)),train=none?rest:Math.max(rest,r10(rest+extra)),cut=delta<-50,bulk=delta>50;
+  const bmi=w/((h/100)*(h/100));
+  const prot=()=>{if(+p.pk)return +p.pk*w;if(bf)return lbm*(none?1.6:cut?2.7:bulk?2.2:2.4);const pk=none?1.4:cut?2.2:bulk?1.8:2.0;return bmi>27?Math.min(pk*w,h):pk*w};
+  const mk=k=>{const pr=Math.round(Math.min(prot(),k*.35/4));let f,c;
+    if(lc){c=Math.round(k*.2/4);f=Math.round((k-pr*4-c*4)/9)}
+    else{f=Math.round(Math.min(k*.35/9,Math.max(.6*w,k*.25/9)));c=Math.round((k-pr*4-f*9)/4);
+      if(!none&&c<2*w){f=Math.round(Math.max(k*.2/9,.5*w));c=Math.round((k-pr*4-f*9)/4)}c=Math.max(0,c)}
+    return {kcal:k,p:pr,c,f}};
+  return {train:mk(train),rest:mk(rest),meta:{avg:Math.round((rest*(7-td)+train*td)/7),target:Math.round(avg),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf}}}
 
 window.IB_PLAN={generate,fiberOf,swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,blocked,templates:{B,M,SN}};
 })();

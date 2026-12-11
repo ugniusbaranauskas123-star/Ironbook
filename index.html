@@ -332,11 +332,14 @@ function cardioModal(d,type){const L=(S.profile.cardio&&S.profile.cardio.length?
   <label class="f" style="margin-top:14px">Minutes<input id="cdm" type="number" inputmode="numeric" placeholder="30"></label>
   <button class="pri" style="width:100%;margin-top:12px" data-a="cdsave" data-d="${d||today()}">Save</button></div>`)}
 
-V.today=()=>{const d=today(),p=S.profile,tr=trains(p),t=tr?dayType(d):'rest',g=S.targets[t],tot=macros((S.log[d]||{items:[]}).items),nx=gymOn(p)?nextTpl():null,lw=S.weights.slice().sort((a,b)=>b.date.localeCompare(a.date))[0],done=S.sessions.filter(s=>s.date===d&&!s.cardio);
+V.today=()=>{const d=today(),p=S.profile,tr=trains(p),t=tr?dayType(d):'rest',g=dayTarget(d),st=stepsOf(d),tot=macros((S.log[d]||{items:[]}).items),nx=gymOn(p)?nextTpl():null,lw=S.weights.slice().sort((a,b)=>b.date.localeCompare(a.date))[0],done=S.sessions.filter(s=>s.date===d&&!s.cardio);
   return `<header class="top"><h1>Hey, <span>${esc(S.name)}</span></h1><p>${fmtD(d,{weekday:'long',day:'numeric',month:'long'})}${gymOn(p)?' · '+esc(progName(S)):''}</p></header>
   ${calendar()}
   <section class="card glow">${tr?seg('dtype',t,[['train','Training day'],['rest','Rest day']],`data-d="${d}" `):'<h2>Today\'s food</h2>'}
-  <div class="big">${r0(tot.kcal)}<small>of ${r0(g.kcal)} kcal</small></div>${meters(tot,g)}
+  ${(()=>{const rem=r0(g.kcal)-r0(tot.kcal);return `<p class="small mute" style="margin:12px 0 0">${rem>=0?'You can still eat':'Over by'}</p><div class="big" style="margin-top:0">${Math.abs(rem)}<small>kcal</small></div>
+  <p class="small mute" style="margin:0 0 8px">${trText('Target {0} kcal').replace('{0}',r0(g.kcal))}${g.bonus?' ('+trText('+{0} from steps').replace('{0}',g.bonus)+')':''} · ${trText('Eaten {0} kcal').replace('{0}',r0(tot.kcal))}</p>`})()}${meters(tot,g)}
+  <div class="row nw" style="margin-top:12px;align-items:flex-end"><label class="f grow" style="margin:0">👟 Steps today<input id="qs" type="number" inputmode="numeric" min="0" max="100000" placeholder="0" value="${st||''}"></label><button data-a="qs">Save</button></div>
+  <p class="note">Copy today's steps from Apple Health or Google Fit.</p>
   <button class="pri" style="width:100%;margin-top:12px" data-a="addfood">+ Add food</button>
   ${S.plans.length?`<p class="small mute" style="margin:14px 2px 6px">One-tap log · adds your whole plan to today, then edit anything</p><div class="row">${S.plans.slice().sort((a,b)=>(b.type===t)-(a.type===t)).map(x=>`<button class="${x.type===t?'qp':''}" data-a="useplan" data-v="${x.id}">⚡ ${esc(x.name)}</button>`).join('')}</div>`:''}</section>
   ${gymOn(p)?`<section class="card"><div class="row between"><h2>Workout</h2>${done.length?`<span class="tag hot">${done.length} done today</span>`:''}</div>
@@ -378,7 +381,7 @@ function progrView(){const cur=progName(S);return `<section class="card glow"><b
 V.diet=()=>`<header class="top"><h1>Diet</h1></header>${seg('sub',sub.diet,[['plans','Meal plans'],['log','Food log'],['foods','Foods']],'data-k="diet" ')}<div style="height:14px"></div>`+({log:logView,plans:planView,foods:foodView})[sub.diet]();
 function logView(){const l=S.log[logDate]||{items:[]},t=dayType(logDate),tot=macros(l.items),meals=[...new Set(['Breakfast','Lunch','Snack','Dinner'].concat(l.items.map(x=>x.meal)))];
   return `<section class="card glow"><input type="date" data-c="logdate" value="${logDate}" aria-label="Date"><div style="margin-top:10px">${seg('dtype',t,[['train','Training day'],['rest','Rest day']],`data-d="${logDate}" `)}</div>
-  <div class="big">${r0(tot.kcal)}<small>of ${r0(S.targets[t].kcal)} kcal</small></div>${meters(tot,S.targets[t])}
+  <div class="big">${r0(tot.kcal)}<small>of ${r0(dayTarget(logDate).kcal)} kcal</small></div>${meters(tot,dayTarget(logDate))}
   <button class="pri" style="width:100%;margin-top:10px" data-a="addfood">+ Add food</button>${S.plans.length?`<div class="row" style="margin-top:10px">${S.plans.map(p=>`<button class="sm${p.type===t?' qp':''}" data-a="applyplan" data-v="${p.id}">⚡ Log ${esc(p.name)}</button>`).join('')}</div>`:''}${l.items.length?`<button class="sm ghost" style="margin-top:8px;color:#c2410c" data-a="clearday">🗑 Clear this day</button>`:''}</section>
   ${meals.filter(m=>l.items.some(x=>x.meal===m)).map(m=>{const its=l.items.map((x,i)=>[x,i]).filter(([x])=>x.meal===m),mt=macros(its.map(([x])=>x));return `<section class="card"><div class="row between"><h3>${esc(m)}</h3><span class="small mute">${r0(mt.kcal)} kcal · ${r0(mt.p)} g protein</span></div>${its.map(([x,i])=>`<div class="item"><div><div>${esc(food(x.food).name)}</div>${macTags(macros([x]))}</div><input type="number" inputmode="decimal" data-c="lg" data-i="${i}" value="${esc(x.g)}" aria-label="grams"><button class="x" data-a="dellog" data-i="${i}" aria-label="Remove">×</button></div>`).join('')}<button class="sm" style="margin-top:8px" data-a="addfood" data-m="${esc(m)}">+ Add to ${esc(m)}</button></section>`}).join('')||'<p class="empty">Nothing logged for this day yet.</p>'}`}
 function planView(){const p=S.profile,D=DIETS();return `<section class="card glow"><h2>Build a meal plan</h2><p class="note">Builds real meals and sets the grams to hit your targets. Tap again for a different mix.</p>
@@ -785,6 +788,7 @@ const A={
   delitem:d=>{S.plans[d.i].meals[d.j].items.splice(d.k,1);save();render()},
   newfood:()=>{const nm=$('#fn').value.trim();if(!nm){$('#fn').focus();return}S.custom.push({id:'u'+uid(),name:nm,kcal:n($('#fk').value)||0,p:n($('#fp').value)||0,c:n($('#fc').value)||0,f:n($('#ff').value)||0});save();render();toast('Food added')},
   delfood:(d,b)=>{const used=S.plans.some(p=>p.meals.some(m=>m.items.some(x=>x.food===d.v)))||Object.values(S.log).some(l=>l.items.some(x=>x.food===d.v));if(used){toast('In use in a plan or log');return}S.custom=S.custom.filter(f=>f.id!==d.v);save();render()},
+  qs:()=>{const v=$('#qs').value.trim(),d=today();if(!S.steps)S.steps={};if(v===''||!(+v>0))delete S.steps[d];else S.steps[d]=Math.min(100000,Math.round(+v));save();render();toast('Steps saved')},
   qw:()=>{const v=n($('#qw').value);if(!v)return;addW(today(),v);render();toast('Weight saved')},
   addw:()=>{const v=n($('#wk').value);if(!v)return;addW($('#wd').value||today(),v);render()},
   delw:d=>{S.weights=S.weights.filter(w=>w.date!==d.v);save();render()},

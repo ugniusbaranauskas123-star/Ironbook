@@ -38,8 +38,29 @@ const blocked=diet=>{const s=new Set();(diet||[]).forEach(d=>(DIETS[d]||{no:[]})
 const RARE=new Set(['Tempeh','Edamame','Chia seeds','Quinoa, dry','Bulgur, dry','Couscous, dry','Hake, raw','Pollock, raw','Tilapia, raw','Trout, raw','Tuna steak, raw','Mackerel, raw','Salsa','Asparagus','Brussels sprouts','Protein pancake mix','Protein pudding','Casein protein','Whey isolate','High-protein yogurt','Rice noodles, dry','Egg noodles, dry','Beef tenderloin, raw','Almond butter','Pumpkin seeds','Olives','Radish','Black beans, canned','Rapeseed oil']);
 const PLANT=new Set(['Tofu, firm','Tofu, silken','Lentils, dry','Chickpeas, canned, drained','Hummus','Vegan protein powder','Soy milk, unsweetened','Oat milk']);
 FOODS.forEach(f=>{if(RARE.has(f.name))TAGS[f.name].add('rare');if(PLANT.has(f.name))TAGS[f.name].add('plant')});
+/* ---------- personal preferences: "what I don't eat", breakfast style, protein powder, 👍/👎 ---------- */
+const AVOID={
+ fish:{name:'Fish',test:(n,c)=>c==='Fish'&&!/Shrimp|Squid|Mussels|Crab/.test(n)},
+ seafood:{name:'Seafood',test:n=>/Shrimp|Squid|Mussels|Crab/.test(n)},
+ pork:{name:'Pork',test:n=>PORK(n)},
+ beef:{name:'Beef',test:n=>/^(Beef|Roast beef|Corned beef|Veal)/.test(n)},
+ poultry:{name:'Chicken & turkey',test:(n,c)=>c==='Meat'&&/Chicken|Turkey|Duck/.test(n)},
+ eggs:{name:'Eggs',test:n=>/^Egg|Omelette/.test(n)},
+ milk:{name:'Milk',test:n=>/^(Milk|Lactose-free milk|Kefir|Buttermilk|Chocolate milk|Latte)/.test(n)},
+ curd:{name:'Curd & cottage cheese',test:n=>/Quark|Cottage cheese/.test(n)},
+ mushrooms:{name:'Mushrooms',test:n=>n==='Mushrooms'},
+ nuts:{name:'Nuts',test:(n,c)=>c==='Nuts & seeds'},
+ avocado:{name:'Avocado',test:n=>n==='Avocado'}};
+const BREAKFAST={porridge:'Porridge / oatmeal',eggs:'Eggs',yogurt:'Yogurt or curd',sandwich:'Sandwiches'};
+let LIKE=new Set(),BSTYLE=[];
+function prefBlocked(o){const s=genBlocked(o.diet);
+  (o.avoid||[]).forEach(k=>{const a=AVOID[k];if(a)FOODS.forEach(f=>{if(a.test(f.name,f.cat))s.add('name:'+f.name)})});
+  (o.dislike||[]).forEach(n=>s.add('name:'+n));
+  if(o.powder==='no')FOODS.forEach(f=>{if(f.cat==='Supplements')s.add('name:'+f.name)});
+  return s}
+function setPrefs(o){LIKE=new Set((o.like||[]).filter(n=>!(o.dislike||[]).includes(n)));BSTYLE=(o.breakfast||[]).filter(k=>BREAKFAST[k])}
 const genBlocked=diet=>{const s=blocked(diet);s.add('rare');if(!(diet||[]).some(d=>['veg','vgn','df'].includes(d)))s.add('plant');return s};
-const okFood=(n,bl)=>!!BY[n]&&![...TAGS[n]].some(t=>bl.has(t));
+const okFood=(n,bl)=>!!BY[n]&&!bl.has('name:'+n)&&![...TAGS[n]].some(t=>bl.has(t));
 
 /* ---------- favourite food groups ---------- */
 const FAV={
@@ -94,6 +115,7 @@ const B=[ // breakfasts
  [I('Oats',40,100,'c'),I(['Skyr','Greek yogurt 0%','High-protein yogurt'],150,300,'p'),I(BERRY,80,150,'v'),I('Chia seeds',0,15,'f')],
  // curd cheese with fruit and granola
  [I(['Quark (curd cheese) 0.5%','Cottage cheese'],150,300,'p'),I(['Banana','Peach','Pear','Kiwi'],100,200,'v'),I(['Granola','Muesli'],20,60,'c'),I(['Walnuts','Almonds'],0,20,'f')]];
+B.forEach((t,i)=>t.style=['porridge','eggs','yogurt','sandwich','eggs','yogurt','sandwich','porridge','porridge','yogurt'][i]);
 const M=[ // lunches & dinners
  // chicken, rice and vegetables
  [I(['Chicken breast, raw','Turkey breast, raw'],120,260,'p'),I(RICE,50,150,'c'),I(['Broccoli','Green beans','Mixed vegetables, frozen'],120,250,'v'),I(OIL,0,15,'f')],
@@ -233,6 +255,7 @@ function realise(tpl,bl,lc,scale,any,dayUsed,mode){const out=[];dayUsed=dayUsed|
     if(lc&&role==='p')mode='bulk';
     let name;if((mode==='cut'||mode==='bulk')&&(role==='c'||role==='p')&&ok.length>1&&Math.random()<.7){const srt=ok.slice().sort((a,b)=>dens(a)-dens(b));name=mode==='cut'?srt[0]:srt[srt.length-1]}
     else name=ok[Math.random()<.65?0:Math.floor(Math.random()*ok.length)];
+    {const lk=ok.filter(n=>LIKE.has(n));if(lk.length&&!lk.includes(name)&&Math.random()<.75)name=lk[Math.floor(Math.random()*lk.length)]}
     const sc=role==='f'&&mode==='cut'?Math.sqrt(scale):scale;
     let l=lo*Math.min(1,sc)*(role==='p'&&BY[name].cat!=='Supplements'?PLO:1),h=hi*Math.max(1,sc);if(lc&&role==='c'){l=0;h*=.7}if(lc&&role==='f')h*=1.8;
     if(role==='v'){if(mode==='cut'){l*=1.3;h*=1.5}else if(mode==='bulk'){l*=.8;h*=.8}}
@@ -267,9 +290,13 @@ function quality(meals,o){ // extra checks beyond macros
   meals.forEach(m=>{const p=m.items.reduce((a,it)=>a+it.x*it.f.p/100,0);if(m.kind!=='S'&&p<pmin)q+=.5*(pmin-p)/pmin;
     if(m.post){const pm=(o.ttype==='cardio'?.25:.3)*(+o.weight||75);if(p<pm)q+=.6*(pm-p)/pm}
     // lifters: a protein shake is the go-to after training (if the diet allows one)
-    if(m.post&&m.kind==='S'&&o.ttype!=='cardio'&&!m.items.some(it=>it.f.cat==='Supplements'&&it.x>=15))q+=(o.fav||[]).includes('shake')?.3:.12;
+    if(m.post&&m.kind==='S'&&o.ttype!=='cardio'&&o.powder!=='no'&&!m.items.some(it=>it.f.cat==='Supplements'&&it.x>=15))q+=(o.fav||[]).includes('shake')?.3:.12;
     if(m.pw){const k=m.items.reduce((a,it)=>a+it.x*it.f.kcal/100,0),f=m.items.reduce((a,it)=>a+it.x*it.f.f/100,0);if(k&&f*9/k>.25)q+=.4*(f*9/k-.25)}});
-  const fruit=meals.reduce((a,m)=>a+m.items.filter(it=>FRUIT.has(it.name)&&it.x>=60).length,0);if(!fruit)q+=.35;return q}
+  const fruit=meals.reduce((a,m)=>a+m.items.filter(it=>FRUIT.has(it.name)&&it.x>=60).length,0);if(!fruit)q+=.35;
+  // personal taste: liked foods in the day, breakfast the way the person usually eats it
+  if(LIKE.size){const lk=new Set(meals.flatMap(m=>m.items.filter(it=>LIKE.has(it.name)&&it.x>=20).map(it=>it.name))).size;q-=Math.min(.45,.15*lk)}
+  if(BSTYLE.length)meals.forEach(m=>{if(m.kind==='B'&&m.style&&!BSTYLE.includes(m.style))q+=.3});
+  return q}
 function score(t,T){const e=(a,b,s)=>Math.abs(a-b)/s;
   return 3*e(t.kcal,T.kcal,T.kcal)+2.5*Math.max(0,(T.p-t.p))/Math.max(T.p,40)+1.2*Math.max(0,(t.p-T.p*1.05))/Math.max(T.p,40)+e(t.c,T.c,Math.max(T.c,60))+e(t.f,T.f,Math.max(T.f,25))+(T.fib?.8*Math.max(0,T.fib-t.fib)/T.fib:0)}
 
@@ -280,7 +307,7 @@ const ANIMAL=t=>t.some(([alts,lo])=>lo>0&&['meat','fish'].some(g=>TAGS[alts[0]]&
 const PROT=t=>t.some(([alts,lo,hi,role])=>role==='p'&&(lo>=50||(lo>=20&&alts.some(a=>(BY[a]||{}).cat==='Supplements'))));
 const FILLING=t=>t.some(([alts,lo])=>lo>0&&alts.some(a=>/^(Potatoes|Sweet potato|Oats)/.test(a)));
 function choose(pool,fav,used,meaty,mode,xw){const c=pool.map((t,i)=>[t,i]).filter(([t,i])=>!used.has(t));const L=c.length?c:pool.map((t,i)=>[t,i]);
-  const ws=L.map(([t])=>favWeight(t,fav)*(meaty&&ANIMAL(t)?4:1)*(mode==='cut'&&FILLING(t)?1.8:1)*(PROT(t)?1.8:1)*(xw?xw(t):1)),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<L.length;i++){r-=ws[i];if(r<=0)return L[i][0]}return L[L.length-1][0]}
+  const ws=L.map(([t])=>favWeight(t,fav)*(meaty&&ANIMAL(t)?4:1)*(mode==='cut'&&FILLING(t)?1.8:1)*(PROT(t)?1.8:1)*(xw?xw(t):1)*(LIKE.size&&t.some(([alts])=>alts.some(a=>LIKE.has(a)))?2.5:1)),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<L.length;i++){r-=ws[i];if(r<=0)return L[i][0]}return L[L.length-1][0]}
 
 // pasta, noodle, wrap, couscous and bean dishes don't suit low-carb
 const LC_SKIP=new Set(M.filter(t=>t.some(([alts,lo,hi,role])=>(role==='c'&&lo>0&&alts.some(a=>/Pasta|pasta|noodles|Tortilla|Couscous|Bulgur/.test(a)))||(role==='p'&&lo>0&&alts.some(a=>/Lentils|Chickpeas|beans/.test(a))))));
@@ -292,18 +319,19 @@ function buildDay(T,o,bl){const n=Math.max(1,Math.min(8,Math.round(+o.meals||4))
   const mark=items=>items.forEach(i=>dayUsed.set(i.name,(dayUsed.get(i.name)||0)+1));
   // gym post-workout: a protein shake about half the time (more if the person likes shakes)
   const shakeW=t=>SHAKE(t)?((o.fav||[]).includes('shake')?2.5:1.4):1;
+  const bW=t=>t.style?(BSTYLE.includes(t.style)?8:.15):1;
   const meals=[];for(let i=0;i<n;i++){const k=K[i],isPw=i===pwi,isPo=i===poi,isEv=nm[i]==='Evening snack',
       pool=isPw&&k==='S'&&POOL.P.length?POOL.P:isPo&&k==='S'&&POOL.Q.length?POOL.Q:isEv&&POOL.E.length?POOL.E:POOL[k],ref=k==='S'?300:600,scale=Math.max(.4,Math.min(2.6,SH[i]*T.kcal/ref));
-    let items=null;for(let tries=0;tries<10&&!items;tries++){const t=choose(pool,o.fav,used,o.meaty&&!isPo&&!isPw,mode,isPo&&!cardio?shakeW:null);items=realise(t,bl,lc,scale,false,dayUsed,mode);if(items&&tries<7&&items.some(x=>x.role==='p'&&x.lo>0&&dayUsed.get(x.name)))items=null;if(items)used.add(t)}
+    let items=null,style=null;for(let tries=0;tries<10&&!items;tries++){const t=choose(pool,o.fav,used,o.meaty&&!isPo&&!isPw,mode,isPo&&!cardio?shakeW:k==='B'&&BSTYLE.length?bW:null);items=realise(t,bl,lc,scale,false,dayUsed,mode);if(items&&tries<7&&items.some(x=>x.role==='p'&&x.lo>0&&dayUsed.get(x.name)))items=null;if(items){used.add(t);style=t.style}}
     if(!items)for(const t of pool){if(used.has(t))continue;items=realise(t,bl,lc,scale,false,dayUsed,mode);if(items){used.add(t);break}}
     if(!items)for(const t of pool){items=realise(t,bl,lc,scale,false,new Map(),mode);if(items)break}
     items=items||[];mark(items);
     // low-carb: one extra fat source per meal (avocado/olives/cheese with mains, nuts otherwise)
     if(lc&&!items.some(x=>x.role==='f')){const ft=realise([LC_FAT[k==='M'?'M':'B']],bl,false,scale,true,dayUsed,mode);if(ft&&ft.length){items=items.concat(ft);mark(ft)}}
-    meals.push({name:nm[i]||('Meal '+(i+1)),share:SH[i],items,kind:k,pw:isPw,post:isPo,cardio})}
+    meals.push({name:nm[i]||('Meal '+(i+1)),share:SH[i],items,kind:k,pw:isPw,post:isPo,cardio,style})}
   return meals}
 
-function generate(T,o){o=o||{};const bl=genBlocked(o.diet);let best=null;PLO=Math.max(.6,Math.min(1,(T.p||100)/(T.kcal*.22/4)));
+function generate(T,o){o=o||{};const bl=prefBlocked(o);setPrefs(o);let best=null;PLO=Math.max(.6,Math.min(1,(T.p||100)/(T.kcal*.22/4)));
   T=Object.assign({},T);if(T.fib==null)T.fib=Math.min(50,Math.round(14*T.kcal/1000));
   const MINU={p:40,c:20,v:40,f:10};o.meaty=!o.diet||!o.diet.some(d=>['veg','vgn','pes'].includes(d));
   for(let a=0;a<(o.tries||22);a++){const meals=buildDay(T,o,bl);let items=solve(meals,T);
@@ -314,7 +342,7 @@ function generate(T,o){o=o||{};const bl=genBlocked(o.diet);let best=null;PLO=Mat
 
 /* ---------- swap one meal: new dish, same calories and macros ---------- */
 function kindOf(name){return name==='Breakfast'?'B':name==='Pre-workout'?'P':name==='Post-workout'?'Q':name==='Evening snack'?'E':/^Snack/.test(name)?'S':'M'}
-function swapMeal(T,mealName,o,avoid){o=o||{};PLO=1;const bl=genBlocked(o.diet),lc=(o.diet||[]).includes('lc'),k=kindOf(mealName),avoidS=new Set(avoid||[]);
+function swapMeal(T,mealName,o,avoid){o=o||{};PLO=1;setPrefs(o);const bl=prefBlocked(o),lc=(o.diet||[]).includes('lc'),k=kindOf(mealName),avoidS=new Set(avoid||[]);
   const cardio=o.ttype==='cardio',pools={B,M,S:SN,P:cardio?PWC:PW,Q:cardio?POSTC:POSTG,E:EV},base=(pools[k]||M).filter(t=>realise(t,bl,lc,1,false)),pool=base.length?base:M.filter(t=>realise(t,bl,lc,1,false));
   const ref=k==='M'||k==='B'?600:300,scale=Math.max(.4,Math.min(2.6,T.kcal/ref));let best=null;
   const t=Object.assign({fib:Math.round(14*T.kcal/1000)},T);
@@ -369,5 +397,5 @@ function targets(p){const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.
     return {kcal:k,p:pr,c,f}};
   return {train:mk(train,!none),rest:mk(rest,false),meta:{avg:Math.round((rest*(7-td)+train*td)/7),target:Math.round(avg),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf}}}
 
-window.IB_PLAN={generate,fiberOf,swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,blocked,templates:{B,M,SN}};
+window.IB_PLAN={AVOID,BREAKFAST,generate,fiberOf,swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,blocked,templates:{B,M,SN}};
 })();

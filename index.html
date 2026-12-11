@@ -115,11 +115,11 @@ body:has(#nav[hidden]) main{padding-bottom:calc(16px + env(safe-area-inset-botto
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=34"></script>
-<script src="planner.js?v=34"></script>
-<script src="lang/master.js?v=34"></script>
-<script src="lang/rev.js?v=34"></script>
-<script src="supabase.js?v=34"></script>
+<script src="foods.js?v=35"></script>
+<script src="planner.js?v=35"></script>
+<script src="lang/master.js?v=35"></script>
+<script src="lang/rev.js?v=35"></script>
+<script src="supabase.js?v=35"></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -534,7 +534,7 @@ function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0]
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=34';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=35';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:700':''}">${esc(n)}${c===LANG?' âœ“':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -568,7 +568,7 @@ const legalFoot=()=>`<p class="note" style="text-align:center;margin:18px 0 0">Â
 /* ---------- cloud: accounts, sync, photos, coach ---------- */
 const SB_URL='https://fssdhinrdbdwuhlrpnmw.supabase.co',SB_KEY='sb_publishable_Cifr6rboJPIBdjyjoj02dQ_QzfCRJ4H';
 let sb=null,USER=null,ME=null,syncMsg='',pushT=null,PH=null,CL=null,coachSel=null,coachPH={},myCoach=null;
-const REM_K='ironbook.remember',remember=()=>{try{return localStorage.getItem(REM_K)!=='0'}catch(e){return true}};
+const REM_K='ironbook.remember',remember=()=>{try{return localStorage.getItem(REM_K)==='1'}catch(e){return false}};
 const authStore={getItem:k=>{try{return (remember()?localStorage:sessionStorage).getItem(k)}catch(e){return null}},
   setItem:(k,v)=>{try{(remember()?localStorage:sessionStorage).setItem(k,v);(remember()?sessionStorage:localStorage).removeItem(k)}catch(e){}},
   removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}};
@@ -592,6 +592,14 @@ async function loadMe(){if(!sb||!USER)return;let data=null,error=null;try{({data
   if(ME.coach_id&&!isCoach()){try{const r=await sb.rpc('my_coach');myCoach=r.data||'Your coach'}catch(e){}}else myCoach=null;
   PH=null;ME_READY=true;render();if(tab==='body')loadPhotos()}
 let AUTH_READY=!sb,ME_READY=false,SPLASH=true;
+/* without "Remember me" you sign in every time you open the app:
+   closing it, or leaving it in the background for 2+ minutes, signs you out */
+const SEEN_K='ironbook.lastSeen',LOCK_MS=2*60*1000;
+const lockCheck=()=>{if(!sb||remember())return;let t=0;try{t=+localStorage.getItem(SEEN_K)||0}catch(e){}if(t&&Date.now()-t>LOCK_MS){try{localStorage.setItem(SEEN_K,'0')}catch(e){}sb.auth.signOut({scope:'local'}).catch(()=>{})}};
+const markSeen=()=>{try{localStorage.setItem(SEEN_K,String(Date.now()))}catch(e){}};
+lockCheck();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)markSeen();else lockCheck()});
+addEventListener('pagehide',markSeen);setInterval(()=>{if(!document.hidden)markSeen()},30000);
 if(sb){sb.auth.onAuthStateChange((ev,session)=>{const was=USER&&USER.id,first=!AUTH_READY;AUTH_READY=true;USER=session?session.user:null;
   if(ev==='PASSWORD_RECOVERY')setTimeout(newPwModal,50);
   if(USER&&USER.id!==was){ME_READY=false;setTimeout(loadMe,0);setTimeout(()=>{if(!ME_READY){ME_READY=true;render()}},7000)}

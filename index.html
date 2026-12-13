@@ -211,12 +211,12 @@ input,select,textarea{color:var(--ink)}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=39"></script>
-<script src="planner.js?v=39"></script>
-<script src="lang/master.js?v=39"></script>
-<script src="lang/rev.js?v=39"></script>
-<script src="supabase.js?v=39"></script>
-<script src="motion.js?v=39" defer></script>
+<script src="foods.js?v=40"></script>
+<script src="planner.js?v=40"></script>
+<script src="lang/master.js?v=40"></script>
+<script src="lang/rev.js?v=40"></script>
+<script src="supabase.js?v=40"></script>
+<script src="motion.js?v=40" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -369,6 +369,11 @@ function genPlan(type,meals,diet){const p=S.profile;meals=Math.max(1,Math.min(6,
 const eggs=(x)=>{if(food(x.food).name!=='Eggs, whole'||x.g<50)return '';const k=Math.round(x.g/50);return ` <span class="small mute">${trText(k===1?'≈ {0} egg':'≈ {0} eggs').replace('{0}',k)}</span>`};
 const planText=p=>{const t=macros(p.meals.flatMap(m=>m.items));return `${p.name} (${p.type==='train'?'training':'rest'} day)\n${r0(t.kcal)} kcal · P ${r0(t.p)} g · C ${r0(t.c)} g · F ${r0(t.f)} g\n\n`+p.meals.map(m=>{const mt=macros(m.items);return `${m.name} — ${r0(mt.kcal)} kcal, P ${r0(mt.p)} g\n`+m.items.map(x=>`• ${food(x.food).name}: ${x.g} g`).join('\n')}).join('\n\n')};
 
+/* one quick-log button per day type; if that type has several plans, tapping opens a picker */
+const planLabel=ty=>!trains(S.profile)&&ty==='rest'?'Daily plan':ty==='train'?'Training day':'Rest day';
+function planBtns(t,act,cls,st=''){const types=['train','rest'].filter(ty=>S.plans.some(p=>p.type===ty)).sort((a,b)=>(b===t)-(a===t));
+  return `<div class="row"${st?` style="${st}"`:''}>${types.map(ty=>`<button class="${cls}${ty===t?' qp':''}" data-a="pickplan" data-v="${ty}" data-m="${act}">⚡ ${esc(planLabel(ty))}</button>`).join('')}</div>`}
+const plansOf=ty=>S.plans.filter(p=>p.type===ty);
 /* ---------- views ---------- */
 const V={};
 let W={step:0,dir:1,O:null,edit:false};
@@ -468,7 +473,7 @@ V.today=()=>{const d=today(),p=S.profile,tr=trains(p),t=tr?dayType(d):'rest',g=d
   <div class="row nw" style="margin-top:12px;align-items:flex-end"><label class="f grow" style="margin:0">👟 Steps today<input id="qs" type="number" inputmode="numeric" min="0" max="100000" placeholder="0" value="${st||''}"></label><button data-a="qs">Save</button></div>
   <p class="note">Copy today's steps from Apple Health or Google Fit.</p>
   <button class="pri" style="width:100%;margin-top:12px" data-a="addfood">+ Add food</button>
-  ${S.plans.length?`<p class="small mute" style="margin:14px 2px 6px">One-tap log · adds your whole plan to today, then edit anything</p><div class="row">${S.plans.slice().sort((a,b)=>(b.type===t)-(a.type===t)).map(x=>`<button class="${x.type===t?'qp':''}" data-a="useplan" data-v="${x.id}">⚡ ${esc(x.name)}</button>`).join('')}</div>`:''}</section>
+  ${S.plans.length?`<p class="small mute" style="margin:14px 2px 6px">One-tap log · adds your whole plan to today, then edit anything</p>${planBtns(t,'useplan','')}`:''}</section>
   ${calendar()}
   ${gymOn(p)?`<section class="card"><div class="row between"><h2>Workout</h2>${done.length?`<span class="tag hot">${done.length} done today</span>`:''}</div>
   ${S.active?`<button class="pri tpl" data-a="tab" data-v="train"><span><b>Continue: ${esc(S.active.name)}</b><br><span class="small">${S.active.ex.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0)} sets done</span></span><span>→</span></button>`
@@ -511,7 +516,7 @@ V.diet=()=>`<header class="top"><h1>Diet</h1></header>${seg('sub',sub.diet,[['pl
 function logView(){const l=S.log[logDate]||{items:[]},t=dayType(logDate),tot=macros(l.items),meals=[...new Set(['Breakfast','Lunch','Snack','Dinner'].concat(l.items.map(x=>x.meal)))];
   return `<section class="card glow"><input type="date" data-c="logdate" value="${logDate}" aria-label="Date"><div style="margin-top:10px">${seg('dtype',t,[['train','Training day'],['rest','Rest day']],`data-d="${logDate}" `)}</div>
   <div class="big">${r0(tot.kcal)}<small>of ${r0(dayTarget(logDate).kcal)} kcal</small></div>${meters(tot,dayTarget(logDate))}
-  <button class="pri" style="width:100%;margin-top:10px" data-a="addfood">+ Add food</button>${S.plans.length?`<div class="row" style="margin-top:10px">${S.plans.map(p=>`<button class="sm${p.type===t?' qp':''}" data-a="applyplan" data-v="${p.id}">⚡ Log ${esc(p.name)}</button>`).join('')}</div>`:''}${l.items.length?`<button class="sm ghost" style="margin-top:8px;color:#c2410c" data-a="clearday">🗑 Clear this day</button>`:''}</section>
+  <button class="pri" style="width:100%;margin-top:10px" data-a="addfood">+ Add food</button>${S.plans.length?`${planBtns(t,'applyplan','sm','margin-top:10px')}`:''}${l.items.length?`<button class="sm ghost" style="margin-top:8px;color:#c2410c" data-a="clearday">🗑 Clear this day</button>`:''}</section>
   ${meals.filter(m=>l.items.some(x=>x.meal===m)).map(m=>{const its=l.items.map((x,i)=>[x,i]).filter(([x])=>x.meal===m),mt=macros(its.map(([x])=>x));return `<section class="card"><div class="row between"><h3>${esc(m)}</h3><span class="small mute">${r0(mt.kcal)} kcal · ${r0(mt.p)} g protein</span></div>${its.map(([x,i])=>`<div class="item"><div><div>${esc(food(x.food).name)}</div>${macTags(macros([x]))}</div><input type="number" inputmode="decimal" data-c="lg" data-i="${i}" value="${esc(x.g)}" aria-label="grams"><button class="x" data-a="dellog" data-i="${i}" aria-label="Remove">×</button></div>`).join('')}<button class="sm" style="margin-top:8px" data-a="addfood" data-m="${esc(m)}">+ Add to ${esc(m)}</button></section>`}).join('')||'<p class="empty">Nothing logged for this day yet.</p>'}`}
 /* a meal's macros as one thin stacked bar (share of calories) with the grams underneath */
 function mbar(m){const P=m.p*4,C=m.c*4,F=m.f*9,T=P+C+F||1;return `<div class="mbar"><i style="width:${P/T*100}%;background:var(--rp)"></i><i style="width:${C/T*100}%;background:var(--rc)"></i><i style="width:${F/T*100}%;background:var(--rf)"></i></div><div class="mleg"><span class="p">P ${r1(m.p)}</span><span class="c">C ${r1(m.c)}</span><span class="fa">F ${r1(m.f)}</span></div>`}
@@ -639,7 +644,7 @@ function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0]
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=39';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=40';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:700':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -913,8 +918,11 @@ const A={
   clearday:()=>{const u=snap(logDate);const l=dayLog(logDate);l.items=[];l.type=null;save();render();toast('Day cleared',u)},
   undo:()=>{const f=undoFn;undoFn=null;document.querySelectorAll('.toast').forEach(x=>x.remove());if(f)f()},
   dellog:d=>{dayLog(logDate).items.splice(d.i,1);save();render()},
-  applyplan:(d,b)=>{const run=()=>{const u=snap(logDate);fill(logDate,S.plans.find(p=>p.id===(d.v||$('#cp').value)));render();toast('Plan logged',u)};(S.log[logDate]||{items:[]}).items.length?arm(b,run):run()},
-  useplan:(d,b)=>{const p=S.plans.find(p=>p.id===d.v);if(!p)return;const run=()=>{const u=snap(today());fill(today(),p);render();toast(p.name+' logged',u)};(S.log[today()]||{items:[]}).items.length?arm(b,run):run()},
+  applyplan:(d,b)=>{const run=()=>{const u=snap(logDate);fill(logDate,S.plans.find(p=>p.id===(d.v||$('#cp').value)));closeModal();render();toast('Plan logged',u)};(S.log[logDate]||{items:[]}).items.length?arm(b,run):run()},
+  pickplan:(d,b)=>{const L=plansOf(d.v);if(!L.length)return;if(L.length===1){A[d.m]({v:L[0].id},b);return}
+    const seen={};openModal(planLabel(d.v),`<div style="padding-top:8px;overflow-y:auto"><p class="note">Pick a plan to log</p>${L.map(p=>{seen[p.name]=(seen[p.name]||0)+1;const n=L.filter(x=>x.name===p.name).length>1?p.name+' '+seen[p.name]:p.name;
+      return `<button style="width:100%;text-align:left;margin-top:8px" data-a="${d.m}" data-v="${p.id}"><b>⚡ ${esc(n)}</b>${macTags(macros(p.meals.flatMap(m=>m.items)))}</button>`}).join('')}</div>`)},
+  useplan:(d,b)=>{const p=S.plans.find(p=>p.id===d.v);if(!p)return;const run=()=>{const u=snap(today());fill(today(),p);closeModal();render();toast(p.name+' logged',u)};(S.log[today()]||{items:[]}).items.length?arm(b,run):run()},
   gtype:d=>{genType=d.v;render()},
   foodpref:d=>{const x=S.plans[d.i].meals[d.j].items[d.k],n=food(x.food).name,p=S.profile,liked=(p.like||[]).includes(n);
     openModal(n,`<div class="pick" style="padding-top:10px"><button data-a="likefood" data-v="${esc(n)}"><b>${liked?'✓ Liked':'👍 Suggest more often'}</b></button><button data-a="dislikefood" data-v="${esc(n)}" data-i="${d.i}" data-j="${d.j}"><b>👎 Never suggest this</b><span>The meal is rebuilt without it.</span></button></div>`)},

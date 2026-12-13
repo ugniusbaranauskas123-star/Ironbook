@@ -5,6 +5,7 @@ Būsena: ✅ patvirtinta telefone · ⏳ laukia patikrinimo telefone · ❌ rast
 
 | Versija | Data | Kas pakeista | Automatiniai patikrinimai | Telefone |
 |---|---|---|---|---|
+| v53 | 2026-12-13 | Kvadratinis šriftas pakeistas įprastu (Inter); nebėra „Spausk dar kartą, kad patvirtintum“ — trynimas iš karto su „Atšaukti“, tik paskyros/nuotraukos trynimas ir trenerio ryšys klausia vieną kartą | Vertimai 29/29 be klaidų · dizainas 31 ekranas be klaidų · pratimo trynimas ir atšaukimas veikia | ⏳ |
 | v52 | 2026-12-13 | Pasirinkimai mėlynai visur, lentelių antraštės | Vertimai 29/29 be klaidų · dizainas 31 ekranas be klaidų | ⏳ |
 | v51 | 2026-12-13 | Taisyklės (CLAUDE.md), vertimų patikrinimo įrankis, juodi privatumo ir sąlygų puslapiai | Vertimai 29/29 | ⏳ |
 | v50 | 2026-12-13 | 206 trūkstami vertimai visoms kalboms, lietuvių kalbos žargonas | Vertimai 29/29 | ⏳ |

@@ -12,7 +12,8 @@ The owner wants new features to follow the current design and animations, never 
 - **Always black.** Dark theme only (no light mode): the dark variables in the `<style id="unslop">` block. Background `--bg` #09090b, cards `--card`, raised `--card2`/`--field`, hairline borders `--line`.
 - **One accent: electric blue** `--ac` (#4d82ff), text-safe `--act`. Primary buttons = `button.pri` (blue). Selected chips/tabs blue. Green `--pos` only for "done/good", red `--neg` only for delete/errors.
 - **No** gradients on buttons, no glows, no neon borders, no emoji as icons, no `!` in UI text, no greeting headlines. Icons are thin line SVGs (`class="ico"`, stroke 1.6).
-- **Type:** Inter, weights 400–600 only. Numbers/figures (kg, kcal, reps, timers) in `var(--mono)` with tabular figures.
+- **Type:** Inter only (the owner does NOT want a square/monospace font), weights 400–600. Numbers use Inter with `tabular-nums`.
+- **No "tap again to confirm".** Local deletes happen at once and show an Undo toast (`arm()` does this). Only irreversible online actions (delete account, delete photo, remove client, leave coach) ask once in a bottom sheet.
 - **Spacing/radius:** 4px grid; cards radius 16 / padding 16; buttons radius 10; small buttons 8.
 - **Motion:** one easing `var(--ease)`; press = `button:active` scale .97 (already global); sheets slide up (`#modal .sheet`), full-screen views slide in like `#fm.in`, pop-ups fade+scale like `#rt.in`. Durations 120–300 ms. No looping/bouncy animations.
 - **Patterns to reuse:** bottom sheet `openModal(title, html)`; full-screen step view like `#fm`; pickers collect several items (tray + "Add N" button) instead of closing after one; ring progress like the calorie ring / rest timer.

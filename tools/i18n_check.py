@@ -15,10 +15,16 @@ src=open(root+'/index.html').read();a=src.index('const EXLIB={');b=src.index('};
 ex=set(x or y for x,y in re.findall(r"'([^']+)'|\"([^\"]+)\"",src[a:b]))
 M=json.loads((lambda t:t[t.index('['):t.rindex(']')+1])(open(root+'/lang/master.js').read()))
 skip={'Ironbook','iPhone:','Android:','auto'}
+PAT=[re.escape(m).replace(re.escape('{0}'),'.+?').replace(re.escape('{1}'),'.+?').replace(re.escape('{2}'),'.+?') for m in M if '{' in m]
 bad=0
 for l in langs:
   L=[t for t in r[l]['seen'] if t in en and not t.startswith('TOAST:') and t not in skip and not re.fullmatch(r"[-+·\s\d.,:/×≈%]*(kcal|kg|g|min|s)?[\s\d.,%]*",t)]
-  missing=[t for t in L if t not in M]          # text that is not in lang/master.js at all -> must be added
+  def known(t):
+    if t in M: return True
+    if any(re.fullmatch(rx,t) for rx in PAT): return True
+    parts=[x.strip(' …') for x in re.split(r' · |, ',t)]
+    return len(parts)>1 and all(known(x) or re.fullmatch(r"[-+·\s\d.,:/×≈%✓]*(kcal|kg|g|min|s)?[\s\d.,%✓]*",x) for x in parts)
+  missing=[t for t in L if not known(t)]        # text that is not in lang/master.js at all -> must be added
   same=[t for t in L if t in M]                 # in master, but this language keeps the English word
   if missing or r[l]['errs']: bad=1
   print(f"{l}: {len(missing)} missing from master.js, {len(same)} same as English, {len(r[l]['errs'])} errors")

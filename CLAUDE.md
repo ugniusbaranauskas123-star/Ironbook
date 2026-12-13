@@ -17,3 +17,10 @@ The owner wants new features to follow the current design and animations, never 
 - **Motion:** one easing `var(--ease)`; press = `button:active` scale .97 (already global); sheets slide up (`#modal .sheet`), full-screen views slide in like `#fm.in`, pop-ups fade+scale like `#rt.in`. Durations 120–300 ms. No looping/bouncy animations.
 - **Patterns to reuse:** bottom sheet `openModal(title, html)`; full-screen step view like `#fm`; pickers collect several items (tray + "Add N" button) instead of closing after one; ring progress like the calorie ring / rest timer.
 - Translate every new string (see above) and test with `tools/i18n_check.py`; render the new screen in a headless browser and look at it before pushing.
+
+## Every update — fixed routine (the owner relies on this)
+1. Make the change following the rules above.
+2. Run `python3 tools/i18n_check.py` (0 missing everywhere) and a headless-browser pass over the changed screens (no old colours/emoji/console errors); look at the screenshots.
+3. Bump the version, push, and add a row at the top of `CHANGELOG.md`: version, date, what changed, which checks ran and their result, phone status ⏳.
+4. Tell the owner (in Lithuanian): the version number, what changed, screenshots of changed screens, what was checked, what could NOT be checked, and what to try on the phone.
+5. When he replies that it works on his phone ("Patikrinta vNN"), mark that row ✅; if he reports a problem, mark ❌ with a short note and fix it in the next version.

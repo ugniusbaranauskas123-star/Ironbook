@@ -36,6 +36,7 @@
     const b=document.getElementById('btt'),nav=document.getElementById('nav');
     if(b)b.classList.toggle('show',s.scrollTop>600&&nav&&!nav.hidden)}
 
+  document.addEventListener('touchstart',()=>{},{passive:true}); /* lets iOS show :active press states */
   function boot(){
     const s=scr(),a=app();if(!s||!a){setTimeout(boot,50);return}
     new MutationObserver(queue).observe(a,{childList:true});

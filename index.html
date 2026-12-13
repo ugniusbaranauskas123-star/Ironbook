@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=46">
-<link rel="apple-touch-icon" href="icon-180.png?v=46">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=47">
+<link rel="apple-touch-icon" href="icon-180.png?v=47">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -376,6 +376,22 @@ nav button.on svg,nav button.on{color:var(--ac)}
 .fmin{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .stp{display:flex;align-items:center;gap:6px;margin-top:4px}.stp button{width:44px;flex:none;padding:0;font-size:20px}.stp input{text-align:center;font:500 22px var(--mono);min-height:48px;padding:4px}
 .fmgo{width:100%;min-height:54px;font-size:17px;margin-top:16px}.fmskip{width:100%;margin-top:4px}
+
+/* press feedback that feels native: instant tint + tiny scale on touch */
+button,.steprow,.tpl{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{transition:background-color .12s var(--ease),border-color .12s var(--ease),color .12s var(--ease),transform .1s var(--ease),filter .1s var(--ease),opacity .12s var(--ease)}
+button:active:not(:disabled){transform:scale(.97);filter:brightness(1.18)}
+button.pri:active:not(:disabled){filter:brightness(1.12)}
+.seg button:active,nav button:active{transform:scale(.94)}
+#rt.in{animation:rtfade .18s var(--ease)}#rt.in .rtbox{animation:rtpop .26s var(--ease)}
+@keyframes rtfade{from{background:#0000;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}@keyframes rtpop{from{transform:scale(.92);opacity:0}}
+#fm.in{animation:fmin .24s var(--ease)}@keyframes fmin{from{transform:translateX(24px);opacity:0}}
+#modal:not([hidden]) .sheet{animation:mup .26s var(--ease)}@keyframes mup{from{transform:translateY(24px);opacity:.3}}
+.fmrt{display:flex;align-items:center;gap:8px;margin:10px auto 0;max-width:616px;width:calc(100% - 24px);padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);animation:rtpop .22s var(--ease)}.fmrt[hidden]{display:none}
+.fmring{width:44px;height:44px;flex:none}.fmring svg{width:100%;height:100%;display:block}#fmrta{transition:stroke-dashoffset .1s linear}
+.fmrt b{display:block;font:500 20px/1.1 var(--mono)}.fmrt .sm{font-family:var(--mono);padding:4px 8px}
+.fmrt.done #fmrta{stroke:var(--pos)}.fmrt.done b{color:var(--pos)}
+.fmcur.ok{animation:okpulse .38s var(--ease)}@keyframes okpulse{40%{transform:scale(1.015)}}
 .rech{margin:12px 4px 2px;font-size:13px;font-weight:500;color:var(--sec)}
 .ddh span .small{display:block;font-weight:400;margin-top:2px}
 </style>
@@ -393,12 +409,12 @@ nav button.on svg,nav button.on{color:var(--ac)}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=46"></script>
-<script src="planner.js?v=46"></script>
-<script src="lang/master.js?v=46"></script>
-<script src="lang/rev.js?v=46"></script>
-<script src="supabase.js?v=46"></script>
-<script src="motion.js?v=46" defer></script>
+<script src="foods.js?v=47"></script>
+<script src="planner.js?v=47"></script>
+<script src="lang/master.js?v=47"></script>
+<script src="lang/rev.js?v=47"></script>
+<script src="supabase.js?v=47"></script>
+<script src="motion.js?v=47" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -760,7 +776,7 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
   <button class="pri" style="width:100%;margin-top:14px" data-a="editgoals">Change goals, training & food</button></section>`}
 V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="number" inputmode="decimal" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o)=>`<label class="f">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
   tg=t=>`<div class="grid4" style="margin-top:6px">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="number" inputmode="numeric" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}" style="padding:9px 6px"></label>`).join('')}</div>`;
-  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v46</p></section>${accountCard()}
+  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v47</p></section>${accountCard()}
   ${sb?`<section class="card glow"><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p><div class="row" style="margin-top:10px"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card glow"><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p><div class="pick" style="margin-top:10px">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -833,7 +849,7 @@ function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0]
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=46';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=47';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1006,8 +1022,9 @@ function fmRender(){const el=$('#fm');if(!el)return;if(!fmOn||!S.active){el.hidd
   else main=`<section class="fmcur fin"><p class="fmnow">All sets done</p><h2>Workout complete</h2><p class="small mute">${done} sets · ${r0(vol(S.active)).toLocaleString()} kg volume</p><button class="pri fmgo" data-a="fmfinish">Finish workout</button></section>`;
   el.innerHTML=`<div class="fmtop"><button class="sm ghost" data-a="fmexit">‹ List</button><b>${esc(trText(S.active.name))}</b><span class="mono small">${done}/${T.length}</span></div>
   <div class="fmbar"><i style="width:${T.length?done/T.length*100:0}%"></i></div>
-  <div class="fmbody">${doneRows}${main}${next?`<p class="fmh">Up next</p>${next}`:''}</div>`;el.hidden=false}
-function fmOpen(){fmOn=true;fmSkip=new Set();fmRender()}
+  <div class="fmrt" id="fmrt" hidden><div class="fmring"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--field)" stroke-width="5"/><circle id="fmrta" cx="28" cy="28" r="24" fill="none" stroke="var(--ac)" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" transform="rotate(-90 28 28)"/></svg></div><div class="grow"><span class="small mute">Rest</span><b id="fmrtn">0:00</b></div><button class="sm" data-a="tm15">−15s</button><button class="sm" data-a="t30">+30s</button><button class="sm" data-a="tskip">Skip</button></div>
+  <div class="fmbody">${doneRows}${main}${next?`<p class="fmh">Up next</p>${next}`:''}</div>`;el.hidden=false;if(tEnd>0)tick()}
+function fmOpen(){fmOn=true;fmSkip=new Set();const el=$('#fm');fmRender();if(el){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}}
 /* ---------- render & charts ---------- */
 function draw(c){const s=document.getElementById(c.id);if(!s)return;const go=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const P=c.pts,dn=d=>pd(d).getTime()/864e5,xs=P.map(p=>dn(p.d)),ys=P.map(p=>p.y);let x0=Math.min(...xs),x1=Math.max(...xs);if(x1===x0){x0-=1;x1+=1}let y0=Math.min(...ys),y1=Math.max(...ys),pp=(y1-y0)*0.15||1;y0-=pp;y1+=pp;
   const L=40,R=10,T=10,B=24,X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);let g='<defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--ac)" stop-opacity=".14"/><stop offset="1" stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs>';
@@ -1028,9 +1045,10 @@ let tEnd=0,tInt=null,tTot=0,tBig=false;
 /* rest timer: a big ring that shrinks as the rest runs out; Hide turns it into the small bar at the bottom */
 function tick(){const bar=$('#timer'),rt=$('#rt');if(!bar||!rt)return;const left=Math.max(0,(tEnd-Date.now())/1000),sec=Math.ceil(left),txt=sec<=0?'Go':Math.floor(sec/60)+':'+pad(sec%60);
   bar.querySelector('b').textContent=txt;$('#rtnum').textContent=txt;$('#rtarc').style.strokeDashoffset=(603.19*(1-(tTot?Math.min(1,left/tTot):0))).toFixed(1);
-  rt.hidden=!tBig;bar.hidden=tBig;rt.classList.toggle('done',sec<=0);
-  if(sec<=0&&tInt){clearInterval(tInt);tInt=null;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>{if(!tInt&&Date.now()>=tEnd){rt.hidden=true;bar.hidden=true;tBig=false}},3500)}}
-function startTimer(sec){tTot=sec;tEnd=Date.now()+sec*1000;tBig=true;clearInterval(tInt);tInt=setInterval(tick,100);tick()}
+  const fr=$('#fmrt'),on=tEnd>0&&(sec>0||Date.now()-tEnd<3500);if(fr){fr.hidden=!on;$('#fmrtn').textContent=txt;$('#fmrta').style.strokeDashoffset=(150.8*(1-(tTot?Math.min(1,left/tTot):0))).toFixed(1);fr.classList.toggle('done',sec<=0)}
+  rt.hidden=!tBig||fmOn;bar.hidden=tBig||fmOn;rt.classList.toggle('done',sec<=0);
+  if(sec<=0&&tInt){clearInterval(tInt);tInt=null;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>{if(!tInt&&Date.now()>=tEnd){rt.hidden=true;bar.hidden=true;tBig=false;const f=$('#fmrt');if(f)f.hidden=true}},3500)}}
+function startTimer(sec){const rtEl=$('#rt');if(rtEl&&rtEl.hidden&&!fmOn){rtEl.classList.remove('in');void rtEl.offsetWidth;rtEl.classList.add('in')}tTot=sec;tEnd=Date.now()+sec*1000;tBig=!fmOn;clearInterval(tInt);tInt=setInterval(tick,100);tick()}
 const runT=()=>{if(!tInt&&tEnd>Date.now())tInt=setInterval(tick,100);tick()};
 function arm(b,fn){if(b.dataset.armed){fn();return}b.dataset.armed=1;const t=b.textContent;b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},3000)}
 function snap(d){const l=dayLog(d),old={items:JSON.parse(JSON.stringify(l.items)),type:l.type};return ()=>{const x=dayLog(d);x.items=old.items;x.type=old.type;save();render();toast('Restored')}}
@@ -1108,12 +1126,12 @@ const A={
     toast(edit?'Plan updated ✓':'Your plan is ready');if(gym&&pr==='custom'&&!S.templates.length)setTimeout(()=>openBuilder('upper'),400)},
   dtype:d=>{dayLog(d.d).type=d.v;save();render()},
   start:d=>{if(S.active){go('train','workout');fmOpen();return}S.active=newSession(S.templates.find(t=>t.id===d.v));save();go('train','workout');if(S.active.ex.length)fmOpen()},
-  fmopen:()=>fmOpen(),fmexit:()=>{fmOn=false;fmRender();render()},
+  fmopen:()=>fmOpen(),fmexit:()=>{fmOn=false;fmRender();render();if(tEnd>Date.now()){tBig=false;tick()}},
   fmstep:d=>{const el=$(d.k==='w'?'#fmw':'#fmr');const v=Math.max(0,Math.round(((+el.value||0)+ +d.v)*10)/10);el.value=v},
   fmskip:()=>{const T=fmTasks(),c=T.find(t=>!t.x.done&&!fmSkip.has(fmKey(t)));if(c)fmSkip.add(fmKey(c));if(T.every(t=>t.x.done||fmSkip.has(fmKey(t))))fmSkip=new Set([fmKey(c)]);fmRender()},
   fmdone:()=>{const T=fmTasks(),c=T.find(t=>!t.x.done&&!fmSkip.has(fmKey(t)))||T.find(t=>!t.x.done);if(!c)return;const r=$('#fmr').value.trim();if(!r){$('#fmr').focus();return}
     c.x.w=$('#fmw').value.trim();c.x.r=r;c.x.done=true;fmSkip.delete(fmKey(c));save();render();const card=$('#fmcur');if(card)card.classList.add('ok');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
-    const more=fmTasks().some(t=>!t.x.done);setTimeout(()=>{fmRender();if(more&&c.e.unit!=='min')startTimer(+S.active.rest||120)},450)},
+    const more=fmTasks().some(t=>!t.x.done);if(more&&c.e.unit!=='min')startTimer(+S.active.rest||120);setTimeout(fmRender,380)},
   fmfinish:()=>{fmOn=false;fmRender();A.finish()},
   setdone:d=>{const x=S.active.ex[d.i].sets[d.j];x.done=!x.done;if(x.done){if(!x.r){const tr=(S.active.ex[d.i].target.split('× ')[1]||'').split('-').pop();if(+tr)x.r=tr}if(S.active.ex[d.i].unit!=='min')startTimer(+S.active.rest||120)}save();render()},
   addset:d=>{const e=S.active.ex[d.i],l=e.sets[e.sets.length-1]||{};e.sets.push({w:l.w||'',r:l.r||'',done:false});save();render()},
@@ -1202,7 +1220,7 @@ const A={
   reset:(d,b)=>arm(b,()=>{const nm=S.name;S=fresh(nm);ALL.p[ALL.cur]=S;save();render()}),
   t30:()=>{const now=Date.now();if(tEnd<now){tEnd=now;tTot=0}tEnd+=30000;tTot=Math.max(tTot+30,(tEnd-now)/1000);runT()},
   tm15:()=>{tEnd=Math.max(Date.now(),tEnd-15000);tick()},
-  tskip:()=>{tEnd=0;clearInterval(tInt);tInt=null;tBig=false;$('#timer').hidden=true;$('#rt').hidden=true},
+  tskip:()=>{tEnd=0;clearInterval(tInt);tInt=null;tBig=false;$('#timer').hidden=true;$('#rt').hidden=true;const f=$('#fmrt');if(f)f.hidden=true},
   thide:()=>{tBig=false;tick()},tshow:()=>{tBig=true;tick()},
   tstart:()=>startTimer(+(S.active&&S.active.rest)||120)
 };

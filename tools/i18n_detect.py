@@ -1,0 +1,54 @@
+# usage: detect.py lang [lang...]  -> prints untranslated strings per language
+import shutil,os,subprocess,time,sys,json
+from playwright.sync_api import sync_playwright
+import os
+src=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+tc='/tmp/i18c';shutil.rmtree(tc,ignore_errors=True);shutil.copytree(src,tc,ignore=shutil.ignore_patterns('.git'))
+s=open(tc+'/index.html').read()
+s=s.replace("let undoFn=null;function toast(t,undo){","let undoFn=null;function toast(t,undo){(window.__toasts=window.__toasts||[]).push(t);")
+i=s.index("document.addEventListener('click',e=>{if(e.target.id==='modal')")
+s=s[:i]+"window.__d={get S(){return S},get W(){return W},A,V,render,go,wInit,today,uid,save,setLang,get TR(){return TR},trText,openBuilder,exPicker,foodPicker,calSheet,stepSheet,dayModal,cardioModal,fmOpen,startTimer};\n"+s[i:]
+open(tc+'/index.html','w').write(s)
+srv=subprocess.Popen(['python3','-m','http.server','8780','-d',tc],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+COLLECT="""()=>{const out=new Set();const vis=e=>{if(!e)return false;const r=e.getClientRects();return r.length>0};
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('[data-noi18n],script,style,[hidden]'))continue;const t=n.nodeValue.trim();if(t&&/[A-Za-z]{2}/.test(t))out.add(t)}
+ document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(e=>{if(e.closest('[data-noi18n],[hidden]'))return;['placeholder','aria-label','title'].forEach(a=>{const v=e.getAttribute(a);if(v&&/[A-Za-z]{2}/.test(v))out.add(v)})});
+ document.querySelectorAll('option').forEach(o=>{if(!o.closest('[data-noi18n]')&&/[A-Za-z]{2}/.test(o.textContent))out.add(o.textContent.trim())});return [...out]}"""
+def run(lang,pg):
+  seen={}
+  def grab(tag):
+    for t in pg.evaluate(COLLECT): seen.setdefault(t,tag)
+  pg.goto('http://localhost:8780/index.html');pg.wait_for_timeout(600)
+  pg.evaluate(f"()=>new Promise(r=>__d.setLang('{lang}',r))");pg.wait_for_timeout(600)
+  grab('welcome')
+  for st in range(1,6):
+    pg.evaluate(f"()=>{{const d=__d;d.wInit();d.W.step={st};Object.assign(d.W.O,{{name:'U',sex:'m',age:22,height:182,weight:80,goals:['gain_s','strong'],train:['gym','cardio'],cardio:['Running'],prog:'ul',meals:4}});d.render()}}");pg.wait_for_timeout(150);grab(f'onb{st}')
+  pg.evaluate("()=>{const d=__d;d.wInit();Object.assign(d.W.O,{name:'U',sex:'m',age:22,height:182,weight:80,goals:['gain_s'],train:['gym','cardio'],cardio:['Running'],prog:'ul',meals:4});d.A.onbdone()}");pg.wait_for_timeout(1900)
+  pg.evaluate("()=>{const d=__d;d.go('today');d.A.start({v:d.S.templates[0].id});d.A.fmexit();d.go('today')}");pg.wait_for_timeout(200);grab('today-active')
+  pg.evaluate("()=>{const d=__d;d.S.active=null;d.save()}")
+  pg.evaluate("()=>{const d=__d,S=d.S;for(let i=14;i>=1;i--){const x=new Date();x.setDate(x.getDate()-i);S.weights.push({date:x.toISOString().slice(0,10),kg:80+i/10})}d.save();d.go('today')}");pg.wait_for_timeout(300);grab('today')
+  steps=[("()=>__d.calSheet()",'calendar'),("()=>__d.dayModal(__d.today())",'daymodal'),("()=>__d.stepSheet()",'steps'),("()=>__d.cardioModal(__d.today())",'cardio'),
+   ("()=>{__d.A.addfood({})}",'addfood'),("()=>{__d.A.mpick({v:'banana'})}",'addfood-tray'),("()=>{__d.A.pickplan({v:'train',m:'useplan'})}",'pickplan'),
+   ("()=>{const d=__d;d.A.mclose&&d.A.mclose();d.S.log[d.today()]={items:[]};d.A.useplan({v:d.S.plans[0].id});d.go('today')}",'today-logged'),("()=>{__d.A.cdsave&&(document.body.insertAdjacentHTML('beforeend','<input id=cdm value=30>'),__d.A.cdsave({d:__d.today()}))}",'cardio-saved'),
+   ("()=>__d.go('train','workout')",'train'),("()=>__d.openBuilder('upper')",'builder'),("()=>{__d.A.mclose();__d.go('train','history')}",'history'),("()=>__d.go('train','progress')",'progress'),("()=>__d.go('train','program')",'program'),
+   ("()=>{__d.go('train','workout');__d.A.start({v:__d.S.templates[0].id})}",'focus'),("()=>{__d.A.fmdone()}",'focus-rest'),("()=>{__d.A.fmexit()}",'workout-list'),("()=>{__d.exPicker(()=>{})}",'expicker'),("()=>{__d.A.mxpick({v:'Plank'})}",'expicker-tray'),
+   ("()=>{__d.A.mclose();__d.A.tstart()}",'timer'),("()=>{__d.A.thide()}",'timer-bar'),("()=>{__d.A.tskip();__d.A.finish()}",'finished'),("()=>__d.go('train','history')",'history2'),("()=>__d.go('train','progress')",'progress2'),
+   ("()=>__d.go('diet','plans')",'diet-plans'),("()=>{const b=document.querySelector('[data-a=openplan]');b&&b.click()}",'plan-open'),("()=>{const b=document.querySelector('[data-a=shop]');b&&b.click()}",'shop'),("()=>{__d.A.mclose();const b=document.querySelector('[data-a=foodpref]');b&&b.click()}",'foodpref'),
+   ("()=>{__d.A.mclose();__d.go('diet','log')}",'diet-log'),("()=>__d.go('diet','foods')",'diet-foods'),("()=>__d.go('body')",'body'),("()=>__d.go('more')",'me'),("()=>{__d.A.editgoals()}",'editgoals')]
+  for js,tag in steps:
+    try: pg.evaluate(js);pg.wait_for_timeout(250);pg.evaluate("document.querySelectorAll('[hidden]').forEach(e=>{if(e.id&&['gpref','bld','wdx','pgl'].includes(e.id))e.hidden=false})");grab(tag)
+    except Exception as e: print('step fail',tag,str(e)[:120],file=sys.stderr)
+  try: pg.evaluate("()=>{document.getElementById('app').innerHTML=__d.V.gate()}");grab('gate')
+  except Exception as e: print('gate fail',e,file=sys.stderr)
+  for t in pg.evaluate("window.__toasts||[]"): seen.setdefault('TOAST:'+t,'toast')
+  return seen
+res={}
+try:
+ with sync_playwright() as p:
+  b=p.chromium.launch()
+  for lang in sys.argv[1:]:
+    ctx=b.new_context(viewport={'width':390,'height':844});pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.route('**/supabase.js*',lambda r:r.abort());pg.route('**/fonts.googleapis.com/**',lambda r:r.abort());pg.route('**/openfoodfacts.org/**',lambda r:r.abort())
+    res[lang]={'seen':run(lang,pg),'errs':errs};ctx.close()
+finally: srv.kill()
+json.dump(res,open('/tmp/ironbook_i18n_seen.json','w'),ensure_ascii=False,indent=0)

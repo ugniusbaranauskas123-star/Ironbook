@@ -1,0 +1,26 @@
+"""Ironbook translation check.
+Runs the app in English and in each language, opens every screen and sheet,
+and lists every text that is still shown in English.
+Usage:  python3 tools/i18n_check.py            (all languages)
+        python3 tools/i18n_check.py lt de      (only some)
+Needs:  pip install playwright && python3 -m playwright install chromium
+Exit code 1 when something is untranslated (brand names, units and food/sport
+words that are the same in that language are ignored)."""
+import json,re,subprocess,sys,os,glob
+here=os.path.dirname(os.path.abspath(__file__));root=os.path.dirname(here)
+langs=sys.argv[1:] or sorted(re.search(r"\['([^']+)'\]",open(f).read()).group(1) for f in glob.glob(root+'/lang/*.js') if not f.endswith(('master.js','rev.js')))
+subprocess.run([sys.executable,here+'/i18n_detect.py','en']+langs,check=True)
+r=json.load(open('/tmp/ironbook_i18n_seen.json'));en=r['en']['seen']
+src=open(root+'/index.html').read();a=src.index('const EXLIB={');b=src.index('};',a)
+ex=set(x or y for x,y in re.findall(r"'([^']+)'|\"([^\"]+)\"",src[a:b]))
+M=json.loads((lambda t:t[t.index('['):t.rindex(']')+1])(open(root+'/lang/master.js').read()))
+skip={'Ironbook','iPhone:','Android:','auto'}
+bad=0
+for l in langs:
+  L=[t for t in r[l]['seen'] if t in en and not t.startswith('TOAST:') and t not in skip and not re.fullmatch(r"[-+·\s\d.,:/×≈%]*(kcal|kg|g|min|s)?[\s\d.,%]*",t)]
+  missing=[t for t in L if t not in M]          # text that is not in lang/master.js at all -> must be added
+  same=[t for t in L if t in M]                 # in master, but this language keeps the English word
+  if missing or r[l]['errs']: bad=1
+  print(f"{l}: {len(missing)} missing from master.js, {len(same)} same as English, {len(r[l]['errs'])} errors")
+  for t in missing: print('   MISSING:',t)
+sys.exit(bad)

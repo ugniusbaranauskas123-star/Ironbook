@@ -53,6 +53,7 @@
       if(t&&t.classList.contains('on')&&s.scrollTop>0){e.stopImmediatePropagation();e.preventDefault();s.scrollTo({top:0,behavior:RM?'auto':'smooth'})}},true);
 
     if(RM)return;
+    return; /* unslop: no magnetic buttons, spotlight, tilt or custom cursor */
 
     /* 1 — magnetic button: primary buttons lean toward the pointer (mouse) */
     if(FINE){

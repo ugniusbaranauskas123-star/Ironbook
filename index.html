@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=44">
-<link rel="apple-touch-icon" href="icon-180.png?v=44">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=45">
+<link rel="apple-touch-icon" href="icon-180.png?v=45">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -350,11 +350,22 @@ nav button.on svg,nav button.on{color:var(--ac)}
 #calbox .card{border:0;padding:0;margin:0;background:none;box-shadow:none}
 .dayt{min-height:32px;padding:2px 10px;font-size:13px}
 .steprow{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;min-height:44px;background:var(--card2);text-align:left}.steprow span:first-child{flex:1;color:var(--sec);font-weight:400}.steprow b{font-family:var(--mono);font-weight:500}.steprow .mute{font-size:13px}
+#timer{cursor:pointer}
+#rt{position:fixed;inset:0;z-index:8;background:#000000c7;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:24px}#rt[hidden]{display:none}
+.rtbox{width:min(360px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 20px 12px;text-align:center}
+.rtl{margin:0 0 8px;color:var(--sec);font-size:15px}
+.rtring{position:relative;width:min(260px,70vw);aspect-ratio:1;margin:0 auto}.rtring svg{width:100%;height:100%;display:block}
+#rtarc{transition:stroke-dashoffset .1s linear,stroke .3s}
+#rtnum{position:absolute;inset:0;display:grid;place-items:center;font:500 56px/1 var(--mono);letter-spacing:-.02em;color:var(--ink)}
+#rt.done #rtarc{stroke:var(--pos)}#rt.done #rtnum{color:var(--pos)}
+.rtbtn{margin-top:20px}.rtbtn button{flex:1;font-family:var(--mono)}.rthide{width:100%;margin-top:6px}
 .rech{margin:12px 4px 2px;font-size:13px;font-weight:500;color:var(--sec)}
 .ddh span .small{display:block;font-weight:400;margin-top:2px}
 </style>
 <div class="sbar"></div><div id="scr"><main id="app"><p class="empty">Loading…</p></main></div>
-<div id="timer" hidden><b>2:00</b><span class="small mute">rest</span><button class="sm" data-a="t30">+30s</button><button class="sm" data-a="tskip">Skip</button></div>
+<div id="timer" hidden data-a="tshow"><b>2:00</b><span class="small mute">rest</span><button class="sm" data-a="t30">+30s</button><button class="sm" data-a="tskip">Skip</button></div>
+<div id="rt" hidden><div class="rtbox"><p class="rtl">Rest</p><div class="rtring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="96" fill="none" stroke="var(--field)" stroke-width="12"/><circle id="rtarc" cx="110" cy="110" r="96" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" transform="rotate(-90 110 110)"/></svg><b id="rtnum">2:00</b></div>
+<div class="row nw rtbtn"><button data-a="tm15">−15s</button><button data-a="t30">+30s</button><button data-a="tskip">Skip</button></div><button class="ghost rthide" data-a="thide">Hide</button></div></div>
 <div id="modal" hidden><div class="sheet"><div class="row nw"><h2 class="grow" id="mtitle">Add food</h2><button class="sm ghost" data-a="mclose">Close</button></div><div id="mbody"></div></div></div>
 <nav id="nav">
 <button data-a="tab" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
@@ -364,12 +375,12 @@ nav button.on svg,nav button.on{color:var(--ac)}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=44"></script>
-<script src="planner.js?v=44"></script>
-<script src="lang/master.js?v=44"></script>
-<script src="lang/rev.js?v=44"></script>
-<script src="supabase.js?v=44"></script>
-<script src="motion.js?v=44" defer></script>
+<script src="foods.js?v=45"></script>
+<script src="planner.js?v=45"></script>
+<script src="lang/master.js?v=45"></script>
+<script src="lang/rev.js?v=45"></script>
+<script src="supabase.js?v=45"></script>
+<script src="motion.js?v=45" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -641,7 +652,7 @@ function stepSheet(){const st=stepsOf(today());openModal('Steps today',`<div sty
 
 V.train=()=>`<header class="top"><h1>Train</h1></header>${seg('sub',sub.train,[['workout','Workout'],['history','History'],['progress','Progress'],['program','Program']],'data-k="train" ')}<div style="height:14px"></div>`+({workout:wkView,history:histView,progress:progView,program:progrView})[sub.train]();
 function wkView(){const s=S.active;if(!s)return `<section class="card glow"><h2>Start a workout</h2>${S.templates.length?'':'<p class="note">No workout days yet — build one below.</p>'}${S.templates.map(t=>`<button class="tpl" data-a="start" data-v="${t.id}"><span><b>${esc(t.name)}</b><br><span class="small mute">${t.ex.map(e=>esc(trText(e.name))).slice(0,4).join(', ')}${t.ex.length>4?'…':''}</span></span>${t.id===(nextTpl()||{}).id?'<span class="tag hot">Next</span>':''}</button>`).join('')}<button class="tpl" data-a="start" data-v=""><b>Empty workout</b><span>+</span></button></section><section class="card"><button class="ddh" data-a="ddt" data-v="bld" aria-expanded="${S.templates.length?'false':'true'}"><span><b>Build your own workout</b><span class="small mute">Pick a focus, choose exercises from the library, then train or save it to your program.</span></span><i>▾</i></button><div id="bld"${S.templates.length?' hidden':''}><div class="grid2" style="margin-top:12px">${Object.entries(FOCUS).map(([k,[l]])=>`<button data-a="bopen" data-v="${k}">${l}</button>`).join('')}</div></div></section>`;
-  return `<section class="card glow"><input data-c="sname" value="${esc(trText(s.name))}" aria-label="Workout name" style="font:500 22px var(--mono)"><p class="note">${fmtD(s.date)} · <span>Rest timer</span> <select data-c="rest" style="width:auto;min-height:32px;padding:2px 6px">${[60,90,120,150,180,240].map(v=>`<option${v==s.rest?' selected':''} value="${v}">${v/60} min</option>`).join('')}</select></p></section>
+  return `<section class="card glow"><input data-c="sname" value="${esc(trText(s.name))}" aria-label="Workout name" style="font:500 22px var(--mono)"><p class="note">${fmtD(s.date)} · <span>Rest timer</span></p><div class="row nw" style="margin-top:8px"><select data-c="rest" class="grow" aria-label="Rest timer">${[30,45,60,90,120,150,180,240,300].map(v=>`<option${v==s.rest?' selected':''} value="${v}">${v<60?v+' s':Math.floor(v/60)+':'+pad(v%60)+' min'}</option>`).join('')}</select><button class="pri" data-a="tstart"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg> Start timer</button></div></section>
   ${s.ex.map((e,i)=>{const l=lastSets(e.name),cd=e.unit==='min';return `<section class="card"><div class="row between nw"><h3 class="grow">${esc(e.name)}</h3>${e.target?`<span class="tag">${esc(e.target)}</span>`:''}<button class="x" data-a="delex" data-i="${i}" aria-label="Remove exercise">×</button></div>
     ${(()=>{const li=lastInfo(e.name);if(!li)return `<div class="hint">First time — find your working weight.</div>`;const pg=progress(e,li);
       return `<div class="hint"><span>Last time</span> · ${esc(fmtD(li.date))}: <b>${esc(setsTxt(li.e))}</b></div>${pg?`<div class="prog${pg.up?' up':''}">${pg.up?`<span>${esc(trText('You hit {0} reps on every set — go up to {1} kg').replace('{0}',pg.hi).replace('{1}',pg.w))}</span> <button class="sm" data-a="usew" data-i="${i}" data-v="${pg.w}">${esc(trText('Use {0} kg').replace('{0}',pg.w))}</button>`:pg.lo?esc(trText('Same weight — get every set to {0} reps first').replace('{0}',pg.lo)):'Same weight — try for 1 more rep per set'}</div>`:''}`})()}
@@ -731,7 +742,7 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
   <button class="pri" style="width:100%;margin-top:14px" data-a="editgoals">Change goals, training & food</button></section>`}
 V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="number" inputmode="decimal" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o)=>`<label class="f">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
   tg=t=>`<div class="grid4" style="margin-top:6px">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="number" inputmode="numeric" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}" style="padding:9px 6px"></label>`).join('')}</div>`;
-  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v44</p></section>${accountCard()}
+  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v45</p></section>${accountCard()}
   ${sb?`<section class="card glow"><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p><div class="row" style="margin-top:10px"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card glow"><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p><div class="pick" style="margin-top:10px">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -804,7 +815,7 @@ function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0]
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=44';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=45';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -967,9 +978,14 @@ function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
 const scrTop=y=>{const e=document.getElementById('scr');if(e)e.scrollTo({top:y,behavior:'instant'})};
 const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}render();scrTop(0)};
 let undoFn=null;function toast(t,undo){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;undoFn=undo||null;if(undo){const b=document.createElement('button');b.className='sm';b.dataset.a='undo';b.textContent='Undo';b.style.cssText='margin-left:10px;min-height:30px;background:var(--ink);border-color:var(--ink);color:var(--bg)';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>d.remove(),undo?6000:2600)}
-let tEnd=0,tInt=null;
-function tick(){const el=$('#timer'),b=el.querySelector('b'),left=Math.ceil((tEnd-Date.now())/1000);el.hidden=false;if(left<=0){b.textContent='Go';clearInterval(tInt);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>{if(Date.now()>=tEnd)el.hidden=true},3500);return}b.textContent=Math.floor(left/60)+':'+pad(left%60)}
-function startTimer(sec){tEnd=Date.now()+sec*1000;clearInterval(tInt);tick();tInt=setInterval(tick,500)}
+let tEnd=0,tInt=null,tTot=0,tBig=false;
+/* rest timer: a big ring that shrinks as the rest runs out; Hide turns it into the small bar at the bottom */
+function tick(){const bar=$('#timer'),rt=$('#rt');if(!bar||!rt)return;const left=Math.max(0,(tEnd-Date.now())/1000),sec=Math.ceil(left),txt=sec<=0?'Go':Math.floor(sec/60)+':'+pad(sec%60);
+  bar.querySelector('b').textContent=txt;$('#rtnum').textContent=txt;$('#rtarc').style.strokeDashoffset=(603.19*(1-(tTot?Math.min(1,left/tTot):0))).toFixed(1);
+  rt.hidden=!tBig;bar.hidden=tBig;rt.classList.toggle('done',sec<=0);
+  if(sec<=0&&tInt){clearInterval(tInt);tInt=null;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>{if(!tInt&&Date.now()>=tEnd){rt.hidden=true;bar.hidden=true;tBig=false}},3500)}}
+function startTimer(sec){tTot=sec;tEnd=Date.now()+sec*1000;tBig=true;clearInterval(tInt);tInt=setInterval(tick,100);tick()}
+const runT=()=>{if(!tInt&&tEnd>Date.now())tInt=setInterval(tick,100);tick()};
 function arm(b,fn){if(b.dataset.armed){fn();return}b.dataset.armed=1;const t=b.textContent;b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},3000)}
 function snap(d){const l=dayLog(d),old={items:JSON.parse(JSON.stringify(l.items)),type:l.type};return ()=>{const x=dayLog(d);x.items=old.items;x.type=old.type;save();render();toast('Restored')}}
 /* step-bonus days: extra calories go to carb/fat foods, protein foods stay as planned */
@@ -1131,7 +1147,11 @@ const A={
   copyx:()=>copyText(JSON.stringify(ALL),'Backup copied — paste it into Notes'),
   import:()=>restore($('#imp').value),
   reset:(d,b)=>arm(b,()=>{const nm=S.name;S=fresh(nm);ALL.p[ALL.cur]=S;save();render()}),
-  t30:()=>{tEnd+=30000;tick()},tskip:()=>{tEnd=0;clearInterval(tInt);$('#timer').hidden=true}
+  t30:()=>{const now=Date.now();if(tEnd<now){tEnd=now;tTot=0}tEnd+=30000;tTot=Math.max(tTot+30,(tEnd-now)/1000);runT()},
+  tm15:()=>{tEnd=Math.max(Date.now(),tEnd-15000);tick()},
+  tskip:()=>{tEnd=0;clearInterval(tInt);tInt=null;tBig=false;$('#timer').hidden=true;$('#rt').hidden=true},
+  thide:()=>{tBig=false;tick()},tshow:()=>{tBig=true;tick()},
+  tstart:()=>startTimer(+(S.active&&S.active.rest)||120)
 };
 const C={
   sname:(d,v)=>S.active.name=v,setw:(d,v)=>S.active.ex[d.i].sets[d.j].w=v,setr:(d,v)=>S.active.ex[d.i].sets[d.j].r=v,snotes:(d,v)=>S.active.notes=v,rest:(d,v)=>S.active.rest=+v,

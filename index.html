@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=47">
-<link rel="apple-touch-icon" href="icon-180.png?v=47">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=48">
+<link rel="apple-touch-icon" href="icon-180.png?v=48">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -409,12 +409,12 @@ button.pri:active:not(:disabled){filter:brightness(1.12)}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=47"></script>
-<script src="planner.js?v=47"></script>
-<script src="lang/master.js?v=47"></script>
-<script src="lang/rev.js?v=47"></script>
-<script src="supabase.js?v=47"></script>
-<script src="motion.js?v=47" defer></script>
+<script src="foods.js?v=48"></script>
+<script src="planner.js?v=48"></script>
+<script src="lang/master.js?v=48"></script>
+<script src="lang/rev.js?v=48"></script>
+<script src="supabase.js?v=48"></script>
+<script src="motion.js?v=48" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -467,20 +467,34 @@ const PROGS={
   ['Arms',[X('Barbell curl',3,'8-10'),X('Close-grip bench press',3,'6-8'),X('Incline dumbbell curl',3,'10-12'),X('Skull crusher',3,'8-10'),X('Hammer curl',3,'10-12'),X('Triceps pushdown',3,'12-15')]]]}
 };
 const EXLIB={
- Chest:['Bench press','Incline bench press','Decline bench press','Dumbbell bench press','Incline dumbbell press','Decline dumbbell press','Machine chest press','Incline machine press','Smith machine bench press','Cable fly','Low-to-high cable fly','High-to-low cable fly','Pec deck','Dumbbell fly','Dips','Push-up','Deficit push-up','Landmine press'],
- Back:['Deadlift','Rack pull','Barbell row','Pendlay row','Dumbbell row','Chest-supported row','T-bar row','Seal row','Seated cable row','Single-arm cable row','Machine row','Meadows row','Lat pulldown','Close-grip lat pulldown','Single-arm lat pulldown','Pull-up','Chin-up','Assisted pull-up','Straight-arm pulldown','Back extension'],
- Shoulders:['Overhead press','Dumbbell shoulder press','Arnold press','Machine shoulder press','Push press','Lateral raise','Cable lateral raise','Machine lateral raise','Front raise','Rear delt fly','Reverse pec deck','Face pull','Upright row','Shrugs','Dumbbell shrug'],
- Biceps:['Barbell curl','EZ-bar curl','Dumbbell curl','Hammer curl','Incline dumbbell curl','Preacher curl','Cable curl','Bayesian cable curl','Concentration curl','Spider curl'],
- Triceps:['Triceps pushdown','Straight-bar pushdown','Single-arm pushdown','Overhead triceps extension','Overhead dumbbell extension','Skull crusher','Close-grip bench press','Triceps dips','JM press','Diamond push-up'],
- Forearms:['Wrist curl','Reverse wrist curl','Reverse curl',"Farmer's carry",'Dead hang'],
- Quads:['Back squat','Front squat','Hack squat','Pendulum squat','Smith machine squat','Leg press','Goblet squat','Bulgarian split squat','Walking lunge','Reverse lunge','Step-up','Leg extension','Sissy squat'],
- Hamstrings:['Romanian deadlift','Stiff-leg deadlift','Single-leg Romanian deadlift','Leg curl','Seated leg curl','Nordic curl','Good morning','Glute-ham raise'],
- Glutes:['Hip thrust','Barbell glute bridge','Sumo deadlift','Cable kickback','Glute kickback machine','Cable pull-through','Hip abduction machine','Hip adduction machine'],
- Calves:['Standing calf raise','Seated calf raise','Leg press calf raise','Single-leg calf raise'],
- Core:['Plank','Side plank','Hanging leg raise',"Captain's chair knee raise",'Cable crunch','Ab wheel rollout','Decline sit-up','Russian twist','Pallof press','Dead bug'],
- Cardio:['Running','Walking','Cycling','Swimming','Hiking','HIIT workout','Home workout','Team sports','Dancing','Incline treadmill walk','Treadmill run','Stationary bike','Rowing machine','Stair climber','Elliptical','Jump rope','Assault bike']};
+ Chest:['Bench press','Incline bench press','Decline bench press','Dumbbell bench press','Incline dumbbell press','Decline dumbbell press','Machine chest press','Incline machine press','Smith machine bench press','Cable fly','Low-to-high cable fly','High-to-low cable fly','Pec deck','Dumbbell fly','Dips','Push-up','Deficit push-up','Landmine press','Incline Smith machine press','Decline machine press','Cable crossover','Incline cable fly','Seated cable fly','Machine fly','Incline dumbbell fly','Floor press','Svend press','Weighted dips','Incline push-up','Close-grip push-up','Dumbbell pullover'],
+ Back:['Deadlift','Rack pull','Barbell row','Pendlay row','Dumbbell row','Chest-supported row','T-bar row','Seal row','Seated cable row','Single-arm cable row','Machine row','Meadows row','Lat pulldown','Close-grip lat pulldown','Single-arm lat pulldown','Pull-up','Chin-up','Assisted pull-up','Straight-arm pulldown','Back extension','High-to-low cable row','Wide-grip seated cable row','Close-grip seated cable row','Kneeling single-arm cable row','Single-arm machine row','Chest-supported T-bar row','Smith machine row','Underhand barbell row','Yates row','Kroc row','Helms row','Inverted row','Renegade row','Wide-grip lat pulldown','Reverse-grip lat pulldown','Neutral-grip lat pulldown','Wide-grip pull-up','Neutral-grip pull-up','Weighted pull-up','Machine pullover','Cable pullover','Rope straight-arm pulldown','Trap bar deadlift','Deficit deadlift','Snatch-grip deadlift','Power clean','Hyperextension','Reverse hyperextension'],
+ Shoulders:['Overhead press','Dumbbell shoulder press','Arnold press','Machine shoulder press','Push press','Lateral raise','Cable lateral raise','Machine lateral raise','Front raise','Rear delt fly','Reverse pec deck','Face pull','Upright row','Shrugs','Dumbbell shrug','Seated dumbbell press','Standing dumbbell press','Smith machine shoulder press','Landmine shoulder press','Z press','Seated lateral raise','Lean-away lateral raise','Cable Y-raise','Cable front raise','Plate front raise','Rear delt cable fly','Rear delt row','Bent-over rear delt raise','Machine rear delt fly','Cable upright row','Barbell shrug','Trap bar shrug','Cable shrug','Smith machine shrug','Band pull-apart'],
+ Biceps:['Barbell curl','EZ-bar curl','Dumbbell curl','Hammer curl','Incline dumbbell curl','Preacher curl','Cable curl','Bayesian cable curl','Concentration curl','Spider curl','Rope hammer curl','Cross-body hammer curl','EZ-bar preacher curl','Dumbbell preacher curl','Machine preacher curl','Machine curl','Drag curl','Zottman curl','High cable curl','Single-arm cable curl','Waiter curl','21s'],
+ Triceps:['Triceps pushdown','Straight-bar pushdown','Single-arm pushdown','Overhead triceps extension','Overhead dumbbell extension','Skull crusher','Close-grip bench press','Triceps dips','JM press','Diamond push-up','Rope pushdown','V-bar pushdown','Reverse-grip pushdown','Cable overhead triceps extension','Rope overhead extension','EZ-bar skull crusher','Dumbbell skull crusher','Triceps kickback','Cable triceps kickback','Machine triceps extension','Bench dips','Tate press'],
+ Forearms:['Wrist curl','Reverse wrist curl','Reverse curl',"Farmer's carry",'Dead hang','Behind-the-back wrist curl','Wrist roller','Plate pinch','Grip trainer','Suitcase carry'],
+ Quads:['Back squat','Front squat','Hack squat','Pendulum squat','Smith machine squat','Leg press','Goblet squat','Bulgarian split squat','Walking lunge','Reverse lunge','Step-up','Leg extension','Sissy squat','Box squat','Pause squat','Safety bar squat','Zercher squat','Belt squat','V-squat','Single-leg leg press','Split squat','Lateral lunge','Curtsy lunge','Dumbbell lunge','Smith machine lunge','Heel-elevated goblet squat','Single-leg leg extension','Pistol squat','Wall sit','Thruster','Jump squat','Box jump'],
+ Hamstrings:['Romanian deadlift','Stiff-leg deadlift','Single-leg Romanian deadlift','Leg curl','Seated leg curl','Nordic curl','Good morning','Glute-ham raise','Lying leg curl','Single-leg leg curl','Standing leg curl','Dumbbell Romanian deadlift','Kettlebell swing','Stability ball leg curl','Hamstring back extension'],
+ Glutes:['Hip thrust','Barbell glute bridge','Sumo deadlift','Cable kickback','Glute kickback machine','Cable pull-through','Hip abduction machine','Hip adduction machine','Glute bridge','Dumbbell hip thrust','Machine hip thrust','Smith machine hip thrust','Single-leg hip thrust','B-stance hip thrust','Frog pump','Cable hip abduction','Banded side walk','Step-down','Donkey kick','Fire hydrant'],
+ Calves:['Standing calf raise','Seated calf raise','Leg press calf raise','Single-leg calf raise','Smith machine calf raise','Donkey calf raise','Dumbbell calf raise','Tibialis raise'],
+ Core:['Plank','Side plank','Hanging leg raise',"Captain's chair knee raise",'Cable crunch','Ab wheel rollout','Decline sit-up','Russian twist','Pallof press','Dead bug','Crunch','Bicycle crunch','Reverse crunch','Hanging knee raise','Lying leg raise','Toes-to-bar','V-up','Mountain climber','Hollow hold','Machine crunch','Cable woodchopper','Weighted plank','Copenhagen plank','Sit-up','Dragon flag'],
+ Cardio:['Running','Walking','Cycling','Swimming','Hiking','HIIT workout','Home workout','Team sports','Dancing','Incline treadmill walk','Treadmill run','Stationary bike','Rowing machine','Stair climber','Elliptical','Jump rope','Assault bike','Sprints','Battle ropes','Ski erg','Sled push','Burpees','Boxing','Spin class','Trail running','Football','Basketball','Tennis','Padel','Yoga','Pilates','Stretching']};
 const FOCUS={upper:['Upper body',['Chest','Back','Shoulders','Biceps','Triceps','Forearms']],lower:['Lower body',['Quads','Hamstrings','Glutes','Calves','Core']],push:['Push',['Chest','Shoulders','Triceps']],pull:['Pull',['Back','Biceps','Forearms']],legs:['Legs',['Quads','Hamstrings','Glutes','Calves']],full:['Full body',['Chest','Back','Shoulders','Quads','Hamstrings','Glutes','Biceps','Triceps','Calves','Core']],arms:['Arms',['Biceps','Triceps','Forearms','Shoulders']],core:['Core & cardio',['Core','Cardio']]};
 const isCardio=n=>EXLIB.Cardio.includes(n);
+/* exercise search: every word you type is matched against the name (hyphens, plurals and common nicknames don't matter) */
+const EXALIAS={'Romanian deadlift':'rdl','Overhead press':'ohp military press shoulder press','Bench press':'flat bench chest press','Lat pulldown':'pull down lat pull','Pull-up':'pullup chin','Chin-up':'chinup','Back squat':'squat','Leg curl':'hamstring curl','Hip thrust':'glute','Seated cable row':'low row cable row','High-to-low cable row':'high row lat row','Face pull':'rear delt','Triceps pushdown':'pressdown tricep','Rope pushdown':'pressdown tricep','Skull crusher':'lying triceps extension','Shrugs':'traps','Pec deck':'chest fly machine','Bulgarian split squat':'bss','Trap bar deadlift':'hex bar','Hack squat':'machine squat','Leg press':'press machine','Standing calf raise':'calves','Hanging leg raise':'abs','Cable crunch':'abs','Crunch':'abs'};
+const exNorm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-–_/×.,']/g,' ').replace(/\s+/g,' ').trim();
+const exStem=w=>w.length>3?w.replace(/(es|s)$/,''):w;
+const EXALL=()=>Object.entries(EXLIB).flatMap(([g,L])=>L.map(n=>({n,g}))).concat((S.customEx||[]).map(n=>({n,g:'My exercises'})));
+function exSearch(q){const W=exNorm(q).split(' ').filter(Boolean).map(exStem);if(!W.length)return [];
+  const sc=EXALL().map(x=>{const hay=(exNorm(x.n)+' '+exNorm(trText(x.n))+' '+(EXALIAS[x.n]||'')+' '+exNorm(x.g)).split(' ').map(exStem),flat=hay.join('');
+    const hit=W.filter(w=>hay.some(h=>h.startsWith(w))||(w.length>2&&flat.includes(w))).length;return {x,hit,full:hit===W.length,start:hay[0].startsWith(W[0])}}).filter(r=>r.hit);
+  const best=sc.some(r=>r.full)?sc.filter(r=>r.full):sc.filter(r=>r.hit>=Math.max(...sc.map(r=>r.hit)));
+  return best.sort((a,b)=>(b.start-a.start)||a.x.n.localeCompare(b.x.n)).slice(0,60).map(r=>r.x)}
+function exRows(q,act,sel){const L=exSearch(q);if(!L.length)return `<p class="note" style="margin:10px 4px">No exercise matches. You can add it with the name you typed.</p>`;
+  return L.map(({n,g})=>act==='btog'?`<button data-a="btog" data-v="${esc(n)}" class="${sel.includes(n)?'bon':''}"><span class="row between nw"><span>${esc(n)} <span class="small mute">· ${esc(g)}</span></span><span class="bck">${sel.includes(n)?'✓':'+'}</span></span></button>`
+    :`<button data-a="mxpick" data-v="${esc(n)}">${esc(n)} <span class="small mute">· ${esc(g)}</span></button>`).join('')}
+
 const ACT=[[1.2,'Sedentary','Desk job, under 5,000 steps a day'],[1.375,'Lightly active','About 5,000–7,500 steps a day'],[1.465,'Moderately active','About 7,500–10,000 steps a day'],[1.55,'Active','10,000–12,500 steps, or on your feet most of the day'],[1.725,'Very active','12,500+ steps, or a physical job'],[1.9,'Extremely active','Heavy manual labour or two training sessions a day']];
 const GL=()=>window.IB_PLAN.GOALS,DIETS=()=>window.IB_PLAN.DIETS,FAVS=()=>window.IB_PLAN.FAV;
 const CARDIO_T=['Running','Walking','Cycling','Swimming','Rowing machine','Elliptical','Stair climber','Jump rope','HIIT workout','Home workout','Team sports','Hiking','Dancing'];
@@ -776,7 +790,7 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
   <button class="pri" style="width:100%;margin-top:14px" data-a="editgoals">Change goals, training & food</button></section>`}
 V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="number" inputmode="decimal" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o)=>`<label class="f">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
   tg=t=>`<div class="grid4" style="margin-top:6px">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="number" inputmode="numeric" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}" style="padding:9px 6px"></label>`).join('')}</div>`;
-  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v47</p></section>${accountCard()}
+  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v48</p></section>${accountCard()}
   ${sb?`<section class="card glow"><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p><div class="row" style="margin-top:10px"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card glow"><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p><div class="pick" style="margin-top:10px">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -798,7 +812,8 @@ function foodPicker(cb,withMeal,meal){pickCb=cb;pickSel=null;pickQ='';pickCat=''
   openModal('Add food',`<input id="mq" type="search" placeholder="Search food, brand or barcode" style="margin-top:10px">${chips('pcat','')}
   <div id="msel" hidden style="padding:10px 0"><b id="mname"></b><div id="mmac"></div><div class="row nw" style="margin-top:8px"><input id="mg" type="number" inputmode="decimal" placeholder="Grams" style="width:110px">${withMeal?`<select id="mmeal" class="grow">${ml.map(m=>`<option value="${esc(m)}"${m===meal?' selected':''}>${esc(m)}</option>`).join('')}</select>`:''}<button class="pri" data-a="mok">Add</button></div></div>
   <div id="mlist"><div id="mloc">${recentRows()}${foodRows('','','mpick')}</div><div id="moffl" class="pick" style="gap:0"></div></div>`);setTimeout(()=>{const q=$('#mq');if(q&&innerWidth>700)q.focus()},50)}
-function exPicker(cb){pickCb=cb;openModal('Add exercise',`<input id="mxq" placeholder="Type a name or pick below" style="margin-top:10px"><button class="pri" style="width:100%;margin-top:8px" data-a="mxok">Add typed exercise</button><div id="mlist">${Object.entries(EXLIB).map(([g,l])=>`<h3 style="margin:14px 4px 4px;color:var(--cy)">${g}</h3>`+l.map(n=>`<button data-a="mxpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')).join('')}</div>`)}
+function exPicker(cb){pickCb=cb;openModal('Add exercise',`<input id="mxq" type="search" placeholder="Search exercises" style="margin-top:10px" autocomplete="off"><button class="pri" style="width:100%;margin-top:8px" data-a="mxok">Add typed exercise</button><div id="mlist">${exGroups()}</div>`)}
+const exGroups=()=>Object.entries(EXLIB).map(([g,l])=>`<h3 style="margin:14px 4px 4px;color:var(--cy)">${g}</h3>`+l.map(n=>`<button data-a="mxpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')).join('');
 
 
 
@@ -820,7 +835,7 @@ function keepOff(i){const f=OFF[+i];if(!f)return null;if(!S.custom.some(x=>x.id=
 let B={focus:'upper',sel:[],name:'',sets:3,reps:'8-12'};
 function bList(){return FOCUS[B.focus][1].map(m=>`<h3 style="margin:16px 4px 4px;color:var(--cy)">${m}</h3>`+EXLIB[m].map(n=>{const on=B.sel.includes(n);return `<button data-a="btog" data-v="${esc(n)}" class="${on?'bon':''}"><span class="row between nw"><span>${esc(n)}</span><span class="bck">${on?'✓':'+'}</span></span></button>`}).join('')).join('')}
 function openBuilder(focus){B={focus:focus||'upper',sel:[],name:'',sets:3,reps:'8-12'};pickCb=null;
-  openModal('Build a workout',`<input id="bname" placeholder="Workout name, e.g. ${esc(FOCUS[B.focus][0])} A" style="margin-top:10px"><div class="chips" id="bfoc" style="margin-top:8px">${Object.entries(FOCUS).map(([k,[l]])=>`<button data-a="bfocus" data-v="${k}" class="${k===B.focus?'on':''}">${l}</button>`).join('')}</div>
+  openModal('Build a workout',`<input id="bname" placeholder="Workout name, e.g. ${esc(FOCUS[B.focus][0])} A" style="margin-top:10px"><input id="bq" type="search" placeholder="Search exercises" style="margin-top:8px" autocomplete="off"><div class="chips" id="bfoc" style="margin-top:8px">${Object.entries(FOCUS).map(([k,[l]])=>`<button data-a="bfocus" data-v="${k}" class="${k===B.focus?'on':''}">${l}</button>`).join('')}</div>
   <div id="mlist">${bList()}</div>
   <div style="border-top:1px solid var(--line);padding-top:10px"><div class="row nw"><span class="grow small"><b id="bcount" style="color:var(--cy)">0</b> exercises selected</span><input id="bsets" type="number" inputmode="numeric" placeholder="Sets: 3" style="width:92px"><input id="breps" placeholder="Reps: 8-12" style="width:104px"></div>
   <div class="row nw" style="margin-top:8px"><button class="grow" data-a="bsave">Save to program</button><button class="pri grow" data-a="bstart">Start now</button></div></div>`)}
@@ -849,7 +864,7 @@ function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0]
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=47';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=48';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1150,7 +1165,7 @@ const A={
   offf:()=>{clearTimeout(offT);runOff($('#fq').value,'#offl','offsave')},
   offsave:(d,b)=>{const id=keepOff(d.i);if(id){b.querySelector('.tag').textContent='saved ✓';toast('Saved to My foods')}},
   bopen:d=>openBuilder(d.v),
-  bfocus:d=>{B.focus=d.v;document.querySelectorAll('#bfoc button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));$('#mlist').innerHTML=bList();$('#mlist').scrollTop=0;$('#bname').placeholder='Workout name, e.g. '+FOCUS[d.v][0]+' A'},
+  bfocus:d=>{B.focus=d.v;const bq=$('#bq');if(bq)bq.value='';document.querySelectorAll('#bfoc button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));$('#mlist').innerHTML=bList();$('#mlist').scrollTop=0;$('#bname').placeholder='Workout name, e.g. '+FOCUS[d.v][0]+' A'},
   btog:(d,b)=>{const i=B.sel.indexOf(d.v);if(i>=0)B.sel.splice(i,1);else B.sel.push(d.v);b.classList.toggle('bon',i<0);b.querySelector('.bck').textContent=i<0?'✓':'+';$('#bcount').textContent=B.sel.length},
   bsave:()=>{if(!B.sel.length){toast('Pick at least one exercise');return}const t=bTpl();S.templates.push(t);save();closeModal();render();toast(t.name+' saved to your program')},
   bstart:()=>{if(!B.sel.length){toast('Pick at least one exercise');return}if(S.active){toast('Finish or discard the current workout first');return}const t=bTpl();t.id=null;S.active=newSession(t);save();closeModal();go('train','workout')},
@@ -1234,7 +1249,7 @@ const C={
 };
 document.addEventListener('click',e=>{if(e.target.id==='modal'){closeModal();return}const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;e.preventDefault();A[b.dataset.a](b.dataset,b)});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.files[0]){el.files[0].text().then(restore);return}if(el.id==='phf'&&el.files[0]){uploadPhoto(el.files[0]);el.value='';return}const k=el.dataset&&el.dataset.c;if(!k||!C[k])return;const re=C[k](el.dataset,el.value,el);save();if(re===1)render()});
-document.addEventListener('input',e=>{const id=e.target.id;if(id==='fq'){foodQ=e.target.value;$('#fl').innerHTML=foodRows(foodQ,foodCat,'fnop');clearTimeout(offT);offT=setTimeout(()=>runOff(foodQ,'#offl','offsave'),700)}if(id==='mq'){pickQ=e.target.value;$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick');clearTimeout(offT);offT=setTimeout(()=>runOff(pickQ,'#moffl','moff'),700)}});
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='bq'){const q=e.target.value.trim();$('#mlist').innerHTML=q?exRows(q,'btog',B.sel):bList();$('#mlist').scrollTop=0}if(id==='mxq'){const q=e.target.value.trim();$('#mlist').innerHTML=q?exRows(q,'mxpick'):exGroups();$('#mlist').scrollTop=0}if(id==='fq'){foodQ=e.target.value;$('#fl').innerHTML=foodRows(foodQ,foodCat,'fnop');clearTimeout(offT);offT=setTimeout(()=>runOff(foodQ,'#offl','offsave'),700)}if(id==='mq'){pickQ=e.target.value;$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick');clearTimeout(offT);offT=setTimeout(()=>runOff(pickQ,'#moffl','moff'),700)}});
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key!=='Enter')return;if(id==='gp')A.gemail();if(id==='qw')A.qw();if(id==='mg')A.mok();if(id==='mxq')A.mxok();if(id==='mq')A.offp();if(id==='fq')A.offf()});
 trObs.observe(document.body,{childList:true,subtree:true,characterData:true});setLang(pickLang());
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!rl&&!document.querySelector('#modal:not([hidden])')){rl=1;location.reload()}})}catch(e){}}

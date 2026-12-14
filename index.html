@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=55">
-<link rel="apple-touch-icon" href="icon-180.png?v=55">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=56">
+<link rel="apple-touch-icon" href="icon-180.png?v=56">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -409,6 +409,12 @@ button.pri:active:not(:disabled){filter:brightness(1.12)}
 .mts .mt>span{font-size:14px}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;box-sizing:border-box}
 input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0}
+
+/* v56: search pickers open as a full screen with the search box on top, so results stay above the keyboard */
+#modal.full{align-items:stretch}
+#modal.full .sheet{width:min(640px,100%);max-height:none;height:100%;border-radius:0;border:0;padding-top:calc(12px + env(safe-area-inset-top))}
+#modal.full:not([hidden]) .sheet{animation:fmin .26s var(--ease)}
+.toast{max-width:calc(100% - 24px);gap:10px}.toast button{flex:none;white-space:nowrap;margin-left:0!important}
 </style>
 <div class="sbar"></div><div id="scr"><main id="app"><p class="empty">Loading…</p></main></div>
 <div id="fm" hidden></div>
@@ -424,12 +430,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=55"></script>
-<script src="planner.js?v=55"></script>
-<script src="lang/master.js?v=55"></script>
-<script src="lang/rev.js?v=55"></script>
-<script src="supabase.js?v=55"></script>
-<script src="motion.js?v=55" defer></script>
+<script src="foods.js?v=56"></script>
+<script src="planner.js?v=56"></script>
+<script src="lang/master.js?v=56"></script>
+<script src="lang/rev.js?v=56"></script>
+<script src="supabase.js?v=56"></script>
+<script src="motion.js?v=56" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -483,17 +489,17 @@ const PROGS={
 };
 const EXLIB={
  Chest:['Bench press','Incline bench press','Decline bench press','Dumbbell bench press','Incline dumbbell press','Decline dumbbell press','Machine chest press','Incline machine press','Smith machine bench press','Cable fly','Low-to-high cable fly','High-to-low cable fly','Pec deck','Dumbbell fly','Dips','Push-up','Deficit push-up','Landmine press','Incline Smith machine press','Decline machine press','Cable crossover','Incline cable fly','Seated cable fly','Machine fly','Incline dumbbell fly','Floor press','Svend press','Weighted dips','Incline push-up','Close-grip push-up','Dumbbell pullover'],
- Back:['Deadlift','Rack pull','Barbell row','Pendlay row','Dumbbell row','Chest-supported row','T-bar row','Seal row','Seated cable row','Single-arm cable row','Machine row','Meadows row','Lat pulldown','Close-grip lat pulldown','Single-arm lat pulldown','Pull-up','Chin-up','Assisted pull-up','Straight-arm pulldown','Back extension','High-to-low cable row','Wide-grip seated cable row','Close-grip seated cable row','Kneeling single-arm cable row','Single-arm machine row','Chest-supported T-bar row','Smith machine row','Underhand barbell row','Yates row','Kroc row','Helms row','Inverted row','Renegade row','Wide-grip lat pulldown','Reverse-grip lat pulldown','Neutral-grip lat pulldown','Wide-grip pull-up','Neutral-grip pull-up','Weighted pull-up','Machine pullover','Cable pullover','Rope straight-arm pulldown','Trap bar deadlift','Deficit deadlift','Snatch-grip deadlift','Power clean','Hyperextension','Reverse hyperextension'],
+ Back:['Deadlift','Rack pull','Barbell row','Pendlay row','Dumbbell row','Chest-supported row','T-bar row','Seal row','Seated cable row','Single-arm cable row','Machine row','Meadows row','Lat pulldown','Close-grip lat pulldown','Single-arm lat pulldown','Pull-up','Chin-up','Assisted pull-up','Straight-arm pulldown','Back extension','High-to-low cable row','Wide-grip seated cable row','Close-grip seated cable row','Kneeling single-arm cable row','Single-arm machine row','Chest-supported T-bar row','Smith machine row','Underhand barbell row','Yates row','Kroc row','Helms row','Inverted row','Renegade row','Wide-grip lat pulldown','Reverse-grip lat pulldown','Neutral-grip lat pulldown','Wide-grip pull-up','Neutral-grip pull-up','Weighted pull-up','Machine pullover','Sled pull','Cable pullover','Rope straight-arm pulldown','Trap bar deadlift','Deficit deadlift','Snatch-grip deadlift','Power clean','Hyperextension','Reverse hyperextension'],
  Shoulders:['Overhead press','Dumbbell shoulder press','Arnold press','Machine shoulder press','Push press','Lateral raise','Cable lateral raise','Machine lateral raise','Front raise','Rear delt fly','Reverse pec deck','Face pull','Upright row','Shrugs','Dumbbell shrug','Seated dumbbell press','Standing dumbbell press','Smith machine shoulder press','Landmine shoulder press','Z press','Seated lateral raise','Lean-away lateral raise','Cable Y-raise','Cable front raise','Plate front raise','Rear delt cable fly','Rear delt row','Bent-over rear delt raise','Machine rear delt fly','Cable upright row','Barbell shrug','Trap bar shrug','Cable shrug','Smith machine shrug','Band pull-apart','Pike push-up'],
  Biceps:['Barbell curl','EZ-bar curl','Dumbbell curl','Hammer curl','Incline dumbbell curl','Preacher curl','Cable curl','Bayesian cable curl','Concentration curl','Spider curl','Rope hammer curl','Cross-body hammer curl','EZ-bar preacher curl','Dumbbell preacher curl','Machine preacher curl','Machine curl','Drag curl','Zottman curl','High cable curl','Single-arm cable curl','Waiter curl','21s'],
  Triceps:['Triceps pushdown','Straight-bar pushdown','Single-arm pushdown','Overhead triceps extension','Overhead dumbbell extension','Skull crusher','Close-grip bench press','Triceps dips','JM press','Diamond push-up','Rope pushdown','V-bar pushdown','Reverse-grip pushdown','Cable overhead triceps extension','Rope overhead extension','EZ-bar skull crusher','Dumbbell skull crusher','Triceps kickback','Cable triceps kickback','Machine triceps extension','Bench dips','Tate press'],
  Forearms:['Wrist curl','Reverse wrist curl','Reverse curl',"Farmer's carry",'Dead hang','Behind-the-back wrist curl','Wrist roller','Plate pinch','Grip trainer','Suitcase carry'],
- Quads:['Back squat','Front squat','Hack squat','Pendulum squat','Smith machine squat','Leg press','Goblet squat','Bulgarian split squat','Walking lunge','Reverse lunge','Step-up','Leg extension','Sissy squat','Box squat','Pause squat','Safety bar squat','Zercher squat','Belt squat','V-squat','Single-leg leg press','Split squat','Lateral lunge','Curtsy lunge','Dumbbell lunge','Smith machine lunge','Heel-elevated goblet squat','Single-leg leg extension','Pistol squat','Wall sit','Thruster','Jump squat','Box jump'],
+ Quads:['Back squat','Front squat','Hack squat','Pendulum squat','Smith machine squat','Leg press','Goblet squat','Bulgarian split squat','Walking lunge','Reverse lunge','Step-up','Leg extension','Sissy squat','Box squat','Pause squat','Safety bar squat','Zercher squat','Belt squat','V-squat','Single-leg leg press','Split squat','Lateral lunge','Curtsy lunge','Dumbbell lunge','Smith machine lunge','Heel-elevated goblet squat','Single-leg leg extension','Pistol squat','Wall sit','Thruster','Jump squat','Box jump','Wall ball','Sandbag lunge'],
  Hamstrings:['Romanian deadlift','Stiff-leg deadlift','Single-leg Romanian deadlift','Leg curl','Seated leg curl','Nordic curl','Good morning','Glute-ham raise','Lying leg curl','Single-leg leg curl','Standing leg curl','Dumbbell Romanian deadlift','Kettlebell swing','Stability ball leg curl','Hamstring back extension'],
  Glutes:['Hip thrust','Barbell glute bridge','Sumo deadlift','Cable kickback','Glute kickback machine','Cable pull-through','Hip abduction machine','Hip adduction machine','Glute bridge','Dumbbell hip thrust','Machine hip thrust','Smith machine hip thrust','Single-leg hip thrust','B-stance hip thrust','Frog pump','Cable hip abduction','Banded side walk','Step-down','Donkey kick','Fire hydrant'],
  Calves:['Standing calf raise','Seated calf raise','Leg press calf raise','Single-leg calf raise','Smith machine calf raise','Donkey calf raise','Dumbbell calf raise','Tibialis raise'],
  Core:['Plank','Side plank','Hanging leg raise',"Captain's chair knee raise",'Cable crunch','Ab wheel rollout','Decline sit-up','Russian twist','Pallof press','Dead bug','Crunch','Bicycle crunch','Reverse crunch','Hanging knee raise','Lying leg raise','Toes-to-bar','V-up','Mountain climber','Hollow hold','Machine crunch','Cable woodchopper','Weighted plank','Copenhagen plank','Sit-up','Dragon flag'],
- Cardio:['Running','Walking','Cycling','Swimming','Hiking','HIIT workout','Home workout','Team sports','Dancing','Incline treadmill walk','Treadmill run','Stationary bike','Rowing machine','Stair climber','Elliptical','Jump rope','Assault bike','Sprints','Battle ropes','Ski erg','Sled push','Burpees','Boxing','Spin class','Trail running','Football','Basketball','Tennis','Padel','Yoga','Pilates','Stretching']};
+ Cardio:['Running','Walking','Cycling','Swimming','Hiking','HIIT workout','Home workout','Team sports','Dancing','Incline treadmill walk','Treadmill run','Stationary bike','Rowing machine','Stair climber','Elliptical','Jump rope','Assault bike','Sprints','Battle ropes','Ski erg','Sled push','Burpees','Boxing','Spin class','Trail running','Football','Basketball','Tennis','Padel','Yoga','Pilates','Stretching','Burpee broad jump']};
 const FOCUS={upper:['Upper body',['Chest','Back','Shoulders','Biceps','Triceps','Forearms']],lower:['Lower body',['Quads','Hamstrings','Glutes','Calves','Core']],push:['Push',['Chest','Shoulders','Triceps']],pull:['Pull',['Back','Biceps','Forearms']],legs:['Legs',['Quads','Hamstrings','Glutes','Calves']],full:['Full body',['Chest','Back','Shoulders','Quads','Hamstrings','Glutes','Biceps','Triceps','Calves','Core']],arms:['Arms',['Biceps','Triceps','Forearms','Shoulders']],core:['Core & cardio',['Core','Cardio']]};
 const isCardio=n=>EXLIB.Cardio.includes(n);
 /* exercise search: every word you type is matched against the name (hyphens, plurals and common nicknames don't matter) */
@@ -507,8 +513,8 @@ function exSearch(q){const W=exNorm(q).split(' ').filter(Boolean).map(exStem);if
   const best=sc.some(r=>r.full)?sc.filter(r=>r.full):sc.filter(r=>r.hit>=Math.max(...sc.map(r=>r.hit)));
   return best.sort((a,b)=>(b.start-a.start)||a.x.n.localeCompare(b.x.n)).slice(0,60).map(r=>r.x)}
 function exRows(q,act,sel){const L=exSearch(q);if(!L.length)return `<p class="note" style="margin:10px 4px">No exercise matches. You can add it with the name you typed.</p>`;
-  return L.map(({n,g})=>act==='btog'?`<button data-a="btog" data-v="${esc(n)}" class="${sel.includes(n)?'bon':''}"><span class="row between nw"><span>${esc(n)} <span class="small mute">· ${esc(g)}</span></span><span class="bck">${sel.includes(n)?'✓':'+'}</span></span></button>`
-    :`<button data-a="mxpick" data-v="${esc(n)}" class="${(pickSel||[]).includes&&pickSel.includes(n)?'bon':''}">${esc(n)} <span class="small mute">· ${esc(g)}</span></button>`).join('')}
+  return L.map(({n,g})=>act==='btog'?`<button data-a="btog" data-v="${esc(n)}" class="${sel.includes(n)?'bon':''}"><span class="row between nw"><span>${esc(n)} <span class="small mute">· <span>${esc(g)}</span></span></span><span class="bck">${sel.includes(n)?'✓':'+'}</span></span></button>`
+    :`<button data-a="mxpick" data-v="${esc(n)}" class="${(pickSel||[]).includes&&pickSel.includes(n)?'bon':''}">${esc(n)} <span class="small mute">· <span>${esc(g)}</span></span></button>`).join('')}
 
 const ACT=[[1.2,'Sedentary','Desk job, under 5,000 steps a day'],[1.375,'Lightly active','About 5,000–7,500 steps a day'],[1.465,'Moderately active','About 7,500–10,000 steps a day'],[1.55,'Active','10,000–12,500 steps, or on your feet most of the day'],[1.725,'Very active','12,500+ steps, or a physical job'],[1.9,'Extremely active','Heavy manual labour or two training sessions a day']];
 const GL=()=>window.IB_PLAN.GOALS,DIETS=()=>window.IB_PLAN.DIETS,FAVS=()=>window.IB_PLAN.FAV;
@@ -526,18 +532,26 @@ function fresh(name){return {v:3,name:name||'Me',onb:false,program:'ul',
   targets:{train:{kcal:2700,p:156,c:330,f:62},rest:{kcal:2400,p:156,c:255,f:62}},
   templates:progTemplates('ul'),sessions:[],active:null,weights:[],custom:[],plans:[],log:{}}}
 function progTemplates(k){return PROGS[k].t.map(([name,ex])=>({id:uid(),name,rot:true,ex:ex.map(([n,s,r])=>({name:n,sets:s,reps:r}))}))}
-/* ---------- beginner program generator: every muscle group in EXLIB is trained at least once a week ---------- */
+/* ---------- beginner program generator ----------
+   Sources: ACSM position stand "Progression models in resistance training" (2009) + ACSM 2026 update,
+   WHO 2020 physical activity guidelines, NHS Couch to 5K, HYROX race format (8 x 1 km run + 8 stations). */
 const BG_GROUPS=['Chest','Back','Shoulders','Biceps','Triceps','Forearms','Quads','Hamstrings','Glutes','Calves','Core'];
 const BG_POOL={
  gym:{Chest:['Machine chest press','Dumbbell bench press','Incline dumbbell press','Push-up','Pec deck'],Back:['Lat pulldown','Seated cable row','Machine row','Chest-supported row','Assisted pull-up'],Shoulders:['Machine shoulder press','Seated dumbbell press','Lateral raise','Face pull','Reverse pec deck'],Biceps:['Dumbbell curl','Cable curl','Hammer curl','Machine curl'],Triceps:['Triceps pushdown','Rope pushdown','Overhead dumbbell extension','Machine triceps extension'],Forearms:['Wrist curl','Reverse curl',"Farmer's carry"],Quads:['Leg press','Goblet squat','Leg extension','Smith machine squat'],Hamstrings:['Lying leg curl','Seated leg curl','Dumbbell Romanian deadlift'],Glutes:['Machine hip thrust','Glute bridge','Hip abduction machine','Dumbbell hip thrust'],Calves:['Leg press calf raise','Seated calf raise','Standing calf raise'],Core:['Dead bug','Cable crunch','Machine crunch','Reverse crunch'],warm:['Stationary bike','Incline treadmill walk','Rowing machine','Elliptical']},
  db:{Chest:['Dumbbell bench press','Incline dumbbell press','Floor press','Push-up','Dumbbell fly'],Back:['Dumbbell row','Chest-supported row'],Shoulders:['Seated dumbbell press','Lateral raise','Bent-over rear delt raise','Arnold press'],Biceps:['Dumbbell curl','Hammer curl','Concentration curl'],Triceps:['Overhead dumbbell extension','Triceps kickback','Dumbbell skull crusher'],Forearms:['Wrist curl','Reverse wrist curl',"Farmer's carry",'Suitcase carry'],Quads:['Goblet squat','Split squat','Reverse lunge','Step-up'],Hamstrings:['Dumbbell Romanian deadlift','Single-leg Romanian deadlift'],Glutes:['Dumbbell hip thrust','Glute bridge','Frog pump'],Calves:['Dumbbell calf raise','Single-leg calf raise'],Core:['Dead bug','Crunch','Reverse crunch','Russian twist'],warm:['Walking','Jump rope']},
  home:{Chest:['Push-up','Incline push-up'],Back:['Inverted row','Back extension','Dumbbell row'],Shoulders:['Pike push-up','Lateral raise','Bent-over rear delt raise'],Biceps:['Hammer curl','Dumbbell curl'],Triceps:['Bench dips','Diamond push-up'],Forearms:["Farmer's carry",'Suitcase carry'],Quads:['Split squat','Reverse lunge','Step-up','Goblet squat'],Hamstrings:['Single-leg Romanian deadlift','Dumbbell Romanian deadlift'],Glutes:['Glute bridge','Single-leg hip thrust','Frog pump','Donkey kick'],Calves:['Single-leg calf raise','Dumbbell calf raise'],Core:['Dead bug','Crunch','Reverse crunch','Bicycle crunch'],warm:['Walking','Jump rope']}};
 const BG_BIG=['Chest','Back','Quads','Hamstrings','Glutes','Shoulders'];
-let BG={days:3,eq:'gym',min:45,out:null};
-function bgMake(o){const P=BG_POOL[o.eq],n=Math.max(o.days===2?7:0,{30:6,45:7,60:8}[o.min]),used={},cnt={},rnd=a=>a.slice().sort(()=>Math.random()-.5);
-  const pick=(g,c)=>{let p=rnd(P[g]);if(c&&P[g].some(e=>!iso(g,e)))p=p.filter(e=>!iso(g,e));const x=p.find(e=>!used[e])||p[0];used[x]=1;return x};
+/* NHS Couch to 5K: [run,walk] minute pairs per run (each week has runs 1-3); warm-up and cool-down walk 5 min */
+const C25K=[null,
+ [[[1,1.5,7],[1]]],[[[1.5,2,5],[1.5]]],[[[1.5,1.5],[3,3],[1.5,1.5],[3]]],[[[3,1.5],[5,2.5],[3,1.5],[5]]],
+ [[[5,3],[5,3],[5]],[[8,5],[8]],[[20]]],[[[5,3],[8,3],[5]],[[10,3],[10]],[[25]]],[[[25]]],[[[28]]],[[[30]]]];
+const BG_SRC={muscle:'ACSM resistance training guidelines and WHO 2020 guidelines',health:'ACSM resistance training guidelines and WHO 2020 guidelines',run:'NHS Couch to 5K',hyrox:'HYROX race format: 8 × 1 km run + 8 stations'};
+let BG={goal:'muscle',days:3,eq:'gym',min:45,wk:1,out:null};
+const bgRnd=a=>a.slice().sort(()=>Math.random()-.5);
+/* full-body or upper/lower strength days; every muscle group in EXLIB is trained at least once a week when there are 2+ days */
+function bgStrength(o,names,up){const P=BG_POOL[o.eq],n=Math.max(names.length<=2&&!up?7:0,{30:6,45:7,60:8}[o.min]),used={},cnt={};
   const iso=(g,e)=>!BG_BIG.includes(g)||/raise|fly|abduction|extension$|curl|pec deck|face pull|frog|kick/i.test(e),reps=(g,e)=>/carry/i.test(e)?'30-40 s':g==='Core'?'10-15':iso(g,e)?'10-15':'8-12',nset=(g,e)=>g==='Core'||g==='Forearms'||o.min===30?2:o.min===45&&iso(g,e)?2:3;
-  const up=o.days===4,names=up?['Upper A','Lower A','Upper B','Lower B']:['Full body A','Full body B','Full body C'].slice(0,o.days);
+  const pick=(g,c)=>{let p=bgRnd(P[g]);if(c&&P[g].some(e=>!iso(g,e)))p=p.filter(e=>!iso(g,e));const x=p.find(e=>!used[e])||p[0];used[x]=1;return x};
   const order=['Shoulders','Core','Biceps','Triceps','Calves','Forearms','Hamstrings','Glutes','Back','Chest','Quads'];
   return names.map((name,d)=>{const lower=up&&d%2===1,upper=up&&!lower;
     const base=upper?['Chest','Back','Shoulders']:lower?['Quads','Hamstrings','Glutes']:['Quads','Chest','Back',d%2?'Glutes':'Hamstrings'];
@@ -545,19 +559,43 @@ function bgMake(o){const P=BG_POOL[o.eq],n=Math.max(o.days===2?7:0,{30:6,45:7,60
     const gs=base.slice();base.forEach(g=>cnt[g]=(cnt[g]||0)+1);
     while(gs.length<n){const g=allowed.slice().sort((a,b)=>(cnt[a]||0)-(cnt[b]||0)||allowed.indexOf(a)-allowed.indexOf(b)).find(x=>gs.filter(y=>y===x).length<2);if(!g)break;gs.push(g);cnt[g]=(cnt[g]||0)+1}
     const rank=([g,e])=>g==='Core'?2:iso(g,e)?1:0,main=gs.map((g,i)=>[g,pick(g,i<base.length)]).sort((a,b)=>rank(a)-rank(b));
-    const warm=pick('warm'),ex=[[warm,1,o.min===60?'10':'5']].concat(main.map(([g,e])=>[e,nset(g,e),reps(g,e)]));
+    const ex=[[pick('warm'),1,o.min===60?'10':'5']].concat(main.map(([g,e])=>[e,nset(g,e),reps(g,e)]));
     if(o.min>=45)ex.push(['Stretching',1,'5']);
-    return {name,ex:ex.map(([e,s,r])=>[e,s,r])}})}
+    return {name,ex}})}
+function bgRun(o){const W=C25K[o.wk],runs=['Run 1','Run 2','Run 3'].slice(0,Math.min(3,o.days)).map((name,i)=>{const R=W[Math.min(i,W.length-1)],ex=[['Walking',1,'5']];
+    if(R[0].length===3){const [r,w,k]=R[0];ex.push(['Running',k+1,String(r)],['Walking',k,String(w)])}
+    else R.forEach(([r,w])=>{ex.push(['Running',1,String(r)]);if(w)ex.push(['Walking',1,String(w)])});
+    ex.push(['Walking',1,'5'],['Stretching',1,'5']);return {name,ex,note:R.length>1||R[0].length===3?'Alternate: run, then walk. Walk 5 min before and after.':'Easy pace: you can still talk in full sentences.'}});
+  if(o.days>=4)runs.splice(1,0,bgStrength({eq:'home',min:30},['Strength'])[0]);
+  return runs}
+function bgHyrox(o){const m=o.min,k=m===30?2:m===45?3:4,run=Math.max(15,m-15);
+  const easy=(name,x=0)=>({name,ex:[['Walking',1,'5'],['Running',1,String(run+x)],['Stretching',1,'5']],note:'Easy pace: you can still talk in full sentences.'});
+  const P=BG_POOL.gym,pk=g=>bgRnd(P[g])[0];
+  const L=[['Rowing machine',1,'5'],[pk('Quads'),3,'8-12'],['Dumbbell Romanian deadlift',3,'8-12'],['Walking lunge',k>2?3:2,'10-12'],['Push-up',3,'8-12'],[pk('Back'),3,'8-12']].concat(m>=45?[['Lateral raise',2,'10-15'],['Hammer curl',2,'10-15']]:[]).concat(m>=60?[['Triceps pushdown',2,'10-15'],['Standing calf raise',2,'10-15']]:[]).concat([["Farmer's carry",3,'30-40 s'],['Wall ball',k>2?3:2,'10-15'],['Dead bug',2,'10-15']]);
+  const str={name:'Strength',ex:L};
+  const sta={name:'Stations',note:'Between stations, jog 2–3 min like in the race.',ex:[['Running',1,'5'],['Ski erg',k,'2'],['Sled push',k,'15 m'],['Sled pull',k,'15 m'],['Burpee broad jump',k,'10 m'],['Rowing machine',k,'2'],["Farmer's carry",k,'40 m'],['Sandbag lunge',k,'10'],['Wall ball',k,'10-15'],['Stretching',1,'5']]};
+  if(o.days===2){const a={name:'Strength and run',ex:[['Running',1,String(Math.max(10,run-10))]].concat(str.ex.slice(1)),note:'Easy pace: you can still talk in full sentences.'};return [a,sta]}
+  const out=[easy('Easy run'),str,sta];if(o.days>=4)out.push(easy('Long easy run',10));return out}
+function bgHealth(o){const fb=bgStrength(o,['Full body A','Full body B']);if(o.days===2){fb.forEach(t=>t.ex.splice(t.ex.length-(o.min>=45?1:0),0,[bgRnd(BG_POOL[o.eq].warm)[0],1,'10']));return fb}
+  const c=(name)=>({name,ex:[['Walking',1,'5'],[bgRnd(o.eq==='gym'?['Stationary bike','Elliptical','Incline treadmill walk','Rowing machine']:['Walking','Cycling'])[0],1,String(o.min-10)],['Stretching',1,'5']],note:'Moderate pace: you can talk, but not sing.'});
+  return o.days===3?[fb[0],c('Cardio'),fb[1]]:[fb[0],c('Cardio A'),fb[1],c('Cardio B')]}
+function bgMake(o){return o.goal==='run'?bgRun(o):o.goal==='hyrox'?bgHyrox(o):o.goal==='health'?bgHealth(o):bgStrength(o,o.days===4?['Upper A','Lower A','Upper B','Lower B']:['Full body A','Full body B','Full body C'].slice(0,o.days),o.days===4)}
 function bgCovered(out){const all=new Set(out.flatMap(t=>t.ex.map(x=>x[0])));return BG_GROUPS.filter(g=>EXLIB[g].some(e=>all.has(e)))}
-function bgSheet(){const o=BG;openModal('Beginner program',`<div id="bgs" style="padding-top:8px;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch">
- <p class="small mute" style="margin:0 2px 6px">Days a week</p>${seg('bgopt',String(o.days),[['2','2'],['3','3'],['4','4']],'data-k="days" ')}
- <p class="small mute" style="margin:14px 2px 6px">Where you train</p>${seg('bgopt',o.eq,[['gym','Gym'],['db','Dumbbells'],['home','Home']],'data-k="eq" ')}
- ${o.eq==='home'?'<p class="note" style="margin:6px 2px 0">Bodyweight. A backpack or water bottles work as weights.</p>':''}
- <p class="small mute" style="margin:14px 2px 6px">Time per workout</p>${seg('bgopt',String(o.min),[['30','30 min'],['45','45 min'],['60','60 min']],'data-k="min" ')}
- ${o.out?`<div style="margin-top:16px">${o.out.map(t=>`<section class="card" style="margin:0 0 10px;padding:14px"><h3>${esc(trText(t.name))}</h3>${t.ex.map(([e,s,r])=>`<div class="row between nw" style="margin-top:6px"><span>${esc(trText(e))}</span><span class="small mute" style="white-space:nowrap;font-variant-numeric:tabular-nums">${isCardio(e)?esc(r)+' min':s+' × '+esc(r)}</span></div>`).join('')}</section>`).join('')}
- <p class="note" style="margin:4px 2px 12px">Trains every muscle group: ${bgCovered(o.out).map(g=>esc(trText(g))).join(', ')}</p>
- <p class="note" style="margin:0 2px 12px">Pick a weight you could lift 2–3 more times. When you hit the top of the rep range on every set, add a little weight.</p>
- <button class="pri" style="width:100%" data-a="bguse">Use this program</button><button class="ghost" style="width:100%;margin-top:6px" data-a="bggen">Other exercises</button></div>`
+const bgAmt=(e,s,r)=>isCardio(e)&&/^[\d.]+$/.test(r)?(s>1?s+' × ':'')+r+' min':s+' × '+r;
+function bgSheet(){const o=BG,g=o.goal;openModal('Beginner program',`<div id="bgs" style="padding-top:8px;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch">
+ <p class="small mute" style="margin:0 2px 6px">Goal</p>${seg('bgopt',g,[['muscle','Muscle'],['run','Running'],['hyrox','HYROX'],['health','Health']],'data-k="goal" ')}
+ <p class="small mute" style="margin:14px 2px 6px">Days a week</p>${seg('bgopt',String(o.days),[['2','2'],['3','3'],['4','4']],'data-k="days" ')}
+ ${g==='run'&&o.days===4?'<p class="note" style="margin:6px 2px 0">3 runs and 1 strength day.</p>':''}${g==='run'&&o.days===2?'<p class="note" style="margin:6px 2px 0">The plan works best with 3 runs a week.</p>':''}
+ ${g==='muscle'||g==='health'?`<p class="small mute" style="margin:14px 2px 6px">Where you train</p>${seg('bgopt',o.eq,[['gym','Gym'],['db','Dumbbells'],['home','Home']],'data-k="eq" ')}${o.eq==='home'?'<p class="note" style="margin:6px 2px 0">Bodyweight. A backpack or water bottles work as weights.</p>':''}`:''}
+ ${g==='hyrox'?'<p class="note" style="margin:10px 2px 0">Needs a gym with a SkiErg, rower and sled.</p>':''}
+ ${g==='run'?`<p class="small mute" style="margin:14px 2px 6px">Start at week</p>${seg('bgopt',String(o.wk),[1,2,3,4,5,6,7,8,9].map(i=>[String(i),String(i)]),'data-k="wk" ')}<p class="note" style="margin:6px 2px 0">Not sure? Start at week 1. Repeat a week if it felt too hard.</p>`
+  :`<p class="small mute" style="margin:14px 2px 6px">Time per workout</p>${seg('bgopt',String(o.min),[['30','30 min'],['45','45 min'],['60','60 min']],'data-k="min" ')}`}
+ ${o.out?`<div style="margin-top:16px">${o.out.map(t=>`<section class="card" style="margin:0 0 10px;padding:14px"><h3>${esc(trText(t.name))}</h3>${t.note?`<p class="note" style="margin:2px 0 4px">${esc(t.note)}</p>`:''}${t.ex.map(([e,s,r])=>`<div class="row between nw" style="margin-top:6px"><span>${esc(trText(e))}</span><span class="small mute" style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(bgAmt(e,s,r))}</span></div>`).join('')}</section>`).join('')}
+ ${g==='muscle'||g==='health'?`<p class="note" style="margin:4px 2px 12px">Trains every muscle group: ${bgCovered(o.out).map(x=>esc(trText(x))).join(', ')}</p>`:''}
+ <p class="note" style="margin:0 2px 12px">${g==='run'?'Three runs a week with a rest day in between. Move to the next week when all three runs felt manageable.':g==='hyrox'?'About half of a HYROX race is running, so keep the easy runs. Add a little weight or distance each week.':'Pick a weight you could lift 2–3 more times. When you hit the top of the rep range on every set, add a little weight.'}</p>
+ ${g!=='run'?'<p class="note" style="margin:0 2px 12px">Rest 1–2 min between sets.</p>':''}
+ <p class="small mute" style="margin:0 2px 14px">Based on: ${esc(BG_SRC[g])}</p>
+ <button class="pri" style="width:100%" data-a="bguse">Use this program</button>${g==='run'?'':'<button class="ghost" style="width:100%;margin-top:6px" data-a="bggen">Other exercises</button>'}</div>`
  :`<button class="pri" style="width:100%;margin-top:18px" data-a="bggen">Create program</button>`}</div>`)}
 let ALL;
 try{ALL=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -839,7 +877,7 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
   <button class="pri" style="width:100%;margin-top:14px" data-a="editgoals">Change goals, training & food</button></section>`}
 V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o)=>`<label class="f">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
   tg=t=>`<div class="grid4" style="margin-top:6px">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="number" inputmode="numeric" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}" style="padding:9px 6px"></label>`).join('')}</div>`;
-  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v55</p></section>${accountCard()}
+  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v56</p></section>${accountCard()}
   ${sb?`<section class="card glow"><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p><div class="row" style="margin-top:10px"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card glow"><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p><div class="pick" style="margin-top:10px">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -855,19 +893,19 @@ V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="t
   <button class="ghost" style="width:100%" data-a="reset">Reset this profile</button>${legalFoot()}`};
 
 /* ---------- picker modal ---------- */
-function openModal(title,html){$('#mtitle').textContent=title;$('#mbody').innerHTML=html;$('#modal').hidden=false}
+function openModal(title,html,full){$('#mtitle').textContent=title;$('#mbody').innerHTML=html;const m=$('#modal');m.classList.toggle('full',!!full);m.hidden=false}
 const closeModal=()=>{$('#modal').hidden=true;pickCb=null;pickSel=null};
 /* pickers collect: tap foods or exercises, keep searching, add them all at once */
 function foodPicker(cb,withMeal,meal){pickCb=cb;pickSel=[];pickQ='';pickCat='';const d=tab==='diet'?logDate:today(),ml=[...new Set(['Breakfast','Lunch','Snack','Dinner'].concat(((S.log[d]||{}).items||[]).map(x=>x.meal)))];
   openModal('Add food',`<input id="mq" type="search" placeholder="Search food, brand or barcode" style="margin-top:10px" autocomplete="off">${chips('pcat','')}
   <div id="mtray" hidden></div>
   <div id="mlist"><div id="mloc">${recentRows()}${foodRows('','','mpick')}</div><div id="moffl" class="pick" style="gap:0"></div></div>
-  <div id="mfoot" class="pfoot" hidden><div class="row nw">${withMeal?`<select id="mmeal" class="grow" aria-label="Meal">${ml.map(m=>`<option value="${esc(m)}"${m===meal?' selected':''}>${esc(m)}</option>`).join('')}</select>`:''}<button class="pri grow" data-a="mok" id="mokb">Add</button></div></div>`);setTimeout(()=>{const q=$('#mq');if(q&&innerWidth>700)q.focus()},50)}
+  <div id="mfoot" class="pfoot" hidden><div class="row nw">${withMeal?`<select id="mmeal" class="grow" aria-label="Meal">${ml.map(m=>`<option value="${esc(m)}"${m===meal?' selected':''}>${esc(m)}</option>`).join('')}</select>`:''}<button class="pri grow" data-a="mok" id="mokb">Add</button></div></div>`,true);setTimeout(()=>{const q=$('#mq');if(q&&innerWidth>700)q.focus()},50)}
 const lastG=id=>{for(const k of Object.keys(S.log).sort().reverse()){const x=(S.log[k].items||[]).slice().reverse().find(x=>x.food===id);if(x)return x.g}return 100};
 function trayFood(){const t=$('#mtray'),f=$('#mfoot');if(!t)return;t.hidden=!pickSel.length;f.hidden=!pickSel.length;
   t.innerHTML=pickSel.map((x,i)=>`<div class="trow"><span class="grow">${esc(food(x.id).name)}</span><label class="gw"><input type="text" inputmode="decimal" autocomplete="off" class="tg" data-i="${i}" value="${esc(x.g)}" aria-label="grams"><span>g</span></label><button class="x" data-a="trm" data-i="${i}" aria-label="Remove">×</button></div>`).join('');
   $('#mokb').textContent=trText(pickSel.length===1?'Add 1 food':'Add {0} foods').replace('{0}',pickSel.length)}
-function exPicker(cb){pickCb=cb;pickSel=[];openModal('Add exercise',`<input id="mxq" type="search" placeholder="Search exercises" style="margin-top:10px" autocomplete="off"><button class="sm" style="width:100%;margin-top:8px" data-a="mxok">+ Add the name I typed</button><div id="xtray" class="chipw" hidden></div><div id="mlist">${exGroups()}</div><div id="xfoot" class="pfoot" hidden><button class="pri" style="width:100%" data-a="xadd" id="xaddb">Add</button></div>`)}
+function exPicker(cb){pickCb=cb;pickSel=[];openModal('Add exercise',`<input id="mxq" type="search" placeholder="Search exercises" style="margin-top:10px" autocomplete="off"><button class="sm" style="width:100%;margin-top:8px" data-a="mxok">+ Add the name I typed</button><div id="xtray" class="chipw" hidden></div><div id="mlist">${exGroups()}</div><div id="xfoot" class="pfoot" hidden><button class="pri" style="width:100%" data-a="xadd" id="xaddb">Add</button></div>`,true)}
 function trayEx(){const t=$('#xtray'),f=$('#xfoot');if(!t)return;t.hidden=!pickSel.length;f.hidden=!pickSel.length;
   t.innerHTML=pickSel.map((n,i)=>`<button class="on" data-a="xrm" data-i="${i}" aria-label="Remove"><span>${esc(n)}</span> <span aria-hidden="true">×</span></button>`).join('');$('#xaddb').textContent=trText(pickSel.length===1?'Add 1 exercise':'Add {0} exercises').replace('{0}',pickSel.length);
   document.querySelectorAll('#mlist [data-a=mxpick]').forEach(b=>b.classList.toggle('bon',pickSel.includes(b.dataset.v)))}
@@ -896,7 +934,7 @@ function openBuilder(focus){B={focus:focus||'upper',sel:[],name:'',sets:3,reps:'
   openModal('Build a workout',`<input id="bname" placeholder="Workout name, e.g. ${esc(FOCUS[B.focus][0])} A" style="margin-top:10px"><input id="bq" type="search" placeholder="Search exercises" style="margin-top:8px" autocomplete="off"><div class="chips" id="bfoc" style="margin-top:8px">${Object.entries(FOCUS).map(([k,[l]])=>`<button data-a="bfocus" data-v="${k}" class="${k===B.focus?'on':''}">${l}</button>`).join('')}</div>
   <div id="mlist">${bList()}</div>
   <div style="border-top:1px solid var(--line);padding-top:10px"><div class="row nw"><span class="grow small"><b id="bcount" style="color:var(--cy)">0</b> exercises selected</span><input id="bsets" type="number" inputmode="numeric" placeholder="Sets: 3" style="width:92px"><input id="breps" placeholder="Reps: 8-12" style="width:104px"></div>
-  <div class="row nw" style="margin-top:8px"><button class="grow" data-a="bsave">Save to program</button><button class="pri grow" data-a="bstart">Start now</button></div></div>`)}
+  <div class="row nw" style="margin-top:8px"><button class="grow" data-a="bsave">Save to program</button><button class="pri grow" data-a="bstart">Start now</button></div></div>`,true)}
 function bTpl(){const sets=Math.max(1,n($('#bsets').value)||3),reps=$('#breps').value.trim()||'8-12';return {id:uid(),name:$('#bname').value.trim()||FOCUS[B.focus][0],rot:true,ex:B.sel.map(x=>({name:x,sets:isCardio(x)?1:sets,reps:isCardio(x)?'20':reps}))}}
 
 /* ---------- languages ---------- */
@@ -922,7 +960,7 @@ function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0]
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=55';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=56';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1139,7 +1177,7 @@ function copyText(t,ok){navigator.clipboard.writeText(t).then(()=>toast(ok),()=>
 
 const A={
   bgopen:()=>{BG.out=null;bgSheet()},
-  bgopt:d=>{const y=($('#bgs')||{}).scrollTop||0;BG[d.k]=d.k==='eq'?d.v:+d.v;if(BG.out)BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g)g.scrollTop=y},
+  bgopt:d=>{const y=($('#bgs')||{}).scrollTop||0;BG[d.k]=d.k==='eq'||d.k==='goal'?d.v:+d.v;if(BG.out)BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g)g.scrollTop=y},
   bggen:()=>{const first=!BG.out;BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g&&!first)g.scrollTop=0},
   bguse:()=>{if(!BG.out)return;const before=JSON.stringify(ALL);S.program='beginner';S.templates=BG.out.map(t=>({id:uid(),name:t.name,rot:true,ex:t.ex.map(([n,s,r])=>({name:n,sets:s,reps:r}))}));save();closeModal();render();toast('Beginner program set',()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')})},
   tab:d=>go(d.v),sub:d=>go(d.k,d.v),

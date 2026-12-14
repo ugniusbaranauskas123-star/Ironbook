@@ -1,6 +1,8 @@
-# Ironbook — beginner program generator: sources (v57)
+# Ironbook — beginner program generator: sources (v58)
 
-Goals: **Muscle**, **Running**, **Health**. Beginners only. Workouts are 30 or 45 min.
+The beginner plan is built from the sign-up answers: **How do you train?** (gym / cardio + which cardio) and **Your experience → New to training** (ACSM: under ~6 months of training, or restarting after a long break). Workouts are 30 or 45 min.
+
+Week layout: gym only → 2–4 strength days; cardio only → cardio days with the picked types (running = NHS Couch to 5K); gym + cardio → 2 strength days (3 on 4 days if the goal is muscle/strength/toned) + the rest cardio. Strength stays at 2+ days a week (ACSM, WHO).
 
 ## Science
 | Rule in the app | Source |

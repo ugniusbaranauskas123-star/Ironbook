@@ -1,4 +1,4 @@
-const C='ironbook-v57',F=['./','./index.html','./foods.js?v=57','./planner.js?v=57','./supabase.js?v=57','./motion.js?v=57','./lang/master.js?v=57','./lang/rev.js?v=57','./manifest.json','./icon-192.png','./icon-512.png','./icon-180.png','./brand/ironbook-symbol.svg'];
+const C='ironbook-v58',F=['./','./index.html','./foods.js?v=58','./planner.js?v=58','./supabase.js?v=58','./motion.js?v=58','./lang/master.js?v=58','./lang/rev.js?v=58','./manifest.json','./icon-192.png','./icon-512.png','./icon-180.png','./brand/ironbook-symbol.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 const put=(req,res)=>{if(res&&res.ok){const cl=res.clone();caches.open(C).then(c=>c.put(req,cl))}return res};

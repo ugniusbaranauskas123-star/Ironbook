@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=57">
-<link rel="apple-touch-icon" href="icon-180.png?v=57">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=58">
+<link rel="apple-touch-icon" href="icon-180.png?v=58">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -430,12 +430,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=57"></script>
-<script src="planner.js?v=57"></script>
-<script src="lang/master.js?v=57"></script>
-<script src="lang/rev.js?v=57"></script>
-<script src="supabase.js?v=57"></script>
-<script src="motion.js?v=57" defer></script>
+<script src="foods.js?v=58"></script>
+<script src="planner.js?v=58"></script>
+<script src="lang/master.js?v=58"></script>
+<script src="lang/rev.js?v=58"></script>
+<script src="supabase.js?v=58"></script>
+<script src="motion.js?v=58" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -546,7 +546,8 @@ const C25K=[null,
  [[[1,1.5,7],[1]]],[[[1.5,2,5],[1.5]]],[[[1.5,1.5],[3,3],[1.5,1.5],[3]]],[[[3,1.5],[5,2.5],[3,1.5],[5]]],
  [[[5,3],[5,3],[5]],[[8,5],[8]],[[20]]],[[[5,3],[8,3],[5]],[[10,3],[10]],[[25]]],[[[25]]],[[[28]]],[[[30]]]];
 const BG_SRC={muscle:'ACSM and WHO guidelines, research by Schoenfeld and colleagues, Jeff Nippard and Dr Mike Israetel',health:'ACSM resistance training guidelines and WHO 2020 guidelines',run:'NHS Couch to 5K and the Jeff Galloway run-walk method'};
-let BG={goal:'muscle',days:3,eq:'gym',min:30,wk:1,out:null};
+let BG={gym:true,cardio:[],goals:[],days:3,eq:'gym',min:30,wk:1,out:null};
+const bgFromProfile=p=>{const b=p.bg||{};Object.assign(BG,{gym:gymOn(p),cardio:cardioOn(p)?(p.cardio||[]).filter(c=>CARDIO_T.includes(c)):[],cardioOn:cardioOn(p),goals:(p.goals||[]).slice(),days:+b.days||3,min:+b.min||30,eq:b.eq||'gym',wk:+b.wk||1,out:null});if(!BG.gym&&!BG.cardio.length&&BG.cardioOn)BG.cardio=['Walking']};
 const bgRnd=a=>a.slice().sort(()=>Math.random()-.5);
 /* full-body or upper/lower strength days; every muscle group in EXLIB is trained at least once a week when there are 2+ days */
 /* ~2.25 min per set (about 45 s of work + 1–2 min rest, ACSM); 5 min warm-up. Sets are trimmed (isolation first) until the day fits the chosen time. */
@@ -564,32 +565,36 @@ function bgStrength(o,names,up){const P=BG_POOL[o.eq],n=Math.max(names.length<=2
     const t={name,ex:[[pick('warm'),1,'5']].concat(main.map(([g,e],i)=>[e,o.min>=45&&i<2&&!iso(g,e)?3:2,reps(g,e)]))};
     for(let k=t.ex.length-1,z=0;bgTime(t)>o.min&&k>0&&z<200;k--,z++){if(t.ex[k][1]>1)t.ex[k][1]--;if(k===1&&bgTime(t)>o.min)k=t.ex.length}
     return t})}
-function bgRun(o){const W=C25K[o.wk],runs=['Run 1','Run 2','Run 3'].slice(0,Math.min(3,o.days)).map((name,i)=>{const R=W[Math.min(i,W.length-1)],ex=[['Walking',1,'5']];
-    if(R[0].length===3){const [r,w,k]=R[0];ex.push(['Running',k+1,String(r)],['Walking',k,String(w)])}
+/* Runs: NHS Couch to 5K week o.wk */
+function bgRuns(o,k){const W=C25K[o.wk||1];return Array.from({length:k},(_,i)=>{const R=W[Math.min(i,W.length-1)],ex=[['Walking',1,'5']];
+    if(R[0].length===3){const [r,w,n]=R[0];ex.push(['Running',n+1,String(r)],['Walking',n,String(w)])}
     else R.forEach(([r,w])=>{ex.push(['Running',1,String(r)]);if(w)ex.push(['Walking',1,String(w)])});
-    ex.push(['Walking',1,'5'],['Stretching',1,'5']);return {name,ex,note:R.length>1||R[0].length===3?'Alternate: run, then walk. Walk 5 min before and after.':'Easy pace: you can still talk in full sentences.'}});
-  if(o.days>=4)runs.splice(1,0,bgStrength({eq:'home',min:30},['Strength'])[0]);
-  return runs}
-function bgHealth(o){const fb=bgStrength(o,['Full body A','Full body B']);if(o.days===2){return fb}
-  const c=(name)=>({name,ex:[['Walking',1,'5'],[bgRnd(o.eq==='gym'?['Stationary bike','Elliptical','Incline treadmill walk','Rowing machine']:['Walking','Cycling'])[0],1,String(o.min-5)]],note:'Moderate pace: you can talk, but not sing.'});
-  return o.days===3?[fb[0],c('Cardio'),fb[1]]:[fb[0],c('Cardio A'),fb[1],c('Cardio B')]}
-function bgMake(o){return o.goal==='run'?bgRun(o):o.goal==='health'?bgHealth(o):bgStrength(o,o.days===4?['Upper A','Lower A','Upper B','Lower B']:['Full body A','Full body B','Full body C'].slice(0,o.days),o.days===4)}
+    ex.push(['Walking',1,'5']);return {name:'Run '+(i+1),ex,note:R.length>1||R[0].length===3?'Alternate: run, then walk. Walk 5 min before and after.':'Easy pace: you can still talk in full sentences.'}})}
+/* Beginner week built from the profile: gym (strength) and the cardio types the person picked.
+   Strength ≥2 days when the gym is picked (ACSM/WHO); cardio at a moderate, talkable pace (WHO); running = NHS Couch to 5K. */
+function bgMake(o){const goals=o.goals||[],car=(o.cardio||[]).length?o.cardio:(o.cardioOn?['Walking']:[]),d=o.days;
+  let ns=0,nc=0;if(o.gym&&car.length){ns=d<=3?2:(goals.some(g=>['gain','gain_s','strong','tone'].includes(g))?3:2);nc=d-ns}else if(o.gym)ns=d;else nc=d;
+  const S=ns?bgStrength(o,ns===4?['Upper A','Lower A','Upper B','Lower B']:['Full body A','Full body B','Full body C'].slice(0,ns),ns===4):[];
+  const run=car.includes('Running'),other=car.filter(c=>c!=='Running'),nRun=run?(other.length?Math.ceil(nc/2):nc):0,R=bgRuns(o,nRun);
+  const C=R.concat(Array.from({length:nc-nRun},(_,i)=>{const t=other[i%other.length];return {name:t,ex:[['Walking',1,'5'],[t,1,String(o.min-5)]],note:'Moderate pace: you can talk, but not sing.'}}));
+  const out=[];for(let i=0;out.length<S.length+C.length;i++){if(S[i])out.push(S[i]);if(C[i])out.push(C[i])}return out}
 function bgCovered(out){const all=new Set(out.flatMap(t=>t.ex.map(x=>x[0])));return BG_GROUPS.filter(g=>EXLIB[g].some(e=>all.has(e)))}
+const bgTpl=out=>out.map(t=>({id:uid(),name:t.name,rot:true,ex:t.ex.map(([n,s,r])=>({name:n,sets:s,reps:r}))}));
 const bgAmt=(e,s,r)=>isCardio(e)&&/^[\d.]+$/.test(r)?(s>1?s+' × ':'')+r+' min':s+' × '+r;
-function bgSheet(){const o=BG,g=o.goal;openModal('Beginner program',`<div id="bgs" style="padding-top:8px;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch">
- <p class="small mute" style="margin:0 2px 6px">Goal</p>${seg('bgopt',g,[['muscle','Muscle'],['run','Running'],['health','Health']],'data-k="goal" ')}
+function bgSheet(){const o=BG,run=o.cardio.includes('Running'),car=o.cardio.length>0;openModal('Beginner program',`<div id="bgs" style="padding-top:8px;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch">
+ <p class="note" style="margin:0 2px 10px">Made from your profile. Change anything here.</p>
+ <p class="small mute" style="margin:0 2px 6px">What you train</p><div class="chipw"><button data-a="bgtog" data-v="gym" class="${o.gym?'on':''}">Gym / weights</button>${CARDIO_T.map(c=>`<button data-a="bgtog" data-v="${esc(c)}" class="${o.cardio.includes(c)?'on':''}">${esc(c)}</button>`).join('')}</div>
  <p class="small mute" style="margin:14px 2px 6px">Days a week</p>${seg('bgopt',String(o.days),[['2','2'],['3','3'],['4','4']],'data-k="days" ')}
- ${g==='run'&&o.days===4?'<p class="note" style="margin:6px 2px 0">3 runs and 1 strength day.</p>':''}${g==='run'&&o.days===2?'<p class="note" style="margin:6px 2px 0">The plan works best with 3 runs a week.</p>':''}
- ${g==='muscle'||g==='health'?`<p class="small mute" style="margin:14px 2px 6px">Where you train</p>${seg('bgopt',o.eq,[['gym','Gym'],['db','Dumbbells'],['home','Home']],'data-k="eq" ')}${o.eq==='home'?'<p class="note" style="margin:6px 2px 0">Bodyweight. A backpack or water bottles work as weights.</p>':''}`:''}
- ${g==='run'?`<p class="small mute" style="margin:14px 2px 6px">Start at week</p>${seg('bgopt',String(o.wk),[1,2,3,4,5,6,7,8,9].map(i=>[String(i),String(i)]),'data-k="wk" ')}<p class="note" style="margin:6px 2px 0">Not sure? Start at week 1. Repeat a week if it felt too hard.</p>`
-  :`<p class="small mute" style="margin:14px 2px 6px">Time per workout</p>${seg('bgopt',String(o.min),[['30','30 min'],['45','45 min']],'data-k="min" ')}<p class="note" style="margin:6px 2px 0">Beginners do not need long workouts: a few sets per muscle a week is enough to start.</p>`}
- ${o.out?`<div style="margin-top:16px">${o.out.map(t=>`<section class="card" style="margin:0 0 10px;padding:14px"><div class="row between nw"><h3>${esc(trText(t.name))}</h3><span class="small mute" style="font-variant-numeric:tabular-nums">≈ ${bgTime(t)} min</span></div>${t.note?`<p class="note" style="margin:2px 0 4px">${esc(t.note)}</p>`:''}${t.ex.map(([e,s,r])=>`<div class="row between nw" style="margin-top:6px"><span>${esc(trText(e))}</span><span class="small mute" style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(bgAmt(e,s,r))}</span></div>`).join('')}</section>`).join('')}
- ${g==='muscle'||g==='health'?`<p class="note" style="margin:4px 2px 12px">Trains every muscle group: ${bgCovered(o.out).map(x=>esc(trText(x))).join(', ')}</p>`:''}
- <p class="note" style="margin:0 2px 12px">${g==='run'?'Three runs a week with a rest day in between. Move to the next week when all three runs felt manageable.':'Pick a weight you could lift 2–3 more times. When you hit the top of the rep range on every set, add a little weight.'}</p>${g==='health'?'<p class="note" style="margin:0 2px 12px">WHO advice: at least 150 min of moderate activity a week in total. Brisk daily walks count.</p>':''}${g!=='run'?'<p class="note" style="margin:0 2px 12px">Start with these sets. After 3–4 weeks, if you recover well, add 1 set to the first exercises.</p>':''}
- ${g!=='run'?'<p class="note" style="margin:0 2px 12px">Rest 1–2 min between sets.</p>':''}
- <p class="small mute" style="margin:0 2px 14px">Based on: ${esc(BG_SRC[g])}</p>
- <button class="pri" style="width:100%" data-a="bguse">Use this program</button>${g==='run'?'':'<button class="ghost" style="width:100%;margin-top:6px" data-a="bggen">Other exercises</button>'}</div>`
- :`<button class="pri" style="width:100%;margin-top:18px" data-a="bggen">Create program</button>`}</div>`)}
+ ${o.gym?`<p class="small mute" style="margin:14px 2px 6px">Where you train</p>${seg('bgopt',o.eq,[['gym','Gym'],['db','Dumbbells'],['home','Home']],'data-k="eq" ')}${o.eq==='home'?'<p class="note" style="margin:6px 2px 0">Bodyweight. A backpack or water bottles work as weights.</p>':''}`:''}
+ <p class="small mute" style="margin:14px 2px 6px">Time per workout</p>${seg('bgopt',String(o.min),[['30','30 min'],['45','45 min']],'data-k="min" ')}<p class="note" style="margin:6px 2px 0">Beginners do not need long workouts: a few sets per muscle a week is enough to start.</p>
+ ${run?`<p class="small mute" style="margin:14px 2px 6px">Start at week</p>${seg('bgopt',String(o.wk),[1,2,3,4,5,6,7,8,9].map(i=>[String(i),String(i)]),'data-k="wk" ')}<p class="note" style="margin:6px 2px 0">Not sure? Start at week 1. Repeat a week if it felt too hard.</p>`:''}
+ ${!o.gym&&!car?'<p class="note" style="margin:16px 2px">Pick at least one thing you train.</p>':o.out?`<div style="margin-top:16px">${o.out.map(t=>`<section class="card" style="margin:0 0 10px;padding:14px"><div class="row between nw"><h3>${esc(trText(t.name))}</h3><span class="small mute" style="font-variant-numeric:tabular-nums">≈ ${bgTime(t)} min</span></div>${t.note?`<p class="note" style="margin:2px 0 4px">${esc(t.note)}</p>`:''}${t.ex.map(([e,s,r])=>`<div class="row between nw" style="margin-top:6px"><span>${esc(trText(e))}</span><span class="small mute" style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(bgAmt(e,s,r))}</span></div>`).join('')}</section>`).join('')}
+ ${o.gym?`<p class="note" style="margin:4px 2px 12px">Trains every muscle group: ${bgCovered(o.out).map(x=>esc(trText(x))).join(', ')}</p><p class="note" style="margin:0 2px 12px">Pick a weight you could lift 2–3 more times. When you hit the top of the rep range on every set, add a little weight.</p><p class="note" style="margin:0 2px 12px">Start with these sets. After 3–4 weeks, if you recover well, add 1 set to the first exercises.</p><p class="note" style="margin:0 2px 12px">Rest 1–2 min between sets.</p>`:''}
+ ${run?'<p class="note" style="margin:0 2px 12px">Three runs a week with a rest day in between. Move to the next week when all three runs felt manageable.</p>':''}
+ ${car?'<p class="note" style="margin:0 2px 12px">WHO advice: at least 150 min of moderate activity a week in total. Brisk daily walks count.</p>':''}
+ <p class="small mute" style="margin:0 2px 14px">Based on: ${[o.gym?BG_SRC.muscle:'',car?BG_SRC.health:'',run?BG_SRC.run:''].filter(Boolean).map(x=>esc(trText(x))).join(' · ')}</p>
+ <button class="pri" style="width:100%" data-a="bguse">Use this program</button>${o.gym?'<button class="ghost" style="width:100%;margin-top:6px" data-a="bggen">Other exercises</button>':''}</div>`
+ :`<button class="pri" style="width:100%;margin-top:18px" data-a="bggen">Create program</button>`}</div>`,true)}
 let ALL;
 try{ALL=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!ALL||!ALL.p||!ALL.p[ALL.cur]){const id=uid();ALL={cur:id,p:{[id]:fresh('Me')}}}
@@ -671,7 +676,8 @@ let W={step:0,dir:1,O:null,edit:false};
 function wInit(edit){const p=S.profile;W={step:edit?2:0,dir:1,edit:!!edit,O:{name:S.name&&S.name!=='Me'?S.name:'',sex:p.sex||'m',age:edit?p.age:'',height:edit?p.height:'',weight:edit?p.weight:'',
   act:edit?p.act:1.465,goals:edit?(p.goals||[]).slice():[],train:edit?(p.train||[]).slice():[],cardio:edit?(p.cardio||[]).slice():[],prog:PROGS[S.program]||S.program==='custom'?S.program:'ul',
   diet:edit?(p.diet||['all']).slice():['all'],fav:edit?(p.fav||[]).slice():[],meals:edit?(+p.meals||4):4,
-  avoid:edit?(p.avoid||[]).slice():[],bfast:edit?(p.bfast||[]).slice():[],powder:edit?(p.powder||''):''}}}
+  avoid:edit?(p.avoid||[]).slice():[],bfast:edit?(p.bfast||[]).slice():[],powder:edit?(p.powder||''):'',
+  lvl:edit?(p.lvl||(S.program==='beginner'?'new':'')):'',bgd:String((p.bg||{}).days||3),bgm:String((p.bg||{}).min||30),bge:(p.bg||{}).eq||'gym'}}}
 const wOpts=(k,opts)=>`<div class="pick">${opts.map(([v,t,d])=>`<button data-a="wpick" data-k="${k}" data-v="${v}" class="${String(W.O[k])===String(v)?'on':''}"><b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</button>`).join('')}</div>`;
 const wMulti=(k,opts)=>`<div class="pick multi">${opts.map(([v,t,d])=>`<button data-a="wtog" data-k="${k}" data-v="${v}" class="${W.O[k].includes(v)?'on':''}" aria-pressed="${W.O[k].includes(v)}"><b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</button>`).join('')}</div>`;
 const wChips=(k,opts)=>`<div class="chipw">${opts.map(([v,t])=>`<button data-a="wtog" data-k="${k}" data-v="${v}" class="${W.O[k].includes(v)?'on':''}" aria-pressed="${W.O[k].includes(v)}">${esc(t)}</button>`).join('')}</div>`;
@@ -696,7 +702,12 @@ V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,N=5,ph=(id,l,v,a='')=>`<input i
     <button class="pri wgo" data-a="wnext">Continue</button>`,
   ()=>`<h1>How do you train?</h1><p class="lead">Pick all that fit you. No training is fine too — you'll just get a nutrition plan.</p>
     ${wMulti('train',[['gym','Gym / weights','Lifting with a training program'],['cardio','Cardio','Running, cycling, swimming, walking and more'],['none','No training','Just eat right — nutrition only']])}
-    ${gym?`<h3 class="wsec">Pick your gym split</h3>${wOpts('prog',Object.entries(PROGS).map(([k,g])=>[k,g.name,g.days+' · '+g.t.map(x=>trText(x[0])).join(', ')]).concat([['custom','Custom program','Build every workout yourself from 100+ exercises']]))}`:''}
+    ${gym||car?`<h3 class="wsec">Your experience</h3>${wOpts('lvl',[['new','New to training','Less than about 6 months, or starting again after a long break'],['exp','I already train','Pick a split or build your own']])}`:''}
+    ${(gym||car)&&O.lvl==='new'?`<h3 class="wsec">Your beginner plan</h3><p class="note" style="margin:-4px 2px 10px">We build short workouts for you from your answers. You can change them later.</p>
+      <p class="small mute" style="margin:0 2px 6px">Days a week</p>${seg('wpick',String(O.bgd),[['2','2'],['3','3'],['4','4']],'data-k="bgd" ')}
+      <p class="small mute" style="margin:12px 2px 6px">Time per workout</p>${seg('wpick',String(O.bgm),[['30','30 min'],['45','45 min']],'data-k="bgm" ')}
+      ${gym?`<p class="small mute" style="margin:12px 2px 6px">Where you train</p>${seg('wpick',O.bge,[['gym','Gym'],['db','Dumbbells'],['home','Home']],'data-k="bge" ')}`:''}`:''}
+    ${gym&&O.lvl!=='new'?`<h3 class="wsec">Pick your gym split</h3>${wOpts('prog',Object.entries(PROGS).map(([k,g])=>[k,g.name,g.days+' · '+g.t.map(x=>trText(x[0])).join(', ')]).concat([['custom','Custom program','Build every workout yourself from 100+ exercises']]))}`:''}
     ${car?`<h3 class="wsec">What cardio do you do?</h3>${wChips('cardio',CARDIO_T.map(c=>[c,c]))}`:''}
     <button class="pri wgo" data-a="wnext">Continue</button>`,
   ()=>`<h1>Nutrition</h1><p class="lead">Tell us how you eat — your meal plan is built from this.</p>
@@ -801,7 +812,7 @@ function progView(){const names=[...new Set(S.sessions.flatMap(s=>s.ex.filter(e=
   <div class="grid2" style="margin-top:12px"><div class="stat"><b style="color:var(--yl)">${best.y} kg</b><span>best est. 1RM (${best.top.w}×${best.top.r})</span></div><div class="stat"><b style="color:var(--cy)">${heavy} kg</b><span>heaviest set</span></div></div>
   <div class="fig"><svg id="pc"></svg></div><p class="note">Estimated 1-rep max per session (Epley: weight × (1 + reps ÷ 30)).</p></section>`}
 function progrView(){const cur=progName(S);return `<section class="card glow"><button class="ddh" data-a="ddt" data-v="pgl" aria-expanded="false"><span><span class="small mute">Training program · tap to change</span><b>${esc(cur)}</b></span><i>▾</i></button><div class="pick" id="pgl" hidden style="margin-top:12px"><p class="note" style="margin:0 2px">Switching replaces your workout days. Your history stays.</p>${Object.entries(PROGS).map(([k,g])=>`<button data-a="setprog" data-v="${k}" class="${S.program===k?'on':''}"><b>${g.name}</b><span>${g.days} · ${g.t.map(x=>trText(x[0])).join(', ')}</span></button>`).join('')}<button data-a="setprog" data-v="custom" class="${S.program==='custom'?'on':''}"><b>Custom program</b><span>Start empty and build every workout day yourself</span></button></div></section>
-  <section class="card" style="margin-top:12px"><h3>Beginner program</h3><p class="note" style="margin:4px 0 12px">Answer three questions and get a plan that trains every muscle group.</p><button style="width:100%" data-a="bgopen">Create beginner program</button></section>
+  <section class="card" style="margin-top:12px"><h3>Beginner program</h3><p class="note" style="margin:4px 0 12px">Made from your profile: short workouts for every muscle group and your cardio.</p><button style="width:100%" data-a="bgopen">Create beginner program</button></section>
   <h2 style="margin:22px 2px 12px">Your workout days</h2>`+S.templates.map((t,i)=>`<section class="card"><div class="row nw"><input class="grow" data-c="tn" data-i="${i}" value="${esc(trText(t.name))}" aria-label="Day name" style="font-weight:600"><button class="sm ghost" data-a="deltpl" data-i="${i}">Delete</button></div>
   ${t.ex.map((e,j)=>`<div class="row nw" style="margin-top:8px"><input class="grow" data-c="te" data-k="name" data-i="${i}" data-j="${j}" value="${esc(trText(e.name))}" list="exl" aria-label="Exercise"><input style="width:50px;text-align:center" type="number" data-c="te" data-k="sets" data-i="${i}" data-j="${j}" value="${esc(e.sets)}" aria-label="Sets"><input style="width:66px;text-align:center" data-c="te" data-k="reps" data-i="${i}" data-j="${j}" value="${esc(e.reps)}" aria-label="Reps"><button class="x" data-a="delte" data-i="${i}" data-j="${j}" aria-label="Remove">×</button></div>`).join('')}
   <button class="sm" style="margin-top:10px" data-a="exmodal" data-v="t${i}">+ Exercise</button></section>`).join('')+`<button class="pri" style="width:100%" data-a="bopen" data-v="upper">+ Build a new workout day</button><datalist id="exl">${Object.values(EXLIB).flat().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
@@ -870,7 +881,7 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
   <button class="pri" style="width:100%;margin-top:14px" data-a="editgoals">Change goals, training & food</button></section>`}
 V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o)=>`<label class="f">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
   tg=t=>`<div class="grid4" style="margin-top:6px">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="number" inputmode="numeric" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}" style="padding:9px 6px"></label>`).join('')}</div>`;
-  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v57</p></section>${accountCard()}
+  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v58</p></section>${accountCard()}
   ${sb?`<section class="card glow"><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p><div class="row" style="margin-top:10px"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card glow"><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p><div class="pick" style="margin-top:10px">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -953,7 +964,7 @@ function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0]
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=57';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=58';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1169,10 +1180,11 @@ const pv=(g)=>{const b=document.querySelector(`#${g} button.on`);return b?b.data
 function copyText(t,ok){navigator.clipboard.writeText(t).then(()=>toast(ok),()=>{openModal('Copy this',`<textarea style="margin-top:10px;min-height:50vh">${esc(t)}</textarea>`)})}
 
 const A={
-  bgopen:()=>{BG.out=null;if(BG.goal==='hyrox')BG.goal='muscle';if(BG.min>45)BG.min=45;bgSheet()},
-  bgopt:d=>{const y=($('#bgs')||{}).scrollTop||0;BG[d.k]=d.k==='eq'||d.k==='goal'?d.v:+d.v;if(BG.out)BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g)g.scrollTop=y},
-  bggen:()=>{const first=!BG.out;BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g&&!first)g.scrollTop=0},
-  bguse:()=>{if(!BG.out)return;const before=JSON.stringify(ALL);S.program='beginner';S.templates=BG.out.map(t=>({id:uid(),name:t.name,rot:true,ex:t.ex.map(([n,s,r])=>({name:n,sets:s,reps:r}))}));save();closeModal();render();toast('Beginner program set',()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')})},
+  bgopen:()=>{bgFromProfile(S.profile);if(!BG.gym&&!BG.cardio.length)BG.gym=true;BG.out=bgMake(BG);bgSheet()},
+  bgtog:d=>{const y=($('#bgs')||{}).scrollTop||0;if(d.v==='gym')BG.gym=!BG.gym;else{const i=BG.cardio.indexOf(d.v);if(i>=0)BG.cardio.splice(i,1);else BG.cardio.push(d.v)}BG.cardioOn=BG.cardio.length>0;BG.out=(BG.gym||BG.cardio.length)?bgMake(BG):null;bgSheet();const g=$('#bgs');if(g)g.scrollTop=y},
+  bgopt:d=>{const y=($('#bgs')||{}).scrollTop||0;BG[d.k]=d.k==='eq'?d.v:+d.v;if(BG.gym||BG.cardio.length)BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g)g.scrollTop=y},
+  bggen:()=>{const first=!BG.out;if(!BG.gym&&!BG.cardio.length)return;BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g&&!first)g.scrollTop=0},
+  bguse:()=>{if(!BG.out)return;const before=JSON.stringify(ALL);S.program='beginner';S.profile.bg={days:BG.days,min:BG.min,eq:BG.eq,wk:BG.wk};S.templates=bgTpl(BG.out);save();closeModal();render();toast('Beginner program set',()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')})},
   tab:d=>go(d.v),sub:d=>go(d.k,d.v),
   opick:d=>{document.querySelectorAll(`#${d.g} button`).forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));const l=$('#'+d.g+'_l');if(l)l.textContent=d.l;A.ddt({v:d.g},null,false)},
   ddt:(d,b,open)=>{const el=$('#'+d.v),h=document.querySelector(`[data-a=ddt][data-v="${d.v}"]`);if(!el)return;const o=open===undefined?el.hidden:open;el.hidden=!o;if(h)h.setAttribute('aria-expanded',o)},
@@ -1205,7 +1217,7 @@ const A={
   wnext:()=>{wSave();const O=W.O;if(W.step===1&&(!+O.age||!+O.height||!+O.weight)){toast('Fill in age, height and weight');return}
     if(W.step===3&&!O.goals.length){toast('Pick at least one goal');return}if(W.step===4&&!O.train.length){toast('Pick how you train');return}wGo(1)},
   wback:()=>wGo(-1),
-  wpick:(d,b)=>{W.O[d.k]=d.v;document.querySelectorAll(`[data-a=wpick][data-k="${d.k}"]`).forEach(x=>x.classList.toggle('on',x===b));if(d.k==='act')setTimeout(()=>wGo(1),260)},
+  wpick:(d,b)=>{W.O[d.k]=d.v;if(d.k==='lvl'){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);return}document.querySelectorAll(`[data-a=wpick][data-k="${d.k}"]`).forEach(x=>x.classList.toggle('on',x===b));if(d.k==='act')setTimeout(()=>wGo(1),260)},
   wtog:(d,b)=>{const O=W.O,L=O[d.k],v=d.v,i=L.indexOf(v);if(i>=0)L.splice(i,1);else{L.push(v);
       const ex=(grp)=>{if(grp.includes(v))for(const x of grp)if(x!==v){const j=L.indexOf(x);if(j>=0)L.splice(j,1)}};
       if(d.k==='train'){if(v==='none')L.splice(0,L.length,'none');else{const n=L.indexOf('none');if(n>=0)L.splice(n,1)}}
@@ -1230,7 +1242,11 @@ const A={
   onbdone:()=>{wSave();const O=W.O,p=S.profile,edit=W.edit;if(!O.train.length)O.train=['none'];if(!O.goals.length)O.goals=['keep'];
     if(!edit){S.name=(O.name||'').trim()||'Me';p.sex=O.sex;p.age=+O.age;p.height=+O.height;p.weight=+O.weight}
     p.act=+O.act;p.goals=O.goals.slice();p.goal=window.IB_PLAN.goalAdj(p.goals);p.train=O.train.slice();p.cardio=O.cardio.slice();p.diet=O.diet.slice();p.fav=O.fav.slice();p.avoid=O.avoid.slice();p.bfast=O.bfast.slice();p.powder=O.powder||'';p.meals=Math.max(1,Math.min(6,+O.meals||4));
-    const gym=p.train.includes('gym'),pr=gym?O.prog:'none';if(!edit||S.program!==pr){S.program=pr;S.templates=PROGS[pr]?progTemplates(pr):[]}
+    const gym=p.train.includes('gym');p.lvl=O.lvl||'';
+    if(p.lvl==='new'&&trains(p)){const key=JSON.stringify([p.train,p.cardio,+O.bgd,+O.bgm,O.bge]),was=p.bgKey;p.bg={days:+O.bgd||3,min:+O.bgm||30,eq:O.bge||'gym',wk:(p.bg||{}).wk||1};p.bgKey=key;
+      if(!edit||S.program!=='beginner'||was!==key){bgFromProfile(p);S.program='beginner';S.templates=bgTpl(bgMake(BG))}}
+    else{const pr=gym?O.prog:'none';if(!edit||S.program!==pr){S.program=pr;S.templates=PROGS[pr]?progTemplates(pr):[]}}
+    const pr=S.program;
     S.targets=calcTargets(p);if(!S.weights.length)addW(today(),p.weight);
     const auto=trains(p)?[genPlan('train',p.meals,p.diet),genPlan('rest',p.meals,p.diet)]:[genPlan('rest',p.meals,p.diet)];
     S.plans=(edit?S.plans.filter(x=>!x.auto):[]).concat(auto);planOpen=auto[0].id;S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);

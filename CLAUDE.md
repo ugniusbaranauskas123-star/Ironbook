@@ -17,6 +17,9 @@ The owner wants new features to follow the current design and animations, never 
 - **Spacing/radius:** 4px grid; cards radius 16 / padding 16; buttons radius 10; small buttons 8.
 - **Motion:** one easing `var(--ease)`; press = `button:active` scale .97 (already global); sheets slide up (`#modal .sheet`), full-screen views slide in like `#fm.in`, pop-ups fade+scale like `#rt.in`. Durations 120–300 ms. No looping/bouncy animations.
 - **Patterns to reuse:** bottom sheet `openModal(title, html)`; full-screen step view like `#fm`; pickers collect several items (tray + "Add N" button) instead of closing after one; ring progress like the calorie ring / rest timer.
+- **Supersets:** `ex.ss === true` = done together with the exercise above it (templates and sessions). Remove exercises with `exDrop()`, never a bare `splice`, so links stay right. The guide works in rounds (`fmSteps()`).
+- **Workout editor:** `edOpen(id)` / `edNew()` is the only place where workout days are edited. Meal plans changed by hand get `edited=true` so a profile change does not delete them.
+- **Number fields:** `type="text"` + `inputmode`, never `type="number"` (iPhone cannot select inside it); the first tap selects the whole number.
 - Translate every new string (see above) and test with `tools/i18n_check.py`; render the new screen in a headless browser and look at it before pushing.
 
 ## Every update — fixed routine (the owner relies on this)

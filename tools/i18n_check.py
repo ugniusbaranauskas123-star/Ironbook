@@ -22,7 +22,7 @@ for l in langs:
   def known(t):
     if t in M: return True
     if any(re.fullmatch(rx,t) for rx in PAT): return True
-    parts=[x.strip(' …') for x in re.split(r' · |, ',t)]
+    parts=[x.strip(' …') for x in re.split(r' · |, | \+ ',t)]
     return len(parts)>1 and all(known(x) or re.fullmatch(r"[-+·\s\d.,:/×≈%✓]*(kcal|kg|g|min|s)?[\s\d.,%✓]*",x) for x in parts)
   missing=[t for t in L if not known(t)]        # text that is not in lang/master.js at all -> must be added
   same=[t for t in L if t in M]                 # in master, but this language keeps the English word

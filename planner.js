@@ -212,6 +212,11 @@ FOODS.forEach(f=>f.fib=FIB[f.name]||0);
 const SATF={'Butter':51,'Ghee':60,'Olive oil':14,'Rapeseed oil':7,'Salmon, raw':3.1,'Salmon, smoked':.9,'Beef mince 5%, raw':2.2,'Beef mince 10%, raw':4,'Beef sirloin steak, raw':2.5,'Pork tenderloin, raw':1.2,'Chicken breast, raw':.6,'Chicken thigh, skinless, raw':1.1,'Turkey breast, raw':.4,'Turkey mince 7%, raw':1.9,'Eggs, whole':3.1,'Egg whites':0,'Cheddar cheese':19,'Parmesan':17,'Feta':14,'Sour cream 20%':12,'Milk 1.5%':1,'Chocolate milk, low-fat':.7,'Kefir 2.5%':1.6,'Natural yogurt 2%':1.3,'Peanut butter':10,'Almond butter':4.5,'Almonds':3.8,'Walnuts':6,'Cashews':8,'Mixed nuts':7,'Pumpkin seeds':8.7,'Light mayonnaise':2.5,'Avocado':2.1,'Olives':2,'Hummus':1.4,'Oats':1.2,'Granola':2.5,'Tofu, firm':1.3};
 const SATSHARE={'Meat':.36,'Fish':.22,'Eggs & dairy':.62,'Oils & fats':.2,'Snacks & sweets':.45,'Meals & fast food':.38,'Supplements':.4};
 FOODS.forEach(f=>f.sat=Math.min(f.f,SATF[f.name]!=null?SATF[f.name]:f.f*(SATSHARE[f.cat]||.17)));
+/* free (added) sugar, g per 100 g, rough label-type values. Sugar inside whole fruit, vegetables and plain milk does not count;
+   juice, honey, syrup and sweetened foods do. Foods not listed: a usual share of their carbs. */
+const FREES={'Granola':18,'Muesli':6,'Chocolate milk, low-fat':5,'Cornflakes':8,'Oat milk':3.5,'Tomato pasta sauce':4,'Light mayonnaise':4,'Sweetcorn, canned':3,'Toast bread':4,'White bread':3,'Whole wheat bread':3,'Rye bread':2,'Dark rye bread':3,'Tortilla wrap':2,'Turkey ham, deli':1,'Chicken ham, deli':1,'Peanut butter':3,'Whey protein':3,'Vegan protein powder':2,'Protein pudding':3,'Fruit yogurt':9,'Honey':82,'Jam':55,'Soy milk, unsweetened':0,'Almond milk, unsweetened':0,'Coffee, black':0,'Latte':0,'Cola zero':0,'Beer, lager':0,'Red wine':0,'Creatine':0};
+const FREESHARE={'Snacks & sweets':.5,'Drinks':1,'Sauces & sweeteners':.6,'Supplements':.25,'Meals & fast food':.08};
+FOODS.forEach(f=>f.fs=Math.min(f.c,FREES[f.name]!=null?FREES[f.name]:f.c*(FREESHARE[f.cat]||0)));
 /* more processed foods: fine now and then, but they should not carry the day */
 const PROCD=new Set(['Turkey ham, deli','Chicken ham, deli','Granola','Cornflakes','Chocolate milk, low-fat','Light mayonnaise','White bread','Toast bread','Tomato pasta sauce']);
 const isFV=f=>f.cat==='Fruit'||f.cat==='Vegetables';
@@ -294,7 +299,7 @@ function solve(meals,T){
   // round to kitchen-friendly amounts
   for(const it of items){const st=it.name==='Eggs, whole'?50:RANGE_STEP[it.role]||(it.x>150?10:5);it.x=Math.round(it.x/st)*st;if(it.name==='Eggs, whole'&&it.x>0&&it.x<50)it.x=50}
   return items}
-function totals(items){return items.reduce((a,it)=>{a.kcal+=it.x*it.f.kcal/100;a.p+=it.x*it.f.p/100;a.c+=it.x*it.f.c/100;a.f+=it.x*it.f.f/100;a.fib+=it.x*it.f.fib/100;a.sat+=it.x*it.f.sat/100;if(PROCD.has(it.name))a.proc+=it.x*it.f.kcal/100;if(isFV(it.f))a.fv+=it.x;return a},{kcal:0,p:0,c:0,f:0,fib:0,sat:0,proc:0,fv:0})}
+function totals(items){return items.reduce((a,it)=>{a.kcal+=it.x*it.f.kcal/100;a.p+=it.x*it.f.p/100;a.c+=it.x*it.f.c/100;a.f+=it.x*it.f.f/100;a.fib+=it.x*it.f.fib/100;a.sat+=it.x*it.f.sat/100;if(PROCD.has(it.name))a.proc+=it.x*it.f.kcal/100;if(isFV(it.f))a.fv+=it.x;a.fs+=it.x*it.f.fs/100;return a},{kcal:0,p:0,c:0,f:0,fib:0,sat:0,proc:0,fv:0,fs:0})}
 function quality(meals,o){ // extra checks beyond macros
   let q=0;const pmin=Math.min(25,Math.max(15,.25*(+o.weight||75)));
   meals.forEach(m=>{const p=m.items.reduce((a,it)=>a+it.x*it.f.p/100,0);if(m.kind!=='S'&&p<pmin)q+=.5*(pmin-p)/pmin;
@@ -302,8 +307,8 @@ function quality(meals,o){ // extra checks beyond macros
     // lifters: a protein shake is the go-to after training (if the diet allows one)
     if(m.post&&m.kind==='S'&&o.ttype!=='cardio'&&o.powder!=='no'&&!m.items.some(it=>it.f.cat==='Supplements'&&it.x>=15))q+=(o.fav||[]).includes('shake')?.3:.12;
     if(m.pw){const k=m.items.reduce((a,it)=>a+it.x*it.f.kcal/100,0),f=m.items.reduce((a,it)=>a+it.x*it.f.f/100,0);if(k&&f*9/k>.25)q+=.4*(f*9/k-.25)}});
-  // at least 3 meals (2 when eating twice a day) with a full protein portion, about 0.3 g/kg
-  const need=Math.min(3,meals.length),full=meals.filter(m=>m.items.reduce((a,it)=>a+it.x*it.f.p/100,0)>=Math.min(30,.3*(+o.weight||75))).length;if(full<need)q+=.2*(need-full);
+  // at least 3 meals (2 when eating twice a day) with a full protein portion, about 0.4 g/kg (Aragon & Schoenfeld: 0.4-0.6), when the day's protein allows it
+  const need=Math.min(3,meals.length),full=meals.filter(m=>m.items.reduce((a,it)=>a+it.x*it.f.p/100,0)>=Math.min(40,.4*(+o.weight||75),.27*(o.dayP||999))).length;if(full<need)q+=.2*(need-full);
   // 400 g of fruit and vegetables a day (WHO)
   const fv=meals.reduce((a,m)=>a+m.items.reduce((b,it)=>b+(isFV(it.f)?it.x:0),0),0);if(fv<400)q+=.5*(400-fv)/400;
   const fruit=meals.reduce((a,m)=>a+m.items.filter(it=>FRUIT.has(it.name)&&it.x>=60).length,0);if(!fruit)q+=.35;
@@ -313,9 +318,11 @@ function quality(meals,o){ // extra checks beyond macros
   return q}
 function score(t,T){const e=(a,b,s)=>Math.abs(a-b)/s;
   return 3*e(t.kcal,T.kcal,T.kcal)+4.5*Math.max(0,(T.p-t.p))/Math.max(T.p,40)+1.2*Math.max(0,(t.p-T.p*1.05))/Math.max(T.p,40)+e(t.c,T.c,Math.max(T.c,60))+e(t.f,T.f,Math.max(T.f,25))+(T.fib?2*Math.max(0,T.fib-t.fib)/T.fib:0)+foodQ(t)}
-/* saturated fat under 10 % of calories, processed food under 10 % */
-function foodQ(t){const k=Math.max(t.kcal,1);return 12*Math.max(0,t.sat*9/k-.095)+1.5*Math.max(0,t.proc/k-.1)}
+/* saturated fat under 10 % of calories, processed food under 10 %, free sugar under 5 % */
+function foodQ(t){const k=Math.max(t.kcal,1);return 12*Math.max(0,t.sat*9/k-.095)+1.5*Math.max(0,t.proc/k-.1)+10*Math.max(0,t.fs*4/k-.04)}
 
+/* fiber goal: 15 g per 1000 kcal (Norton) and about 30 g a day (Yeo), but no more than 19 g per 1000 kcal on small days */
+const fibGoal=k=>Math.round(Math.min(50,Math.max(15*k/1000,Math.min(30,19*k/1000))));
 /* ---------- pick dishes ---------- */
 const favWeight=(tpl,fav)=>{if(!fav||!fav.length)return 1;let w=1;const names=new Set(fav.flatMap(k=>(FAV[k]||[]).slice(1)));
   tpl.forEach(([alts,lo],i)=>{if(alts.some(a=>names.has(a)))w+=lo>0?3:1});return w};
@@ -349,11 +356,11 @@ function buildDay(T,o,bl){const n=Math.max(1,Math.min(8,Math.round(+o.meals||4))
   return meals}
 
 function generate(T,o){o=o||{};const bl=prefBlocked(o);setPrefs(o);let best=null;PLO=Math.max(.6,Math.min(1,(T.p||100)/(T.kcal*.22/4)));
-  T=Object.assign({},T);if(T.fib==null)T.fib=Math.min(50,Math.round(15*T.kcal/1000));
+  T=Object.assign({},T);if(T.fib==null)T.fib=fibGoal(T.kcal);
   const MINU={p:40,c:20,v:40,f:10};o.meaty=!o.diet||!o.diet.some(d=>['veg','vgn','pes'].includes(d));
   for(let a=0;a<(o.tries||32);a++){const meals=buildDay(T,o,bl);let items=solve(meals,T);
     if(items.some(it=>it.lo===0&&it.x<MINU[it.role])){meals.forEach(m=>{m.items=m.items.filter(it=>!(it.lo===0&&it.x<MINU[it.role]))});items=solve(meals,T)}
-    const t=totals(items),s=score(t,T)+quality(meals,o);if(!best||s<best.s)best={s,meals,t}}
+    const t=totals(items),s=score(t,T)+quality(meals,Object.assign({dayP:T.p},o));if(!best||s<best.s)best={s,meals,t}}
   const meals=best.meals.map(m=>({name:m.name,items:m.items.filter(it=>it.x>=5).map(it=>({name:it.name,g:it.x}))})).filter(m=>m.items.length);
   return {meals,totals:best.t,score:best.s,fiberTarget:T.fib}}
 
@@ -362,7 +369,7 @@ function kindOf(name){return name==='Breakfast'?'B':name==='Pre-workout'?'P':nam
 function swapMeal(T,mealName,o,avoid){o=o||{};PLO=1;setPrefs(o);const bl=prefBlocked(o),lc=(o.diet||[]).includes('lc'),k=kindOf(mealName),avoidS=new Set(avoid||[]);
   const cardio=o.ttype==='cardio',pools={B,M,S:SN,P:cardio?PWC:PW,Q:cardio?POSTC:POSTG,E:EV},base=(pools[k]||M).filter(t=>realise(t,bl,lc,1,false)),pool=base.length?base:M.filter(t=>realise(t,bl,lc,1,false));
   const ref=k==='M'||k==='B'?600:300,scale=Math.max(.4,Math.min(2.6,T.kcal/ref));let best=null;
-  const t=Object.assign({fib:Math.round(15*T.kcal/1000)},T);
+  const t=Object.assign({fib:Math.round((+o.dayKcal?fibGoal(+o.dayKcal)/o.dayKcal:.015)*T.kcal)},T);
   for(let a=0;a<24;a++){const tpl=pool[Math.floor(Math.random()*pool.length)],items=realise(tpl,bl,lc,scale,false,new Map(),o.mode);if(!items)continue;
     const same=items.filter(x=>x.role==='p'&&x.lo>0&&avoidS.has(x.name)).length;if(same&&a<18)continue;
     const meal={name:mealName,share:1,items,kind:k==='M'||k==='B'?k:'S',pw:k==='P',post:k==='Q',cardio};let it=solve([meal],t);
@@ -414,5 +421,5 @@ function targets(p){const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.
     return {kcal:k,p:pr,c,f}};
   return {train:mk(train,!none),rest:mk(rest,false),meta:{avg:Math.round((rest*(7-td)+train*td)/7),target:Math.round(avg),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf}}}
 
-window.IB_PLAN={AVOID,BREAKFAST,generate,fiberOf,SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,blocked,templates:{B,M,SN}};
+window.IB_PLAN={AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,blocked,templates:{B,M,SN}};
 })();

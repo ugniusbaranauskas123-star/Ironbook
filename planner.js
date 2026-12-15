@@ -1,4 +1,5 @@
 // Ironbook meal-plan generator.
+// Food-quality rules (fiber, saturated fat, processed food, protein meals): see docs/nutrition-sources.md
 // Builds days from realistic dishes, then sets the grams of every food so the day hits
 // the calorie, protein, carb and fat targets (exact coordinate-descent on a quadratic error),
 // keeping each food inside a sensible portion range. Several candidate days are built and the
@@ -134,7 +135,7 @@ const M=[ // lunches & dinners
  // pork or chicken with buckwheat / potatoes and a fresh salad
  [I(['Pork tenderloin, raw','Chicken breast, raw'],120,240,'p'),I(['Buckwheat, dry','Potatoes, raw'],50,140,'c'),I(['Cucumber','Tomato','Cabbage'],100,200,'v'),I(['Sour cream 20%','Olive oil'],0,25,'f')],
  // white fish, rice and vegetables
- [I(['Cod, raw','Pollock, raw','Hake, raw'],150,300,'p'),I(RICE,50,150,'c'),I(['Broccoli','Green beans','Spinach'],120,250,'v'),I(['Butter','Olive oil'],0,15,'f')],
+ [I(['Cod, raw','Pollock, raw','Hake, raw'],150,300,'p'),I(RICE,50,150,'c'),I(['Broccoli','Green beans','Spinach'],120,250,'v'),I(['Olive oil','Butter'],0,15,'f')],
  // shrimp with rice and vegetables
  [I('Shrimp, raw',120,260,'p'),I(RICE,50,150,'c'),I(['Zucchini','Bell pepper','Stir-fry vegetable mix'],150,300,'v'),I(OIL,0,15,'f')],
  // chicken with couscous / bulgur salad
@@ -207,6 +208,13 @@ const RANGE_STEP={f:5};
 /* fiber, g per 100 g (raw/dry), estimated from USDA-type values; animal foods have none */
 const FIB={'Almond butter':10,'Almond milk, unsweetened':.3,'Almonds':12.5,'Apple':2.4,'Asparagus':2.1,'Avocado':6.7,'Banana':2.6,'Basmati rice, dry':1,'Bell pepper':2.1,'Black beans, canned':7,'Blueberries':2.4,'Broccoli':2.6,'Brown rice, dry':3.5,'Brussels sprouts':3.8,'Buckwheat, dry':10,'Bulgur, dry':12.5,'Cabbage':2.5,'Carrot':2.8,'Cashews':3.3,'Cauliflower':2,'Chia seeds':34,'Chickpeas, canned, drained':6.5,'Couscous, dry':5,'Cucumber':.5,'Dark rye bread':7,'Edamame':5,'Egg noodles, dry':3.3,'Granola':7,'Green beans':2.7,'Green peas, frozen':5,'Hummus':6,'Kale':4,'Lentils, dry':10.7,'Lettuce':1.3,'Mandarin':1.8,'Mango':1.6,'Millet, dry':8.5,'Mixed berries, frozen':4,'Mixed nuts':7,'Mixed vegetables, frozen':4,'Muesli':8,'Mushrooms':1,'Oat milk':.8,'Oats':10,'Olives':3.2,'Onion':1.7,'Orange':2.4,'Pasta, dry':3.2,'Peach':1.5,'Peanut butter':6,'Pearl barley, dry':15.6,'Pineapple':1.4,'Pita bread':2.2,'Potatoes, raw':2.2,'Protein pancake mix':4,'Pumpkin seeds':6,'Quinoa, dry':7,'Raspberries':6.5,'Rice cakes':3.5,'Rice noodles, dry':1.6,'Rye bread':6,'Salsa':1.6,'Soy milk, unsweetened':.6,'Soy sauce':.8,'Spinach':2.2,'Stir-fry vegetable mix':2.5,'Strawberries':2,'Sweet chili sauce':.5,'Sweet potato, raw':3,'Sweetcorn, canned':2.4,'Tempeh':5,'Tofu, firm':2,'Tofu, silken':.3,'Tomato':1.2,'Tomato pasta sauce':1.8,'Tortilla wrap':3.5,'Vegan protein powder':5,'Walnuts':6.7,'White rice, dry':1.3,'Jasmine rice, dry':1,'Whole wheat bread':7,'Whole wheat pasta, dry':9,'Zucchini':1,'Toast bread':2.5,'Honey':.2,'Jam':1,'Kiwi':3,'Gouda cheese':0};
 FOODS.forEach(f=>f.fib=FIB[f.name]||0);
+/* saturated fat, g per 100 g (USDA-type typical values); foods not listed: a usual share of their fat */
+const SATF={'Butter':51,'Ghee':60,'Olive oil':14,'Rapeseed oil':7,'Salmon, raw':3.1,'Salmon, smoked':.9,'Beef mince 5%, raw':2.2,'Beef mince 10%, raw':4,'Beef sirloin steak, raw':2.5,'Pork tenderloin, raw':1.2,'Chicken breast, raw':.6,'Chicken thigh, skinless, raw':1.1,'Turkey breast, raw':.4,'Turkey mince 7%, raw':1.9,'Eggs, whole':3.1,'Egg whites':0,'Cheddar cheese':19,'Parmesan':17,'Feta':14,'Sour cream 20%':12,'Milk 1.5%':1,'Chocolate milk, low-fat':.7,'Kefir 2.5%':1.6,'Natural yogurt 2%':1.3,'Peanut butter':10,'Almond butter':4.5,'Almonds':3.8,'Walnuts':6,'Cashews':8,'Mixed nuts':7,'Pumpkin seeds':8.7,'Light mayonnaise':2.5,'Avocado':2.1,'Olives':2,'Hummus':1.4,'Oats':1.2,'Granola':2.5,'Tofu, firm':1.3};
+const SATSHARE={'Meat':.36,'Fish':.22,'Eggs & dairy':.62,'Oils & fats':.2,'Snacks & sweets':.45,'Meals & fast food':.38,'Supplements':.4};
+FOODS.forEach(f=>f.sat=Math.min(f.f,SATF[f.name]!=null?SATF[f.name]:f.f*(SATSHARE[f.cat]||.17)));
+/* more processed foods: fine now and then, but they should not carry the day */
+const PROCD=new Set(['Turkey ham, deli','Chicken ham, deli','Granola','Cornflakes','Chocolate milk, low-fat','Light mayonnaise','White bread','Toast bread','Tomato pasta sauce']);
+const isFV=f=>f.cat==='Fruit'||f.cat==='Vegetables';
 const fiberOf=(name,g)=>(FIB[name]||0)*g/100;
 const FRUIT=new Set(FOODS.filter(f=>f.cat==='Fruit').map(f=>f.name));
 // absolute most of one food in one meal, whatever the calories
@@ -255,23 +263,24 @@ function realise(tpl,bl,lc,scale,any,dayUsed,mode){const out=[];dayUsed=dayUsed|
     if(lc&&role==='p')mode='bulk';
     let name;if((mode==='cut'||mode==='bulk')&&(role==='c'||role==='p')&&ok.length>1&&Math.random()<.7){const srt=ok.slice().sort((a,b)=>dens(a)-dens(b));name=mode==='cut'?srt[0]:srt[srt.length-1]}
     else name=ok[Math.random()<.65?0:Math.floor(Math.random()*ok.length)];
+    if((role==='c'||role==='v')&&mode!=='bulk'&&!lc&&ok.length>1&&Math.random()<.4)name=ok.reduce((a,b)=>(BY[b].fib||0)/(dens(b)||1)>(BY[a].fib||0)/(dens(a)||1)?b:a);
     {const lk=ok.filter(n=>LIKE.has(n));if(lk.length&&!lk.includes(name)&&Math.random()<.75)name=lk[Math.floor(Math.random()*lk.length)]}
     const sc=role==='f'&&mode==='cut'?Math.sqrt(scale):scale;
     let l=lo*Math.min(1,sc)*(role==='p'&&BY[name].cat!=='Supplements'?PLO:1),h=hi*Math.max(1,sc);if(lc&&role==='c'){l=0;h*=.7}if(lc&&role==='f')h*=1.8;
-    if(role==='v'){if(mode==='cut'){l*=1.3;h*=1.5}else if(mode==='bulk'){l*=.8;h*=.8}}
+    if(role==='v'){if(mode==='cut'){l*=1.3;h*=1.5}else if(mode==='bulk'){l*=.8;h*=.9}if(lc){l*=1.2;h*=1.4}}
     h=Math.min(h,CAP(name,lc?'lc':mode));l=Math.min(l,h);out.push({name,f:BY[name],lo:l,hi:h,role})}
   // a dish needs a real protein part (vegan dishes may get one from a powder or soy)
   return any||out.some(i=>i.role==='p'&&i.hi>0)?out:null}
 
 /* ---------- solve grams (coordinate descent on a quadratic) ----------
    Matches day calories/protein/carbs/fat, each meal's share of calories, each meal's share of protein
-   (protein spread through the day), keeps the pre-workout meal low in fat, and pushes fiber up to 14 g per 1000 kcal. */
+   (protein spread through the day), keeps the pre-workout meal low in fat, and pushes fiber up to 15 g per 1000 kcal and keeps saturated fat under about 10 % of calories. */
 function solve(meals,T){
-  const S={kcal:T.kcal,p:Math.max(T.p,40),c:Math.max(T.c,60),f:Math.max(T.f,25)},Wt={kcal:5,p:4,c:1.4,f:1.6},WM=1.2,WP=1.6,WPW=2,WFIB=1.2,LAM=.015;
+  const S={kcal:T.kcal,p:Math.max(T.p,40),c:Math.max(T.c,60),f:Math.max(T.f,25)},Wt={kcal:5,p:4,c:1.4,f:1.6},WM=1.2,WP=1.6,WPW=2,WFIB=2,WSAT=2.5,satT=T.kcal*.09/9,LAM=.015;
   const items=meals.flatMap((m,mi)=>m.items.map(it=>Object.assign(it,{mi,x:(it.lo+it.hi)/2})));
   const pw=meals.map(m=>m.post?(m.kind==='S'?.9:1.1):m.kind==='S'?(m.pw&&m.cardio?.45:.6):m.pw?.8:1),pws=pw.reduce((a,b)=>a+b,0),pT=meals.map((m,i)=>T.p*pw[i]/pws),fibT=T.fib||0;
-  const nut=['kcal','p','c','f'],tot={kcal:0,p:0,c:0,f:0,fib:0},mk=meals.map(()=>0),mp=meals.map(()=>0),mf=meals.map(()=>0);
-  const add=(it,s)=>{nut.forEach(n=>tot[n]+=s*it.x*it.f[n]/100);tot.fib+=s*it.x*it.f.fib/100;mk[it.mi]+=s*it.x*it.f.kcal/100;mp[it.mi]+=s*it.x*it.f.p/100;mf[it.mi]+=s*it.x*it.f.f/100};
+  const nut=['kcal','p','c','f'],tot={kcal:0,p:0,c:0,f:0,fib:0,sat:0},mk=meals.map(()=>0),mp=meals.map(()=>0),mf=meals.map(()=>0);
+  const add=(it,s)=>{nut.forEach(n=>tot[n]+=s*it.x*it.f[n]/100);tot.fib+=s*it.x*it.f.fib/100;tot.sat+=s*it.x*it.f.sat/100;mk[it.mi]+=s*it.x*it.f.kcal/100;mp[it.mi]+=s*it.x*it.f.p/100;mf[it.mi]+=s*it.x*it.f.f/100};
   items.forEach(it=>add(it,1));
   for(let sweep=0;sweep<90;sweep++){for(const it of items){add(it,-1);const m=meals[it.mi];
     let num=0,den=0;for(const n of nut){const a=it.f[n]/100,w=Wt[n]/(S[n]*S[n]);num+=w*a*(T[n]-tot[n]);den+=w*a*a}
@@ -279,12 +288,13 @@ function solve(meals,T){
     a=it.f.p/100;w=WP/(S.p*S.p);num+=w*a*(pT[it.mi]-mp[it.mi]);den+=w*a*a;
     if(m.pw){a=it.f.f/100;const ft=m.share*T.kcal*.12/9;w=WPW/(S.f*S.f);num+=w*a*(ft-mf[it.mi]);den+=w*a*a}
     if(fibT&&tot.fib<fibT&&it.f.fib){a=it.f.fib/100;w=WFIB/(fibT*fibT);num+=w*a*(fibT-tot.fib);den+=w*a*a}
+    if(it.f.sat&&tot.sat+it.x*it.f.sat/100>satT){a=it.f.sat/100;w=WSAT/(satT*satT);num+=w*a*(satT-tot.sat);den+=w*a*a}
     const span=Math.max(20,it.hi-it.lo),pref=it.role==='v'?(it.lo+it.hi)/2:it.lo+(it.hi-it.lo)*.4,wr=LAM/(span*span);num+=wr*pref;den+=wr;
     it.x=Math.max(it.lo,Math.min(it.hi,den?num/den:it.lo));add(it,1)}}
   // round to kitchen-friendly amounts
   for(const it of items){const st=it.name==='Eggs, whole'?50:RANGE_STEP[it.role]||(it.x>150?10:5);it.x=Math.round(it.x/st)*st;if(it.name==='Eggs, whole'&&it.x>0&&it.x<50)it.x=50}
   return items}
-function totals(items){return items.reduce((a,it)=>{a.kcal+=it.x*it.f.kcal/100;a.p+=it.x*it.f.p/100;a.c+=it.x*it.f.c/100;a.f+=it.x*it.f.f/100;a.fib+=it.x*it.f.fib/100;return a},{kcal:0,p:0,c:0,f:0,fib:0})}
+function totals(items){return items.reduce((a,it)=>{a.kcal+=it.x*it.f.kcal/100;a.p+=it.x*it.f.p/100;a.c+=it.x*it.f.c/100;a.f+=it.x*it.f.f/100;a.fib+=it.x*it.f.fib/100;a.sat+=it.x*it.f.sat/100;if(PROCD.has(it.name))a.proc+=it.x*it.f.kcal/100;if(isFV(it.f))a.fv+=it.x;return a},{kcal:0,p:0,c:0,f:0,fib:0,sat:0,proc:0,fv:0})}
 function quality(meals,o){ // extra checks beyond macros
   let q=0;const pmin=Math.min(25,Math.max(15,.25*(+o.weight||75)));
   meals.forEach(m=>{const p=m.items.reduce((a,it)=>a+it.x*it.f.p/100,0);if(m.kind!=='S'&&p<pmin)q+=.5*(pmin-p)/pmin;
@@ -292,13 +302,19 @@ function quality(meals,o){ // extra checks beyond macros
     // lifters: a protein shake is the go-to after training (if the diet allows one)
     if(m.post&&m.kind==='S'&&o.ttype!=='cardio'&&o.powder!=='no'&&!m.items.some(it=>it.f.cat==='Supplements'&&it.x>=15))q+=(o.fav||[]).includes('shake')?.3:.12;
     if(m.pw){const k=m.items.reduce((a,it)=>a+it.x*it.f.kcal/100,0),f=m.items.reduce((a,it)=>a+it.x*it.f.f/100,0);if(k&&f*9/k>.25)q+=.4*(f*9/k-.25)}});
+  // at least 3 meals (2 when eating twice a day) with a full protein portion, about 0.3 g/kg
+  const need=Math.min(3,meals.length),full=meals.filter(m=>m.items.reduce((a,it)=>a+it.x*it.f.p/100,0)>=Math.min(30,.3*(+o.weight||75))).length;if(full<need)q+=.2*(need-full);
+  // 400 g of fruit and vegetables a day (WHO)
+  const fv=meals.reduce((a,m)=>a+m.items.reduce((b,it)=>b+(isFV(it.f)?it.x:0),0),0);if(fv<400)q+=.5*(400-fv)/400;
   const fruit=meals.reduce((a,m)=>a+m.items.filter(it=>FRUIT.has(it.name)&&it.x>=60).length,0);if(!fruit)q+=.35;
   // personal taste: liked foods in the day, breakfast the way the person usually eats it
   if(LIKE.size){const lk=new Set(meals.flatMap(m=>m.items.filter(it=>LIKE.has(it.name)&&it.x>=20).map(it=>it.name))).size;q-=Math.min(.45,.15*lk)}
   if(BSTYLE.length)meals.forEach(m=>{if(m.kind==='B'&&m.style&&!BSTYLE.includes(m.style))q+=.3});
   return q}
 function score(t,T){const e=(a,b,s)=>Math.abs(a-b)/s;
-  return 3*e(t.kcal,T.kcal,T.kcal)+2.5*Math.max(0,(T.p-t.p))/Math.max(T.p,40)+1.2*Math.max(0,(t.p-T.p*1.05))/Math.max(T.p,40)+e(t.c,T.c,Math.max(T.c,60))+e(t.f,T.f,Math.max(T.f,25))+(T.fib?.8*Math.max(0,T.fib-t.fib)/T.fib:0)}
+  return 3*e(t.kcal,T.kcal,T.kcal)+4.5*Math.max(0,(T.p-t.p))/Math.max(T.p,40)+1.2*Math.max(0,(t.p-T.p*1.05))/Math.max(T.p,40)+e(t.c,T.c,Math.max(T.c,60))+e(t.f,T.f,Math.max(T.f,25))+(T.fib?2*Math.max(0,T.fib-t.fib)/T.fib:0)+foodQ(t)}
+/* saturated fat under 10 % of calories, processed food under 10 % */
+function foodQ(t){const k=Math.max(t.kcal,1);return 12*Math.max(0,t.sat*9/k-.095)+1.5*Math.max(0,t.proc/k-.1)}
 
 /* ---------- pick dishes ---------- */
 const favWeight=(tpl,fav)=>{if(!fav||!fav.length)return 1;let w=1;const names=new Set(fav.flatMap(k=>(FAV[k]||[]).slice(1)));
@@ -327,14 +343,15 @@ function buildDay(T,o,bl){const n=Math.max(1,Math.min(8,Math.round(+o.meals||4))
     if(!items)for(const t of pool){items=realise(t,bl,lc,scale,false,new Map(),mode);if(items)break}
     items=items||[];mark(items);
     // low-carb: one extra fat source per meal (avocado/olives/cheese with mains, nuts otherwise)
-    if(lc&&!items.some(x=>x.role==='f')){const ft=realise([LC_FAT[k==='M'?'M':'B']],bl,false,scale,true,dayUsed,mode);if(ft&&ft.length){items=items.concat(ft);mark(ft)}}
+    if(lc&&!items.some(x=>x.role==='f')){let ft=realise([LC_FAT[k==='M'?'M':'B']],bl,false,scale,true,dayUsed,mode);if(!ft||!ft.length)ft=realise([[['Avocado','Cheddar cheese'],0,90,'f']],bl,false,scale,true,dayUsed,mode); /* no nuts */
+      if(ft&&ft.length){items=items.concat(ft);mark(ft)}}
     meals.push({name:nm[i]||('Meal '+(i+1)),share:SH[i],items,kind:k,pw:isPw,post:isPo,cardio,style})}
   return meals}
 
 function generate(T,o){o=o||{};const bl=prefBlocked(o);setPrefs(o);let best=null;PLO=Math.max(.6,Math.min(1,(T.p||100)/(T.kcal*.22/4)));
-  T=Object.assign({},T);if(T.fib==null)T.fib=Math.min(50,Math.round(14*T.kcal/1000));
+  T=Object.assign({},T);if(T.fib==null)T.fib=Math.min(50,Math.round(15*T.kcal/1000));
   const MINU={p:40,c:20,v:40,f:10};o.meaty=!o.diet||!o.diet.some(d=>['veg','vgn','pes'].includes(d));
-  for(let a=0;a<(o.tries||22);a++){const meals=buildDay(T,o,bl);let items=solve(meals,T);
+  for(let a=0;a<(o.tries||32);a++){const meals=buildDay(T,o,bl);let items=solve(meals,T);
     if(items.some(it=>it.lo===0&&it.x<MINU[it.role])){meals.forEach(m=>{m.items=m.items.filter(it=>!(it.lo===0&&it.x<MINU[it.role]))});items=solve(meals,T)}
     const t=totals(items),s=score(t,T)+quality(meals,o);if(!best||s<best.s)best={s,meals,t}}
   const meals=best.meals.map(m=>({name:m.name,items:m.items.filter(it=>it.x>=5).map(it=>({name:it.name,g:it.x}))})).filter(m=>m.items.length);
@@ -345,7 +362,7 @@ function kindOf(name){return name==='Breakfast'?'B':name==='Pre-workout'?'P':nam
 function swapMeal(T,mealName,o,avoid){o=o||{};PLO=1;setPrefs(o);const bl=prefBlocked(o),lc=(o.diet||[]).includes('lc'),k=kindOf(mealName),avoidS=new Set(avoid||[]);
   const cardio=o.ttype==='cardio',pools={B,M,S:SN,P:cardio?PWC:PW,Q:cardio?POSTC:POSTG,E:EV},base=(pools[k]||M).filter(t=>realise(t,bl,lc,1,false)),pool=base.length?base:M.filter(t=>realise(t,bl,lc,1,false));
   const ref=k==='M'||k==='B'?600:300,scale=Math.max(.4,Math.min(2.6,T.kcal/ref));let best=null;
-  const t=Object.assign({fib:Math.round(14*T.kcal/1000)},T);
+  const t=Object.assign({fib:Math.round(15*T.kcal/1000)},T);
   for(let a=0;a<24;a++){const tpl=pool[Math.floor(Math.random()*pool.length)],items=realise(tpl,bl,lc,scale,false,new Map(),o.mode);if(!items)continue;
     const same=items.filter(x=>x.role==='p'&&x.lo>0&&avoidS.has(x.name)).length;if(same&&a<18)continue;
     const meal={name:mealName,share:1,items,kind:k==='M'||k==='B'?k:'S',pw:k==='P',post:k==='Q',cardio};let it=solve([meal],t);
@@ -361,7 +378,7 @@ function swapMeal(T,mealName,o,avoid){o=o||{};PLO=1;setPrefs(o);const bl=prefBlo
       Deficit never more than 25 % of maintenance, never below BMR or 1200/1500 kcal.
    3. Protein: lifters 1.8–2.2 g/kg (more when cutting; Morton 2018: gains plateau ~1.6, ISSN 1.4–2.0,
       2.3–3.1 g/kg lean mass in a deficit). Cardio only: 1.7 g/kg, 2.0 when cutting (Witard 2025: ~1.8).
-      Not training: 1.4 g/kg. Heavier people (BMI > 27) use 1 g per cm of height.
+      Not training: 1.6 g/kg (Norton). Heavier people (BMI > 27) use 1 g per cm of height.
    4. Fat 25 % of calories, at least 0.6 g/kg, at most 35 %. When carbs would fall short, fat drops to
       20 % (min 0.5 g/kg) to make room: lifters ≥ 3 g/kg carbs on training days (2 on rest days);
       cardio ≥ 5 g/kg on training days, 3 on rest days (ACSM/AND 2016: 5–7 g/kg for ~1 h a day); both ≥ 4/2.5.
@@ -389,7 +406,7 @@ function targets(p){const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.
   const extra=none?0:(p.extra!=null&&p.extra!==''?+p.extra:(gym?250:cardio?200:0)),td=Math.max(0,Math.min(7,+p.td||(gym?4:cardio?3:0))),avg=tdee+delta,
     r10=x=>Math.round(x/10)*10,rest=Math.max(r10(floor),r10(avg-extra*td/7)),train=none?rest:Math.max(rest,r10(rest+extra)),cut=delta<-50,bulk=delta>50;
   const bmi=w/((h/100)*(h/100));
-  const cOnly=cardio&&!gym,prot=()=>{if(+p.pk)return +p.pk*w;if(bf)return lbm*(none?1.6:cOnly?(cut?2.3:2.0):cut?2.7:bulk?2.2:2.4);const pk=none?1.4:cOnly?(cut?2.0:1.7):cut?2.2:bulk?1.8:2.0;return bmi>27?Math.min(pk*w,h):pk*w};
+  const cOnly=cardio&&!gym,prot=()=>{if(+p.pk)return +p.pk*w;if(bf)return lbm*(none?1.6:cOnly?(cut?2.3:2.0):cut?2.7:bulk?2.2:2.4);const pk=none?1.6:cOnly?(cut?2.0:1.7):cut?2.2:bulk?1.8:2.0;return bmi>27?Math.min(pk*w,h):pk*w};
   const cmin=d=>none?0:(cOnly?(d?5:3):gym&&cardio?(d?4:2.5):(d?3:2))*w,mk=(k,day)=>{const pr=Math.round(Math.min(prot(),k*.35/4));let f,c;
     if(lc){c=Math.round(k*.2/4);f=Math.round((k-pr*4-c*4)/9)}
     else{f=Math.round(Math.min(k*.35/9,Math.max(.6*w,k*.25/9)));c=Math.round((k-pr*4-f*9)/4);
@@ -397,5 +414,5 @@ function targets(p){const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.
     return {kcal:k,p:pr,c,f}};
   return {train:mk(train,!none),rest:mk(rest,false),meta:{avg:Math.round((rest*(7-td)+train*td)/7),target:Math.round(avg),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf}}}
 
-window.IB_PLAN={AVOID,BREAKFAST,generate,fiberOf,swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,blocked,templates:{B,M,SN}};
+window.IB_PLAN={AVOID,BREAKFAST,generate,fiberOf,SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,blocked,templates:{B,M,SN}};
 })();

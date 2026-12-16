@@ -7,13 +7,15 @@ Needs:  pip install playwright && python3 -m playwright install chromium
 Exit code 1 when something is untranslated (brand names, units and food/sport
 words that are the same in that language are ignored)."""
 import json,re,subprocess,sys,os,glob
+# a language file also holds the terms and privacy after the first list: read only the first one
+first=lambda t:json.JSONDecoder().raw_decode(t.lstrip())[0]
 here=os.path.dirname(os.path.abspath(__file__));root=os.path.dirname(here)
 langs=sys.argv[1:] or sorted(re.search(r"\['([^']+)'\]",open(f).read()).group(1) for f in glob.glob(root+'/lang/*.js') if not f.endswith(('master.js','rev.js')))
 subprocess.run([sys.executable,here+'/i18n_detect.py','en']+langs,check=True)
 r=json.load(open('/tmp/ironbook_i18n_seen.json'));en=r['en']['seen']
 src=open(root+'/index.html').read();a=src.index('const EXLIB={');b=src.index('};',a)
 ex=set(x or y for x,y in re.findall(r"'([^']+)'|\"([^\"]+)\"",src[a:b]))
-M=json.loads((lambda t:t[t.index('['):t.rindex(']')+1])(open(root+'/lang/master.js').read()))
+M=first((lambda t:t[t.index('['):t.rindex(']')+1])(open(root+'/lang/master.js').read()))
 skip={'Ironbook','iPhone:','Android:','auto'}
 PAT=[re.escape(m).replace(re.escape('{0}'),'.+?').replace(re.escape('{1}'),'.+?').replace(re.escape('{2}'),'.+?') for m in M if '{' in m]
 bad=0

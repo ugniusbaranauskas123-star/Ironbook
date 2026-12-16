@@ -83,7 +83,7 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 ## Sign-in and sign-up (v79, card design and all states v80)
 - Styles `<style id="gate">`, screen `V.gate()`, drawn by `gateDraw()` (keeps what was typed, the entrance plays once). `gateMode`: in, up, fp (forgot password), fs (link sent), cf (confirm the e-mail). `newLook()` gives sheets and messages over it the new look. Every e-mail or password field has its name above it: `fld()` / `pwf()` (with the eye); never a placeholder alone.
 - in <-> up: only parts marked `data-gx` change (`gateSwap()`), the fields are never replaced. Every other change: `gateTo(mode)`.
-- Errors: `fErr(id, text)` under the field, `gErr(text)` above the blue button, server answers through `signErr()`. Each one says what to do next. Never show the server's own words. A brand name inside a translated pattern needs the invisible mark (`Apple\\u2060`), otherwise Lithuanian shows the fruit.
+- Errors: `fErr(id, text)` under the field, `gErr(text)` above the blue button, server answers through `signErr()`. Each one says what to do next. Never show the server's own words. A brand name inside a translated pattern needs the invisible mark (`Apple\u2060`), otherwise Lithuanian shows the fruit.
 - Waiting: `gWait(button, text)`. The sign-in screen stays, with "Signing in…", until the data is here. `gateSkel()` = the screen is not ready yet.
 - Keyboard: `gateFit()` gives the screen the free part; `.kb` keeps the fields and the blue button, `.low` = little room.
 - Language sheet (`langModal`): chosen language first, then the phone's languages, then the rest in two columns.

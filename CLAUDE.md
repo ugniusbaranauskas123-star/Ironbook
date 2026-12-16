@@ -28,6 +28,7 @@ The owner approved this look in a preview and asked for it on the Today screen O
 - Code: `<style id="home">` (tokens + rules), `V.today`, `rings()`/`ringsRun()`, `homeSkel()`, `homeIn()`, `homeLeave()`; tap feedback and springs in `motion.js`. Everything is scoped to `html[data-scr=today]`, `.hm`, `#modal.h` (sheets opened from Today) and `.toast.h`, so other screens are untouched.
 - One blue button per screen (`.pri`): the workout; "Add food" only when there is no workout to start. Macro rings are three shades of blue. Type 12/14/16/20/30/44, space 4/8/12/16/24/32, radius 12 controls / 20 cards, touch targets 44px+.
 - Motion: enter 240 ms + 12px, 45 ms apart, max 8 · exit 160 ms · press .97 in 120 ms, spring back (350/32) · sheets spring 350/32 · success pop spring 400/18 · rings 320 ms by rotation. Animate transform and opacity only, no animation library. Reduced motion = fades.
+- **Keep it smooth (v65):** never change text, size or SVG on every frame while cards move. Rings are HTML halves rotated with `element.animate` (graphics chip), the number counts only after a change on the same day, only blocks on screen animate (`homeSeen`), the new day is built while the old one fades (`homePre`), no `backdrop-filter` on this screen. Check with a 6x slowed processor: under 16 ms of work per frame.
 - A redraw of the same day must not replay the entrance; only new items move (`homeIn`).
 - Loading = skeleton built from the real layout (`homeSkel`). Empty and error texts say what to do next.
 

@@ -5,7 +5,7 @@
   1. Add the English text to the end of `lang/master.js` (use `{0}` placeholders for numbers/names, never build sentences with `+`).
   2. Append the translation at the same position in every `lang/*.js` file (not `rev.js`). Natural wording, no gym jargon where the language has a normal word (Lithuanian: "ištvermės treniruotės", not "kardio").
   3. Run `python3 tools/i18n_check.py` — it must report 0 missing for every language before pushing.
-- After changing files, bump the version (`Ironbook vNN` in index.html, `?v=NN` in index.html and sw.js, cache name in sw.js) so phones load the update.
+- After changing files, bump the version (`Ironbook vNN` and `?v=NN` in index.html, `V` in sw.js) so phones load the update.
 
 ## Look and feel — every new screen, sheet or button must match this
 The owner wants new features to follow the current design and animations, never the old look.
@@ -72,6 +72,18 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 
 ## Back in the guide (v76)
 - `fmHist` = steps in the order they were done or skipped (kept in `ironbook.workout`), `fmAt` = the step the person went back to. `fmback` turns a done step into drafts, so it does not count until "Done" again. Every new way to finish or skip a step must call `fmLog(key)`.
+
+## Opening without internet and syncing (v77)
+- **The phone's copy opens first, always.** `bootOpen()` sets `USER`/`ME` from the phone (`ironbook.me`, saved by `setMe`) and draws; the server is asked afterwards (`sync()`). Never wait for the network before the first drawing, never show sign-up when the phone knows an account (`ironbook.known`).
+- `NOTOK` = no usable sign-in: the data stays, "Sign in to sync". `NOCON` = no connection or no answer for 4 s. Both, and `S.conf`, are shown by `netDraw()` as the thin line on top of the menu; a tap opens `netSheet()`. No connection must never sign anyone out.
+- Without "Remember me": offline (or the server silent for 3 s on the sign-in screen, `gateProbe`) the data opens; online the old rule holds.
+- Every read checks `authed()` first: without a sign-in the server answers "empty", not "error". Network answers go through `late()` (time limit).
+- `sync.js` joins data record by record against a base of fingerprints (`ironbook.sync.<account>`). Changed on one side: that side. Changed on both: this phone's version is used and the other is kept in `S.conf` for the person to choose; food of one day is joined item by item. A new list in `S` must be added to `LISTS`/`MAPS` there, otherwise it is joined as one value.
+- The server takes a write only if `updated_at` is unchanged (compare and set). What was sent is remembered (`m.s`) in case the answer is lost. The base is never written when the data itself could not be saved. `save()` is still the only way to mark a change (`_t`).
+- Joining waits while a sheet, a field, an Undo message or the goal setup is open (`uiBusy`).
+- Sign out by the person = `leaveNow()`: synced data is removed from the phone, unsynced changes stay hidden (bound by `cloud`) until the same account signs in. Sign out by the rule = `outNow()`: data stays. Another account never sees them; `myAll()` keeps them out of the backup file.
+- Data that cannot be read: `DEAD` blocks `store()` and shows `deadScreen()`; never replace it silently.
+- `sw.js` answers from the phone's copy; a new version is downloaded whole, checked (`Ironbook vNN` in the page) and then takes over. A new file must be added to `F` there. Bump `V` in sw.js (one place).
 
 ## Screen changes (v66) — keep them smooth
 - `render()` builds and translates the new screen off screen, then inserts it once. Never insert first and translate after; call `trFlush()` before `trObs.takeRecords()` so waiting messages still get translated.

@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=76">
-<link rel="apple-touch-icon" href="icon-180.png?v=76">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=77">
+<link rel="apple-touch-icon" href="icon-180.png?v=77">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
    IDEA: a neon scoreboard over black iron; every number glows in its own colour.
@@ -630,6 +630,12 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 #savew{position:fixed;z-index:12;top:calc(8px + env(safe-area-inset-top));left:12px;right:12px;max-width:616px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:#1c1f29;color:#eef0f6;font-size:14px;line-height:1.5;box-shadow:inset 0 0 0 1px #ff7b7f,0 12px 32px #000000a6}#savew span{flex:1}#savew button{flex:none;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:#272b38;color:#eef0f6;font-size:14px;font-weight:500}
 /* the rest timer bar stays free: the back-to-top button moves above it */
 #timer:not([hidden])~#btt{bottom:calc(144px + env(safe-area-inset-bottom))}
+/* no connection / sign in again: a thin line on top of the menu, so it never covers a button; the touch area is 44 px high */
+#nav #netb{position:absolute;left:0;right:0;bottom:100%;flex:none;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:auto;max-width:none;height:30px;min-height:0;margin:0;padding:0 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--bg);color:#aeb4c2;font:500 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;animation:h-fade 200ms}
+#nav #netb[hidden]{display:none}#nav #netb::before{content:"";position:absolute;inset:-14px 0 0}#nav #netb .ico{flex:none;width:16px;height:16px;margin:0;padding:0;background:none;color:var(--act)}#nav #netb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.net #timer{bottom:calc(106px + env(safe-area-inset-bottom))}html.net #btt{bottom:calc(114px + env(safe-area-inset-bottom))}html.net #timer:not([hidden])~#btt{bottom:calc(174px + env(safe-area-inset-bottom))}
+.nets .acts2{display:flex;flex-wrap:wrap;gap:8px}.nets .acts2 button{flex:1 1 auto}
+.nets{display:grid;gap:12px;padding-top:8px}.nets>p{margin:0;line-height:1.5}.nets h3{margin-top:12px}.nets .oauth{margin:0}.nets .ordiv{margin:0}.nets .sub{margin:0;font-size:14px;color:var(--sec,var(--mute))}.nets .cfr{display:grid;gap:8px;padding:16px;border-radius:12px;background:var(--card2)}.nets .cfr button{background:#2a2e3a;min-height:44px}
 /* workout editor and program sheet */
 #modal.h .edx{border:0;border-radius:12px;padding:8px 8px 12px 16px;background:var(--card2)}#modal.h .edx.sst{border-radius:12px 12px 0 0}#modal.h .edx.ssb{border-radius:0 0 12px 12px}#modal.h .edx.sst.ssb{border-radius:0}#modal.h .edx.sst,#modal.h .edx.ssb,#modal.h .edlk.on{box-shadow:inset 3px 0 0 var(--rp)}#modal.h .edlk{min-height:44px;margin:0}#modal.h .edlk.on{border:0;border-radius:0;background:var(--card2)}
 #modal.h .edn{font-size:16px}#modal.h .edx input{background:var(--bg);min-height:44px}#modal.h .edx .ib{background:none;color:var(--sec);font-size:20px;border:0}#modal.h .pfoot{background:var(--card);border-color:var(--line)}#modal.h .pfoot button{min-height:48px;font-size:16px}
@@ -648,7 +654,7 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 <div id="rt" hidden><div class="rtbox"><p class="rtl">Rest</p><div class="rtring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="96" fill="none" stroke="var(--field)" stroke-width="12"/><circle id="rtarc" cx="110" cy="110" r="96" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" transform="rotate(-90 110 110)"/></svg><b id="rtnum">2:00</b></div>
 <div class="row nw rtbtn"><button data-a="tm15">−15s</button><button data-a="t30">+30s</button><button data-a="tskip">Skip</button></div><button class="ghost rthide" data-a="thide">Hide</button></div></div>
 <div id="modal" hidden><div class="sheet"><div class="row nw"><h2 class="grow" id="mtitle">Add food</h2><button class="sm ghost" data-a="mclose">Close</button></div><div id="mbody"></div></div></div>
-<nav id="nav">
+<nav id="nav"><button id="netb" data-a="net" hidden></button>
 <button data-a="tab" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
 <button data-a="tab" data-v="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8"/></svg>Train</button>
 <button data-a="tab" data-v="diet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="4"/><path d="M12 2v3"/></svg>Diet</button>
@@ -656,12 +662,13 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=76"></script>
-<script src="planner.js?v=76"></script>
-<script src="lang/master.js?v=76"></script>
-<script src="lang/rev.js?v=76"></script>
-<script src="supabase.js?v=76"></script>
-<script src="motion.js?v=76" defer></script>
+<script src="foods.js?v=77"></script>
+<script src="planner.js?v=77"></script>
+<script src="lang/master.js?v=77"></script>
+<script src="lang/rev.js?v=77"></script>
+<script src="supabase.js?v=77"></script>
+<script src="sync.js?v=77"></script>
+<script src="motion.js?v=77" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -820,8 +827,12 @@ function bgSheet(){const o=BG,run=o.cardio.includes('Running'),car=o.cardio.leng
  <button class="pri" style="width:100%" data-a="bguse">Use this program</button>${o.gym?'<button class="ghost" style="width:100%;margin-top:6px" data-a="bggen">Other exercises</button>':''}</div>`
  :`<button class="pri" style="width:100%;margin-top:18px" data-a="bggen">Create program</button>`}</div>`,true)}
 let ALL;
-try{ALL=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!ALL||!ALL.p||!ALL.p[ALL.cur]){const id=uid();ALL={cur:id,p:{[id]:fresh('Me')}}}
+/* data that cannot be read is never replaced silently: DEAD holds it, nothing is written, and the screen says so */
+let DEAD='',RAW=null;try{RAW=localStorage.getItem(KEY)}catch(e){}
+if(RAW)try{ALL=JSON.parse(RAW);const ok=x=>x&&typeof x==='object'&&!Array.isArray(x),P=ok(ALL)&&ok(ALL.p)?Object.values(ALL.p):[];
+  if(!P.length||P.some(x=>!ok(x)||['sessions','weights','templates','plans','custom','open'].some(k=>x[k]!=null&&!Array.isArray(x[k]))||['log','profile','targets','steps'].some(k=>x[k]!=null&&!ok(x[k]))))throw 0;
+  if(!ALL.p[ALL.cur])ALL.cur=Object.keys(ALL.p)[0]}catch(e){DEAD=RAW;ALL=null}
+const blank=()=>{const id=uid();return {cur:id,p:{[id]:fresh('Me')}}};if(!ALL)ALL=blank();
 /* names saved in another language → English (they are translated on screen) */
 const REVP=(window.I18N_REVP||[]).map(([en,L])=>[en,L.map(t=>new RegExp('^'+t.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace('\\{0\\}','(.+)').replace('{0}','(.+)')+'$'))]);
 function toEn(n){if(typeof n!=='string')return n;const R=window.I18N_REV||{};if(R[n])return R[n];
@@ -835,13 +846,13 @@ function migrate(x){if(!x)return x;const p=x.profile||(x.profile={});
   if(!Array.isArray(p.train))p.train=['gym'];if(!Array.isArray(p.cardio))p.cardio=[];if(!Array.isArray(p.fav))p.fav=[];
   if(!Array.isArray(p.diet))p.diet=({pes:['pes'],veg:['veg'],vgn:['vgn'],df:['df'],gf:['gf'],lc:['lc']})[p.style]||['all'];
   (x.plans||[]).forEach(pl=>{if(pl.auto&&!pl.auto.diet)pl.auto.diet=p.diet});return x}
-Object.values(ALL.p).forEach(migrate);
+try{Object.values(ALL.p).forEach(migrate)}catch(e){DEAD=RAW||'?';ALL=blank();Object.values(ALL.p).forEach(migrate)}RAW=null;
 let S=ALL.p[ALL.cur];
 /* everything is written to the phone here. If that fails (no free space), a warning stays on screen until saving works again */
 let saveBad=false;
-function store(){let ok=true;try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){ok=false}if(ok===saveBad)saveWarn(!ok);return ok}
+function store(){if(DEAD)return false;let ok=true;try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){ok=false}if(ok===saveBad)saveWarn(!ok);return ok}
 function saveWarn(bad){saveBad=bad;const o=document.getElementById('savew');if(o)o.remove();if(!bad)return;const d=document.createElement('div');d.id='savew';d.setAttribute('role','alert');d.innerHTML='<span>Your latest changes are not saved on this phone. Free up some space, then try again.</span><button data-a="saveagain">Try again</button>';document.body.appendChild(d)}
-function save(){S._t=Date.now();ALL.p[ALL.cur]=S;store();if(typeof authMove==='function')authMove();if(typeof schedulePush==='function')schedulePush()}
+function save(){S._t=Math.max(Date.now(),(S._t||0)+1);ALL.p[ALL.cur]=S;store();if(typeof authMove==='function')authMove();if(typeof schedulePush==='function')schedulePush()}
 /* a workout that is going on right now: started less than 6 hours ago and not an earlier day */
 const WK_MS=6*3600*1000;
 const wkNow=a=>{const d=a&&a.t0?Date.now()-a.t0:-1;return !!a&&!a.past&&d>=0&&d<WK_MS};
@@ -1241,7 +1252,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v76</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v77</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1311,7 +1322,7 @@ function ownSheet(){if(!S.templates.length){A.ownzero();return}openModal('Create
 /* ---------- languages ---------- */
 const LANGS=[['en','English'],['zh-CN','简体中文'],['zh-TW','繁體中文'],['hi','हिन्दी'],['es','Español'],['fr','Français'],['ar','العربية',1],['pt','Português'],['ru','Русский'],['id','Bahasa Indonesia'],['de','Deutsch'],['ja','日本語'],['tr','Türkçe'],['vi','Tiếng Việt'],['tl','Filipino'],['ko','한국어'],['fa','فارسی',1],['it','Italiano'],['th','ไทย'],['pl','Polski'],['uk','Українська'],['ms','Bahasa Melayu'],['ro','Română'],['nl','Nederlands'],['az','Azərbaycanca'],['el','Ελληνικά'],['cs','Čeština'],['hu','Magyar'],['sv','Svenska'],['lt','Lietuvių']];
 let LANG='en',TR=null,TRP=[];
-function pickLang(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}').lang;if(s)return s}catch(e){}const n=(navigator.language||'en');const f=LANGS.find(l=>l[0].toLowerCase()===n.toLowerCase())||LANGS.find(l=>l[0].split('-')[0]===n.split('-')[0].toLowerCase());return f?f[0]:'en'}
+function pickLang(){const s=ALL.lang||jget('ironbook.lang');if(LANGS.some(l=>l[0]===s))return s;const n=(navigator.language||'en');const f=LANGS.find(l=>l[0].toLowerCase()===n.toLowerCase())||LANGS.find(l=>l[0].split('-')[0]===n.split('-')[0].toLowerCase());return f?f[0]:'en'}
 /* remembered translations belong to one language table (TR); a new table always starts empty */
 const trMem=new Map();let trMemOf=null;
 function trText(t){if(!TR)return t;if(trMemOf!==TR){trMem.clear();trMemOf=TR}let v=trMem.get(t);if(v===undefined){v=trFind(t);if(trMem.size>5000)trMem.clear();trMem.set(t,v)}return v}
@@ -1331,13 +1342,13 @@ const trRun=ms=>{if(!TR)return;for(const m of ms){if(m.type==='characterData')tr
 /* translate everything that is still waiting (a message, a sheet) before the observer's list is emptied */
 const trFlush=()=>trRun(trObs.takeRecords());
 function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===code)||LANGS[0];document.documentElement.lang=code;document.documentElement.dir=L[2]?'rtl':'ltr';
-  ALL.lang=code;store();
+  ALL.lang=code;store();jset('ironbook.lang',code);
   if(code==='en'){TR=null;TRP=[];render();trNode(document.body);cb&&cb();return}
   const ready=()=>{if(LANG!==code)return; /* another language was picked while this one was loading */
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=76';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=77';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1388,48 +1399,129 @@ function authMove0(){try{const v=sessionStorage.getItem(AK);if(v&&!localStorage.
 try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:authStore}})}catch(e){sb=null}
 const isCoach=()=>!!(ME&&ME.role==='coach');
 const site=()=>location.origin+location.pathname;
-function schedulePush(){if(!sb||!USER||S.cloud!==USER.id)return;clearTimeout(pushT);syncMsg='Saving…';pushT=setTimeout(push,1500)}
-async function push(){if(!sb||!USER||S.cloud!==USER.id)return;const st=S;try{const {error}=await sb.from('profiles').update({name:st.name,data:st,updated_at:new Date().toISOString()}).eq('id',USER.id);syncMsg=error?'Not synced — will retry':'Synced ✓'}catch(e){syncMsg='Offline — will sync when online'}const el=$('#syncm');if(el){el.textContent=syncMsg;el.classList.toggle('err',syncErr())}}
-addEventListener('online',()=>push());
-async function loadMe(){if(!sb||!USER)return;let data=null,error=null;try{({data,error}=await sb.from('profiles').select('*').eq('id',USER.id).maybeSingle())}catch(e){error=e}if(error||!data){ME_READY=true;render();return}
-  const remote=migrate(data.data);ME=Object.assign({},data,{data:null});
-  let k=Object.keys(ALL.p).find(x=>ALL.p[x].cloud===USER.id);
-  const rt=data.updated_at?Date.parse(data.updated_at):0;
-  if(remote&&remote.onb){
-    if(k){if(rt>(ALL.p[k]._t||0)+2000)ALL.p[k]=Object.assign(remote,{cloud:USER.id})}
-    else if(!S.onb){k=ALL.cur;ALL.p[k]=Object.assign(remote,{cloud:USER.id})}
-    else{k=uid();ALL.p[k]=Object.assign(remote,{cloud:USER.id})}
-    ALL.cur=k;S=ALL.p[k];store();authMove();
-    if(!(rt>(S._t||0)+2000))push();else syncMsg='Synced ✓';
-  }else{if(!k){if(S.cloud&&S.cloud!==USER.id){k=uid();ALL.p[k]=fresh('');ALL.cur=k;S=ALL.p[k];W.O=null}S.cloud=USER.id;k=ALL.cur}else{ALL.cur=k;S=ALL.p[k]}save();push()}
-  if(ME.coach_id&&!isCoach()){try{const r=await sb.rpc('my_coach');myCoach=r.data||'Your coach'}catch(e){}}else myCoach=null;
-  PH=null;ME_READY=true;render();if(tab==='body')loadPhotos();else if(S.photoConsent&&phCount()===null)setTimeout(()=>{if(PH===null)loadPhotos()},3000)}
+/* ---------- opening without a connection, and syncing (v77) ----------
+   The phone's copy opens first, always; the server is asked afterwards.
+   USER can be set from the phone alone (ironbook.me). NOTOK = there is no usable sign-in: the data stays, "Sign in to sync" is shown.
+   ironbook.sync.<account> = {at: the server's version, b: fingerprints of it, t: S._t that is on the server, ok: when, s: sent but not confirmed}. Joining rules: sync.js */
+const ME_K='ironbook.me',KN_K='ironbook.known',OPEN_K='ironbook.open',SY_K=u=>'ironbook.sync.'+u;
+const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},jdel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const profOf=u=>Object.keys(ALL.p).find(k=>ALL.p[k].cloud===u),tokenNow=()=>{try{return JSON.parse(authStore.getItem(AK))||{}}catch(e){return {}}};
+const noNet=()=>navigator.onLine===false;
+let NOTOK=false,NOCON=noNet(),LOADERR=false,SY={},bootT={},syRun=null,syMore=false,syT=0,syN=0,syAt=0,syFirst=true;
+const syGet=u=>SY[u]||(SY[u]=jget(SY_K(u))||{});
+/* never newer than the data on the phone: when saving fails, this is not written either */
+const syPut=u=>{if(!saveBad)jset(SY_K(u),syGet(u))};
+const unsynced=u=>{const k=profOf(u);return !!k&&ALL.p[k]._t!==syGet(u).t};
+const late=(p,ms=12000)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),ms);Promise.resolve(p).then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})});
+/* a request without a sign-in answers "nothing found" instead of an error, so the sign-in is checked before every read */
+async function authed(){const u=USER&&USER.id;if(noNet())throw new Error('offline');const r=await late(sb.auth.getSession()),x=r.data&&r.data.session;
+  if(!x){if(USER&&USER.id===u&&!hasSession())needIn(true);throw new Error('no sign-in')}if(!USER||x.user.id!==u)throw new Error('other account')}
+function needIn(v){if(NOTOK===v)return;NOTOK=v;netDraw();if(tab==='more'&&ME_READY&&!uiBusy())render()}
+function syncTxt(t){syncMsg=t;const el=$('#syncm');if(el){el.textContent=t;el.classList.toggle('err',syncErr())}}
+function schedulePush(){if(!sb||!USER||S.cloud!==USER.id)return;clearTimeout(pushT);if(!NOCON&&!NOTOK)syncMsg='Saving…';pushT=setTimeout(sync,1500)}
+const push=()=>sync();
+/* places and positions on screen must not change under the finger */
+const uiBusy=()=>!$('#modal').hidden||!!document.querySelector('.toast button')||goneOn||!!W.edit||!!(document.activeElement&&document.activeElement.matches('input,textarea,select'));
+function sync(){clearTimeout(pushT);if(!sb||!USER||DEAD||!ME_READY||LOADERR||S.cloud!==USER.id)return Promise.resolve();
+  if(NOTOK&&!hasSession()){NOCON=noNet();netDraw();return Promise.resolve()}
+  if(syRun){syMore=true;return syRun}clearTimeout(syT);const u=USER.id,slow=setTimeout(()=>{NOCON=true;netDraw()},4000);
+  return syRun=sync1(u).then(r=>{if(!USER||USER.id!==u)return;NOCON=false;syN=0;syAt=Date.now();if(r==='wait'){syT=setTimeout(sync,2000);return}
+      syGet(u).ok=syAt;syPut(u);syncTxt('Synced ✓')},
+    e=>{if(!USER||USER.id!==u)return;NOCON=!NOTOK||noNet();syncTxt(noNet()?'Offline — will sync when online':'Not synced — will retry');syT=setTimeout(sync,[5,15,30,60][Math.min(syN++,3)]*1000)})
+    .finally(()=>{clearTimeout(slow);syRun=null;netDraw();if(syMore){syMore=false;setTimeout(sync,0)}})}
+async function sync1(u){await authed();
+  for(let n=0;n<6;n++){const st=S,m=syGet(u),mine=()=>USER&&USER.id===u&&S===st;if(!mine())return;
+    if(n||syFirst||!m.at||!m.b||st._t===m.t){const {data,error}=await late(sb.from('profiles').select('*').eq('id',u).maybeSingle());if(error)throw error;if(!data)throw new Error('no row');if(!mine())return;
+      const first=syFirst;setMe(data);const R0=data.data,sy=R0&&R0.sy,R=migrate(R0),at=data.updated_at||null;
+      if(R&&R.onb&&!(at===m.at&&m.b)){if(uiBusy())return 'wait';
+        const sent=(m.s||[]).find(x=>x.t===R._t&&sy===R._t),b=sent?sent.b:m.b||null,g=SYNC.merge(st,R,b,Date.parse(at)>(bootT[u]||st._t||0)+2000,Date.now(),!!b&&sy!==R._t);
+        if(g.changed){if(fmOn&&g.S.active!==st.active)return 'wait';for(const k in st)if(!(k in g.S))delete st[k];Object.assign(st,g.S)}
+        delete st.sy;st._t=g.same?R._t||Date.now():Math.max(Date.now(),(st._t||0)+1);store();
+        m.at=at;m.b=SYNC.base(R);m.s=[];m.t=g.same?st._t:0;syPut(u);
+        if(g.changed)render();if(g.conf)toast('Changed in two places')}
+      else if(!R||!R.onb)m.at=at;
+      syFirst=false;if(first)afterFirst();
+      if(st._t===m.t)return}
+    /* the server takes it only if nobody else wrote in between; what was sent is remembered in case the answer gets lost */
+    const t=st._t,body=JSON.parse(JSON.stringify(st));body.sy=t;const b=await SYNC.baseSlow(body);if(!mine())return;
+    m.s=(m.s||[]).concat({t,b}).slice(-3);syPut(u);
+    let q=sb.from('profiles').update({name:body.name,data:body,updated_at:new Date().toISOString()}).eq('id',u);q=m.at?q.eq('updated_at',m.at):q.is('updated_at',null);
+    const {data,error}=await late(q.select('updated_at'),20000);if(error)throw error;if(!USER||USER.id!==u)return;
+    if(data&&data.length){m.at=data[0].updated_at;m.b=b;m.t=t;m.s=[];syPut(u);if(S!==st||st._t===t)return;n=-1;if(uiBusy())return 'wait'}}
+  throw new Error('busy')}
+/* who this is (role, coach code) is remembered, so Clients and Me also open without a connection */
+function setMe(row){const was=ME&&[ME.role,ME.coach_id,ME.coach_code].join(),old=myCoach;ME=Object.assign({},row,{data:null});if(!USER.email&&row.email)USER={...USER,email:row.email};
+  const keep=()=>jset(ME_K,{id:row.id,email:USER&&USER.email||row.email,role:ME.role,coach_id:ME.coach_id,coach_code:ME.coach_code,myCoach}),u=row.id,draw=()=>{if(ME_READY&&!uiBusy()&&!fmOn)render()};
+  if(!(ME.coach_id&&!isCoach()))myCoach=null;else if(!old||was!==[ME.role,ME.coach_id,ME.coach_code].join())late(sb.rpc('my_coach')).then(r=>{if(!USER||USER.id!==u)return;myCoach=r.data||'Your coach';keep();if(tab==='more')draw()}).catch(()=>{});
+  keep();if(was!==[ME.role,ME.coach_id,ME.coach_code].join())setTimeout(draw,0)}
+function afterFirst(){if(tab==='body'&&(PHERR||PH===null))loadPhotos();else if(S.photoConsent&&phCount()===null)setTimeout(()=>{if(PH===null)loadPhotos()},3000)}
+/* this account has no data on this phone yet: bring it. Without an answer the screen says so; it never falls to the setup */
+async function loadMe(){if(!sb||!USER)return;const u=USER.id;let row=null;try{await authed();const r=await late(sb.from('profiles').select('*').eq('id',u).maybeSingle());if(r.error)throw r.error;row=r.data;if(!row)throw new Error('no row')}catch(e){
+    if(USER&&USER.id===u&&!ME_READY){LOADERR=true;ME_READY=true;render()}return}
+  if(!USER||USER.id!==u)return;if(profOf(u)){LOADERR=false;ME_READY=true;render();sync();return}
+  const R=migrate(row.data),free=!S.cloud&&!S.onb,m=SY[u]={at:row.updated_at||null};
+  if(R&&R.onb){delete R.sy;const k=free?ALL.cur:uid();ALL.p[k]=Object.assign(R,{cloud:u});ALL.cur=k;S=ALL.p[k];store();m.b=SYNC.base(S);m.t=S._t;m.ok=Date.now();m.s=[];syPut(u);authMove();syncMsg='Synced ✓'}
+  else{if(S.cloud){const k=uid();ALL.p[k]=migrate(fresh(''));ALL.cur=k;S=ALL.p[k];W.O=null}S.cloud=u;save()}
+  LOADERR=false;NOCON=false;syFirst=false;ME_READY=true;setMe(row);render();netDraw();afterFirst();sync()}
+addEventListener('online',()=>{syN=0;if(LOADERR)A.loadagain();else if(USER)sync();netDraw()});
+addEventListener('offline',()=>{NOCON=true;netDraw();if(!USER)gateProbe()});
 let AUTH_READY=!sb,ME_READY=false,SPLASH=true;
 /* without "Remember me" you sign in every time you open the app:
    closing it, or leaving it in the background for 2+ minutes, signs you out.
    Exception (owner's decision, v72): never while a workout is going on, for 6 hours at most */
 const SEEN_K='ironbook.lastSeen',LOCK_MS=2*60*1000;
-const lockCheck=()=>{if(!sb||remember()||wkLive())return;let t=0;try{t=+localStorage.getItem(SEEN_K)||0}catch(e){}if(t&&Date.now()-t>LOCK_MS){try{localStorage.setItem(SEEN_K,'0')}catch(e){}outNow('local')}};
+/* without a connection nobody could sign in again, so the data stays open */
+const lockCheck=()=>{if(!sb||remember()||wkLive()||noNet())return;let t=0;try{t=+localStorage.getItem(SEEN_K)||0}catch(e){}if(t&&Date.now()-t>LOCK_MS){try{localStorage.setItem(SEEN_K,'0')}catch(e){}outNow('local')}};
 /* signs out at once, also without a connection; the server is told in the background */
 function outNow(scope){let k='';try{k=(JSON.parse(authStore.getItem(AK))||{}).access_token||''}catch(e){}authDead=true;authStore.removeItem(AK);
-  if(k)try{Promise.resolve(sb.auth.admin.signOut(k,scope)).catch(()=>{})}catch(e){}if(USER)onAuth('SIGNED_OUT',null)}
+  if(k)try{Promise.resolve(sb.auth.admin.signOut(k,scope)).catch(()=>{})}catch(e){}try{sessionStorage.removeItem(OPEN_K)}catch(e){}if(USER)signedOut()}
+/* the person signs out (or takes another account): nothing of this account stays readable for the next one.
+   Synced data is removed from the phone. Changes the server does not have yet are sent; if that fails they stay hidden until the same account signs in */
+function leaveNow(scope){const u=USER&&USER.id,k=u&&profOf(u);wkForget();if(!u){outNow(scope);return}
+  const tok=tokenNow().access_token,todo=k&&ALL.p[k].onb&&unsynced(u),m=syGet(u);jdel(ME_K);jset(KN_K,1);let ask=null;
+  if(todo){const p=ALL.p[k];ask=lastPush(u,p,m,tok).then(ok=>{if(USER&&USER.id===u)return;if(ok&&ALL.p[k]===p)dropAcc(u);else if(profOf(u))toast('Signed out. Changes that are not synced yet stay hidden on this phone until you sign in again.')})}
+  outNow(scope);if(!todo){dropAcc(u);render()}return ask}
+async function lastPush(u,p,m,tok){if(!tok||!m.at||noNet())return false;const t=p._t,body=JSON.parse(JSON.stringify(p));body.sy=t;m.s=(m.s||[]).concat({t,b:SYNC.base(body)}).slice(-3);syPut(u);
+  try{const r=await late(fetch(SB_URL+'/rest/v1/profiles?id=eq.'+u+'&updated_at=eq.'+encodeURIComponent(m.at)+'&select=updated_at',{method:'PATCH',keepalive:body.length<6e4,headers:{apikey:SB_KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({name:p.name,data:body,updated_at:new Date().toISOString()})}));return r.ok&&(await r.json()).length>0}catch(e){return false}}
+function dropAcc(u){const k=profOf(u);if(k){delete ALL.p[k];if(ALL.cur===k||!ALL.p[ALL.cur]){let c=Object.keys(ALL.p).find(x=>!ALL.p[x].cloud);if(!c){c=uid();ALL.p[c]=migrate(fresh('Me'))}ALL.cur=c;S=ALL.p[c];W.O=null}store()}
+  delete SY[u];[SY_K(u),'ironbook.photos.'+u,'ironbook.clients.'+u].forEach(jdel);SYNC.kv.del('cl.'+u)}
 const markSeen=()=>{try{localStorage.setItem(SEEN_K,String(Date.now()))}catch(e){}};
 lockCheck();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)markSeen();else{lockCheck();newDay()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){markSeen();if(USER&&ME_READY&&!NOCON&&!NOTOK&&unsynced(USER.id))sync()}else{lockCheck();newDay();if(USER&&(NOCON||unsynced(USER.id)||Date.now()-syAt>3e5)){syN=0;sync()}}});
 /* the app stayed open overnight: show the new day. Waits while a sheet, the guide or the keyboard is open */
 let dayNow=today();function newDay(){if(today()===dayNow||document.hidden||(sb&&!(USER&&ME_READY)))return;if(fmOn&&wkOld(S.active))wkPark();if(fmOn||!$('#modal').hidden||(document.activeElement&&document.activeElement.matches('input,textarea,select')))return;
   if(logDate===dayNow)logDate=today();dayNow=today();VD=null;calM=null;wkDay();render()}
 addEventListener('pagehide',markSeen);setInterval(()=>{if(!document.hidden){markSeen();authMove();newDay()}},30000);
-function onAuth(ev,session){if(authDead&&session)return;const was=USER&&USER.id,first=!AUTH_READY;AUTH_READY=true;USER=session?session.user:null;
+/* closes everything that belongs to the person who was here */
+function clearView(){fmOn=false;fmRender();tOff();resumed=false;ME=null;PH=null;PHERR=false;signed.clear();CL=null;CLERR=false;coachSel=null;coachPH={};myCoach=null;tab='today';W.O=null;W.edit=false;syFirst=true;syncMsg='';clearTimeout(syT);clearTimeout(pushT)}
+function signedOut(){clearView();USER=null;NOTOK=false;LOADERR=false;gateMode='in';render()}
+function enter(user){if(USER){const was=USER.id;clearView();if(!unsynced(was))dropAcc(was)}USER=user;NOTOK=false;LOADERR=false;syFirst=true;jset(KN_K,1);
+  const c=jget(ME_K),k=profOf(user.id);ME=c&&c.id===user.id?c:null;myCoach=ME&&ME.myCoach||null;if(!ME)jset(ME_K,{id:user.id,email:user.email});
+  if(k){ALL.cur=k;S=ALL.p[k];W.O=null}
+  if(k&&S.onb){if(!syGet(user.id).at)bootT[user.id]=S._t||1;store();authMove();ME_READY=true;render();setTimeout(sync,0)}
+  else{if(k)delete S.cloud;ME_READY=false;render();setTimeout(loadMe,0)}}
+function onAuth(ev,session){if(DEAD||authDead&&session)return;const first=!AUTH_READY;AUTH_READY=true;
   if(ev==='PASSWORD_RECOVERY')setTimeout(newPwModal,50);
-  if(USER&&USER.id!==was){ME_READY=false;setTimeout(loadMe,0);setTimeout(()=>{if(!ME_READY){ME_READY=true;render()}},7000)}
-  if(!USER&&was){fmOn=false;fmRender();tOff();resumed=false;ME=null;PH=null;PHERR=false;signed.clear();CL=null;CLERR=false;myCoach=null;tab='today';W.O=null;W.edit=false}
-  if(first||!USER||USER.id!==was)render()}
+  /* no usable sign-in: without a connection that says nothing, and an ended one only stops syncing */
+  if(!session){if(!USER){if(first)render()}else if(!hasSession()){if(!jget(ME_K))location.reload();else needIn(true)}return}
+  if(USER&&USER.id===session.user.id){USER=session.user;needIn(false);setTimeout(sync,0);return}
+  enter(session.user)}
+/* opening from the phone's copy, before anything is asked from the network */
+const mayOpen=()=>{const c=jget(ME_K),k=c&&c.id&&profOf(c.id);return k&&ALL.p[k].onb?c:null};
+function openLocal(u,tok){const c=jget(ME_K);ALL.cur=profOf(u.id);S=ALL.p[ALL.cur];USER=u;NOTOK=!tok;NOCON=noNet();ME=c&&c.id===u.id?c:null;myCoach=ME&&ME.myCoach||null;if(!ME)jset(ME_K,{id:u.id,email:u.email});jset(KN_K,1);
+  if(!syGet(u.id).at)bootT[u.id]=S._t||1;syncMsg=NOCON?'Offline — will sync when online':'';AUTH_READY=ME_READY=true;SPLASH=false}
+function bootOpen(){if(!sb||DEAD)return;const s=tokenNow().user,c=mayOpen();let f=null;try{f=sessionStorage.getItem(OPEN_K)}catch(e){}
+  if(s&&s.id){const k=profOf(s.id);if(k&&ALL.p[k].onb)openLocal(s,true)}
+  else if(c&&(keepIn()||noNet()||f===c.id))openLocal({id:c.id,email:c.email},false);
+  if(USER)setTimeout(sync,0)}
+/* the sign-in screen without an answer from the server: the data of the last account opens by itself, or with a button when something is already typed */
+let gpRun=false;async function gateProbe(){if(gpRun||!sb||USER||!AUTH_READY||!mayOpen())return;gpRun=true;let up=false;if(!noNet())try{await late(fetch(SB_URL+'/auth/v1/health',{mode:'no-cors',cache:'no-store'}),3000);up=true}catch(e){}gpRun=false;
+  if(up||USER)return;const e=$('#ge'),p=$('#gp'),x=$('#goff');if(e&&(e.value||p.value||e===document.activeElement||p===document.activeElement)){if(x)x.hidden=false}else A.openoff()}
 if(sb){sb.auth.onAuthStateChange(onAuth);
-  setTimeout(()=>{if(!AUTH_READY){AUTH_READY=true;render()}},4000)}
+  setTimeout(()=>{if(!AUTH_READY){AUTH_READY=true;render()}},4000);bootOpen()}
 
 /* sign-in screen (required before using the app) */
-let gateMode='up';const setRem=()=>{const c=$('#grem');if(c)try{localStorage.setItem(REM_K,c.checked?'1':'0')}catch(e){}};
+let gateMode=jget(KN_K)||Object.values(ALL.p).some(x=>x.cloud||x.onb)?'in':'up';const setRem=()=>{const c=$('#grem');if(c)try{localStorage.setItem(REM_K,c.checked?'1':'0')}catch(e){}};
 const G_ICON='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const A_ICON='<svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>';
 V.gate=()=>`<div class="wiz"><div class="row" style="justify-content:flex-end"><button class="sm langb" data-a="langm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg> <span data-noi18n>${esc(langName())}</span> ▾</button></div>
@@ -1440,7 +1532,7 @@ V.gate=()=>`<div class="wiz"><div class="row" style="justify-content:flex-end"><
   <div class="ordiv"><span>or</span></div>
   <input id="ge" type="email" autocomplete="email" placeholder="Email" aria-label="Email"><input id="gp" type="password" autocomplete="${gateMode==='up'?'new-password':'current-password'}" placeholder="Password (min. 6 characters)" aria-label="Password" style="margin-top:8px">
   <label class="row nw" style="margin-top:12px;gap:10px;cursor:pointer;font-size:15px"><input type="checkbox" id="grem" style="width:22px;height:22px;min-height:0;accent-color:var(--cy)" ${remember()?'checked':''}><span>Remember me</span></label>
-  <button class="pri wgo" style="margin-top:12px" data-a="gemail">${gateMode==='up'?'Create account':'Sign in'}</button>
+  <button class="pri wgo" style="margin-top:12px" data-a="gemail">${gateMode==='up'?'Create account':'Sign in'}</button><button class="wide" id="goff" data-a="openoff" style="margin-top:8px" hidden>Open without internet</button>
   <div class="row between" style="margin-top:8px"><button class="sm ghost" data-a="gmode">${gateMode==='up'?'I already have an account':'Create a new account'}</button>${gateMode==='in'?'<button class="sm ghost" data-a="gforgot">Forgot password?</button>':''}</div>
   <p class="note" style="text-align:center;margin-top:14px">By continuing you agree to the <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="terms">Terms of use</button> and <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="privacy">Privacy policy</button>. You must be 16 or older.</p>
   <p class="note" style="text-align:center"><a href="privacy.html" style="color:var(--mute)">Privacy policy</a> · <a href="terms.html" style="color:var(--mute)">Terms of use</a></p></div>`;
@@ -1451,15 +1543,16 @@ function openAuth(mode){if(!sb){toast('Accounts need an internet connection');re
   ${mode==='up'?`<p class="note">By creating an account you agree to the <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="terms">Terms of use</button> and <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="privacy">Privacy policy</button>. You must be 16 or older.</p>`:''}<button class="pri" style="width:100%;margin-top:12px" data-a="${mode==='up'?'signup':'signin'}">${mode==='up'?'Create account':'Sign in'}</button>
   <div class="row between" style="margin-top:10px"><button class="sm ghost" data-a="auth" data-v="${mode==='up'?'in':'up'}">${mode==='up'?'I already have an account':'Create a new account'}</button>${mode==='up'?'':'<button class="sm ghost" data-a="forgot">Forgot password?</button>'}</div><div style="height:10px"></div>`)}
 function newPwModal(){openModal('Set a new password',`<input id="np" type="password" autocomplete="new-password" placeholder="New password (min. 6 characters)" style="margin-top:12px"><button class="pri" style="width:100%;margin-top:12px" data-a="setpw">Save password</button><div style="height:10px"></div>`)}
-const authErr=e=>{const m=(e&&e.message)||'Something went wrong';return /Invalid login/i.test(m)?'Wrong email or password':/already registered/i.test(m)?'That email already has an account — sign in instead':/not confirmed/i.test(m)?'Confirm your email first (check your inbox)':m};
+const NONET='No connection. Try again when you are online.',isNet=e=>noNet()||/fetch|network|load failed|timeout|offline/i.test((e&&e.message)||'');
+const authErr=e=>{const m=(e&&e.message)||'Something went wrong';return isNet(e)?NONET:/Invalid login/i.test(m)?'Wrong email or password':/already registered/i.test(m)?'That email already has an account — sign in instead':/not confirmed/i.test(m)?'Confirm your email first (check your inbox)':m};
 
 /* account card in Me */
 const syncErr=()=>/^(Not synced|Offline)/.test(syncMsg);
 function accountCard(){const c=h=>`<section class="card en" style="--n:2">${h}</section>`;if(!sb)return c(`<div><h2>Account</h2><p class="note">Accounts need an internet connection</p></div>`);
   if(!USER)return c(`<div><h2>Account</h2><p class="note">Create a free account to back up your data, use it on any device, add private progress photos and join a coach.</p></div><div class="row"><button class="pri grow" data-a="auth" data-v="up">Create account</button><button class="grow" data-a="auth" data-v="in">Sign in</button></div>`);
   const linked=S.cloud===USER.id;
-  return c(`<div><div class="row between nw"><h2>Account</h2>${isCoach()?'<span class="tag">Coach</span>':''}</div><p class="note">${esc(USER.email)} · <span id="syncm" role="status"${linked&&syncErr()?' class="err"':''}>${linked?esc(syncMsg||'Synced ✓'):'This profile is not linked'}</span></p></div>
-  ${linked?'':`<button class="wide" data-a="linkme">Use this profile for my account</button>`}
+  return c(`<div><div class="row between nw"><h2>Account</h2>${isCoach()?'<span class="tag">Coach</span>':''}</div><p class="note">${esc(USER.email)} · <span id="syncm" role="status"${linked&&(NOTOK||syncErr())?' class="err"':''}>${linked?esc(NOTOK?'Sign in to sync':syncMsg||'Synced ✓'):'This profile is not linked'}</span></p></div>
+  ${NOTOK?'<button class="wide" data-a="net">Sign in</button>':''}${linked?'':`<button class="wide" data-a="linkme">Use this profile for my account</button>`}
   ${isCoach()?`<div class="stat"><span>Your coach code — give it to your clients</span><b>${esc(ME.coach_code||'—')}</b></div><div class="acts2"><button data-a="copycode">Copy code</button><button data-a="tab" data-v="coach">Open coach dashboard</button></div>`
    :ME&&ME.coach_id?`<div><p>Coached by <b>${esc(myCoach||'your coach')}</b></p><p class="note">Your coach can see your workouts, food logs, weight, plans and progress photos.</p></div><button class="ghost wide" data-a="leavecoach">Leave coach</button>`
    :`<div class="jn"><h3>Join a coach</h3><p class="note">Your coach will be able to see your workouts, food logs, weight, plans and progress photos. You can leave any time.</p></div><div class="row nw"><input id="cc" placeholder="Coach code, e.g. IRON-AB12C" class="grow" autocapitalize="characters" aria-label="Coach code, e.g. IRON-AB12C"><button class="jb" data-a="joincoach">Join</button></div>`}
@@ -1468,7 +1561,7 @@ function accountCard(){const c=h=>`<section class="card en" style="--n:2">${h}</
 /* photos */
 /* every photo has a small copy for the grid (360 px wide): the same name with ".t_" in front, in the same private folder. Names that start with a dot are never shown as photos. */
 const thName=path=>path.replace(/([^/]+)$/,'.t_$1'),signed=new Map();
-async function photoNames(folder){const {data,error}=await sb.storage.from('progress').list(folder,{limit:1000,sortBy:{column:'name',order:'desc'}});if(error)throw error;return (data||[]).map(f=>f.name).filter(Boolean)}
+async function photoNames(folder){await authed();const {data,error}=await sb.storage.from('progress').list(folder,{limit:1000,sortBy:{column:'name',order:'desc'}});if(error)throw error;return (data||[]).map(f=>f.name).filter(Boolean)}
 async function listPhotos(folder){const all=await photoNames(folder),files=all.filter(x=>!x.startsWith('.')).slice(0,200),th=new Set(all.filter(x=>x.startsWith('.t_')));
   /* a small copy whose photo is gone is removed too */
   if(USER&&folder===USER.id&&all.length<1000){const have=new Set(all),old=[...th].filter(x=>!have.has(x.slice(3)));if(old.length)sb.storage.from('progress').remove(old.map(x=>folder+'/'+x)).catch(()=>{})}
@@ -1508,8 +1601,12 @@ function withS(st,fn){const o=S;S=migrate(Object.assign({custom:[],sessions:[],w
 let CLERR=false,clJob=0;
 /* how many clients there were last time, so the loading places match */
 const clCount=n=>{const k='ironbook.clients.'+(USER&&USER.id);try{if(n===undefined)return +localStorage.getItem(k)||3;localStorage.setItem(k,n)}catch(e){}return 3};
-async function loadClients(){if(!sb||!isCoach())return;const j=++clJob;let L=null;try{const {data,error}=await sb.from('profiles').select('id,name,email,updated_at,data').eq('coach_id',USER.id).order('name');if(!error)L=data||[]}catch(e){}
-  const w=settleIn();if(w)await new Promise(r=>setTimeout(r,w));if(j!==clJob||!isCoach())return;CLERR=!L;CL=L;if(L)clCount(L.length);if(tab==='coach')render()}
+async function loadClients(){if(!sb||!isCoach())return;const j=++clJob,u=USER.id;let L=null,had=false;
+  /* the clients from last time first, then the server */
+  const old=await SYNC.kv.get('cl.'+u);if(j!==clJob||!USER||USER.id!==u)return;if(old&&CL===null){const w=settleIn();if(w)await new Promise(r=>setTimeout(r,w));if(j!==clJob||!USER||USER.id!==u)return;CL=old;had=true;if(tab==='coach')render()}
+  try{await authed();const {data,error}=await late(sb.from('profiles').select('id,name,email,updated_at,data').eq('coach_id',u).order('name'),20000);if(!error)L=data||[]}catch(e){}if(!USER||USER.id!==u)return;
+  if(L)SYNC.kv.set('cl.'+u,L);else if(had)return;else if(CL)return;
+  const w=settleIn();if(w)await new Promise(r=>setTimeout(r,w));if(j!==clJob||!isCoach())return;CLERR=!L;CL=L;if(L)clCount(L.length);if(tab==='coach'&&!(had&&uiBusy()))render()}
 function clientSummary(c){return withS(c.data,()=>{const W=S.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)),lw=W[W.length-1],t=today(),d7=ds(new Date(pd(t)-7*864e5)),wk=S.sessions.filter(s=>s.date>d7).length,tl=S.log[t],tot=tl?macros(tl.items):null,tg=dayTarget(t);
   const w7=W.filter(w=>w.date>d7),w0=W.filter(w=>w.date<=d7&&w.date>ds(new Date(pd(t)-14*864e5))),av=a=>a.length?a.reduce((x,w)=>x+ +w.kg,0)/a.length:null,ch=av(w7)!=null&&av(w0)!=null?av(w7)-av(w0):null;
   return {lw,wk,tot,tg,ch,prog:progName(S)}})}
@@ -1601,22 +1698,42 @@ function draw(c){const s=document.getElementById(c.id);if(!s)return;const go=()=
 const NEW_UI=['today','diet','train','body','coach','more'];
 let logoOn=false;
 const hasSession=()=>{try{return !!authStore.getItem('sb-'+new URL(SB_URL).hostname.split('.')[0]+'-auth-token')}catch(e){return false}};
-function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
+let drawn=false;
+function render(){if(DEAD){deadScreen();return}ros.forEach(r=>r.disconnect());ros=[];charts=[];
   homeJob++;const R=document.documentElement,A0=$('#app'),signed=!sb||USER||hasSession(),was=homeState(),sk=$('#app>.hm.sk:not(.out)');
   /* signed-in people see the logo while the data loads, then the home layout (skeleton) if it is still loading */
   if(SPLASH&&S.onb&&!W.edit&&signed&&!(sb&&AUTH_READY&&!USER)){SPLASH=false;logoOn=true;$('#nav').hidden=true;$('#app').innerHTML=`<div class="splash"><div class="wlogo"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="var(--ac)" fill-rule="evenodd" d="M39 24H79V126.6A73 73 0 1 1 79 193.4V232H39Z M143 130a30 30 0 1 1 0 60a30 30 0 1 1 0-60Z"/></svg></div><h1>Ironbook</h1></div>`;setTimeout(()=>{if(logoOn){logoOn=false;render()}},1500);return}
   if(sb&&AUTH_READY&&!USER)logoOn=false;if(logoOn)return;
-  if(sb&&(!AUTH_READY||(USER&&!ME_READY))){if(S.onb&&!W.edit&&signed&&NEW_UI.includes(tab)){R.dataset.scr=tab;$('#nav').hidden=false;$('#nav').inert=true;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));if(!sk)A0.replaceChildren(homeSkel());A0.setAttribute('aria-busy','true');return}
+  if(sb&&(!AUTH_READY||(USER&&!ME_READY))){if(S.onb&&!W.edit&&signed&&!(USER&&S.cloud!==USER.id)&&NEW_UI.includes(tab)){R.dataset.scr=tab;$('#nav').hidden=false;$('#nav').inert=true;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));if(!sk)A0.replaceChildren(homeSkel());A0.setAttribute('aria-busy','true');return}
     delete R.dataset.scr;$('#nav').hidden=true;A0.innerHTML='<p class="empty" style="padding-top:40vh">Loading…</p>';return}
   A0.removeAttribute('aria-busy');$('#nav').inert=false;
-  if(sb&&!USER){SPLASH=false;delete R.dataset.scr;$('#nav').hidden=true;$('#app').innerHTML=V.gate();return}
+  if(sb&&!USER){SPLASH=false;delete R.dataset.scr;$('#nav').hidden=true;$('#app').innerHTML=V.gate();netDraw();gateProbe();return}
+  if(LOADERR){SPLASH=false;delete R.dataset.scr;$('#nav').hidden=true;A0.innerHTML=noteScreen('Could not load your data','Check your connection and try again. Nothing was deleted.','<button class="pri wgo" data-a="loadagain">Try again</button><button class="wide" data-a="signout" style="margin-top:8px">Sign out</button>');netDraw();return}
   SPLASH=false;
-  const onb=!S.onb||W.edit;if(!onb&&tab==='today'&&day()===today()&&wkDay())homePre=null;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const home=!onb&&tab==='today',nui=!onb&&NEW_UI.includes(tab),wasS=nui&&!home?scrState():null;if(nui){if(R.dataset.scr!==tab)R.dataset.scr=tab}else delete R.dataset.scr;let N;if(home&&homePre){N=[homePre];homePre=null}else{const box=document.createElement('div');box.innerHTML=onb?V.onb():V[tab]();if(TR)trNode(box);if(!onb&&(tab==='body'||tab==='coach'))phKeep(box);N=[...box.childNodes]}
+  const onb=!S.onb||W.edit;if(!onb&&tab==='today'&&day()===today()&&wkDay())homePre=null;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const home=!onb&&tab==='today',nui=!onb&&NEW_UI.includes(tab),wasS=nui&&!home?scrState():null;if(nui){if(R.dataset.scr!==tab)R.dataset.scr=tab}else delete R.dataset.scr;let N;if(home&&homePre){N=[homePre];homePre=null}else{const box=document.createElement('div');try{box.innerHTML=onb?V.onb():V[tab]()}catch(e){if(drawn)throw e;try{DEAD=localStorage.getItem(KEY)||'?'}catch(x){DEAD='?'}deadScreen();return}drawn=true;if(TR)trNode(box);if(!onb&&(tab==='body'||tab==='coach'))phKeep(box);N=[...box.childNodes]}
   /* the new screen is already translated: insert it once, so the phone calculates the layout once */
   trFlush();A0.replaceChildren(...N);trObs.takeRecords();if(!home&&tab==='diet')lazyWatch('frest',settleIn());if(!home&&tab==='train')for(const q of ['trest','hrest','prest'])lazyWatch(q,settleIn());if(!home&&tab==='coach'){photoSrc(settleIn());lazyWatch('crest',settleIn());lazyWatch('cwrest',settleIn())}if(!home&&tab==='body'){photoSrc(settleIn());lazyWatch('wrest',settleIn())}if(home)homeIn(was,sk);else if(nui)scrIn(wasS,sk);
   /* the app was restarted during a workout: back to the same place */if(!onb&&!resumed)setTimeout(()=>{if(!resumed)wkResume()},0);
   /* Body: the trend line is drawn when the cards have settled and fades in once; its place is kept */
-  const late=!onb&&(tab==='body'||tab==='coach')?settleIn():0,C=charts;if(late)setTimeout(()=>{if(C===charts)C.forEach(c=>{const s=document.getElementById(c.id);if(s)s.classList.add('late');draw(c)})},late);else C.forEach(draw)}
+  const late=!onb&&(tab==='body'||tab==='coach')?settleIn():0,C=charts;if(late)setTimeout(()=>{if(C===charts)C.forEach(c=>{const s=document.getElementById(c.id);if(s)s.classList.add('late');draw(c)})},late);else C.forEach(draw);netDraw()}
+/* a whole screen that says what is wrong and what to do, in the look of the sign-in screen */
+const noteScreen=(h,p,b)=>`<div class="wiz"><div class="wel gatew" style="padding-top:12vh" role="alert"><div class="wlogo"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="var(--ac)" fill-rule="evenodd" d="M39 24H79V126.6A73 73 0 1 1 79 193.4V232H39Z M143 130a30 30 0 1 1 0 60a30 30 0 1 1 0-60Z"/></svg></div><h1 style="font-size:28px">${h}</h1><p class="lead">${p}</p></div>${b}</div>`;
+function deadScreen(){delete document.documentElement.dataset.scr;$('#nav').hidden=true;$('#app').innerHTML=noteScreen('Your data on this phone is damaged',"Ironbook can't read it and has not changed it. Everything that was synced is safe in your account.",'<button class="pri wgo" data-a="deadload">Load from my account</button><button class="wide" data-a="deadcopy" style="margin-top:8px">Save the damaged copy</button>');netDraw()}
+/* the small sign above the menu: no connection, sign in again, or something changed in two places */
+const CLOUD='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 6.6A6 6 0 0 1 17.6 10 4 4 0 0 1 20.4 16.6M15.5 18H7a4.5 4.5 0 0 1-.9-8.9"/></svg>',CLOUD2='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.9-8.9A6 6 0 0 1 17.6 10a4 4 0 0 1-.1 8zM12 10v3M12 15.4v.1"/></svg>';
+const syWhen=()=>{const t=USER&&syGet(USER.id).ok;if(!t)return '';const d=new Date(t);return ds(d)===today()?pad(d.getHours())+':'+pad(d.getMinutes()):fmtD(ds(d),{day:'numeric',month:'short'})};
+function netDraw(){const b=$('#netb');if(!b)return;const on=!DEAD&&USER&&ME_READY&&!LOADERR&&S.onb&&!W.edit&&S.cloud===USER.id&&!$('#nav').hidden,n=(S.conf||[]).length,w=syWhen(),t=!on?'':NOCON?(w?`Offline · synced ${w}`:'Offline'):NOTOK?'Sign in to sync':n?`Changes to check: ${n}`:'';
+  if(b.dataset.t===t)return;b.dataset.t=t;b.hidden=!t;document.documentElement.classList.toggle('net',!!t);b.innerHTML=t?(NOCON?CLOUD:CLOUD2)+`<span>${esc(t)}</span>`:''}
+function cfRow(c){const i=c.k.indexOf(':'),t=c.k.slice(0,i),id=c.k.slice(i+1),v=c.v,dt=d=>fmtD(d,{day:'numeric',month:'short'}),mine=SYNC.parts(S).get(c.k),val=x=>x==null?'':typeof x!=='object'?String(x):t==='weights'?x.kg+' kg':t==='log'?r0(macros(x.items||[]).kcal)+' kcal':t==='sessions'?r0(vol(x)).toLocaleString()+' kg':'',a=val(mine),b=val(v);
+  const name=t==='log'?'Food':t==='weights'?'Body weight':t==='steps'?'Steps':v&&v.name||'Settings',day=t==='log'||t==='steps'?id:v&&v.date;
+  return `<div class="cfr"><div><b>${esc(name)}</b>${day?` <span class="sub">${dt(day)}</span>`:''}</div><p class="sub">${c.both?'The food from both versions was kept.':'The version from this phone is used.'}</p>${a&&b&&a!==b&&!c.both?`<p class="sub"><span>This phone: ${esc(a)}</span> · <span>Other version: ${esc(b)}</span></p>`:''}
+    <div class="acts2">${c.both?'':`<button data-a="cfuse" data-v="${c.id}">Use the other version</button>`}<button data-a="cfkeep" data-v="${c.id}">Keep as it is</button></div></div>`}
+function netSheet(){const w=syWhen(),C=(S.conf||[]).slice().reverse(),last=w?`<p class="sub">Last synced: ${w}</p>`:'',list=C.length?`<h3>Changed in two places</h3>${C.map(cfRow).join('')}`:'',gap='<div style="height:10px"></div>';
+  if(NOCON){openModal('Offline',`<div class="nets"><p>Everything you do is saved on this phone and syncs by itself when the connection is back.</p>${last}<button class="pri wide" data-a="netgo">Try again</button>${list}</div>${gap}`);return}
+  if(NOTOK){openModal('Sign in',`<div class="nets"><p>Your sign-in has ended. Your changes are safe on this phone. Sign in to the same account and they will sync.</p>${last}
+    <button class="oauth g" data-a="oauth" data-v="google">${G_ICON}<span>Continue with Google</span></button><button class="oauth ap" data-a="oauth" data-v="apple">${A_ICON}<span>Continue with Apple</span></button><div class="ordiv"><span>or</span></div>
+    <input id="ae" type="email" autocomplete="email" placeholder="Email" aria-label="Email" value="${esc(USER&&USER.email||'')}"><input id="ap" type="password" autocomplete="current-password" placeholder="Password (min. 6 characters)" aria-label="Password (min. 6 characters)"><button class="pri wide" data-a="signin">Sign in</button><button class="sm ghost" data-a="forgot">Forgot password?</button>${list}</div>${gap}`);return}
+  openModal('Changes to check',`<div class="nets">${C.length?list:'<p>Synced ✓</p>'+last}</div>${gap}`)}
 const scrTop=y=>{const e=document.getElementById('scr');if(e)e.scrollTo({top:y,behavior:'instant'})};
 /* opening a screen: heavy extras (more foods, photos) wait until the cards have settled */
 const SETTLE=450;let navT=-1e9;const settleIn=()=>Math.max(0,SETTLE-(performance.now()-navT));
@@ -1654,7 +1771,11 @@ const protFood=id=>{const f=food(id);return f.kcal>0&&f.p*4/f.kcal>=.35};
 function fill(d,p){const l=dayLog(d),b=stepBonus(d),all=p.meals.flatMap(m=>m.items),K=all.filter(x=>!protFood(x.food)).reduce((a,x)=>a+food(x.food).kcal*x.g/100,0),r=K>0?(K+b)/K:1;
   l.items=p.meals.flatMap(m=>m.items.map(x=>({food:x.food,g:protFood(x.food)?x.g:Math.round(x.g*r),meal:m.name})));l.type=p.type;save()}
 function addW(d,v){S.weights=S.weights.filter(w=>w.date!==d);S.weights.push({date:d,kg:v});S.profile.weight=S.weights.reduce((a,w)=>w.date>=a.date?w:a).kg;save()}
-function restore(txt){try{const x=JSON.parse(txt);if(x&&x.p&&x.cur){ALL=x;Object.values(ALL.p).forEach(migrate);S=ALL.p[ALL.cur]}else throw 0;save();render();toast('Backup restored')}catch(e){toast('That isn’t an Ironbook backup')}}
+/* a backup holds only what the signed-in person can see */
+const myAll=()=>({...ALL,p:Object.fromEntries(Object.entries(ALL.p).filter(([k,p])=>k===ALL.cur||!p.cloud||USER&&p.cloud===USER.id))});
+function restore(txt){try{const x=JSON.parse(txt);if(x&&x.p&&x.p[x.cur]){const u=USER&&USER.id;Object.values(x.p).forEach(migrate);
+  /* data of other accounts on this phone stays as it was */for(const k in x.p)if(x.p[k].cloud&&x.p[k].cloud!==u)delete x.p[k].cloud;
+  const own=Object.values(x.p).some(p=>p.cloud===u);for(const k in ALL.p){const p=ALL.p[k];if(p.cloud&&(p.cloud!==u||!own))x.p[x.p[k]?uid():k]=p}x.lang=x.lang||ALL.lang;ALL=x;S=ALL.p[ALL.cur]}else throw 0;save();render();toast('Backup restored')}catch(e){toast('That isn’t an Ironbook backup')}}
 /* a field with a wrong value: red border, what to type, cursor in the field */
 function badField(i,m,txt){const a=$(i),b=$(m);if(b){b.textContent=txt;b.classList.add('err')}if(a){a.setAttribute('aria-invalid','true');a.focus()}}
 const n=x=>+String(x??'').trim().replace(',','.');
@@ -1684,11 +1805,11 @@ const A={
   signup:async()=>{authDead=false;const e=$('#ae').value.trim(),p=$('#ap').value;if(!e||p.length<6){toast('Enter an email and a password of 6+ characters');return}const {data,error}=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:site()}});if(error){toast(authErr(error));return}closeModal();toast(data.session?'Account created ✓':'Check your email to confirm your account')},
   forgot:async()=>{const e=$('#ae').value.trim();if(!e){toast('Type your email first');return}const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:site()});toast(error?authErr(error):'If that email has an account, a reset link is on its way')},
   setpw:async()=>{const p=$('#np').value;if(p.length<6){toast('Use 6+ characters');return}const {error}=await sb.auth.updateUser({password:p});if(error){toast(authErr(error));return}closeModal();toast('Password updated')},
-  signout:()=>{wkForget();outNow('global');toast('Signed out')},
-  linkme:()=>{Object.values(ALL.p).forEach(x=>{if(x.cloud===USER.id)delete x.cloud});S.cloud=USER.id;save();push();render()},
-  delacct:(d,b)=>arm(b,async()=>{try{const L=await photoNames(USER.id);if(L.length)await sb.storage.from('progress').remove(L.map(x=>USER.id+'/'+x));const {error}=await sb.rpc('delete_my_account');if(error)throw error;delete S.cloud;save();await sb.auth.signOut();toast('Account and photos deleted')}catch(e){toast('Could not delete — check your connection')}}),
-  joincoach:async()=>{const c=$('#cc').value.trim();if(!c)return;const {data,error}=await sb.rpc('join_coach',{code:c});if(error){toast(/not found/i.test(error.message)?'Coach code not found':error.message);return}toast('You joined '+data);await loadMe()},
-  leavecoach:(d,b)=>arm(b,async()=>{await sb.rpc('leave_coach');toast('You left your coach');await loadMe()}),
+  signout:()=>{toast('Signed out');leaveNow('global')},
+  linkme:()=>{Object.values(ALL.p).forEach(x=>{if(x.cloud===USER.id)delete x.cloud});S.cloud=USER.id;SY[USER.id]={};bootT[USER.id]=Date.now();save();push();render()},
+  delacct:(d,b)=>arm(b,async()=>{try{const L=await photoNames(USER.id);if(L.length)await sb.storage.from('progress').remove(L.map(x=>USER.id+'/'+x));const {error}=await sb.rpc('delete_my_account');if(error)throw error;const u=USER.id;jdel(ME_K);wkForget();outNow('local');dropAcc(u);render();toast('Account and photos deleted')}catch(e){toast('Could not delete — check your connection')}}),
+  joincoach:async()=>{const c=$('#cc').value.trim();if(!c)return;const {data,error}=await sb.rpc('join_coach',{code:c});if(error){toast(/not found/i.test(error.message)?'Coach code not found':isNet(error)?NONET:error.message);return}toast('You joined '+data);syFirst=true;await sync()},
+  leavecoach:(d,b)=>arm(b,async()=>{const {error}=await sb.rpc('leave_coach');if(error){toast(authErr(error));return}toast('You left your coach');syFirst=true;await sync()}),
   copycode:()=>copyText(ME.coach_code||'','Coach code copied'),
   phretry:()=>{PHERR=false;phDraw();loadPhotos()},
   phconsent:()=>{S.photoConsent=today();save();render()},
@@ -1699,7 +1820,7 @@ const A={
   cref:()=>{CL=null;CLERR=false;coachPH={};lz('crest').n=0;render()},
   cphretry:()=>{const c=(CL||[]).find(x=>x.id===coachSel);if(!c)return;delete coachPH[c.id];$('#cph').innerHTML=coachPhotos(c);coachPhLoad(c)},
   csel:d=>{coachSel=d.v||null;go('coach')},
-  rmclient:(d,b)=>arm(b,async()=>{await sb.rpc('remove_client',{p:d.v});coachSel=null;CL=null;render();toast('Client removed')}),
+  rmclient:(d,b)=>arm(b,async()=>{const {error}=await sb.rpc('remove_client',{p:d.v});if(error){toast(authErr(error));return}SYNC.kv.set('cl.'+USER.id,(CL||[]).filter(x=>x.id!==d.v));coachSel=null;CL=null;render();toast('Client removed')}),
   wnext:()=>{wSave();const O=W.O;if(W.step===1&&(!+O.age||!+O.height||!+O.weight)){toast('Fill in age, height and weight');return}
     if(W.step===3&&!O.goals.length){toast('Pick at least one goal');return}if(W.step===4&&!O.train.length){toast('Pick how you train');return}wGo(1)},
   wback:()=>wGo(-1),
@@ -1855,15 +1976,24 @@ const A={
   swprof:d=>{ALL.cur=d.v;S=ALL.p[d.v];save();render()},
   newprof:()=>{const id=uid();ALL.p[id]=fresh('');ALL.cur=id;S=ALL.p[id];S.name='';W.O=null;save();go('today')},
   // a new person = a new account: sign out here and open the sign-up / sign-in screen
-  newacct:()=>{gateMode='up';wkForget();outNow('local');try{localStorage.setItem(REM_K,'0')}catch(e){}render()},
-  swacct:()=>{gateMode='in';wkForget();outNow('local');render()},
+  newacct:()=>{leaveNow('local');gateMode='up';try{localStorage.setItem(REM_K,'0')}catch(e){}render()},
+  swacct:()=>{leaveNow('local');render()},
   delprof:(d,b)=>arm(b,()=>{delete ALL.p[ALL.cur];ALL.cur=Object.keys(ALL.p)[0];S=ALL.p[ALL.cur];save();render()}),
-  export:()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ALL)],{type:'application/json'}));a.download='ironbook-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Use Copy backup instead')}},
-  copyx:()=>copyText(JSON.stringify(ALL),'Backup copied — paste it into Notes'),
+  export:()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(myAll())],{type:'application/json'}));a.download='ironbook-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Use Copy backup instead')}},
+  copyx:()=>copyText(JSON.stringify(myAll()),'Backup copied — paste it into Notes'),
   import:()=>restore($('#imp').value),
   reset:(d,b)=>arm(b,()=>{const nm=S.name;S=fresh(nm);ALL.p[ALL.cur]=S;save();render()}),
   t30:()=>{const now=Date.now();tDone=false;if(tEnd<now){tEnd=now;tTot=0}tEnd+=30000;tTot=Math.max(tTot+30,(tEnd-now)/1000);runT();wkKeep()},
   tm15:()=>{if(tDone)return;tEnd=Math.max(Date.now(),tEnd-15000);tick();wkKeep()},
+  net:()=>netSheet(),netgo:()=>{closeModal();syN=0;if(noNet())toast(NONET);else sync().then(()=>{if(NOCON)toast(NONET)})},
+  openoff:()=>{const c=mayOpen();if(!c||USER)return;try{sessionStorage.setItem(OPEN_K,c.id)}catch(e){}openLocal({id:c.id,email:c.email},false);NOCON=true;render()},
+  loadagain:()=>{if(!USER)return;LOADERR=false;ME_READY=false;render();loadMe()},
+  cfkeep:d=>{S.conf=(S.conf||[]).filter(x=>x.id!==d.v);save();render();S.conf.length?netSheet():closeModal()},
+  cfuse:d=>{const c=(S.conf||[]).find(x=>x.id===d.v);if(!c)return;const [t]=c.k.split(':');
+    if(t==='sessions'||t==='open'){if(S.active&&S.active.id===c.v.id){fmOn=false;fmRender();tOff();S.active=null}S.open=(S.open||[]).filter(x=>x.id!==c.v.id);if(t==='open')S.sessions=S.sessions.filter(x=>x.id!==c.v.id)}
+    SYNC.set(S,c.k,c.v);A.cfkeep(d)},
+  deadcopy:()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([DEAD],{type:'application/json'}));a.download='ironbook-damaged-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()}catch(e){copyText(DEAD,'Backup copied — paste it into Notes')}},
+  deadload:async()=>{if(noNet()){toast(NONET);return}const k=await SYNC.kv.set('damaged.'+Date.now(),DEAD);if(k===undefined)A.deadcopy();jdel(KEY);jset(KN_K,1);location.reload()},
   saveagain:()=>{if(store())return;saveWarn(true)},
   tskip:()=>{tOff();wkKeep()},
   thide:()=>{tBig=false;tick();wkKeep()},tshow:()=>{if(tDone){A.tskip();return}tBig=true;tick();wkKeep()},
@@ -1900,7 +2030,12 @@ document.addEventListener('input',e=>{const de=e.target;if(de.getAttribute('aria
 document.addEventListener('input',e=>typed(e.target));
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key!=='Enter')return;if(id==='gp')A.gemail();if(id==='qw')A.qw();if(id==='mg')A.mok();if(id==='mxq')A.mxok();if(id==='mq')A.offp();if(id==='fq')A.offf()});
 trObs.observe(document.body,{childList:true,subtree:true,characterData:true});setLang(pickLang());
-if('serviceWorker' in navigator&&location.protocol==='https:'){try{const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!rl&&!document.querySelector('#modal:not([hidden])')){rl=1;location.reload()}})}catch(e){}}
+/* the new version takes over when nothing is open or being typed */
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=navigator.serviceWorker,hadSW=!!SWC.controller;SWC.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+  let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
+  SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
+  /* the chosen language is kept for opening without a connection too */
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=77').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),stepBonus:d=>stepBonus(d),dayTarget:d=>dayTarget(d),fill:(d,p)=>fill(d,p),save:()=>save(),render:()=>render()};
 }

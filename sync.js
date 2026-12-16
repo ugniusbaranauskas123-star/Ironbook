@@ -1,0 +1,78 @@
+/* Ironbook: joining the data of this phone with the data on the server.
+   Every record (a workout, a meal plan, a day of food, a weight, one setting) is compared on its own with a "base":
+   short fingerprints of what both sides had the last time they were the same. So it is known WHO changed a record, not only that it differs.
+   Changed on one side -> that side. Changed on both -> this phone's version is used and the other one is kept in S.conf, never dropped. */
+window.SYNC=(()=>{
+const LISTS={sessions:'id',templates:'id',plans:'id',custom:'id',open:'id',conf:'id',weights:'date'},MAPS=['log','steps'],OBJ=['profile'],SKIP=new Set(['_t','cloud','last','v','sy']);
+/* the server returns object keys in another order, so fingerprints use sorted keys */
+function canon(v){if(v===undefined||v===null)return 'null';if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(typeof v==='object')return '{'+Object.keys(v).filter(k=>v[k]!==undefined&&v[k]!==null).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v)}
+function hash(v){const s=canon(v);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)}
+const nil=v=>v===undefined||v===null;
+function parts(S){const M=new Map(),put=(k,v)=>{if(!nil(v))M.set(k,v)};
+  for(const k in S){const v=S[k];if(SKIP.has(k)||nil(v))continue;
+    if(LISTS[k]&&Array.isArray(v))v.forEach((x,i)=>put(k+':'+(nil(x&&x[LISTS[k]])?'#'+i:x[LISTS[k]]),x));
+    else if(k==='log')for(const d in v){const x=v[d];if(x&&((x.items||[]).length||x.type))put('log:'+d,x)}
+    else if(k==='steps')for(const d in v)put('steps:'+d,v[d]);
+    else if(OBJ.includes(k))for(const q in v)put(k+':'+q,v[q]);
+    else if(k==='targets')for(const t in v)for(const q in v[t]||{})put('targets:'+t+'.'+q,v[t][q]);
+    else put('top:'+k,v)}
+  return M}
+const cut=k=>{const i=k.indexOf(':');return [k.slice(0,i),k.slice(i+1)]};
+/* write one record into S; undefined removes it */
+function set(S,key,v){const [t,id]=cut(key);
+  if(LISTS[t]){const f=LISTS[t],L=S[t]=S[t]||[],i=L.findIndex(x=>String(x[f])===id);if(v===undefined){if(i>=0)L.splice(i,1)}else if(i>=0)L[i]=v;else L.push(v);if(t==='sessions'||t==='weights')byDate(L)}
+  else if(MAPS.includes(t)){S[t]=S[t]||{};if(v===undefined)delete S[t][id];else S[t][id]=v}
+  else if(t==='profile'){S.profile=S.profile||{};S.profile[id]=v===undefined?null:v}
+  else if(t==='targets'){const [a,b]=id.split('.');((S.targets=S.targets||{})[a]=S.targets[a]||{})[b]=v===undefined?0:v}
+  else S[id]=v===undefined?null:v}
+const byDate=L=>{const I=new Map(L.map((x,i)=>[x,i]));L.sort((a,b)=>String(a.date).localeCompare(String(b.date))||I.get(a)-I.get(b))};
+/* a day of food also keeps a fingerprint of every item, so one corrected item is not mistaken for a second one */
+const add=(B,k,v)=>{B[k]=hash(v);if(k.startsWith('log:'))B['#'+k]=(v.items||[]).map(hash).join(' ')};
+const base=S=>{const B={};for(const [k,v] of parts(S))add(B,k,v);return B};
+/* the same in small steps, so the screen never waits */
+async function baseSlow(S){const B={};let t=performance.now();for(const [k,v] of parts(S)){add(B,k,v);if(performance.now()-t>6){await new Promise(r=>setTimeout(r));t=performance.now()}}return B}
+/* both sides changed the same day of food: what each side added is added, what either removed is removed.
+   both = the same item was changed on both sides, so both versions of it are there and the person should look */
+function foods(a,b,old){const n=L=>{const M=new Map();L.forEach(h=>M.set(h,(M.get(h)||0)+1));return M},ha=(a||[]).map(hash),hb=(b||[]).map(hash),A=n(ha),C=n(hb),O=old===undefined?null:n(old.split(' ').filter(Boolean)),left=new Map(),out=[];let gone=false,na=false,nb=false;
+  for(const h of new Set([...A.keys(),...C.keys(),...(O?O.keys():[])])){const x=A.get(h)||0,y=C.get(h)||0,o=O?O.get(h)||0:0;left.set(h,O?Math.max(0,x+y-o):Math.max(x,y));if(O){if(x<o&&y<o)gone=true;if(x>o)na=true;if(y>o)nb=true}}
+  const take=(L,H)=>L.forEach((x,i)=>{if(left.get(H[i])>0){left.set(H[i],left.get(H[i])-1);out.push(x)}});take(a||[],ha);take(b||[],hb);return {items:out,both:gone&&na&&nb}}
+/* L = this phone, R = server, B = base or null (never joined before), rNew = without a base: is the server's copy newer.
+   old = the server's copy was written by an app version that overwrites everything: a record missing there is not a deletion.
+   Returns the joined data plus: same = equal to the server, changed = this phone's data changed */
+function merge(L,R,B,rNew,now,old){const l=parts(L),r=parts(R),out=new Map(),conf=[],H=(M,k)=>M.has(k)?hash(M.get(k)):undefined,
+  lost=(k,v,both)=>{const c={id:hash([k,v]),k,v,at:now||0};if(both)c.both=1;if(!conf.some(x=>x.id===c.id))conf.push(c)},late=[];
+  for(const k of new Set([...l.keys(),...r.keys()])){let a=l.get(k),b=r.get(k),v;const ha=H(l,k),hb=H(r,k);
+    /* a day of food with everything removed is an empty day, not a missing one */
+    if(B&&!old&&k.startsWith('log:')&&ha!==B[k]&&hb!==B[k]&&B['#'+k]!==undefined){a=a||{items:[],type:null};b=b||{items:[],type:null}}
+    if(ha===hb)v=a;
+    else if(old&&b===undefined)v=a;
+    else if(B&&ha===B[k])v=b;
+    else if(B&&hb===B[k])v=a;
+    else if(a===undefined)v=b;else if(b===undefined)v=a; /* deleted here, changed there (or the other way): the changed one stays */
+    else if(k.startsWith('log:')){const f=foods(a.items,b.items,B?B['#'+k]:undefined);v={...b,...a,type:a.type==null?b.type:a.type,items:f.items};if(f.both)lost(k,b,1)}
+    else if(k==='profile:weight'){v=a;late.push(k)}
+    else if(k==='top:onb')v=a||b;
+    else if(k==='top:active'&&a.id!==b.id){v=a;late.push(['open',b])}
+    else if(B){v=a;lost(k,b)}
+    else if(rNew){v=b;lost(k,a)}else v=a; /* no base and this phone is newer: the server only has an older copy */
+    if(v!==undefined)out.set(k,v)}
+  const S={};for(const k in L)if(SKIP.has(k))S[k]=L[k];for(const k of Object.keys(LISTS))S[k]=[];S.log={};S.steps={};S.profile={};S.targets={};
+  for(const k in L.profile||{})S.profile[k]=null;for(const k in R.profile||{})S.profile[k]=null;
+  for(const X of [L,R])for(const k in X)if(!SKIP.has(k)&&!(k in S))S[k]=null;
+  /* this phone's order first, then what is new from the server */
+  for(const [k,v] of out){const [t]=cut(k);if(LISTS[t])S[t].push(v);else set(S,k,v)}
+  late.forEach(x=>{if(Array.isArray(x)){if(!S.open.some(o=>o.id===x[1].id))S.open.push(x[1])}});
+  byDate(S.sessions);byDate(S.weights);if(late.includes('profile:weight')&&S.weights.length)S.profile.weight=S.weights[S.weights.length-1].kg;
+  /* one workout must not be both finished and unfinished */
+  const fin=new Map(S.sessions.map(s=>[s.id,s])),plain=x=>{const y={...x};delete y.past;return y};
+  const twice=(x,k)=>{const f=x&&fin.get(x.id);if(!f)return false;const mine=(L.active&&L.active.id===x.id)||(L.open||[]).some(o=>o.id===x.id),hx=hash(plain(x)),old=B&&[B['top:active'],B['open:'+x.id]].includes(hx);
+    if(mine&&!old){S.sessions=S.sessions.filter(s=>s!==f);lost('sessions:'+f.id,f);return false}if(!old)lost('open:'+x.id,x);return true};
+  if(twice(S.active))S.active=null;S.open=S.open.filter(x=>!twice(x)&&!(S.active&&S.active.id===x.id));
+  conf.forEach(c=>{if(!S.conf.some(x=>x.id===c.id))S.conf.push(c)});S.conf=S.conf.slice(-30);
+  const eq=(A,C)=>{const a=base(A),c=base(C),K=Object.keys(a);return K.length===Object.keys(c).length&&K.every(k=>a[k]===c[k])};
+  return {S,same:eq(S,R),changed:!eq(S,L),conf:conf.length}}
+/* a small store for bigger copies (the coach's clients); localStorage is too small for them */
+const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('ironbook',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const tx=async(m,f)=>{try{const d=await db();return await new Promise((ok,no)=>{const t=d.transaction('kv',m),q=f(t.objectStore('kv'));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})}catch(e){return undefined}};
+return {canon,hash,parts,base,baseSlow,merge,set,kv:{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))}}})();

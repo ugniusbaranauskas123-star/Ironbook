@@ -70,6 +70,9 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 ## Finished by mistake (v75)
 - `A.finish` keeps the workout as it was in `S.last` (a copy from before "I did every set" changed it: `finCopy`). `wkReopen(id)` puts it back; without a copy it is rebuilt from the saved sets and the workout day. Offered as Undo in the message and as "Continue this workout" (`reBtn`) on today's finished workouts only.
 
+## Back in the guide (v76)
+- `fmHist` = steps in the order they were done or skipped (kept in `ironbook.workout`), `fmAt` = the step the person went back to. `fmback` turns a done step into drafts, so it does not count until "Done" again. Every new way to finish or skip a step must call `fmLog(key)`.
+
 ## Screen changes (v66) — keep them smooth
 - `render()` builds and translates the new screen off screen, then inserts it once. Never insert first and translate after; call `trFlush()` before `trObs.takeRecords()` so waiting messages still get translated.
 - `trText` remembers results per language table (`trMem`); `setLang` clears it. Do not cache translated text anywhere else.

@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=75">
-<link rel="apple-touch-icon" href="icon-180.png?v=75">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=76">
+<link rel="apple-touch-icon" href="icon-180.png?v=76">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -377,7 +377,7 @@ nav button.on svg,nav button.on{color:var(--ac)}
 .fmcur.ok{background:color-mix(in srgb,var(--pos) 22%,var(--card));border-color:var(--pos)}.fmcur.fin{border-color:color-mix(in srgb,var(--pos) 55%,transparent)}.fin .fmnow{color:var(--pos)}
 .fmin{display:grid;gap:8px;margin-top:16px}.fmin>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.fmin>div>span{flex:1 1 0;min-width:0;overflow-wrap:break-word}
 .stp{display:flex;flex:none;align-items:center;gap:6px}.stp button{width:44px;flex:none;padding:0;font-size:20px}.stp input{text-align:center;font:500 22px Inter,system-ui,sans-serif;min-height:48px;padding:4px;width:100px}@media(max-width:359px){.fmin>div{flex-direction:column;align-items:stretch;gap:4px}.fmin>div>span{flex:none}.stp input{flex:1;width:auto}}
-.fmgo{width:100%;min-height:54px;font-size:17px;margin-top:16px}.fmskip{width:100%;margin-top:4px}
+.fmgo{width:100%;min-height:54px;font-size:17px;margin-top:16px}.fmbk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fmbk:empty{display:none}.fmbk button{flex:1 1 auto;min-height:48px;margin:0}
 
 /* tabs: long words (e.g. Lithuanian) stay inside the blue button */
 .seg button{padding:4px 5px;flex:1 1 auto;min-width:0;white-space:normal;line-height:1.15;font-size:clamp(13px,3.8vw,15px);hyphens:auto;overflow-wrap:break-word}
@@ -656,12 +656,12 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=75"></script>
-<script src="planner.js?v=75"></script>
-<script src="lang/master.js?v=75"></script>
-<script src="lang/rev.js?v=75"></script>
-<script src="supabase.js?v=75"></script>
-<script src="motion.js?v=75" defer></script>
+<script src="foods.js?v=76"></script>
+<script src="planner.js?v=76"></script>
+<script src="lang/master.js?v=76"></script>
+<script src="lang/rev.js?v=76"></script>
+<script src="supabase.js?v=76"></script>
+<script src="motion.js?v=76" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1241,7 +1241,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v75</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v76</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1337,7 +1337,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=75';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=76';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1553,7 +1553,13 @@ const fmTasks=()=>{const a=S.active;if(!a)return [];const L=[];a.ex.forEach((e,i
 function fmSteps(){const a=S.active,R=[];if(!a)return R;for(let h=0;h<a.ex.length;){const z=ssEnd(a.ex,h),g=a.ex.slice(h,z+1),n=Math.max(0,...g.map(e=>e.sets.length));
     for(let j=0;j<n;j++){const it=[];g.forEach((e,k)=>{if(e.sets[j])it.push({i:h+k,j,e,x:e.sets[j]})});R.push({key:h+'-'+j,j,n,ss:g.length>1,it})}h=z+1}return R}
 const stDone=s=>s.it.every(t=>t.x.done);
-const fmCur=R=>R.find(s=>!stDone(s)&&!fmSkip.has(s.key))||R.find(s=>!stDone(s));
+/* Back in the guide: the steps in the order they were done or skipped. fmAt = the step the person went back to */
+let fmHist=[],fmHid='',fmAt=null;
+const fmLog=k=>{if(fmHid!==S.active.id){fmHid=S.active.id;fmHist=[]}fmHist.push(k);fmAt=null};
+/* the last step that can be taken back; without a record (ticked in the list) the last done one */
+function fmPrev(R){if(!S.active)return null;const H=fmHid===S.active.id?fmHist:[];for(let i=H.length-1;i>=0;i--){const s=R.find(x=>x.key===H[i]);if(s&&(stDone(s)||fmSkip.has(s.key)))return s}
+  const c=fmCur(R);return R.slice(0,c?R.indexOf(c):R.length).reverse().find(stDone)||R.slice().reverse().find(stDone)||null}
+const fmCur=R=>R.find(s=>s.key===fmAt&&!stDone(s))||R.find(s=>!stDone(s)&&!fmSkip.has(s.key))||R.find(s=>!stDone(s));
 function fmGuess(t){const e=t.e,x=t.x,cd=e.unit==='min',prev=t.j>0?e.sets[t.j-1]:null,li=lastInfo(e.name),ls=li?li.e.sets.filter(z=>z.r):[],pg=li?progress(e,li):null;
   const tr=(e.target||'').split('× ')[1]||'',hi=(tr.match(/(\d+)\s*$/)||[])[1]||'';
   const w=x.dw?x.dw:x.w!==''&&x.w!=null?x.w:(prev&&prev.w)||(pg&&pg.up?pg.w:'')||((ls[t.j]||ls[ls.length-1]||{}).w)||'';
@@ -1568,14 +1574,14 @@ function fmRender(){const el=$('#fm');if(!el)return;if(!fmOn||!S.active){el.hidd
     ${g.pg&&g.pg.up?`<p class="small" style="margin:6px 0 0;color:var(--pos)">${esc(trText('You hit {0} reps on every set — go up to {1} kg').replace('{0}',g.pg.hi).replace('{1}',g.pg.w))}</p>`:''}
     <div class="fmin"><div><span class="small mute">${g.cd?'Level':'kg'}</span><div class="stp"><button data-a="fmstep" data-k="w${k}" data-v="${g.cd?-1:-2.5}" aria-label="Less">−</button><input id="fmw${k}" type="text" inputmode="decimal" autocomplete="off" value="${esc(g.w)}" placeholder="0"><button data-a="fmstep" data-k="w${k}" data-v="${g.cd?1:2.5}" aria-label="More">+</button></div></div>
     <div><span class="small mute">${g.cd?'Minutes':'Reps'}</span><div class="stp"><button data-a="fmstep" data-k="r${k}" data-v="-1" aria-label="Less">−</button><input id="fmr${k}" type="text" inputmode="numeric" autocomplete="off" value="${esc(g.r)}" placeholder="0"><button data-a="fmstep" data-k="r${k}" data-v="1" aria-label="More">+</button></div></div></div>`};
-  let main;
+  const bk=fmPrev(R)?'<button data-a="fmback">‹ Back</button>':'';let main;
   if(cur){main=cur.ss?`<section class="fmcur" id="fmcur"><p class="fmnow"><span>Superset</span> · ${trText('Round {0} of {1}').replace('{0}',cur.j+1).replace('{1}',cur.n)}</p>
     ${cur.it.map((t,k)=>`<div class="fmss${t.x.done?' ok':''}" id="fmss${k}"><div class="row between nw"><h2 class="grow">${esc(trText(t.e.name))}</h2><button class="chk" data-a="fmone" data-v="${k}" aria-label="Set done">✓</button></div>${block(t,k)}</div>`).join('')}
-    <button class="pri fmgo" data-a="fmdone">✓ Done</button><button class="ghost fmskip" data-a="fmskip">Skip this round</button></section>`
+    <button class="pri fmgo" data-a="fmdone">✓ Done</button><div class="fmbk">${bk}<button class="ghost" data-a="fmskip">Skip this round</button></div></section>`
    :`<section class="fmcur" id="fmcur"><p class="fmnow">Now · ${trText('Set {0} of {1}').replace('{0}',cur.j+1).replace('{1}',cur.n)}</p><h2>${esc(trText(cur.it[0].e.name))}</h2>
     ${block(cur.it[0],0)}
-    <button class="pri fmgo" data-a="fmdone">✓ Done</button><button class="ghost fmskip" data-a="fmskip">Skip this set</button></section>`}
-  else main=`<section class="fmcur fin"><p class="fmnow">All sets done</p><h2>Workout complete</h2><p class="small mute">${done} sets · ${r0(vol(S.active)).toLocaleString()} kg volume</p><button class="pri fmgo" data-a="fmfinish">Finish workout</button></section>`;
+    <button class="pri fmgo" data-a="fmdone">✓ Done</button><div class="fmbk">${bk}<button class="ghost" data-a="fmskip">Skip this set</button></div></section>`}
+  else main=`<section class="fmcur fin"><p class="fmnow">All sets done</p><h2>Workout complete</h2><p class="small mute">${done} sets · ${r0(vol(S.active)).toLocaleString()} kg volume</p><button class="pri fmgo" data-a="fmfinish">Finish workout</button><div class="fmbk">${bk}</div></section>`;
   el.innerHTML=`<div class="fmtop"><button class="sm ghost" data-a="fmexit">‹ List</button><b>${esc(trText(S.active.name))}</b><span class="mono small">${done}/${T.length}</span></div>
   <div class="fmbar"><i style="width:${T.length?done/T.length*100:0}%"></i></div>
   <div class="fmrt" id="fmrt" hidden><div class="fmring"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--field)" stroke-width="5"/><circle id="fmrta" cx="28" cy="28" r="24" fill="none" stroke="var(--ac)" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" transform="rotate(-90 28 28)"/></svg></div><div class="grow"><span class="small mute" id="fmrtl">Rest</span><b id="fmrtn">0:00</b></div><button class="sm" data-a="tm15">−15s</button><button class="sm" data-a="t30">+30s</button><button class="sm" data-a="tskip">Skip</button></div>
@@ -1620,11 +1626,11 @@ const toastBye=d=>{if(!d.classList.contains('h')){d.remove();return}d.classList.
 let tEnd=0,tInt=null,tTot=0,tBig=false,tDone=false; /* tDone = the rest ended while nobody was looking: say so until it is dismissed */
 /* where the workout was: the guide (open, skipped steps) and the end time of the rest. Kept on this phone only, never synced */
 const WK_K='ironbook.workout';let resumed=false;
-function wkKeep(){if(!resumed)return;try{if(!S.active)localStorage.removeItem(WK_K);else localStorage.setItem(WK_K,JSON.stringify({id:S.active.id,at:Date.now(),fm:fmOn,skip:[...fmSkip],end:tEnd,tot:tTot,big:tBig}))}catch(e){}}
+function wkKeep(){if(!resumed)return;try{if(!S.active)localStorage.removeItem(WK_K);else localStorage.setItem(WK_K,JSON.stringify({id:S.active.id,at:Date.now(),fm:fmOn,skip:[...fmSkip],hist:fmHid===S.active.id?fmHist:[],cur:fmAt,end:tEnd,tot:tTot,big:tBig}))}catch(e){}}
 const wkForget=()=>{resumed=false;try{localStorage.removeItem(WK_K)}catch(e){}};
 function wkResume(){let w=null;try{w=JSON.parse(localStorage.getItem(WK_K))}catch(e){}resumed=true;const a=S.active,now=Date.now();if(!w||!a||a.id!==w.id||!(now-w.at<WK_MS)){wkKeep();return}
   if(w.end>0){tEnd=w.end;tTot=w.tot;tDone=tEnd<=now;tBig=!!w.big&&!tDone&&!w.fm;clearInterval(tInt);tInt=tDone?null:setInterval(tick,100)}
-  if(w.fm){go('train','workout');fmOpen();fmSkip=new Set(w.skip||[]);fmRender()}
+  if(Array.isArray(w.hist)){fmHid=a.id;fmHist=w.hist}if(w.fm){go('train','workout');fmOpen();fmSkip=new Set(w.skip||[]);fmAt=w.cur||null;fmRender()}
   if(tEnd>0)tick();wkKeep()}
 addEventListener('pagehide',()=>wkKeep());
 function tOff(){tEnd=0;tDone=false;clearInterval(tInt);tInt=null;tBig=false;$('#timer').hidden=true;$('#rt').hidden=true;const f=$('#fmrt');if(f)f.hidden=true}
@@ -1742,13 +1748,16 @@ const A={
   start:d=>{const to=d.d&&d.d<today()?d.d:today();wkDay();if(S.active&&(S.active.date===to||(to===today()&&S.active.date<to))){go('train','workout');fmOpen();return}if(S.active)wkPark();S.active=newSession(S.templates.find(t=>t.id===d.v));const past=d.d&&d.d<today();if(past){S.active.date=d.d;S.active.past=true;RET=d.d}else RET=null;save();go('train','workout');if(S.active.ex.length&&!past)fmOpen()},
   fmopen:()=>fmOpen(),fmexit:()=>{fmOn=false;fmRender();render();if(tEnd>Date.now()||tDone){tBig=false;tick()}wkKeep()},
   fmstep:d=>{const el=$('#fm'+d.k),v=Math.max(0,Math.round(((n(el.value)||0)+ +d.v)*10)/10);el.value=v;fmDraft(el)},
-  fmskip:()=>{const R=fmSteps(),c=fmCur(R);if(c)fmSkip.add(c.key);if(R.every(s=>stDone(s)||fmSkip.has(s.key)))fmSkip=new Set(c?[c.key]:[]);fmRender();wkKeep()},
+  fmskip:()=>{const R=fmSteps(),c=fmCur(R);if(c){fmSkip.add(c.key);fmLog(c.key)}if(R.every(s=>stDone(s)||fmSkip.has(s.key)))fmSkip=new Set(c?[c.key]:[]);fmRender();wkKeep()},
   /* superset: tick one exercise (tap again to untick); the last tick finishes the round */
   fmone:d=>{const c=fmCur(fmSteps()),t=c&&c.it[d.v];if(!t)return;if(!t.x.done&&!c.it.some(o=>o!==t&&!o.x.done)){A.fmdone();return}
     if(t.x.done)t.x.done=false;else if(!fmPut(t,+d.v))return;save();render();$('#fmss'+d.v).classList.toggle('ok',t.x.done);{const T=fmTasks(),k=T.filter(x=>x.x.done).length;$('#fm .fmtop .mono').textContent=k+'/'+T.length;$('#fm .fmbar i').style.width=k/T.length*100+'%'}},
   fmdone:()=>{const c=fmCur(fmSteps());if(!c)return;const L=c.it.map((t,k)=>[t,k]).filter(([t])=>!t.x.done),miss=L.find(([,k])=>!$('#fmr'+k).value.trim());if(miss){$('#fmr'+miss[1]).focus();return}
-    L.forEach(([t,k])=>fmPut(t,k));fmSkip.delete(c.key);save();render();const card=$('#fmcur');if(card)card.classList.add('ok');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+    L.forEach(([t,k])=>fmPut(t,k));fmSkip.delete(c.key);fmLog(c.key);save();render();const card=$('#fmcur');if(card)card.classList.add('ok');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
     /* after the last set there is nothing to rest for */if(!fmTasks().some(t=>!t.x.done)){tOff();wkKeep()}else if(live()&&c.it.some(t=>t.e.unit!=='min'))startTimer(+S.active.rest||120);setTimeout(fmRender,380)},
+  /* the last step opens again with the same numbers; it does not count until "Done" */
+  fmback:()=>{if($('#fmcur.ok'))return;const s=fmPrev(fmSteps());if(!s)return;const i=fmHid===S.active.id?fmHist.lastIndexOf(s.key):-1;if(i>=0)fmHist.length=i;
+    if(stDone(s)){s.it.forEach(({x})=>{x.dw=x.w;x.dr=x.r;x.r='';x.done=false});tOff()}fmSkip.delete(s.key);fmAt=s.key;save();render();fmRender();wkKeep()},
   fmfinish:()=>{fmOn=false;fmRender();A.finish();wkKeep()},
   setdone:d=>{const x=S.active.ex[d.i].sets[d.j];x.done=!x.done;if(x.done){if(!x.r){const tr=(S.active.ex[d.i].target.split('× ')[1]||'').split('-').pop();if(+tr)x.r=tr}const L=S.active.ex,h=ssHead(L,+d.i),g=L.slice(h,ssEnd(L,+d.i)+1);if(!fmTasks().some(t=>!t.x.done)){tOff();wkKeep()}else if(live()&&g.every(e=>!e.sets[d.j]||e.sets[d.j].done)&&g.some(e=>e.unit!=='min'))startTimer(+S.active.rest||120)}save();render()},
   addset:d=>{const e=S.active.ex[d.i],l=e.sets[e.sets.length-1]||{};e.sets.push({w:l.w||'',r:l.r||'',done:false});save();render()},

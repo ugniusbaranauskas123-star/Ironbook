@@ -55,6 +55,13 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Once everything is drawn (`meFull`), a redraw draws everything at once, so the scroll never jumps. Values never depend on the lower cards: fields read `S` and save on `change`.
 - Keep the version text exactly `Ironbook vNN`.
 
+## Saving, sign-in rule, restart during a workout (v72)
+- `store()` is the only place that writes the data to the phone. If it fails, `#savew` stays on screen until it works. Never write `KEY` anywhere else and never swallow the error.
+- Fields with `data-c` are saved on every keystroke (`typed()`), so `C[...]` must be safe to call often; only `change` may redraw. Empty is never saved while typing. On leaving, an empty field gets its old value back, except `mayClear()` (notes, program name, "auto" fields).
+- Guide numbers are drafts (`x.dw`, `x.dr`) until "Done", because reps in `x.r` make a set count when the workout is finished. Finishing removes drafts and `t0`.
+- **Sign-in rule (owner's decision):** without "Remember me" closing the app or 2+ minutes in the background signs out, but never during a workout (`wkLive()`: started under 6 hours ago, not an earlier day). `authMove()` moves the sign-in between session and phone storage when that changes. Sign out only with `outNow()`: it works at once and without a connection; `authDead` stops an old sign-in from coming back.
+- Guide and rest timer live in `ironbook.workout` (this phone only, not synced): `wkKeep()` after every change, `wkResume()` once after the first draw. `tDone` = the rest ended while nobody was looking: shown until dismissed.
+
 ## Screen changes (v66) — keep them smooth
 - `render()` builds and translates the new screen off screen, then inserts it once. Never insert first and translate after; call `trFlush()` before `trObs.takeRecords()` so waiting messages still get translated.
 - `trText` remembers results per language table (`trMem`); `setLang` clears it. Do not cache translated text anywhere else.

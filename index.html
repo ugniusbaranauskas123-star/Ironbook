@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=69">
-<link rel="apple-touch-icon" href="icon-180.png?v=69">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=70">
+<link rel="apple-touch-icon" href="icon-180.png?v=70">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -589,20 +589,31 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 .tr .sets{display:grid;grid-template-columns:none;gap:8px;margin:0}.tr .srow{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 48px 44px;gap:8px;align-items:center}.tr .srow .h{font-size:12px;color:var(--sec);text-align:center}.tr .srow>:first-child{text-align:start}.tr .srow .mute{font-size:14px;font-variant-numeric:tabular-nums}.tr .srow input{text-align:center;font-weight:600;font-variant-numeric:tabular-nums;padding:0 4px}.tr .srow input::placeholder{color:var(--sec);font-weight:400;opacity:1}
 .tr .chk{width:48px;height:48px;padding:0;font-size:20px;color:var(--sec);display:grid;place-items:center}.tr .chk.on{background:var(--pos);color:#06150d}.tr .chk.new span{animation:var(--h-pop,h-pop 420ms cubic-bezier(.2,1.4,.4,1)) backwards}
 .tr .fin{display:grid;gap:12px}.tr .fin .card{margin:0;padding:0}.tr textarea{min-height:96px;padding:12px 16px;border:0;border-radius:20px;background:var(--card);font-size:16px}.tr textarea::placeholder{color:var(--sec)}.tr .fin .row>.grow{min-height:48px}
-:is(.tr,.bd) .grid2{gap:8px}:is(.tr,.bd) .stat{background:var(--card2);border:0;border-radius:12px;padding:12px}:is(.tr,.bd) .stat b{font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.02em}:is(.tr,.bd) .stat span{font-size:12px;color:var(--sec)}:is(.tr,.bd) .fig{margin:0;--ac:#4d82ff}:is(.tr,.bd) .fig text{font-size:12px;font-variant-numeric:tabular-nums}
+:is(.tr,.bd,.cl) .grid2{gap:8px}:is(.tr,.bd,.cl) .stat{background:var(--card2);border:0;border-radius:12px;padding:12px}:is(.tr,.bd,.cl) .stat b{font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.02em}:is(.tr,.bd,.cl) .stat span{font-size:12px;color:var(--sec)}:is(.tr,.bd,.cl) .fig{margin:0;--ac:#4d82ff}:is(.tr,.bd,.cl) .fig text{font-size:12px;font-variant-numeric:tabular-nums}
 .tr #pgl{display:grid;gap:8px;margin-top:4px;animation:h-in var(--h-in)}.tr #pgl button{display:block;width:100%;min-height:64px;padding:12px 16px;border:0;border-radius:12px;background:var(--card2);text-align:start;font-size:16px;font-weight:400}.tr #pgl button b{display:block;font-weight:600}.tr #pgl button span{font-size:14px;color:var(--sec)}.tr #pgl button.on{box-shadow:inset 0 0 0 2px var(--act)}
 .tr .exl{padding:12px 0;min-height:48px;align-items:center;border-top:1px solid var(--line)}.tr .exl .small{font-size:14px}.tr .exl.ssl{border-left:0;padding-left:0;padding-inline-start:12px;box-shadow:inset 3px 0 0 var(--rp)}[dir=rtl] .tr .exl.ssl{box-shadow:inset -3px 0 0 var(--rp)}
 .sk.tr .tpl,.sk.tr .hb{background:none!important;animation:none!important}.sk.tr .tpl .ph,.sk.tr .hb .ph{background:var(--line)!important;animation:h-breathe 1.4s ease-in-out infinite!important}.sk.tr textarea{color:transparent}.sk.tr .fig{visibility:hidden}
 /* ---------- Body in the same system ---------- */
 .bd #wk{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;min-width:0}.bd .sv{min-height:48px;min-width:104px;font-size:16px}.bd #wkn:not(:empty){margin-top:8px}
 .bd .od>button{display:inline-flex;align-items:center;gap:4px;margin:-8px 0 -8px;padding:8px 0}.bd .od i{display:grid}.bd .od [aria-expanded=true] i{transform:rotate(180deg)}.bd #wdx{margin-top:12px;animation:h-in var(--h-in)}
-.bd .stat span{display:block;line-height:1.4}.bd h2+.note,.bd .row+.note{margin-top:8px}.bd .fig{pointer-events:none}.bd .fig svg.late{animation:h-fade 320ms ease-out}
+:is(.bd,.cl) .stat span{display:block;line-height:1.4}.bd h2+.note,.bd .row+.note{margin-top:8px}:is(.bd,.cl) .fig{pointer-events:none}:is(.bd,.cl) .fig svg.late{animation:h-fade 320ms ease-out}
 .bd .wrow{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;min-height:56px;border-top:1px solid var(--line)}.bd .wrow:first-child{border-top:0}.bd .wrow b{font-weight:600;font-variant-numeric:tabular-nums}.bd .wrow.new{animation:h-in var(--h-in) backwards}
 .bd .phup{flex:none;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--card2);color:var(--ink);font-size:14px;font-weight:500;transition:transform 430ms cubic-bezier(.383,.672,.032,1)}.bd .phup.down{transform:scale(.97);transition:transform 120ms ease-out}
-.bd .phg button{width:100%;min-height:0;padding:0;border-radius:12px;background:var(--card2);opacity:1}.bd .phg button:disabled{animation:h-breathe 1.4s ease-in-out infinite}.bd .phg img{opacity:0;transition:opacity 240ms ease-out}.bd .phg img.in{opacity:1}
-.bd .phg span{left:4px;bottom:4px;right:auto;max-width:calc(100% - 8px);padding:2px 8px;border-radius:8px;background:#08090dd9;color:var(--ink);font-size:12px;font-weight:500}
+:is(.bd,.cl) .phg button{width:100%;min-height:0;padding:0;border-radius:12px;background:var(--card2);opacity:1}:is(.bd,.cl) .phg button:disabled{animation:h-breathe 1.4s ease-in-out infinite}:is(.bd,.cl) .phg img{opacity:0;transition:opacity 240ms ease-out}:is(.bd,.cl) .phg img.in{opacity:1}
+:is(.bd,.cl) .phg span{left:4px;bottom:4px;right:auto;max-width:calc(100% - 8px);padding:2px 8px;border-radius:8px;background:#08090dd9;color:var(--ink);font-size:12px;font-weight:500}
 .phbig{position:relative;aspect-ratio:3/4;max-height:62vh;width:100%;margin-top:12px;border-radius:12px;overflow:hidden;background:var(--card2)}.phbig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.phbig .hi{opacity:0;transition:opacity 240ms ease-out}.phbig .hi.in{opacity:1}#modal.h button.phdl{width:100%;min-height:48px;margin-top:8px;color:var(--neg);font-size:16px}
 .sk.bd .phup{color:transparent;animation:h-breathe 1.4s ease-in-out infinite}.sk.bd .phup .ph,.sk.bd .phg .ph{background:none!important}.sk.bd .od .ph{background:var(--line)!important}
+/* ---------- Clients in the same system ---------- */
+.cl .top{padding-bottom:4px}.cl .cp{margin:0 0 16px;min-height:21px;overflow-wrap:anywhere}.cl .cp::first-letter{text-transform:none}.cl .cp b{font-weight:600;color:var(--ink)}.cl .mt0 p b{display:inline;color:var(--ink)}.cl .top .row{gap:12px}.cl .top .row button{flex:none}.cl h1{min-width:0;overflow-wrap:anywhere}
+.cl .ccard{width:100%;text-align:start;font-size:16px;font-weight:400;line-height:1.5;color:var(--ink)}.cl .ccard .row{align-items:baseline;gap:12px}.cl .ccard .nm{min-width:0;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}.cl .ccard .row .small{flex:none}.cl .ccard .small{margin:0;font-size:14px;font-variant-numeric:tabular-nums}.cl .ccard .mute{color:var(--sec)}.cl .ccard.new{animation:h-in var(--h-in) backwards;animation-delay:calc(var(--n,0)*45ms)}
+.cl .bk{justify-self:start;margin:0 0 4px;padding:8px 0}.cl .mt0{padding:0;border:0}
+.cl table,.cl thead,.cl tbody{display:block}.cl table{font-size:14px;font-variant-numeric:tabular-nums}
+/* one row per day: the type stands under the day, so the numbers fit on narrow phones in every language */
+.cl tr{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;column-gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.cl thead tr{padding:0 0 8px;border:0}.cl th,.cl td{padding:0;font-weight:500;text-align:start}.cl th{font-size:12px;color:var(--sec)}.cl td:nth-child(2){font-size:12px;font-weight:400;color:var(--sec)}.cl tr>:nth-child(2){grid-column:1;grid-row:2}.cl tr>:nth-child(n+3){grid-row:1/3;text-align:end}.cl td:nth-child(n+3){white-space:nowrap;font-weight:400}
+@media(max-width:374px){.cl tr{grid-template-columns:minmax(0,1fr) 80px 80px;column-gap:4px}.cl td:nth-child(n+3){letter-spacing:-.01em}}
+.cl .cw,.cl details{padding:16px 0;border-top:1px solid var(--line)}.cl .rows>:first-child{padding-top:0;border-top:0}.cl .rows>:last-child{padding-bottom:0}.cl .cw>b{display:block;font-weight:600}.cl .cw>.small{display:block;font-size:14px;color:var(--sec)}.cl .cw>div.small{margin-top:8px;color:var(--ink)}.cl .cw .note{margin-top:8px}
+.cl summary{display:flex;align-items:center;gap:12px;min-height:44px;list-style:none;cursor:pointer}.cl summary::-webkit-details-marker{display:none}.cl summary b{font-weight:600}.cl summary>.mute{flex:none;display:grid;color:var(--sec)}.cl details[open] summary>.mute{transform:rotate(180deg)}.cl .pltx{display:grid;gap:16px;padding-top:12px;animation:h-in var(--h-in)}.cl .pltx b{font-weight:600}.cl .pltx .num{flex:none}.cl .pltx .row+.row{margin-top:4px}
+.cl button.rmc.ghost{color:var(--neg)}.cl .clsk{pointer-events:none}.cl .clsk .ccard{background:var(--card)!important;animation:none!important}.cl .clsk .ccard .ph{background:var(--line)!important;animation:h-breathe 1.4s ease-in-out infinite!important}.cl .clsk .ccard .stat{background:var(--card2)}.cl.go .clsk .ccard{animation:h-in var(--h-in) backwards!important;animation-delay:calc(var(--n,0)*45ms)!important}
 /* the rest timer bar stays free: the back-to-top button moves above it */
 #timer:not([hidden])~#btt{bottom:calc(144px + env(safe-area-inset-bottom))}
 /* workout editor and program sheet */
@@ -610,7 +621,7 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 #modal.h .edn{font-size:16px}#modal.h .edx input{background:var(--bg);min-height:44px}#modal.h .edx .ib{background:none;color:var(--sec);font-size:20px;border:0}#modal.h .pfoot{background:var(--card);border-color:var(--line)}#modal.h .pfoot button{min-height:48px;font-size:16px}
 #modal.h #bgs .card{border:0;border-radius:12px;background:var(--card2)}
 @media(prefers-reduced-motion:reduce){
-  .bd .wrow.new,.bd #wdx,.bd .fig svg.late{animation:h-fade 200ms!important}.bd .phup.down{transform:none;opacity:.8}
+  .bd .wrow.new,.bd #wdx,.bd .fig svg.late,.cl .fig svg.late,.cl .ccard.new,.cl .pltx{animation:h-fade 200ms!important}.bd .phup.down{transform:none;opacity:.8}
   .tr .hx.new,.tr .srow.new,.tr .chk.new span,.tr #pgl{animation:h-fade 200ms!important}
   .dt .opn.new,.dt .card.new,.dt .meal.new,.dt .own.new{animation:h-fade 200ms!important}
   .hm.go .en,.hm .ml.new{animation:h-fade 200ms!important}.hm.bye .en,.hm .bye,.hm.sk.out,#modal.h.bye:not([hidden]) .sheet,#modal.h.bye::before,.toast.h.bye{animation:h-gone 160ms forwards!important}
@@ -631,12 +642,12 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=69"></script>
-<script src="planner.js?v=69"></script>
-<script src="lang/master.js?v=69"></script>
-<script src="lang/rev.js?v=69"></script>
-<script src="supabase.js?v=69"></script>
-<script src="motion.js?v=69" defer></script>
+<script src="foods.js?v=70"></script>
+<script src="planner.js?v=70"></script>
+<script src="lang/master.js?v=70"></script>
+<script src="lang/rev.js?v=70"></script>
+<script src="supabase.js?v=70"></script>
+<script src="motion.js?v=70" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1031,8 +1042,8 @@ let scrKey='',scrNew=new Map(),scrRaf=0;
 function scrState(){const h=$('#app>.dt:not(.sk)');if(!h)return null;
   return {k:new Set([...h.querySelectorAll('[data-key]')].map(x=>x.dataset.key)),bars:new Map([...h.querySelectorAll('[data-bar]')].map(x=>[x.dataset.bar,+x.dataset.v])),n:h.querySelector('#bign')?+h.querySelector('#bign').dataset.to:null,seg:new Map([...h.querySelectorAll('.seg')].map(s=>[s.dataset.s,(s.querySelector('.on')||{}).offsetLeft]))}}
 /* after each draw: a full entrance when the screen or its tab opens, otherwise only what is new moves. Everything here is transform and opacity. */
-function scrIn(was,sk){const h=$('#app>.dt'),k=[ALL.cur,tab,sub[tab],tab==='diet'&&sub.diet==='log'?logDate:tab==='train'&&sub.train==='workout'?(S.active||{}).id:''].join('|'),open=!was||k!==scrKey,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;scrKey=k;
-  if(open){homeSeen(h);if(was)h.querySelectorAll(':scope>.top,:scope>.seg').forEach(x=>x.classList.remove('en'));h.classList.add('go');scrNew.clear()}
+function scrIn(was,sk){const h=$('#app>.dt'),k=[ALL.cur,tab,sub[tab],tab==='diet'&&sub.diet==='log'?logDate:tab==='train'&&sub.train==='workout'?(S.active||{}).id:tab==='coach'?coachSel||'':''].join('|'),open=!was||k!==scrKey,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;scrKey=k;
+  if(open){homeSeen(h);if(was&&tab!=='coach')h.querySelectorAll(':scope>.top,:scope>.seg').forEach(x=>x.classList.remove('en'));h.classList.add('go');scrNew.clear()}
   else{const now=Date.now();let i=0;h.querySelectorAll('[data-key]').forEach(x=>{const q=x.dataset.key;if(!was.k.has(q))scrNew.set(q,now);if(now-(scrNew.get(q)||0)<120&&i<8){x.style.setProperty('--n',i++);x.classList.add('new')}})}
   if(sk){sk.classList.add('out');$('#app').appendChild(sk);setTimeout(()=>sk.remove(),170)}
   if(RM||!h.animate)return;const o={duration:320,easing:'cubic-bezier(.33,1,.68,1)'};
@@ -1118,9 +1129,9 @@ function recentRows(){const seen=new Set(),ids=[];Object.keys(S.log).sort().reve
   return `<h3 class="rech">Recent</h3>`+L.map(f=>`<button data-a="mpick" data-v="${f.id}"><div class="row between nw"><span>${esc(f.name)}</span></div>${macTags(f)}</button>`).join('')+`<h3 class="rech">All foods</h3>`}
 /* long lists: the first rows are drawn at once, the rest as you scroll. Search, filter and order always use every item.
    id = the marker at the end of the list, root = what scrolls, A = one function per row */
-const LZ_ROOT={frest:'#scr',mrest:'#mlist',xrest:'#mlist',trest:'#scr',hrest:'#scr',prest:'#scr',wrest:'#scr'},LZ_FIRST=14,LZ_MORE=30,LZ={};
+const LZ_ROOT={frest:'#scr',mrest:'#mlist',xrest:'#mlist',trest:'#scr',hrest:'#scr',prest:'#scr',wrest:'#scr',crest:'#scr',cwrest:'#scr'},LZ_FIRST=14,LZ_MORE=30,LZ={};
 /* Train: big cards come in smaller portions [first, next] */
-const LZ_N={trest:[3,3],hrest:[12,20],prest:[3,3],wrest:[10,25]};
+const LZ_N={trest:[3,3],hrest:[12,20],prest:[3,3],wrest:[10,25],crest:[5,6],cwrest:[2,3]};
 const lz=id=>LZ[id]||(LZ[id]={n:0,key:'',rest:[],io:null,t:0});
 function lazyList(id,key,A){const z=lz(id);if(z.key!==key){z.key=key;z.n=0}const all=LZ_N[id]&&z.n>0&&z.n>=z.len,k=z.n=all?A.length:Math.min(A.length,Math.max((LZ_N[id]||[LZ_FIRST])[0],z.n));z.len=A.length;z.rest=A.slice(k);return A.slice(0,k).map(f=>f()).join('')+(k<A.length?`<div id="${id}"></div>`:'')}
 function lazyWatch(id,wait){const z=lz(id);clearTimeout(z.t);if(z.io)z.io.disconnect();const e=$('#'+id),s=$(LZ_ROOT[id]);if(!e||!s)return;if(wait){z.t=setTimeout(()=>lazyWatch(id),wait);return}
@@ -1170,7 +1181,7 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
   <button class="pri" style="width:100%;margin-top:14px" data-a="editgoals">Change goals, training & food</button></section>`}
 V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o)=>`<label class="f">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
   tg=t=>`<div class="grid4" style="margin-top:6px">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="text" inputmode="numeric" autocomplete="off" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}" style="padding:9px 6px"></label>`).join('')}</div>`;
-  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v69</p></section>${accountCard()}
+  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v70</p></section>${accountCard()}
   ${sb?`<section class="card glow"><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p><div class="row" style="margin-top:10px"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card glow"><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p><div class="pick" style="margin-top:10px">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1275,7 +1286,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=69';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=70';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1344,7 +1355,7 @@ addEventListener('pagehide',markSeen);setInterval(()=>{if(!document.hidden)markS
 if(sb){sb.auth.onAuthStateChange((ev,session)=>{const was=USER&&USER.id,first=!AUTH_READY;AUTH_READY=true;USER=session?session.user:null;
   if(ev==='PASSWORD_RECOVERY')setTimeout(newPwModal,50);
   if(USER&&USER.id!==was){ME_READY=false;setTimeout(loadMe,0);setTimeout(()=>{if(!ME_READY){ME_READY=true;render()}},7000)}
-  if(!USER&&was){ME=null;PH=null;PHERR=false;signed.clear();CL=null;myCoach=null;tab='today';W.O=null;W.edit=false}
+  if(!USER&&was){ME=null;PH=null;PHERR=false;signed.clear();CL=null;CLERR=false;myCoach=null;tab='today';W.O=null;W.edit=false}
   if(first||!USER||USER.id!==was)render()});
   setTimeout(()=>{if(!AUTH_READY){AUTH_READY=true;render()}},4000)}
 
@@ -1399,20 +1410,21 @@ async function listPhotos(folder){const all=await photoNames(folder),files=all.f
 /* how many photos this person had last time (this phone only), so their places can be kept ready */
 const phCount=n=>{const k='ironbook.photos.'+(USER&&USER.id);try{if(n===undefined){const v=localStorage.getItem(k);return v===null?null:+v}localStorage.setItem(k,n)}catch(e){}return null};
 /* pictures start loading only when the screen has settled */
-function photoSrc(wait){if(wait){setTimeout(photoSrc,wait);return}document.querySelectorAll('#phg img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})}
+function photoSrc(wait){if(wait){setTimeout(photoSrc,wait);return}document.querySelectorAll('#phg img[data-src],#cph img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})}
 let PHERR=false,phJob=0;
 async function loadPhotos(){if(!sb||!USER)return;const j=++phJob,u=USER.id;let L=null;try{L=await listPhotos(u)}catch(e){}if(j!==phJob||!USER||USER.id!==u)return;
   if(L){PH=L;PHERR=false;phCount(L.length);setTimeout(()=>thumbsFor(u),2500)}else if(PH===null)PHERR=true;phDraw()}
 function phDraw(){const g=$('#phg');if(!g)return;const b=document.createElement('div');b.innerHTML=phBody();if(TR)trNode(b);phKeep(b);trFlush();g.replaceChildren(...b.childNodes);trObs.takeRecords()}
 /* pictures that are already on screen stay: no second download, no blink */
-function phKeep(root){const M=new Map([...document.querySelectorAll('#phg img.in')].map(i=>[i.dataset.p,i]));if(M.size)root.querySelectorAll('img[data-p]').forEach(i=>{const o=M.get(i.dataset.p);if(o){o.alt=i.alt;i.replaceWith(o)}})}
-document.addEventListener('load',e=>{if(e.target.matches&&e.target.matches('#phg img,.phbig img'))e.target.classList.add('in')},true);
+function phKeep(root){const M=new Map([...document.querySelectorAll('#phg img.in,#cph img.in')].map(i=>[i.dataset.p,i]));if(M.size)root.querySelectorAll('img[data-p]').forEach(i=>{const o=M.get(i.dataset.p);if(o){o.alt=i.alt;i.replaceWith(o)}})}
+document.addEventListener('load',e=>{if(e.target.matches&&e.target.matches('#phg img,#cph img,.phbig img'))e.target.classList.add('in')},true);
 /* the small copy did not load: use the photo itself, once */
-document.addEventListener('error',e=>{const i=e.target;if(i.matches&&i.matches('#phg img[data-f]')){const f=i.dataset.f;i.removeAttribute('data-f');i.src=f}},true);
+document.addEventListener('error',e=>{const i=e.target;if(i.matches&&i.matches('#phg img[data-f],#cph img[data-f]')){const f=i.dataset.f;i.removeAttribute('data-f');i.src=f}},true);
 /* photos added before v69 get their small copy here, one by one, only while Body is open */
 let thBusy=false;async function thumbsFor(u){if(thBusy||!PH)return;thBusy=true;try{for(const p of PH.filter(x=>!x.th&&!x.tried&&x.url.startsWith('https://')).slice(0,12)){if(tab!=='body'||!USER||USER.id!==u||document.hidden)break;p.tried=true;const r=await fetch(p.url);if(!r.ok)continue;const b=await compress(await r.blob(),360,.75),{error}=await sb.storage.from('progress').upload(thName(p.path),b,{contentType:'image/jpeg',upsert:false});if(error)break}}catch(e){}thBusy=false}
 const CAM='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-const phBody=()=>PH===null&&PHERR?`<div class="mt0" role="alert"><i>${CAM}</i><p class="grow sub">Could not load photos — check your connection</p><button data-a="phretry">Refresh</button></div>`:PH&&!PH.length?`<div class="mt0"><i>${CAM}</i><p class="grow sub">No photos yet.</p></div>`:PH?`<div class="phg">${PH.map((p,i)=>{const u=p.th||p.url,ok=u.startsWith('https://');return `<button data-a="phview" data-i="${i}" data-o="1"><img data-p="${esc(p.path)}"${p.th&&p.url.startsWith('https://')?` data-f="${esc(p.url)}"`:''} ${settleIn()?'data-src':'src'}="${ok?esc(u):''}" alt="Progress photo ${esc(p.date)}" loading="lazy" decoding="async"><span>${fmtD(p.date,{day:'numeric',month:'short'})}</span></button>`}).join('')}</div>`:photoGrid(null,true);
+const phTiles=(L,o)=>`<div class="phg">${L.map((p,i)=>{const u=p.th||p.url,ok=u.startsWith('https://');return `<button data-a="phview" data-i="${i}" data-o="${o}"><img data-p="${esc(p.path)}"${p.th&&p.url.startsWith('https://')?` data-f="${esc(p.url)}"`:''} ${settleIn()?'data-src':'src'}="${ok?esc(u):''}" alt="Progress photo ${esc(p.date)}" loading="lazy" decoding="async"><span>${fmtD(p.date,{day:'numeric',month:'short'})}</span></button>`}).join('')}</div>`;
+const phBody=()=>PH===null&&PHERR?`<div class="mt0" role="alert"><i>${CAM}</i><p class="grow sub">Could not load photos — check your connection</p><button data-a="phretry">Refresh</button></div>`:PH&&!PH.length?`<div class="mt0"><i>${CAM}</i><p class="grow sub">No photos yet.</p></div>`:PH?phTiles(PH,1):photoGrid(null,true);
 const photoGrid=(L,own)=>L===null?(own&&phCount()>0?`<div class="phg" role="img" aria-label="Loading photos…">${'<button disabled tabindex="-1" aria-hidden="true"></button>'.repeat(Math.min(200,phCount()))}</div>`:'<p class="note">Loading photos…</p>'):L.length?`<div class="phg">${L.map((p,i)=>`<button data-a="phview" data-i="${i}" data-o="${own?1:0}"><img ${own&&settleIn()?'data-src':'src'}="${p.url.startsWith('https://')?esc(p.url):''}" alt="Progress photo ${esc(p.date)}" loading="lazy" decoding="async"><span>${fmtD(p.date,{day:'numeric',month:'short'})}</span></button>`).join('')}</div>`:'<p class="note">No photos yet.</p>';
 function photoCard(){const c=h=>`<section class="card en" style="--n:3">${h}</section>`;if(!USER)return c(`<div><h2>Progress photos</h2><p class="note">Create a free account (Me → Account) to add private progress photos.</p></div>`);
   if(!S.photoConsent)return c(`<div><h2>Progress photos</h2><p class="note">Photos are stored privately in Ironbook's cloud. Only you can see them — and your coach, if you join one. You can delete any photo, or your whole account, at any time.</p></div><button class="wide" data-a="phconsent">I agree — enable photos</button>`);
@@ -1423,28 +1435,45 @@ async function uploadPhoto(file){if(!USER)return;/* the new photo's place appear
 
 /* coach dashboard */
 function withS(st,fn){const o=S;S=migrate(Object.assign({custom:[],sessions:[],weights:[],log:{},plans:[],targets:{train:{kcal:0,p:0,c:0,f:0},rest:{kcal:0,p:0,c:0,f:0}},profile:{}},st||{}));try{return fn()}finally{S=o}}
-async function loadClients(){if(!sb||!isCoach())return;const {data,error}=await sb.from('profiles').select('id,name,email,updated_at,data').eq('coach_id',USER.id).order('name');CL=error?[]:data||[];render()}
+let CLERR=false,clJob=0;
+/* how many clients there were last time, so the loading places match */
+const clCount=n=>{const k='ironbook.clients.'+(USER&&USER.id);try{if(n===undefined)return +localStorage.getItem(k)||3;localStorage.setItem(k,n)}catch(e){}return 3};
+async function loadClients(){if(!sb||!isCoach())return;const j=++clJob;let L=null;try{const {data,error}=await sb.from('profiles').select('id,name,email,updated_at,data').eq('coach_id',USER.id).order('name');if(!error)L=data||[]}catch(e){}
+  const w=settleIn();if(w)await new Promise(r=>setTimeout(r,w));if(j!==clJob||!isCoach())return;CLERR=!L;CL=L;if(L)clCount(L.length);if(tab==='coach')render()}
 function clientSummary(c){return withS(c.data,()=>{const W=S.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)),lw=W[W.length-1],t=today(),d7=ds(new Date(pd(t)-7*864e5)),wk=S.sessions.filter(s=>s.date>d7).length,tl=S.log[t],tot=tl?macros(tl.items):null,tg=dayTarget(t);
   const w7=W.filter(w=>w.date>d7),w0=W.filter(w=>w.date<=d7&&w.date>ds(new Date(pd(t)-14*864e5))),av=a=>a.length?a.reduce((x,w)=>x+ +w.kg,0)/a.length:null,ch=av(w7)!=null&&av(w0)!=null?av(w7)-av(w0):null;
   return {lw,wk,tot,tg,ch,prog:progName(S)}})}
-V.coach=()=>{if(!isCoach())return '<p class="empty">Coach access only.</p>';if(CL===null){setTimeout(loadClients,0);return '<header class="top"><h1>Clients</h1></header><p class="empty">Loading clients…</p>'}
+const PPL='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>';
+const clTop=p=>`<header class="top en" style="--n:0"><div class="row between nw"><h1>Clients</h1><button data-a="cref">Refresh</button></div></header><p class="sub cp en" style="--n:0">${p}</p>`;
+function clCard(c,m,n){return `<button class="card ccard en" data-a="csel" data-v="${c.id}" data-key="c-${c.id}" style="--n:${n}"><div><div class="row between nw"><b class="nm">${esc(c.name||c.email)}</b><span class="small mute">${c.updated_at?'active '+fmtD(c.updated_at.slice(0,10),{day:'numeric',month:'short'}):''}</span></div>
+    <div class="small mute">${esc(m.prog)}</div></div><div class="grid2"><div class="stat"><b>${m.lw?esc(m.lw.kg)+' kg':'—'}</b><span>${m.ch==null?'latest weight':(m.ch>0?'+':'')+r1(m.ch)+' kg vs last week'}</span></div><div class="stat"><b>${m.wk}</b><span>workouts in 7 days</span></div></div>
+    <p class="small">Today: ${m.tot?`${r0(m.tot.kcal)} / ${r0(m.tg.kcal)} kcal · ${r0(m.tot.p)} g protein`:'nothing logged yet'}</p></button>`}
+/* places for the clients while they load: the real card with its ink removed */
+function clSkel(){const e=document.createElement('div'),m={prog:'Upper / Lower',lw:{kg:80.5},ch:-.4,wk:3,tot:{kcal:2000,p:150},tg:{kcal:2400}};e.innerHTML=Array.from({length:Math.min(6,clCount())},(_,i)=>clCard({id:'sk'+i,name:'Client name'},m,Math.min(7,i+1))).join('');const w=document.createTreeWalker(e,4),N=[];while(w.nextNode())if(w.currentNode.nodeValue.trim())N.push(w.currentNode);
+  N.forEach(n=>{const s=document.createElement('span');s.className='ph';n.replaceWith(s);s.append(n)});e.querySelectorAll('button').forEach(x=>{x.disabled=true;x.removeAttribute('data-key');x.removeAttribute('data-a')});return e.innerHTML}
+V.coach=()=>`<div class="hm dt cl">${coachView()}</div>`;
+function coachView(){if(!isCoach())return emptyN(PPL,'Coach access only.');
+  if(CL===null){if(CLERR&&!settleIn())return clTop('')+`<section class="card" role="alert"><div class="mt0"><i>${PPL}</i><p class="grow sub">Could not load clients — check your connection</p></div></section>`;CLERR=false;setTimeout(loadClients,0);return clTop('<span role="status">Loading clients…</span>')+`<div class="sk clsk" aria-hidden="true" data-noi18n>${clSkel()}</div>`}
   if(coachSel){const c=CL.find(x=>x.id===coachSel);if(c)return coachDetail(c);coachSel=null}
-  return `<header class="top"><h1>Clients</h1><p>Only you can see this. Code: <b style="color:var(--cy)">${esc(ME.coach_code||'')}</b></p></header><button class="sm" style="margin-bottom:12px" data-a="cref">Refresh</button>
-  ${CL.length?CL.map(c=>{const m=clientSummary(c);return `<button class="card ccard" data-a="csel" data-v="${c.id}"><div class="row between nw"><b style="font-size:18px">${esc(c.name||c.email)}</b><span class="small mute">${c.updated_at?'active '+fmtD(c.updated_at.slice(0,10),{day:'numeric',month:'short'}):''}</span></div>
-    <div class="small mute">${esc(m.prog)}</div><div class="grid2" style="margin-top:10px"><div class="stat"><b>${m.lw?esc(m.lw.kg)+' kg':'—'}</b><span>${m.ch==null?'latest weight':(m.ch>0?'+':'')+r1(m.ch)+' kg vs last week'}</span></div><div class="stat"><b>${m.wk}</b><span>workouts in 7 days</span></div></div>
-    <p class="small" style="margin:8px 0 0">Today: ${m.tot?`${r0(m.tot.kcal)} / ${r0(m.tg.kcal)} kcal · ${r0(m.tot.p)} g protein`:'nothing logged yet'}</p></button>`}).join(''):`<section class="card"><p class="note" style="margin:0">No clients yet. Give people your code <b>${esc(ME.coach_code||'')}</b> — they enter it under Me → Account → Join a coach.</p></section>`}`};
+  return clTop(`Only you can see this. Code: <b>${esc(ME.coach_code||'')}</b>`)+(CL.length?lazyList('crest','c',CL.map((c,i)=>()=>clCard(c,clientSummary(c),Math.min(7,i+1)))):`<section class="card en" style="--n:1"><div class="mt0"><i>${PPL}</i><p class="grow sub">No clients yet. Give people your code <b>${esc(ME.coach_code||'')}</b> — they enter it under Me → Account → Join a coach.</p></div></section>`)}
+const coachPhotos=c=>{const L=coachPH[c.id];return L===undefined?`<div class="phg" role="img" aria-label="Loading photos…">${'<button disabled tabindex="-1" aria-hidden="true"></button>'.repeat(3)}</div>`:L===null?`<div class="mt0" role="alert"><i>${CAM}</i><p class="grow sub">Could not load photos — check your connection</p><button data-a="cphretry">Refresh</button></div>`:L.length?phTiles(L,0):`<div class="mt0"><i>${CAM}</i><p class="grow sub">No photos yet.</p></div>`};
+/* a client's photos start loading when the cards have settled */
+function coachPhLoad(c){setTimeout(async()=>{if(coachSel!==c.id||tab!=='coach')return;let L=null;try{L=await listPhotos(c.id)}catch(e){}coachPH[c.id]=L;if(coachSel===c.id){const g=$('#cph');if(g){const b=document.createElement('div');b.innerHTML=coachPhotos(c);if(TR)trNode(b);trFlush();g.replaceChildren(...b.childNodes);trObs.takeRecords()}}},settleIn())}
+/* the plan is written out only when it is opened */
+function planRows(pl){return `<div class="pltx"><p class="sub">${pl.type==='train'?'Training day':'Rest day'}</p>${pl.meals.map(m=>{const mt=macros(m.items);return `<div><div class="row between nw"><b>${esc(m.name)}</b><span class="sub num"><span>${r0(mt.kcal)} kcal</span> · <span>P ${r0(mt.p)} g</span></span></div>${m.items.map(x=>`<div class="row between nw sub"><span>${esc(food(x.food).name)}</span><span class="num">${r0(x.g)} g</span></div>`).join('')}</div>`}).join('')}</div>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.open||!d.matches||!d.matches('.cl details')||d.querySelector('.pltx'))return;const c=(CL||[]).find(x=>x.id===coachSel);if(!c)return;withS(c.data,()=>{const pl=S.plans[+d.dataset.i];if(pl)d.insertAdjacentHTML('beforeend',planRows(pl))})},true);
 function coachDetail(c){const html=withS(c.data,()=>{const W=S.weights.slice().sort((a,b)=>a.date.localeCompare(b.date));if(W.length)charts.push({id:'cwc',pts:W.map(w=>({d:w.date,y:+w.kg}))});
-  const days=[];for(let i=0;i<7;i++){const d=ds(new Date(pd(today())-i*864e5)),l=S.log[d],t=l?macros(l.items):null,g=dayTarget(d);days.push(`<tr><td>${fmtD(d)}</td><td>${dayType(d)==='train'?'Training':'Rest'}</td><td>${t?r0(t.kcal)+' / '+r0(g.kcal):'—'}</td><td>${t?r0(t.p)+' / '+r0(g.p)+' g':'—'}</td></tr>`)}
+  const days=[];for(let i=0;i<7;i++){const d=ds(new Date(pd(today())-i*864e5)),l=S.log[d],t=l?macros(l.items):null,g=dayTarget(d);days.push(`<tr role="row"><td role="cell">${fmtD(d)}</td><td role="cell">${dayType(d)==='train'?'Training':'Rest'}</td><td role="cell">${t?r0(t.kcal)+' / '+r0(g.kcal):'—'}</td><td role="cell">${t?r0(t.p)+' / '+r0(g.p)+' g':'—'}</td></tr>`)}
   const ses=byDateDesc().slice(0,8),p=S.profile||{};
-  return `<header class="top"><button class="sm ghost" data-a="csel" data-v="">‹ All clients</button><h1 style="margin-top:6px">${esc(c.name||c.email)}</h1><p>${esc(c.email||'')} · ${esc(progName(S))}</p></header>
-  <section class="card glow"><h2>Body weight</h2>${W.length?'<div class="fig"><svg id="cwc"></svg></div>':'<p class="note">No weigh-ins yet.</p>'}<p class="note">${p.age?`${esc(p.age)} y · ${esc(p.height)} cm · goal: ${esc((p.goals||[]).map(g=>(GL()[g]||{}).name||g).join(', ')||'—')}`:''}</p></section>
-  <section class="card"><h2>Progress photos</h2><div id="cph" style="margin-top:10px">${photoGrid(coachPH[c.id]===undefined?null:coachPH[c.id],false)}</div></section>
-  <section class="card"><h2>Nutrition — last 7 days</h2><div class="scroll"><table class="stack" style="width:100%;margin-top:8px;font-size:14px;border-collapse:collapse"><thead><tr><th align="left">Day</th><th align="left">Type</th><th align="left">kcal</th><th align="left">Protein</th></tr></thead><tbody>${days.join('')}</tbody></table></div>
+  return `<header class="top en" style="--n:0"><button class="ghost bk" data-a="csel" data-v="">‹ All clients</button><h1>${esc(c.name||c.email)}</h1></header><p class="sub cp en" style="--n:0">${esc(c.email||'')} · ${esc(progName(S))}</p>
+  <section class="card en" style="--n:1"><h2>Body weight</h2>${W.length?'<div class="fig"><svg id="cwc"></svg></div>':`<div class="mt0"><i>${LINE}</i><p class="grow sub">No weigh-ins yet.</p></div>`}${p.age?`<p class="note">${esc(p.age)} y · ${esc(p.height)} cm · goal: ${esc((p.goals||[]).map(g=>(GL()[g]||{}).name||g).join(', ')||'—')}</p>`:''}</section>
+  <section class="card en" style="--n:2"><h2>Progress photos</h2><div id="cph">${coachPhotos(c)}</div></section>
+  <section class="card en" style="--n:3"><h2>Nutrition — last 7 days</h2><table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Day</th><th role="columnheader">Type</th><th role="columnheader">kcal</th><th role="columnheader">Protein</th></tr></thead><tbody role="rowgroup">${days.join('')}</tbody></table>
   <p class="note">Targets: training ${r0(S.targets.train.kcal)} kcal · rest ${r0(S.targets.rest.kcal)} kcal · protein ${r0(S.targets.train.p)} g</p></section>
-  <section class="card"><h2>Recent workouts</h2>${ses.length?ses.map(s=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(s.name)}</b> <span class="small mute">${fmtD(s.date)} · ${r0(vol(s)).toLocaleString()} kg volume</span>${s.ex.map(e=>`<div class="small"><span>${esc(e.name)}</span> <span class="mute">${esc(setsTxt(e))||'—'}</span></div>`).join('')}${s.notes?`<p class="note">${esc(s.notes)}</p>`:''}</div>`).join(''):'<p class="note">No workouts logged yet.</p>'}</section>
-  <section class="card"><h2>Meal plans</h2>${S.plans.length?S.plans.map(pl=>`<details style="border-top:1px solid var(--line);padding:8px 0"><summary><b>${esc(pl.name)}</b> ${macTags(macros(pl.meals.flatMap(m=>m.items)))}</summary><pre style="white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;margin:8px 0 0">${esc(planText(pl))}</pre></details>`).join(''):'<p class="note">No plans.</p>'}</section>
-  <button class="ghost" style="width:100%;color:var(--neg)" data-a="rmclient" data-v="${c.id}">Remove from my clients</button>`});
-  if(coachPH[c.id]===undefined)setTimeout(async()=>{try{coachPH[c.id]=await listPhotos(c.id)}catch(e){coachPH[c.id]=[]}const g=$('#cph');if(g)g.innerHTML=photoGrid(coachPH[c.id],false)},0);return html}
+  <section class="card en" style="--n:4"><h2>Recent workouts</h2>${ses.length?`<div class="rows">${lazyList('cwrest','w|'+c.id,ses.map(s=>()=>`<div class="cw"><b>${esc(s.name)}</b><span class="small mute">${fmtD(s.date)} · ${r0(vol(s)).toLocaleString()} kg volume</span>${s.ex.map(e=>`<div class="small"><span>${esc(e.name)}</span> <span class="mute">${esc(setsTxt(e))||'—'}</span></div>`).join('')}${s.notes?`<p class="note">${esc(s.notes)}</p>`:''}</div>`))}</div>`:`<div class="mt0"><i>${DUMB}</i><p class="grow sub">No workouts logged yet.</p></div>`}</section>
+  <section class="card en" style="--n:5"><h2>Meal plans</h2>${S.plans.length?`<div class="rows">${S.plans.map((pl,i)=>`<details data-i="${i}"><summary><span class="grow"><b>${esc(pl.name)}</b>${macTags(macros(pl.meals.flatMap(m=>m.items)))}</span><span class="mute">${CHEV}</span></summary></details>`).join('')}</div>`:`<div class="mt0"><i>${FORK}</i><p class="grow sub">No plans.</p></div>`}</section>
+  <button class="ghost wide rmc en" style="--n:6" data-a="rmclient" data-v="${c.id}">Remove from my clients</button>`});
+  if(coachPH[c.id]===undefined)coachPhLoad(c);return html}
 
 
 /* ---------- step-by-step workout: one mission at a time ---------- */
@@ -1491,7 +1520,7 @@ function draw(c){const s=document.getElementById(c.id);if(!s)return;const go=()=
   g+=`<text x="${L}" y="${H-4}" font-size="11" font-family="var(--mono)" fill="var(--mute)">${fmtD(P[0].d,{day:'numeric',month:'short'})}</text><text x="${W-R}" y="${H-4}" font-size="11" font-family="var(--mono)" fill="var(--mute)" text-anchor="end">${fmtD(P[P.length-1].d,{day:'numeric',month:'short'})}</text>`;s.innerHTML=g};
   const ro=new ResizeObserver(go);ro.observe(s);ros.push(ro)}
 /* screens that already have the new design */
-const NEW_UI=['today','diet','train','body'];
+const NEW_UI=['today','diet','train','body','coach'];
 let logoOn=false;
 const hasSession=()=>{try{return !!authStore.getItem('sb-'+new URL(SB_URL).hostname.split('.')[0]+'-auth-token')}catch(e){return false}};
 function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
@@ -1504,15 +1533,15 @@ function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
   A0.removeAttribute('aria-busy');$('#nav').inert=false;
   if(sb&&!USER){SPLASH=false;delete R.dataset.scr;$('#nav').hidden=true;$('#app').innerHTML=V.gate();return}
   SPLASH=false;
-  const onb=!S.onb||W.edit;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const home=!onb&&tab==='today',nui=!onb&&NEW_UI.includes(tab),wasS=nui&&!home?scrState():null;if(nui){if(R.dataset.scr!==tab)R.dataset.scr=tab}else delete R.dataset.scr;let N;if(home&&homePre){N=[homePre];homePre=null}else{const box=document.createElement('div');box.innerHTML=onb?V.onb():V[tab]();if(TR)trNode(box);if(!onb&&tab==='body')phKeep(box);N=[...box.childNodes]}
+  const onb=!S.onb||W.edit;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const home=!onb&&tab==='today',nui=!onb&&NEW_UI.includes(tab),wasS=nui&&!home?scrState():null;if(nui){if(R.dataset.scr!==tab)R.dataset.scr=tab}else delete R.dataset.scr;let N;if(home&&homePre){N=[homePre];homePre=null}else{const box=document.createElement('div');box.innerHTML=onb?V.onb():V[tab]();if(TR)trNode(box);if(!onb&&(tab==='body'||tab==='coach'))phKeep(box);N=[...box.childNodes]}
   /* the new screen is already translated: insert it once, so the phone calculates the layout once */
-  trFlush();A0.replaceChildren(...N);trObs.takeRecords();if(!home&&tab==='diet')lazyWatch('frest',settleIn());if(!home&&tab==='train')for(const q of ['trest','hrest','prest'])lazyWatch(q,settleIn());if(!home&&tab==='body'){photoSrc(settleIn());lazyWatch('wrest',settleIn())}if(home)homeIn(was,sk);else if(nui)scrIn(wasS,sk);
+  trFlush();A0.replaceChildren(...N);trObs.takeRecords();if(!home&&tab==='diet')lazyWatch('frest',settleIn());if(!home&&tab==='train')for(const q of ['trest','hrest','prest'])lazyWatch(q,settleIn());if(!home&&tab==='coach'){photoSrc(settleIn());lazyWatch('crest',settleIn());lazyWatch('cwrest',settleIn())}if(!home&&tab==='body'){photoSrc(settleIn());lazyWatch('wrest',settleIn())}if(home)homeIn(was,sk);else if(nui)scrIn(wasS,sk);
   /* Body: the trend line is drawn when the cards have settled and fades in once; its place is kept */
-  const late=!onb&&tab==='body'?settleIn():0,C=charts;if(late)setTimeout(()=>{if(C===charts)C.forEach(c=>{const s=document.getElementById(c.id);if(s)s.classList.add('late');draw(c)})},late);else C.forEach(draw)}
+  const late=!onb&&(tab==='body'||tab==='coach')?settleIn():0,C=charts;if(late)setTimeout(()=>{if(C===charts)C.forEach(c=>{const s=document.getElementById(c.id);if(s)s.classList.add('late');draw(c)})},late);else C.forEach(draw)}
 const scrTop=y=>{const e=document.getElementById('scr');if(e)e.scrollTo({top:y,behavior:'instant'})};
 /* opening a screen: heavy extras (more foods, photos) wait until the cards have settled */
 const SETTLE=450;let navT=-1e9;const settleIn=()=>Math.max(0,SETTLE-(performance.now()-navT));
-const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}navT=performance.now();for(const q of ['frest','trest','hrest','prest','wrest'])lz(q).n=0;scrTop(0);render()};
+const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}navT=performance.now();for(const q of ['frest','trest','hrest','prest','wrest','crest','cwrest'])lz(q).n=0;scrTop(0);render()};
 let undoFn=null;function toast(t,undo,ok){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div'),h=!!document.documentElement.dataset.scr;d.className='toast'+(h?' h':'');if(h){d.setAttribute('role','status');if(ok)d.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';const s=document.createElement('span');s.textContent=t;d.appendChild(s)}else d.textContent=t;undoFn=undo||null;if(undo){const b=document.createElement('button');b.className='sm';b.dataset.a='undo';b.textContent='Undo';b.style.cssText='margin-left:10px;min-height:30px;background:var(--ink);border-color:var(--ink);color:var(--bg)';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>toastBye(d),undo?6000:2600)}
 const toastBye=d=>{if(!d.classList.contains('h')){d.remove();return}d.classList.add('bye');setTimeout(()=>d.remove(),160)};
 let tEnd=0,tInt=null,tTot=0,tBig=false;
@@ -1573,12 +1602,12 @@ const A={
   phretry:()=>{PHERR=false;phDraw();loadPhotos()},
   phconsent:()=>{S.photoConsent=today();save();render()},
   phview:d=>{const L=d.o==='1'?PH:coachPH[coachSel],p=L&&L[+d.i];if(!p)return;const ok=p.url.startsWith('https://')?esc(p.url):'',ti=fmtD(p.date,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
-    if(d.o!=='1'){openModal(ti,`<div id="mlist" style="text-align:center"><img src="${ok}" alt="Progress photo" style="max-width:100%;border-radius:14px;margin-top:10px"></div>`);return}
     /* the small copy is there at once, the full photo comes when the sheet has stopped */
-    openModal(ti,`<div class="phbig">${(p.th||'').startsWith('https://')?`<img class="lo" src="${esc(p.th)}" alt="">`:''}<img class="hi" alt="Progress photo"></div><button class="ghost phdl" data-a="phdel" data-v="${esc(p.path)}">Delete photo</button>`);sheetAfter(()=>{const i=$('.phbig .hi');if(i&&ok)i.src=p.url})},
+    openModal(ti,`<div class="phbig">${(p.th||'').startsWith('https://')?`<img class="lo" src="${esc(p.th)}" alt="">`:''}<img class="hi" alt="Progress photo"></div>${d.o==='1'?`<button class="ghost phdl" data-a="phdel" data-v="${esc(p.path)}">Delete photo</button>`:''}`);sheetAfter(()=>{const i=$('.phbig .hi');if(i&&ok)i.src=p.url})},
   phdel:(d,b)=>arm(b,async()=>{const {error}=await sb.storage.from('progress').remove([d.v,thName(d.v)]);if(!error&&PH)PH=PH.filter(x=>x.path!==d.v);closeModal();toast(error?'Could not delete':'Photo deleted');loadPhotos()}),
-  cref:()=>{CL=null;coachPH={};render()},
-  csel:d=>{coachSel=d.v||null;render();scrTop(0)},
+  cref:()=>{CL=null;CLERR=false;coachPH={};lz('crest').n=0;render()},
+  cphretry:()=>{const c=(CL||[]).find(x=>x.id===coachSel);if(!c)return;delete coachPH[c.id];$('#cph').innerHTML=coachPhotos(c);coachPhLoad(c)},
+  csel:d=>{coachSel=d.v||null;go('coach')},
   rmclient:(d,b)=>arm(b,async()=>{await sb.rpc('remove_client',{p:d.v});coachSel=null;CL=null;render();toast('Client removed')}),
   wnext:()=>{wSave();const O=W.O;if(W.step===1&&(!+O.age||!+O.height||!+O.weight)){toast('Fill in age, height and weight');return}
     if(W.step===3&&!O.goals.length){toast('Pick at least one goal');return}if(W.step===4&&!O.train.length){toast('Pick how you train');return}wGo(1)},

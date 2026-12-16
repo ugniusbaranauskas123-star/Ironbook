@@ -24,7 +24,7 @@ The owner wants new features to follow the current design and animations, never 
 - Translate every new string (see above) and test with `tools/i18n_check.py`; render the new screen in a headless browser and look at it before pushing.
 
 ## Home screen (Today) — new design system, v64
-The owner approved this look. Screens that have it: the `NEW_UI` list (today, diet, train since v68, body since v69). Still in the old look: more (Me), coach, sign-in/setup, the step-by-step guide `#fm` and the rest timer layout. Do not spread it to another screen until he asks; one screen at a time.
+The owner approved this look. Screens that have it: the `NEW_UI` list (today, diet, train since v68, body since v69, coach since v70). Still in the old look: more (Me), sign-in/setup, the step-by-step guide `#fm` and the rest timer layout. Do not spread it to another screen until he asks; one screen at a time.
 - Code: `<style id="home">` (tokens + rules), `V.today`, `rings()`/`ringsRun()`, `homeSkel()`, `homeIn()`, `homeLeave()`; tap feedback and springs in `motion.js`. Everything is scoped to `html[data-scr]` (set only for `NEW_UI` screens), `.hm`, `#modal.h` (sheets opened from them) and `.toast.h`, so other screens are untouched.
 - One blue button per screen (`.pri`): the workout; "Add food" only when there is no workout to start. Macro rings are three shades of blue. Type 12/14/16/20/30/44, space 4/8/12/16/24/32, radius 12 controls / 20 cards, touch targets 44px+.
 - Motion: enter 240 ms + 12px, 45 ms apart, max 8 · exit 160 ms · press .97 in 120 ms, spring back (350/32) · sheets spring 350/32 · success pop spring 400/18 · rings 320 ms by rotation. Animate transform and opacity only, no animation library. Reduced motion = fades.
@@ -43,6 +43,12 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - The photo grid uses small copies: same folder, name `.t_<photo name>` (`thName()`), made on upload and for older photos by `thumbsFor()` while Body is open. Names that start with a dot are never photos. Whoever deletes a photo must delete its copy too. If a copy is missing or fails, the photo itself is shown.
 - Signed links are reused for 50 minutes (`signed`); pictures already on screen are moved into the new drawing (`phKeep`), so nothing downloads twice or blinks.
 - `PHERR` = photos could not be loaded: say so and offer "Refresh", never "No photos yet".
+
+## Clients (v70)
+- Wrapper `.hm.dt.cl`; list `clCard()`, loading places `clSkel()` (as many as last time, `clCount`), one client `coachDetail()`. There is no search or filter on this screen.
+- A client's data is only valid inside `withS(c.data, fn)`. Anything drawn later (a lazy row, an opened meal plan) must use ready values or call `withS` again.
+- `CLERR` / `coachPH[id]===null` = could not be loaded: say so and offer "Refresh", never "No clients yet".
+- `loadClients()` draws only after `settleIn()`. Photo tiles are shared with Body: `phTiles(list, own)`.
 
 ## Screen changes (v66) — keep them smooth
 - `render()` builds and translates the new screen off screen, then inserts it once. Never insert first and translate after; call `trFlush()` before `trObs.takeRecords()` so waiting messages still get translated.

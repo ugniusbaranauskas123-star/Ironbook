@@ -62,6 +62,11 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - **Sign-in rule (owner's decision):** without "Remember me" closing the app or 2+ minutes in the background signs out, but never during a workout (`wkLive()`: started under 6 hours ago, not an earlier day). `authMove()` moves the sign-in between session and phone storage when that changes. Sign out only with `outNow()`: it works at once and without a connection; `authDead` stops an old sign-in from coming back.
 - Guide and rest timer live in `ironbook.workout` (this phone only, not synced): `wkKeep()` after every change, `wkResume()` once after the first draw. `tDone` = the rest ended while nobody was looking: shown until dismissed.
 
+## Every day starts fresh (v73, owner's decision)
+- `S.active` = the workout open now. `S.open` = unfinished ones, each shown only on the page of its own day (`openCard(a)`). Never block today because of an older workout, and never delete one silently.
+- `wkDay()` parks an old `S.active` and brings back today's; it runs when Today is drawn, on every menu tap, on start and when the date changes (`newDay()`). It must not run before the account data is loaded (its `save()` would look newer than the server). `wkTake(id)` opens a parked one, `wkPark()` puts the current one away.
+- A workout that runs past midnight stays open until 4 in the morning (`wkOld`).
+
 ## Screen changes (v66) — keep them smooth
 - `render()` builds and translates the new screen off screen, then inserts it once. Never insert first and translate after; call `trFlush()` before `trObs.takeRecords()` so waiting messages still get translated.
 - `trText` remembers results per language table (`trMem`); `setLang` clears it. Do not cache translated text anywhere else.

@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=72">
-<link rel="apple-touch-icon" href="icon-180.png?v=72">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=73">
+<link rel="apple-touch-icon" href="icon-180.png?v=73">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -655,12 +655,12 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=72"></script>
-<script src="planner.js?v=72"></script>
-<script src="lang/master.js?v=72"></script>
-<script src="lang/rev.js?v=72"></script>
-<script src="supabase.js?v=72"></script>
-<script src="motion.js?v=72" defer></script>
+<script src="foods.js?v=73"></script>
+<script src="planner.js?v=73"></script>
+<script src="lang/master.js?v=73"></script>
+<script src="lang/rev.js?v=73"></script>
+<script src="supabase.js?v=73"></script>
+<script src="motion.js?v=73" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -828,7 +828,7 @@ function toEn(n){if(typeof n!=='string')return n;const R=window.I18N_REV||{};if(
 function migrate(x){if(!x)return x;const p=x.profile||(x.profile={});
   (x.plans||[]).forEach(pl=>{pl.name=toEn(pl.name);(pl.meals||[]).forEach(m=>m.name=toEn(m.name))});
   Object.values(x.log||{}).forEach(l=>(l.items||[]).forEach(it=>{if(it.meal)it.meal=toEn(it.meal)}));
-  (x.sessions||[]).concat(x.active?[x.active]:[]).forEach(se=>se.name=toEn(se.name));(x.templates||[]).forEach(t=>t.name=toEn(t.name));
+  if(!Array.isArray(x.open))x.open=[];(x.sessions||[]).concat(x.active?[x.active]:[],x.open).forEach(se=>se.name=toEn(se.name));(x.templates||[]).forEach(t=>t.name=toEn(t.name));
   if(!Array.isArray(p.goals)){const g=+p.goal||0;p.goals=[g<=-.15?'lose':g<=-.05?'lose_s':g<0?'tone':g===0?'keep':g<.1?'gain_s':'gain']}
   if(!x.steps||typeof x.steps!=='object')x.steps={};if(!(+p.stepGoal>0))p.stepGoal=8000;
   if(!Array.isArray(p.train))p.train=['gym'];if(!Array.isArray(p.cardio))p.cardio=[];if(!Array.isArray(p.fav))p.fav=[];
@@ -843,7 +843,18 @@ function saveWarn(bad){saveBad=bad;const o=document.getElementById('savew');if(o
 function save(){S._t=Date.now();ALL.p[ALL.cur]=S;store();if(typeof authMove==='function')authMove();if(typeof schedulePush==='function')schedulePush()}
 /* a workout that is going on right now: started less than 6 hours ago and not an earlier day */
 const WK_MS=6*3600*1000;
-function wkLive(){const a=S&&S.active,d=a&&a.t0?Date.now()-a.t0:-1;return !!a&&!a.past&&d>=0&&d<WK_MS}
+const wkNow=a=>{const d=a&&a.t0?Date.now()-a.t0:-1;return !!a&&!a.past&&d>=0&&d<WK_MS};
+function wkLive(){return !!S&&[S.active].concat(S.open||[]).some(wkNow)}
+/* Every day starts fresh (owner's decision, v73). S.active = the workout that is open now; S.open = unfinished ones, each waiting on the page of its own day.
+   A workout that runs past midnight is still today's work until 4 in the morning */
+const wkOld=a=>!!a&&a.date<today()&&!(wkNow(a)&&new Date().getHours()<4);
+function wkPark(){const s=S.active;if(!s)return;S.active=null;fmOn=false;fmRender();tOff();
+  if(s.orig){/* an edited finished workout is simply saved; emptied completely, it goes back as it was */const o=JSON.parse(s.orig);wkClean(s);S.sessions.push(s.ex.length?s:o)}else(S.open=S.open||[]).push(s);save();wkKeep()}
+function wkTake(id){if(S.active&&S.active.id===id)return;const i=(S.open||[]).findIndex(x=>x.id===id);if(i<0)return;wkPark();const s=S.open.splice(S.open.findIndex(x=>x.id===id),1)[0];if(s.date<today())s.past=true;S.active=s;save()}
+/* what is left of a workout when it is finished: only sets that were done */
+function wkClean(s){delete s.orig;delete s.past;s.ex.forEach(e=>e.sets=e.sets.filter(x=>x.r||x.done));for(let i=s.ex.length-1;i>=0;i--)if(!s.ex[i].sets.length)exDrop(s.ex,i);s.ex.forEach(e=>e.sets.forEach(x=>{delete x.dw;delete x.dr}));delete s.t0}
+/* today: yesterday's unfinished workout goes to yesterday, today's own comes back. True when something changed */
+function wkDay(){if(sb&&!(USER&&ME_READY))return false;let c=false;if(wkOld(S.active)){wkPark();c=true}if(!S.active){const a=(S.open||[]).find(x=>x.date===today());if(a){wkTake(a.id);c=true}}return c}
 
 let genType='both',tab='today',hist=null,progEx=null,planOpen=null,logDate=today(),foodQ='',foodCat='',charts=[],ros=[],pickCb=null,pickQ='',pickCat='',pickSel=null,pickOne=false,pickG='';
 /* VD = the day open on the Today screen (null = today); RET = day to return to after finishing a workout opened from it */
@@ -1023,18 +1034,18 @@ function ringsRun(fresh,open){cancelAnimationFrame(ringRaf);const G=[...document
 /* a finished workout on the day screen: what was done, with edit and delete */
 const sesCard=s=>`<div class="dses"><div class="row between nw"><b class="grow">${esc(s.name)}</b><button class="sm" data-a="histedit" data-v="${s.id}">Edit</button><button class="sm ghost" data-a="histdel" data-v="${s.id}">Delete</button></div>${s.ex.map(e=>`<div class="small" style="margin-top:4px">${s.cardio?'':`<span>${esc(e.name)}</span> `}<span class="mute">${esc(setsTxt(e))||'—'}</span></div>`).join('')}${s.notes?`<p class="note">${esc(s.notes)}</p>`:''}</div>`;
 /* a workout that was started but never finished, with its own date */
-const openCard=()=>{const a=S.active;return `<section class="card en" style="--n:1"><h2>Unfinished workout</h2><p class="note">${fmtD(a.date)} · <span>${esc(a.name)}</span> · <span>${a.ex.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0)} sets done</span></p><div class="row nw"><button class="pri grow" data-a="dayfin">Finish workout</button><button class="grow" data-a="dayresume">Continue</button></div></section>`};
+const openCard=a=>{return `<section class="card en" style="--n:1"><h2>Unfinished workout</h2><p class="note">${fmtD(a.date)} · <span>${esc(a.name)}</span> · <span>${a.ex.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0)} sets done</span></p><div class="row nw"><button class="pri grow" data-a="dayfin" data-v="${a.id}">Finish workout</button><button class="grow" data-a="dayresume" data-v="${a.id}">Continue</button></div></section>`};
 V.today=()=>{const d=day(),past=d<today(),dw=S.weights.find(w=>w.date===d),items=(S.log[d]||{items:[]}).items,p=S.profile,tr=trains(p),t=tr?dayType(d):'rest',g=dayTarget(d),st=stepsOf(d),tot=macros((S.log[d]||{items:[]}).items),nx=gymOn(p)?nextTpl():null,lw=S.weights.slice().sort((a,b)=>b.date.localeCompare(a.date))[0],done=S.sessions.filter(s=>s.date===d&&!s.cardio);
   const pt=S.plans.some(x=>x.type===t)?t:(S.plans[0]||{}).type,ic=(p,st='')=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"${st}>${p}</svg>`,arr=ic('<path d="M5 12h14M13 6l6 6-6 6"/>');
-  const other=S.active&&(past?S.active.date===d:S.active.date!==d),hero=!past&&(S.active?S.active.date===d:!!nx),hasW=done.length||(gymOn(p)&&(!S.active||(!past&&S.active.date===d)));
+  const act=S.active,un=past?(S.open||[]).concat(act||[]).filter(x=>x.date===d):act&&act.date!==d?[act]:[],other=un.length>0,hero=!past&&(act?act.date===d:!!nx),hasW=done.length||(gymOn(p)&&!other);
   return `<div class="hm"><header class="top en" style="--n:0"><div class="row between nw"><h1>${past?esc(fmtD(d,{day:'numeric',month:'long'})):'Today'}</h1><div class="dnav"><button class="calb" data-a="daygo" data-v="-1" aria-label="Previous day">${ic('<path d="M15 5l-7 7 7 7"/>')}</button><button class="calb" data-a="daygo" data-v="1" aria-label="Next day"${past?'':' disabled'}>${ic('<path d="M9 5l7 7-7 7"/>')}</button><button class="calb" data-a="calsheet" aria-label="Calendar" title="Calendar">${ic('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')}</button></div></div><p>${past?fmtD(d,{weekday:'long'}):fmtD(d,{weekday:'long',day:'numeric',month:'long'})}${gymOn(p)?' · '+esc(progName(S)):''}</p>${past?'<div><button data-a="daytoday">Back to today</button></div>':''}</header>
-  ${other?openCard():''}
+  ${un.map(openCard).join('')}
   ${hasW?`<section class="card en" style="--n:1"><div class="row between"><h2>Workout</h2>${done.length&&!past?`<span class="tag hot"><span aria-hidden="true">✓ </span><span>${done.length} done today</span></span>`:''}</div>
   ${past?'':S.active?(S.active.date===d?`<button class="pri go1" data-a="dayresume"><span class="grow"><b>Continue: ${esc(S.active.name)}</b><span class="small">${S.active.ex.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0)} sets done</span></span>${arr}</button>`:'')
   :nx?`<button class="pri go1" data-a="start" data-v="${nx.id}"><span class="grow"><b>Start ${esc(nx.name)}</b><span class="small">next in your program · ${nx.ex.length} exercises</span></span>${arr}</button>`:''}
   ${done.map(sesCard).join('')}
-  ${past&&!done.length&&!S.active?'<p class="note">No workout this day.</p>':''}
-  ${S.active?'':`<div class="st8">${past?`<p class="sub">${done.length?'Add a workout':'What did you train?'}</p>`:''}<div class="days">${S.templates.filter(x=>past||!nx||x.id!==nx.id).map(x=>`<button data-a="start" data-v="${x.id}" data-d="${d}">${esc(x.name)}</button>`).join('')}<button data-a="start" data-v="" data-d="${d}">Empty</button></div></div>`}</section>`:''}
+  ${past&&!done.length&&!other?'<p class="note">No workout this day.</p>':''}
+  ${(past?other:act)?'':`<div class="st8">${past?`<p class="sub">${done.length?'Add a workout':'What did you train?'}</p>`:''}<div class="days">${S.templates.filter(x=>past||!nx||x.id!==nx.id).map(x=>`<button data-a="start" data-v="${x.id}" data-d="${d}">${esc(x.name)}</button>`).join('')}<button data-a="start" data-v="" data-d="${d}">Empty</button></div></div>`}</section>`:''}
   <section class="card en" style="--n:2"><div class="row between nw"><h2>${tr||past?'Food':'Today\'s food'}</h2>${tr?`<button class="dayt" data-a="dtype" data-d="${d}" data-v="${t==='train'?'rest':'train'}" aria-label="Switch day type"><span>${t==='train'?'Training day':'Rest day'}</span>${ic('<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>')}</button>`:''}</div>
   ${rings(tot,g,past)}
   <p class="sub" style="text-align:center;font-variant-numeric:tabular-nums">${trText('Target {0} kcal').replace('{0}',r0(g.kcal))}${g.bonus?' ('+trText('+{0} from steps').replace('{0}',g.bonus)+')':''} · ${trText('Eaten {0} kcal').replace('{0}',r0(tot.kcal))}</p>
@@ -1221,7 +1232,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v72</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v73</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1317,7 +1328,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=72';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=73';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1395,8 +1406,11 @@ function outNow(scope){let k='';try{k=(JSON.parse(authStore.getItem(AK))||{}).ac
   if(k)try{Promise.resolve(sb.auth.admin.signOut(k,scope)).catch(()=>{})}catch(e){}if(USER)onAuth('SIGNED_OUT',null)}
 const markSeen=()=>{try{localStorage.setItem(SEEN_K,String(Date.now()))}catch(e){}};
 lockCheck();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)markSeen();else lockCheck()});
-addEventListener('pagehide',markSeen);setInterval(()=>{if(!document.hidden){markSeen();authMove()}},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)markSeen();else{lockCheck();newDay()}});
+/* the app stayed open overnight: show the new day. Waits while a sheet, the guide or the keyboard is open */
+let dayNow=today();function newDay(){if(today()===dayNow||document.hidden||(sb&&!(USER&&ME_READY)))return;if(fmOn&&wkOld(S.active))wkPark();if(fmOn||!$('#modal').hidden||(document.activeElement&&document.activeElement.matches('input,textarea,select')))return;
+  if(logDate===dayNow)logDate=today();dayNow=today();VD=null;calM=null;wkDay();render()}
+addEventListener('pagehide',markSeen);setInterval(()=>{if(!document.hidden){markSeen();authMove();newDay()}},30000);
 function onAuth(ev,session){if(authDead&&session)return;const was=USER&&USER.id,first=!AUTH_READY;AUTH_READY=true;USER=session?session.user:null;
   if(ev==='PASSWORD_RECOVERY')setTimeout(newPwModal,50);
   if(USER&&USER.id!==was){ME_READY=false;setTimeout(loadMe,0);setTimeout(()=>{if(!ME_READY){ME_READY=true;render()}},7000)}
@@ -1582,7 +1596,7 @@ function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
   A0.removeAttribute('aria-busy');$('#nav').inert=false;
   if(sb&&!USER){SPLASH=false;delete R.dataset.scr;$('#nav').hidden=true;$('#app').innerHTML=V.gate();return}
   SPLASH=false;
-  const onb=!S.onb||W.edit;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const home=!onb&&tab==='today',nui=!onb&&NEW_UI.includes(tab),wasS=nui&&!home?scrState():null;if(nui){if(R.dataset.scr!==tab)R.dataset.scr=tab}else delete R.dataset.scr;let N;if(home&&homePre){N=[homePre];homePre=null}else{const box=document.createElement('div');box.innerHTML=onb?V.onb():V[tab]();if(TR)trNode(box);if(!onb&&(tab==='body'||tab==='coach'))phKeep(box);N=[...box.childNodes]}
+  const onb=!S.onb||W.edit;if(!onb&&tab==='today'&&day()===today()&&wkDay())homePre=null;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const home=!onb&&tab==='today',nui=!onb&&NEW_UI.includes(tab),wasS=nui&&!home?scrState():null;if(nui){if(R.dataset.scr!==tab)R.dataset.scr=tab}else delete R.dataset.scr;let N;if(home&&homePre){N=[homePre];homePre=null}else{const box=document.createElement('div');box.innerHTML=onb?V.onb():V[tab]();if(TR)trNode(box);if(!onb&&(tab==='body'||tab==='coach'))phKeep(box);N=[...box.childNodes]}
   /* the new screen is already translated: insert it once, so the phone calculates the layout once */
   trFlush();A0.replaceChildren(...N);trObs.takeRecords();if(!home&&tab==='diet')lazyWatch('frest',settleIn());if(!home&&tab==='train')for(const q of ['trest','hrest','prest'])lazyWatch(q,settleIn());if(!home&&tab==='coach'){photoSrc(settleIn());lazyWatch('crest',settleIn());lazyWatch('cwrest',settleIn())}if(!home&&tab==='body'){photoSrc(settleIn());lazyWatch('wrest',settleIn())}if(home)homeIn(was,sk);else if(nui)scrIn(wasS,sk);
   /* the app was restarted during a workout: back to the same place */if(!onb&&!resumed)setTimeout(()=>{if(!resumed)wkResume()},0);
@@ -1638,7 +1652,7 @@ const A={
   bgopt:d=>{const y=($('#bgs')||{}).scrollTop||0;BG[d.k]=d.k==='eq'?d.v:+d.v;if(BG.gym||BG.cardio.length)BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g)g.scrollTop=y},
   bggen:()=>{const first=!BG.out;if(!BG.gym&&!BG.cardio.length)return;BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g&&!first)g.scrollTop=0},
   bguse:()=>{if(!BG.out)return;const before=JSON.stringify(ALL);S.program='beginner';S.pname='';S.profile.bg={days:BG.days,min:BG.min,eq:BG.eq,wk:BG.wk};S.templates=bgTpl(BG.out);save();closeModal();render();toast('Beginner program set',()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')})},
-  tab:d=>{VD=null;RET=null;calM=null;logDate=today();go(d.v)},sub:d=>go(d.k,d.v),
+  tab:d=>{VD=null;RET=null;calM=null;logDate=today();wkDay();go(d.v)},sub:d=>go(d.k,d.v),
   opick:d=>{document.querySelectorAll(`#${d.g} button`).forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));const l=$('#'+d.g+'_l');if(l)l.textContent=d.l;A.ddt({v:d.g},null,false)},
   ddt:(d,b,open)=>{const el=$('#'+d.v),h=document.querySelector(`[data-a=ddt][data-v="${d.v}"]`);if(!el)return;const o=open===undefined?el.hidden:open;el.hidden=!o;if(h)h.setAttribute('aria-expanded',o)},
   langm:()=>langModal(),
@@ -1688,10 +1702,10 @@ const A={
   calsheet:()=>calSheet(),
   hardok:()=>{const f=hardFn;hardFn=null;closeModal();f&&f()},
   stepsheet:()=>stepSheet(),
-  calday:d=>{if(d.v>today()){dayModal(d.v);return}closeModal();VD=d.v===today()?null:d.v;homeLeave(()=>go('today'))},
-  daygo:d=>{const x=shiftD(day(),+d.v);VD=x<today()?x:null;calM=null;homeLeave(()=>{render();scrTop(0)})},daytoday:()=>{VD=null;calM=null;homeLeave(()=>{render();scrTop(0)})},
-  dayresume:()=>{RET=day();go('train','workout')},
-  dayfin:()=>{const T=fmTasks(),k=T.filter(t=>t.x.done).length;if(T.length&&k===T.length){A.finish();return}if(!T.length){A.dayresume();return}
+  calday:d=>{if(d.v>today()){dayModal(d.v);return}closeModal();VD=d.v===today()?null:d.v;if(!VD)wkDay();homeLeave(()=>go('today'))},
+  daygo:d=>{const x=shiftD(day(),+d.v);VD=x<today()?x:null;calM=null;if(!VD)wkDay();homeLeave(()=>{render();scrTop(0)})},daytoday:()=>{VD=null;calM=null;wkDay();homeLeave(()=>{render();scrTop(0)})},
+  dayresume:d=>{if(d&&d.v)wkTake(d.v);RET=day();go('train','workout')},
+  dayfin:d=>{if(d&&d.v)wkTake(d.v);const T=fmTasks(),k=T.filter(t=>t.x.done).length;if(T.length&&k===T.length){A.finish();return}if(!T.length){A.dayresume();return}
     openModal('Finish workout',`<div class="pick" style="padding-top:10px"><button data-a="dayfinall"><b>I did every set</b><span>Marks all sets as done with your planned weight and reps. You can change them after.</span></button>${k?`<button data-a="dayfinsome"><b>Save only the ticked sets</b><span>${k} of ${T.length} sets are ticked.</span></button>`:''}<button data-a="dayfinedit"><b>Continue</b></button></div>`)},
   dayfinall:()=>{fmTasks().forEach(t=>{if(t.x.done)return;const g=fmGuess(t);t.x.w=String(g.w==null?'':g.w);t.x.r=String(g.r||'');t.x.done=true;delete t.x.dw;delete t.x.dr});closeModal();A.finish()},
   dayfinsome:()=>{S.active.ex.forEach(e=>e.sets=e.sets.filter(x=>x.done));closeModal();A.finish()},dayfinedit:()=>{closeModal();A.dayresume()},
@@ -1716,7 +1730,7 @@ const A={
     planOpen=null;S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);
     toast(edit?'Plan updated ✓':'Your profile is ready');if(gym&&pr==='custom'&&!S.templates.length)setTimeout(()=>edNew(),400)},
   dtype:d=>{dayLog(d.d).type=d.v;save();render()},
-  start:d=>{if(S.active){go('train','workout');fmOpen();return}S.active=newSession(S.templates.find(t=>t.id===d.v));const past=d.d&&d.d<today();if(past){S.active.date=d.d;S.active.past=true;RET=d.d}else RET=null;save();go('train','workout');if(S.active.ex.length&&!past)fmOpen()},
+  start:d=>{const to=d.d&&d.d<today()?d.d:today();wkDay();if(S.active&&(S.active.date===to||(to===today()&&S.active.date<to))){go('train','workout');fmOpen();return}if(S.active)wkPark();S.active=newSession(S.templates.find(t=>t.id===d.v));const past=d.d&&d.d<today();if(past){S.active.date=d.d;S.active.past=true;RET=d.d}else RET=null;save();go('train','workout');if(S.active.ex.length&&!past)fmOpen()},
   fmopen:()=>fmOpen(),fmexit:()=>{fmOn=false;fmRender();render();if(tEnd>Date.now()||tDone){tBig=false;tick()}wkKeep()},
   fmstep:d=>{const el=$('#fm'+d.k),v=Math.max(0,Math.round(((n(el.value)||0)+ +d.v)*10)/10);el.value=v;fmDraft(el)},
   fmskip:()=>{const R=fmSteps(),c=fmCur(R);if(c)fmSkip.add(c.key);if(R.every(s=>stDone(s)||fmSkip.has(s.key)))fmSkip=new Set(c?[c.key]:[]);fmRender();wkKeep()},
@@ -1737,7 +1751,7 @@ const A={
   mxok:()=>{const q=$('#mxq'),v=q.value.trim();if(!v){q.focus();return}if(pickOne){pickCb&&pickCb(v);return}if(!pickSel.includes(v))pickSel.push(v);q.value='';$('#mlist').innerHTML=exGroups();lazyWatch('xrest');trayEx()},
   xrm:d=>{pickSel.splice(+d.i,1);trayEx()},
   xadd:()=>{const L=pickSel.slice(),cb=pickCb;if(!L.length||!cb)return;L.forEach(n=>cb(n));if(ED){save();ED.y=1e6;edRender()}toast(trText(L.length===1?'Added 1 exercise':'Added {0} exercises').replace('{0}',L.length))},
-  finish:()=>{const s=S.active;if(!s)return;if(!s.ex.some(e=>e.sets.some(x=>x.r||x.done))){toast('No sets are ticked yet');return}const back=RET||(tab==='today'?day():null);RET=null;delete s.orig;delete s.past;s.ex.forEach(e=>e.sets=e.sets.filter(x=>x.r||x.done));for(let i=s.ex.length-1;i>=0;i--)if(!s.ex[i].sets.length)exDrop(s.ex,i);s.ex.forEach(e=>e.sets.forEach(x=>{delete x.dw;delete x.dr}));delete s.t0;if(tDone)tOff();S.sessions.push(s);S.active=null;wkKeep();const l=dayLog(s.date);if(!l.type)l.type='train';save();hist=s.id;if(back){VD=s.date<today()?s.date:null;go('today')}else render();toast('Workout saved — see History')},
+  finish:()=>{const s=S.active;if(!s)return;if(!s.ex.some(e=>e.sets.some(x=>x.r||x.done))){toast('No sets are ticked yet');return}const back=RET||(tab==='today'?day():null);RET=null;wkClean(s);if(tDone)tOff();S.sessions.push(s);S.active=null;wkKeep();const l=dayLog(s.date);if(!l.type)l.type='train';save();hist=s.id;if(back){VD=s.date<today()?s.date:null;go('today')}else render();toast('Workout saved — see History')},
   discard:(d,b)=>arm(b,()=>{/* an edited old workout goes back as it was */const o=S.active.orig;if(o)S.sessions.push(JSON.parse(o));RET=null;S.active=null;if(tDone)tOff();save();wkKeep();render()}),
   hist:d=>{hist=hist===d.v?null:d.v;render()},
   histdel:(d,b)=>{const run=()=>arm(b,()=>{S.sessions=S.sessions.filter(s=>s.id!==d.v);save();render()}),c=b&&b.closest('.hm .dses');if(!c){goneThen(b,'.hrow',run);return}if(c.classList.contains('bye'))return;c.classList.add('bye');setTimeout(run,160)},

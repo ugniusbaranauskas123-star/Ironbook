@@ -19,6 +19,7 @@ The owner wants new features to follow the current design and animations, never 
 - **Patterns to reuse:** bottom sheet `openModal(title, html)`; full-screen step view like `#fm`; pickers collect several items (tray + "Add N" button) instead of closing after one; ring progress like the calorie ring / rest timer.
 - **Supersets:** `ex.ss === true` = done together with the exercise above it (templates and sessions). Remove exercises with `exDrop()`, never a bare `splice`, so links stay right. The guide works in rounds (`fmSteps()`).
 - **Workout editor:** `edOpen(id)` / `edNew()` is the only place where workout days are edited. Meal plans changed by hand get `edited=true` so a profile change does not delete them.
+- **Day screen:** the Today screen shows any day. Everything on it must read and write `day()`, never `today()` (`VD` = open earlier day). Workouts for an earlier day get `past=true` (no rest timer).
 - **Number fields:** `type="text"` + `inputmode`, never `type="number"` (iPhone cannot select inside it); the first tap selects the whole number.
 - Translate every new string (see above) and test with `tools/i18n_check.py`; render the new screen in a headless browser and look at it before pushing.
 

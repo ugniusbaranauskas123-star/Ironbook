@@ -23,6 +23,14 @@ The owner wants new features to follow the current design and animations, never 
 - **Number fields:** `type="text"` + `inputmode`, never `type="number"` (iPhone cannot select inside it); the first tap selects the whole number.
 - Translate every new string (see above) and test with `tools/i18n_check.py`; render the new screen in a headless browser and look at it before pushing.
 
+## Home screen (Today) — new design system, v64
+The owner approved this look in a preview and asked for it on the Today screen ONLY. Do not spread it to other screens until he asks; build one screen at a time and show a preview first.
+- Code: `<style id="home">` (tokens + rules), `V.today`, `rings()`/`ringsRun()`, `homeSkel()`, `homeIn()`, `homeLeave()`; tap feedback and springs in `motion.js`. Everything is scoped to `html[data-scr=today]`, `.hm`, `#modal.h` (sheets opened from Today) and `.toast.h`, so other screens are untouched.
+- One blue button per screen (`.pri`): the workout; "Add food" only when there is no workout to start. Macro rings are three shades of blue. Type 12/14/16/20/30/44, space 4/8/12/16/24/32, radius 12 controls / 20 cards, touch targets 44px+.
+- Motion: enter 240 ms + 12px, 45 ms apart, max 8 · exit 160 ms · press .97 in 120 ms, spring back (350/32) · sheets spring 350/32 · success pop spring 400/18 · rings 320 ms by rotation. Animate transform and opacity only, no animation library. Reduced motion = fades.
+- A redraw of the same day must not replay the entrance; only new items move (`homeIn`).
+- Loading = skeleton built from the real layout (`homeSkel`). Empty and error texts say what to do next.
+
 ## Every update — fixed routine (the owner relies on this)
 1. Make the change following the rules above.
 2. Run `python3 tools/i18n_check.py` (0 missing everywhere) and a headless-browser pass over the changed screens (no old colours/emoji/console errors); look at the screenshots.

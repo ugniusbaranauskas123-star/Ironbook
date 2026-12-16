@@ -19,6 +19,7 @@
     const s=scr(),a=app();if(!s||!a||RM)return;
     const tab=curTab(),fresh=tab!==lastTab;lastTab=tab;
     if(io)io.disconnect();
+    if(document.documentElement.dataset.scr==='today')return; /* the home screen has its own entrance (index.html, homeIn) */
     io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root:s,rootMargin:'0px 0px -6% 0px'});
     const vh=s.clientHeight;let n=0;
     a.querySelectorAll('.card').forEach(el=>{
@@ -37,6 +38,19 @@
     if(b)b.classList.toggle('show',s.scrollTop>600&&nav&&!nav.hidden)}
 
   document.addEventListener('touchstart',()=>{},{passive:true}); /* lets iOS show :active press states */
+  /* Home screen springs: stiffness and damping turned into a CSS linear() curve (no library needed).
+     To tune the feel, change the two numbers. */
+  const spring=(k,c)=>{const w=Math.sqrt(k),z=c/(2*w),d=w*Math.sqrt(1-z*z),f=t=>1-Math.exp(-z*w*t)*(Math.cos(d*t)+z*w/d*Math.sin(d*t));let T=0;
+    for(let t=0;t<2;t+=.005)if(Math.abs(1-f(t))>.002)T=t+.005;return Math.round(T*1000)+'ms linear('+Array.from({length:41},(_,i)=>i===40?1:+f(T*i/40).toFixed(4)).join(',')+')'};
+  if(CSS.supports('transition-timing-function','linear(0,1)')){const st=document.documentElement.style;st.setProperty('--h-sheet',spring(350,32));st.setProperty('--h-rel',spring(350,32));st.setProperty('--h-pop',spring(400,18))}
+  /* Home screen tap feedback: every button and card goes to .97 in 120 ms, then springs back; a quick tap still plays the whole press */
+  let pr=null;const lift=()=>{if(!pr)return;const p=pr;pr=null;clearTimeout(p.w);if(p.t)setTimeout(()=>p.el.classList.remove('down'),Math.max(0,120-(performance.now()-p.t)))};
+  const press=p=>{p.t=performance.now();p.el.classList.add('down')};
+  document.addEventListener('pointerdown',e=>{lift();if(e.target.closest('input,select,textarea'))return;
+    const el=e.target.closest('button,.hm .card');if(!el||el.disabled||!(document.documentElement.dataset.scr==='today'||el.closest('#modal.h')))return;
+    const p=pr={el,t:0,w:0};if(el.matches('.card')||el.closest('#mlist'))p.w=setTimeout(()=>press(p),70);else press(p)},{passive:true});
+  document.addEventListener('pointerup',()=>{if(pr&&!pr.t){clearTimeout(pr.w);press(pr)}lift()},{passive:true});
+  document.addEventListener('pointercancel',()=>{if(pr&&!pr.t){clearTimeout(pr.w);pr=null}lift()},{passive:true});
   function boot(){
     const s=scr(),a=app();if(!s||!a){setTimeout(boot,50);return}
     new MutationObserver(queue).observe(a,{childList:true});

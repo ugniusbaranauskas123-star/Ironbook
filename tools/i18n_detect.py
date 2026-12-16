@@ -7,7 +7,7 @@ tc='/tmp/i18c';shutil.rmtree(tc,ignore_errors=True);shutil.copytree(src,tc,ignor
 s=open(tc+'/index.html').read()
 s=s.replace("let undoFn=null;function toast(t,undo){","let undoFn=null;function toast(t,undo){(window.__toasts=window.__toasts||[]).push(t);")
 i=s.index("document.addEventListener('click',e=>{if(e.target.id==='modal')")
-s=s[:i]+"window.__d={get S(){return S},get W(){return W},A,V,render,go,wInit,today,uid,save,setLang,get TR(){return TR},trText,edNew,edOpen,ownSheet,exPicker,foodPicker,calSheet,stepSheet,dayModal,cardioModal,fmOpen,startTimer,lazyAll,net:m=>{USER=m?{id:'x',email:'a@b.lt'}:null;S.cloud=m?'x':undefined;ME_READY=true;SY.x={ok:Date.now()};NOCON=m==='off';NOTOK=m==='in';const w=S.weights[0],k=today();S.log[k]=S.log[k]||{items:[]};S.conf=m==='conf'?[{id:'1',k:'weights:'+w.date,v:{...w,kg:99}},{id:'2',k:'profile:age',v:40},{id:'3',k:'log:'+k,v:S.log[k],both:1},{id:'4',k:'steps:'+k,v:5}]:[];netDraw();if(m)netSheet();else closeModal()},whole:()=>{$('#app').innerHTML=noteScreen('Could not load your data','Check your connection and try again. Nothing was deleted.','<button data-a=loadagain>Try again</button>')},dead:()=>deadScreen()};\n"+s[i:]
+s=s[:i]+"window.__d={gm:m=>{gateMode=m},get S(){return S},get W(){return W},A,V,render,go,wInit,today,uid,save,setLang,get TR(){return TR},trText,edNew,edOpen,ownSheet,exPicker,foodPicker,calSheet,stepSheet,dayModal,cardioModal,fmOpen,startTimer,lazyAll,net:m=>{USER=m?{id:'x',email:'a@b.lt'}:null;S.cloud=m?'x':undefined;ME_READY=true;SY.x={ok:Date.now()};NOCON=m==='off';NOTOK=m==='in';const w=S.weights[0],k=today();S.log[k]=S.log[k]||{items:[]};S.conf=m==='conf'?[{id:'1',k:'weights:'+w.date,v:{...w,kg:99}},{id:'2',k:'profile:age',v:40},{id:'3',k:'log:'+k,v:S.log[k],both:1},{id:'4',k:'steps:'+k,v:5}]:[];netDraw();if(m)netSheet();else closeModal()},whole:()=>{$('#app').innerHTML=noteScreen('Could not load your data','Check your connection and try again. Nothing was deleted.','<button data-a=loadagain>Try again</button>')},dead:()=>deadScreen()};\n"+s[i:]
 open(tc+'/index.html','w').write(s)
 srv=subprocess.Popen(['python3','-m','http.server','8780','-d',tc],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 COLLECT="""()=>{const out=new Set();const vis=e=>{if(!e)return false;const r=e.getClientRects();return r.length>0};
@@ -45,7 +45,10 @@ def run(lang,pg):
   pg.evaluate("()=>{__d.net('');__d.whole()}");pg.wait_for_timeout(100);grab('no-data');pg.evaluate("()=>__d.dead()");pg.wait_for_timeout(100);grab('damaged')
   for x in ('No connection. Try again when you are online.','Signed out. Changes that are not synced yet stay hidden on this phone until you sign in again.'):
     pg.evaluate("t=>{document.getElementById('app').innerHTML='<p>'+t+'</p>'}",x);pg.wait_for_timeout(60);grab('message')
-  try: pg.evaluate("()=>{document.getElementById('app').innerHTML=__d.V.gate();document.getElementById('goff').hidden=false}");grab('gate')
+  try:
+    for m in ('up','in'):
+      pg.evaluate("m=>{__d.gm(m);document.getElementById('app').innerHTML=__d.V.gate();document.getElementById('goff').hidden=false}",m);pg.wait_for_timeout(60);grab('gate-'+m)
+    pg.evaluate("()=>document.querySelector('.eye').click()");grab('gate-eye')
   except Exception as e: print('gate fail',e,file=sys.stderr)
   for t in pg.evaluate("window.__toasts||[]"): seen.setdefault('TOAST:'+t,'toast')
   return seen

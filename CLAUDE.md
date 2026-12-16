@@ -24,7 +24,7 @@ The owner wants new features to follow the current design and animations, never 
 - Translate every new string (see above) and test with `tools/i18n_check.py`; render the new screen in a headless browser and look at it before pushing.
 
 ## Home screen (Today) — new design system, v64
-The owner approved this look. Screens that have it: the `NEW_UI` list (today, diet, train since v68, body since v69, coach since v70, more (Me) since v71). The step-by-step guide `#fm` and the rest timer since v78. Still in the old look: sign-in/setup. Do not spread it to another screen until he asks; one screen at a time.
+The owner approved this look. Screens that have it: the `NEW_UI` list (today, diet, train since v68, body since v69, coach since v70, more (Me) since v71). The step-by-step guide `#fm` and the rest timer since v78. The sign-in screen since v79. Still in the old look: the first setup. Do not spread it to another screen until he asks; one screen at a time.
 - Code: `<style id="home">` (tokens + rules), `V.today`, `rings()`/`ringsRun()`, `homeSkel()`, `homeIn()`, `homeLeave()`; tap feedback and springs in `motion.js`. Everything is scoped to `html[data-scr]` (set only for `NEW_UI` screens), `.hm`, `#modal.h` (sheets opened from them) and `.toast.h`, so other screens are untouched.
 - One blue button per screen (`.pri`): the workout; "Add food" only when there is no workout to start. Macro rings are three shades of blue. Type 12/14/16/20/30/44, space 4/8/12/16/24/32, radius 12 controls / 20 cards, touch targets 44px+.
 - Motion: enter 240 ms + 12px, 45 ms apart, max 8 · exit 160 ms · press .97 in 120 ms, spring back (350/32) · sheets spring 350/32 · success pop spring 400/18 · rings 320 ms by rotation. Animate transform and opacity only, no animation library. Reduced motion = fades.
@@ -79,6 +79,13 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Rest: `#fmrt` in the guide, `#rt` (sheet, shows what comes next, `rtNext`) and `#timer` (bar) in the list. The line is one animation for the whole rest (`restBar`), started again only when the end time changes; never redraw it in `tick()`. `fmRest()` shows and hides the rest, the exercise slides.
 - Tapping an exercise opens its sets (`fmSets`): `fmpick` chooses one (`fmAt`), `fmdel` removes one with Undo. A finished set that is opened stays finished (`fmRe`), its numbers are saved directly and "Done" starts no rest. Step keys are `first exercise-set`: whoever adds or removes a set in the guide must call `fmShift()`, otherwise Back and Skip point at the wrong set.
 - The timer has no pause and the guide has no notes field (notes are in the list): do not add them unless he asks.
+
+## Sign-in and sign-up (v79)
+- Styles `<style id="gate">`, screen `V.gate()`, drawn by `gateDraw()` (keeps what was typed). `newLook()` gives sheets and messages over it the new look. Every e-mail or password field has its name above it: `fld()` / `pwf()` (with the eye); never a placeholder alone.
+- Only parts marked `data-gx` differ between sign-in and sign-up. `gateSwap()`: old words leave in 160 ms, new ones enter in 240 ms, the rest glides 300 ms; the fields are never replaced. A new difference between the two needs its own `data-gx`.
+- Terms and Privacy are linked once, in the sentence at the bottom.
+- Language sheet (`langModal`): chosen language first, then the phone's languages, then the rest in two columns.
+- There is no guest mode (owner's decision: an account is required). The privacy text exists twice, `LEGAL.privacy` and `privacy.html`: change both together.
 
 ## Opening without internet and syncing (v77)
 - **The phone's copy opens first, always.** `bootOpen()` sets `USER`/`ME` from the phone (`ironbook.me`, saved by `setMe`) and draws; the server is asked afterwards (`sync()`). Never wait for the network before the first drawing, never show sign-up when the phone knows an account (`ironbook.known`).

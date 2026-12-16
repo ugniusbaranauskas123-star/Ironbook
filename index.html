@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=78">
-<link rel="apple-touch-icon" href="icon-180.png?v=78">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=79">
+<link rel="apple-touch-icon" href="icon-180.png?v=79">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -419,7 +419,7 @@ body:has(#modal:not([hidden])) nav,body:has(#modal:not([hidden])) .sbar,body:has
    Approved by the owner in a preview first. Applies ONLY to the Today screen (.hm), the sheets opened
    from it (#modal.h) and its messages (.toast.h). Other screens keep the look above.
    Type 12/14/16/20/30/44 · space 4/8/12/16/24/32 · radius 12 controls, 20 cards · one blue button per screen. */
-html[data-scr],#modal.h,.toast.h{
+html[data-scr],#modal.h,.toast.h,.gate{
   --bg:#08090d;--card:#12141b;--card2:#1c1f29;--field:#1c1f29;--raise:#272b38;--line:#272b38;
   --ink:#eef0f6;--sec:#9aa1b5;--mute:#9aa1b5;
   --ac:#2563eb;--act:#8ab0ff;--on-ac:#fff;--cy:var(--act);
@@ -614,6 +614,37 @@ html.net #timer{bottom:calc(106px + env(safe-area-inset-bottom))}html.net #btt{b
   #modal.h:not([hidden]) .sheet,#modal.h:not([hidden])::before,.toast.h{animation:h-fade 200ms!important}
   html[data-scr] button.down:not(:disabled),html[data-scr] .hm .card.down,#modal.h button.down:not(:disabled){transform:none;opacity:.8}}
 </style>
+<style id="gate">
+/* ---------- sign-in and sign-up (v79): tokens come from <style id="home"> (.gate) ---------- */
+.oauth.ap,#modal.h .oauth.ap{border:1px solid #8b93a7}
+#modal.h .nets .lnk{font-size:16px;color:var(--act)}
+.fld{display:grid;gap:4px;text-align:start}.fld label{font-size:14px;line-height:1.4;font-weight:500;color:var(--ink)}
+.fld input{width:100%;min-height:48px;margin:0;font-size:16px}
+.pw{position:relative}.pw input{padding-inline-end:52px}
+#mbody .pw .eye,.pw .eye{position:absolute;inset-inline-end:2px;top:2px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--sec);display:grid;place-items:center}
+.eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.eye:not(.on) .sl{opacity:0}
+#mbody>.fld{margin-top:12px}
+.gate{font-size:16px;line-height:1.5;color:var(--ink)}
+.gtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.gbr{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600;letter-spacing:-.01em}.gbr svg{width:28px;height:28px}
+.gate button{min-height:48px;border-radius:12px;font-size:16px}.gate .langb{min-height:44px;font-size:14px;padding:8px 12px;border-color:transparent}
+.ghd{margin:16px 0 12px;text-align:center}.ghd h1{margin:0;font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.02em}.ghd p{margin:8px 0 0;font-size:16px;color:var(--sec)}
+.gate .oauth{margin:0 0 8px}.gate .ordiv{margin:4px 0;font-size:14px;color:var(--sec)}
+.gate .fld+.fld{margin-top:12px}.gate input:not([type=checkbox]){border-radius:12px}.gate input:not([type=checkbox]):not(:focus){border-color:#6b748a}
+.grow2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin:4px 0}
+.grow2 label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.grow2 input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--ac)}
+.gate .lnk{min-height:44px;padding:0;border:0;background:none;color:var(--act);font-weight:500;text-align:start}.gate .lnk[hidden]{display:none}
+.gate button.pri{width:100%;background:var(--ac);color:#fff;font-weight:600}
+.gate .gsw{width:100%;margin-top:8px;background:var(--card2);border-color:var(--line);color:var(--ink)}
+.gate [data-gx]{display:inline-block}.gate .ghd[data-gx]{display:block}
+.glaw{margin:0;text-align:center;font-size:14px;color:var(--sec)}.gate .glaw .lnk{display:inline-flex;align-items:center;min-width:44px;justify-content:center;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+/* language sheet: the chosen one first, the rest in two columns */
+#modal .sheet{max-height:88dvh}
+#modal #mlist.lgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;padding:4px 0 16px;overscroll-behavior:contain}
+#modal #mlist.lgs button{width:100%;min-height:48px;margin:0;padding:8px 12px;border:0;border-radius:12px;background:var(--card2);font-size:16px;line-height:1.25;text-align:start;overflow-wrap:anywhere}
+#modal #mlist.lgs .on{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;box-shadow:inset 0 0 0 2px var(--act);font-weight:600}
+.lgs .on svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--act);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+</style>
 <style id="guide">
 /* ---------- step-by-step guide and rest timer, v78 ----------
    Same tokens as the other screens (html[data-scr]). Everything that is pressed is at the bottom, under the thumb; reading is above it. */
@@ -677,13 +708,13 @@ html.net #timer{bottom:calc(104px + env(safe-area-inset-bottom))}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=78"></script>
-<script src="planner.js?v=78"></script>
-<script src="lang/master.js?v=78"></script>
-<script src="lang/rev.js?v=78"></script>
-<script src="supabase.js?v=78"></script>
-<script src="sync.js?v=78"></script>
-<script src="motion.js?v=78" defer></script>
+<script src="foods.js?v=79"></script>
+<script src="planner.js?v=79"></script>
+<script src="lang/master.js?v=79"></script>
+<script src="lang/rev.js?v=79"></script>
+<script src="supabase.js?v=79"></script>
+<script src="sync.js?v=79"></script>
+<script src="motion.js?v=79" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1267,7 +1298,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v78</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v79</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1279,8 +1310,9 @@ V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout
 let sheetMoves=false,sheetJobs=[],sheetT=0,prepT=0;const sheetAfter=fn=>{if(sheetMoves)sheetJobs.push(fn);else fn()};
 /* the keyboard also waits. One plain timer started by the tap (under 1 s), otherwise iPhone does not open the keyboard */
 const KEYB_MS=600;
+const newLook=()=>!!(document.documentElement.dataset.scr||document.querySelector('#app>.gate'));
 function openModal(title,html,full){const m=$('#modal'),opening=m.hidden||m.classList.contains('bye'),box=document.createElement('div');box.innerHTML=html;if(TR)trNode(box);$('#mtitle').textContent=title;trFlush();$('#mbody').replaceChildren(...box.childNodes);trObs.takeRecords();
-  clearTimeout(modT);m.classList.remove('bye');m.classList.toggle('h',!!document.documentElement.dataset.scr);m.classList.toggle('full',!!full);
+  clearTimeout(modT);m.classList.remove('bye');m.classList.toggle('h',newLook());m.classList.toggle('full',!!full);
   if(opening){m.classList.add('prep');sheetMoves=true;sheetJobs=[];clearTimeout(sheetT);clearTimeout(prepT);let gone=false;const go=()=>{if(gone||!m.classList.contains('prep'))return;gone=true;clearTimeout(prepT);m.classList.remove('prep');sheetT=setTimeout(()=>{sheetMoves=false;sheetJobs.splice(0).forEach(f=>f())},m.classList.contains('h')?480:310)};requestAnimationFrame(()=>requestAnimationFrame(go));prepT=setTimeout(go,400)}
   m.hidden=false}
 let modT=0;const closeModal=()=>{const m=$('#modal');clearTimeout(sheetT);sheetMoves=false;sheetJobs=[];if(!m.hidden&&m.classList.contains('h')){if(!m.classList.contains('bye')){m.classList.remove('prep');m.classList.add('bye');modT=setTimeout(()=>{m.hidden=true;m.classList.remove('bye')},160)}}else{m.classList.remove('prep');m.hidden=true}pickCb=null;pickSel=null;pickOne=false};
@@ -1363,8 +1395,10 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=78';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
-function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=79';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+/* the chosen language first, then the phone's own languages, then the rest */
+function langModal(){const own=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase()),rank=c=>{const l=c.toLowerCase(),i=own.findIndex(x=>x===l||x.split('-')[0]===l);return c===LANG?-1:i<0?99:i};
+  openModal('Language',`<div id="mlist" class="lgs">${LANGS.slice().sort((a,b)=>rank(a[0])-rank(b[0])).map(([c,n])=>`<button data-a="setlang" data-v="${c}" lang="${c}" data-noi18n${c===LANG?' class="on" aria-current="true"':''}>${c===LANG?`<span>${esc(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:esc(n)}</button>`).join('')}</div>`);const l=$('#mlist');if(l)l.scrollTop=0}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
 /* ---------- legal ---------- */
@@ -1382,10 +1416,10 @@ terms:['Terms of use',`<p><b>Last updated:</b> 10 December 2026</p>
 <h3>8. Ending use</h3><p>You can stop using the app and delete your account at any time (Me → Account → Delete account). Accounts that break these terms may be removed.</p>
 <h3>9. Law</h3><p>These terms are governed by the laws of the Republic of Lithuania, without limiting your rights as a consumer under the laws of your country.</p>
 ${CONTACT?`<p>Contact: ${CONTACT}</p>`:''}`],
-privacy:['Privacy policy',`<p><b>Last updated:</b> 10 December 2026</p>
+privacy:['Privacy policy',`<p><b>Last updated:</b> 17 December 2026</p>
 <p>The controller of your personal data is the Ironbook team${CONTACT?` (contact: ${CONTACT})`:''}.</p>
-<h3>Without an account</h3><p>Everything you enter stays only on your device (browser storage). Nothing is sent to us. Food searches for store products are sent to Open Food Facts to return results.</p>
-<h3>With an account — what we store</h3><p>Email address and password (stored securely by our provider), your name, profile (age, sex, height, weight, activity, goal), targets, meal plans, food logs, workouts, body-weight entries and — only if you turn them on — progress photos.</p>
+<h3>You need an account</h3><p>Ironbook works only with an account, so your data is stored online as described below. A copy is also kept on your phone (browser storage) so the app opens without a connection. When you sign out yourself, synced data is removed from the phone; changes that have not synced yet stay hidden on it until you sign in again. Food searches for store products are sent to Open Food Facts to return results.</p>
+<h3>What we store</h3><p>Email address and password (stored securely by our provider) or, if you continue with Google or Apple, the email address, name and profile picture link they give us. Your name, profile (age, sex, height, weight, activity, goal), targets, meal plans, food logs, workouts, body-weight entries and — only if you turn them on — progress photos.</p>
 <h3>Why</h3><p>To run the app: back up and sync your data between devices, and share it with a coach only if you join one. Legal basis: performing our agreement with you (Terms of use) and your explicit consent for body photos and health-related data, which you can withdraw at any time.</p>
 <h3>Who can see it</h3><p>You. Your coach, only if you enter their coach code, and only while you stay connected. Our hosting provider Supabase processes the data on our behalf. We do not sell your data, show ads or use it for anything else.</p>
 <h3>How long</h3><p>Until you delete it. Deleting a photo removes it; deleting your account removes your account, profile data and photos.</p>
@@ -1539,25 +1573,38 @@ if(sb){sb.auth.onAuthStateChange(onAuth);
 let gateMode=jget(KN_K)||Object.values(ALL.p).some(x=>x.cloud||x.onb)?'in':'up';const setRem=()=>{const c=$('#grem');if(c)try{localStorage.setItem(REM_K,c.checked?'1':'0')}catch(e){}};
 const G_ICON='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const A_ICON='<svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>';
-V.gate=()=>`<div class="wiz"><div class="row" style="justify-content:flex-end"><button class="sm langb" data-a="langm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg> <span data-noi18n>${esc(langName())}</span> ▾</button></div>
-  <div class="wel gatew" style="padding-top:1vh"><div class="wlogo"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="var(--ac)" fill-rule="evenodd" d="M39 24H79V126.6A73 73 0 1 1 79 193.4V232H39Z M143 130a30 30 0 1 1 0 60a30 30 0 1 1 0-60Z"/></svg></div>
-  <p data-noi18n style="font:500 20px Inter,sans-serif;letter-spacing:-.01em;margin:4px 0 8px">Ironbook</p><h1 style="font-size:34px">${gateMode==='up'?'Create your account':'Welcome back'}</h1><p class="lead">${gateMode==='up'?'Sign up to start. Your training and food are saved safely and work on all your devices.':'Sign in to continue where you left off.'}</p></div>
+/* a field with its name above it; pwf = password with a button that shows it */
+const fld=(id,label,attrs)=>`<div class="fld"><label for="${id}">${label}</label><input id="${id}" ${attrs}></div>`,EMA='type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"';
+const pwf=(id,label,ac)=>`<div class="fld"><label for="${id}"><span data-gx="pl">${label}</span></label><div class="pw"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" data-a="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div></div>`;
+/* data-gx = what differs between sign-in and sign-up; everything else stays in place (gateSwap) */
+V.gate=()=>{const up=gateMode==='up';return `<div class="wiz gate"><div class="gtop"><span class="gbr" data-noi18n><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#4d82ff" fill-rule="evenodd" d="M39 24H79V126.6A73 73 0 1 1 79 193.4V232H39Z M143 130a30 30 0 1 1 0 60a30 30 0 1 1 0-60Z"/></svg>Ironbook</span><button class="langb" data-a="langm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg> <span data-noi18n>${esc(langName())}</span> ▾</button></div>
+  <div class="ghd" data-gx="hd"><h1>${up?'Create your account':'Welcome back'}</h1><p>${up?'Sign up to start. Your training and food are saved safely and work on all your devices.':'Sign in to continue where you left off.'}</p></div>
   <button class="oauth g" data-a="oauth" data-v="google">${G_ICON}<span>Continue with Google</span></button>
   <button class="oauth ap" data-a="oauth" data-v="apple">${A_ICON}<span>Continue with Apple</span></button>
   <div class="ordiv"><span>or</span></div>
-  <input id="ge" type="email" autocomplete="email" placeholder="Email" aria-label="Email"><input id="gp" type="password" autocomplete="${gateMode==='up'?'new-password':'current-password'}" placeholder="Password (min. 6 characters)" aria-label="Password" style="margin-top:8px">
-  <label class="row nw" style="margin-top:12px;gap:10px;cursor:pointer;font-size:15px"><input type="checkbox" id="grem" style="width:22px;height:22px;min-height:0;accent-color:var(--cy)" ${remember()?'checked':''}><span>Remember me</span></label>
-  <button class="pri wgo" style="margin-top:12px" data-a="gemail">${gateMode==='up'?'Create account':'Sign in'}</button><button class="wide" id="goff" data-a="openoff" style="margin-top:8px" hidden>Open without internet</button>
-  <div class="row between" style="margin-top:8px"><button class="sm ghost" data-a="gmode">${gateMode==='up'?'I already have an account':'Create a new account'}</button>${gateMode==='in'?'<button class="sm ghost" data-a="gforgot">Forgot password?</button>':''}</div>
-  <p class="note" style="text-align:center;margin-top:14px">By continuing you agree to the <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="terms">Terms of use</button> and <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="privacy">Privacy policy</button>. You must be 16 or older.</p>
-  <p class="note" style="text-align:center"><a href="privacy.html" style="color:var(--mute)">Privacy policy</a> · <a href="terms.html" style="color:var(--mute)">Terms of use</a></p></div>`;
+  ${fld('ge','Email',EMA)}${pwf('gp',up?'Password (min. 6 characters)':'Password',up?'new-password':'current-password')}
+  <div class="grow2"><label><input type="checkbox" id="grem" ${remember()?'checked':''}><span>Remember me</span></label><button class="lnk" data-gx="fg" data-a="gforgot"${up?' hidden':''}>Forgot password?</button></div>
+  <button class="pri" data-a="gemail"><span data-gx="go">${up?'Create account':'Sign in'}</span></button><button class="gsw" id="goff" data-a="openoff" hidden>Open without internet</button>
+  <button class="gsw" data-a="gmode"><span data-gx="sw">${up?'I already have an account':'Create a new account'}</span></button>
+  <p class="glaw">By continuing you agree to the <button class="lnk" data-a="legal" data-v="terms">Terms of use</button> and <button class="lnk" data-a="legal" data-v="privacy">Privacy policy</button>. You must be 16 or older.</p></div>`};
+/* sign-in <-> sign-up: the old words leave (160 ms), the new ones enter (240 ms), shared parts glide to their new place (300 ms).
+   The fields are never replaced, so what was typed stays. */
+let gateBusy=false;function gateSwap(){const g=$('#app>.gate');if(!g||gateBusy)return;gateBusy=true;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,E='cubic-bezier(.2,.8,.2,1)',gx=()=>[...g.querySelectorAll('[data-gx]')];
+  const out=gx().map(x=>x.animate(RM?[{opacity:1},{opacity:0}]:[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(8px)'}],{duration:160,easing:'ease-in',fill:'forwards'}));
+  setTimeout(()=>{gateBusy=false;gateMode=gateMode==='up'?'in':'up';if(!g.isConnected){if($('#app>.gate'))render();return}
+    const still=[...g.children].filter(x=>!x.dataset.gx),top=still.map(x=>x.getBoundingClientRect().top),box=document.createElement('div');box.innerHTML=V.gate();if(TR)trNode(box);trFlush();
+    gx().forEach(x=>{const n=box.querySelector(`[data-gx="${x.dataset.gx}"]`);if(n)x.replaceWith(n)});$('#gp').autocomplete=gateMode==='up'?'new-password':'current-password';trObs.takeRecords();out.forEach(a=>a.cancel());
+    if(!RM)still.map(x=>x.getBoundingClientRect().top).forEach((t,i)=>{const d=top[i]-t;if(Math.abs(d)>.5)still[i].animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:300,easing:E})});
+    gx().forEach(x=>x.animate(RM?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:240,easing:E}))},160)}
+/* a redraw (another language, an answer from the server) keeps what was typed */
+function gateDraw(){const e=$('#ge'),v=e&&[e.value,$('#gp').value,$('#gp').type,$('#grem').checked];$('#app').innerHTML=V.gate();if(v){$('#ge').value=v[0];$('#gp').value=v[1];$('#grem').checked=v[3];if(v[2]==='text')A.eye(0,$('#gp+.eye'))}}
 
 /* auth modal */
 function openAuth(mode){if(!sb){toast('Accounts need an internet connection');return}openModal(mode==='up'?'Create account':'Sign in',`<p class="note" style="margin-top:6px">${mode==='up'?'Your training, nutrition and body data will be stored in the cloud so you can use them on any device and share them with a coach you choose.':'Welcome back. Your data will sync to this phone.'}</p>
-  <input id="ae" type="email" autocomplete="email" placeholder="Email" style="margin-top:12px"><input id="ap" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" placeholder="Password (min. 6 characters)" style="margin-top:8px">
+  ${fld('ae','Email',EMA)}${pwf('ap',mode==='up'?'Password (min. 6 characters)':'Password',mode==='up'?'new-password':'current-password')}
   ${mode==='up'?`<p class="note">By creating an account you agree to the <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="terms">Terms of use</button> and <button class="sm ghost" style="padding:0 2px;min-height:0;color:var(--cy)" data-a="legal" data-v="privacy">Privacy policy</button>. You must be 16 or older.</p>`:''}<button class="pri" style="width:100%;margin-top:12px" data-a="${mode==='up'?'signup':'signin'}">${mode==='up'?'Create account':'Sign in'}</button>
   <div class="row between" style="margin-top:10px"><button class="sm ghost" data-a="auth" data-v="${mode==='up'?'in':'up'}">${mode==='up'?'I already have an account':'Create a new account'}</button>${mode==='up'?'':'<button class="sm ghost" data-a="forgot">Forgot password?</button>'}</div><div style="height:10px"></div>`)}
-function newPwModal(){openModal('Set a new password',`<input id="np" type="password" autocomplete="new-password" placeholder="New password (min. 6 characters)" style="margin-top:12px"><button class="pri" style="width:100%;margin-top:12px" data-a="setpw">Save password</button><div style="height:10px"></div>`)}
+function newPwModal(){openModal('Set a new password',`${pwf('np','New password (min. 6 characters)','new-password')}<button class="pri" style="width:100%;margin-top:12px" data-a="setpw">Save password</button><div style="height:10px"></div>`)}
 const NONET='No connection. Try again when you are online.',isNet=e=>noNet()||/fetch|network|load failed|timeout|offline/i.test((e&&e.message)||'');
 const authErr=e=>{const m=(e&&e.message)||'Something went wrong';return isNet(e)?NONET:/Invalid login/i.test(m)?'Wrong email or password':/already registered/i.test(m)?'That email already has an account — sign in instead':/not confirmed/i.test(m)?'Confirm your email first (check your inbox)':m};
 
@@ -1740,7 +1787,7 @@ function render(){if(DEAD){deadScreen();return}ros.forEach(r=>r.disconnect());ro
   if(sb&&(!AUTH_READY||(USER&&!ME_READY))){if(S.onb&&!W.edit&&signed&&!(USER&&S.cloud!==USER.id)&&NEW_UI.includes(tab)){R.dataset.scr=tab;$('#nav').hidden=false;$('#nav').inert=true;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));if(!sk)A0.replaceChildren(homeSkel());A0.setAttribute('aria-busy','true');return}
     delete R.dataset.scr;$('#nav').hidden=true;A0.innerHTML='<p class="empty" style="padding-top:40vh">Loading…</p>';return}
   A0.removeAttribute('aria-busy');$('#nav').inert=false;
-  if(sb&&!USER){SPLASH=false;delete R.dataset.scr;$('#nav').hidden=true;$('#app').innerHTML=V.gate();netDraw();gateProbe();return}
+  if(sb&&!USER){SPLASH=false;delete R.dataset.scr;$('#nav').hidden=true;gateDraw();netDraw();gateProbe();return}
   if(LOADERR){SPLASH=false;delete R.dataset.scr;$('#nav').hidden=true;A0.innerHTML=noteScreen('Could not load your data','Check your connection and try again. Nothing was deleted.','<button class="pri wgo" data-a="loadagain">Try again</button><button class="wide" data-a="signout" style="margin-top:8px">Sign out</button>');netDraw();return}
   SPLASH=false;
   const onb=!S.onb||W.edit;if(!onb&&tab==='today'&&day()===today()&&wkDay())homePre=null;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const home=!onb&&tab==='today',nui=!onb&&NEW_UI.includes(tab),wasS=nui&&!home?scrState():null;if(nui){if(R.dataset.scr!==tab)R.dataset.scr=tab}else delete R.dataset.scr;let N;if(home&&homePre){N=[homePre];homePre=null}else{const box=document.createElement('div');try{box.innerHTML=onb?V.onb():V[tab]()}catch(e){if(drawn)throw e;try{DEAD=localStorage.getItem(KEY)||'?'}catch(x){DEAD='?'}deadScreen();return}drawn=true;if(TR)trNode(box);if(!onb&&(tab==='body'||tab==='coach'))phKeep(box);N=[...box.childNodes]}
@@ -1765,13 +1812,13 @@ function netSheet(){const w=syWhen(),C=(S.conf||[]).slice().reverse(),last=w?`<p
   if(NOCON){openModal('Offline',`<div class="nets"><p>Everything you do is saved on this phone and syncs by itself when the connection is back.</p>${last}<button class="pri wide" data-a="netgo">Try again</button>${list}</div>${gap}`);return}
   if(NOTOK){openModal('Sign in',`<div class="nets"><p>Your sign-in has ended. Your changes are safe on this phone. Sign in to the same account and they will sync.</p>${last}
     <button class="oauth g" data-a="oauth" data-v="google">${G_ICON}<span>Continue with Google</span></button><button class="oauth ap" data-a="oauth" data-v="apple">${A_ICON}<span>Continue with Apple</span></button><div class="ordiv"><span>or</span></div>
-    <input id="ae" type="email" autocomplete="email" placeholder="Email" aria-label="Email" value="${esc(USER&&USER.email||'')}"><input id="ap" type="password" autocomplete="current-password" placeholder="Password (min. 6 characters)" aria-label="Password (min. 6 characters)"><button class="pri wide" data-a="signin">Sign in</button><button class="sm ghost" data-a="forgot">Forgot password?</button>${list}</div>${gap}`);return}
+    ${fld('ae','Email',EMA+` value="${esc(USER&&USER.email||'')}"`)}${pwf('ap','Password','current-password')}<button class="pri wide" data-a="signin">Sign in</button><button class="sm ghost lnk" data-a="forgot">Forgot password?</button>${list}</div>${gap}`);return}
   openModal('Changes to check',`<div class="nets">${C.length?list:'<p>Synced ✓</p>'+last}</div>${gap}`)}
 const scrTop=y=>{const e=document.getElementById('scr');if(e)e.scrollTo({top:y,behavior:'instant'})};
 /* opening a screen: heavy extras (more foods, photos) wait until the cards have settled */
 const SETTLE=450;let navT=-1e9;const settleIn=()=>Math.max(0,SETTLE-(performance.now()-navT));
 const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}navT=performance.now();for(const q of ['frest','trest','hrest','prest','wrest','crest','cwrest'])lz(q).n=0;meFull=false;scrTop(0);render()};
-let undoFn=null;function toast(t,undo,ok){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div'),h=!!document.documentElement.dataset.scr;d.className='toast'+(h?' h':'');if(h){d.setAttribute('role','status');if(ok)d.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';const s=document.createElement('span');s.textContent=t;d.appendChild(s)}else d.textContent=t;undoFn=undo||null;if(undo){const b=document.createElement('button');b.className='sm';b.dataset.a='undo';b.textContent='Undo';b.style.cssText='margin-left:10px;min-height:30px;background:var(--ink);border-color:var(--ink);color:var(--bg)';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>toastBye(d),undo?6000:2600)}
+let undoFn=null;function toast(t,undo,ok){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div'),h=newLook();d.className='toast'+(h?' h':'');if(h){d.setAttribute('role','status');if(ok)d.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';const s=document.createElement('span');s.textContent=t;d.appendChild(s)}else d.textContent=t;undoFn=undo||null;if(undo){const b=document.createElement('button');b.className='sm';b.dataset.a='undo';b.textContent='Undo';b.style.cssText='margin-left:10px;min-height:30px;background:var(--ink);border-color:var(--ink);color:var(--bg)';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>toastBye(d),undo?6000:2600)}
 const toastBye=d=>{if(!d.classList.contains('h')){d.remove();return}d.classList.add('bye');setTimeout(()=>d.remove(),160)};
 let tEnd=0,tInt=null,tTot=0,tBig=false,tDone=false; /* tDone = the rest ended while nobody was looking: say so until it is dismissed */
 /* where the workout was: the guide (open, skipped steps) and the end time of the rest. Kept on this phone only, never synced */
@@ -1834,7 +1881,8 @@ const A={
   langm:()=>langModal(),
   setlang:d=>{closeModal();setLang(d.v)},
   auth:d=>openAuth(d.v),
-  gmode:()=>{gateMode=gateMode==='up'?'in':'up';render()},
+  gmode:()=>gateSwap(),
+  eye:(d,b)=>{const i=b.previousElementSibling,show=i.type==='password',at=[i.selectionStart,i.selectionEnd];i.type=show?'text':'password';b.classList.toggle('on',show);b.setAttribute('aria-label',show?'Hide password':'Show password');trAttrs(b);if(document.activeElement===i)try{i.setSelectionRange(...at)}catch(e){}},
   oauth:async d=>{authDead=false;setRem();try{const {error}=await sb.auth.signInWithOAuth({provider:d.v,options:{redirectTo:site()}});if(error)throw error}catch(e){toast(/not enabled|provider/i.test((e&&e.message)||'')?(d.v==='apple'?'Apple sign-in is not set up yet':'Google sign-in is not set up yet'):authErr(e))}},
   gemail:async()=>{authDead=false;setRem();const e=$('#ge').value.trim(),p=$('#gp').value;if(!e||p.length<6){toast('Enter an email and a password of 6+ characters');return}
     const r=gateMode==='up'?await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:site()}}):await sb.auth.signInWithPassword({email:e,password:p});
@@ -2072,6 +2120,8 @@ document.addEventListener('click',e=>{const el=e.target;if(el!==numTap)return;nu
   setTimeout(()=>{if(el.value===v&&el.selectionStart===el.selectionEnd)selAll(el)},60)});
 document.addEventListener('input',e=>{const de=e.target;if(de.getAttribute('aria-invalid'))de.removeAttribute('aria-invalid');if(isNumF(de)&&/[٠-٩۰-۹]/.test(de.value))de.value=de.value.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);if(de&&de.inputMode==='numeric'&&/\D/.test(de.value))de.value=de.value.replace(/\D/g,'');if(de&&de.inputMode==='decimal'&&de.value.includes(',')){const ps=de.selectionStart;de.value=de.value.replace(/,/g,'.');try{de.setSelectionRange(ps,ps)}catch(_){}}const id=e.target.id;if(e.target.classList.contains('tg')&&pickSel[+e.target.dataset.i])pickSel[+e.target.dataset.i].g=e.target.value;if(id==='mxq'){const q=e.target.value.trim();$('#mlist').innerHTML=q?exRows(q):exGroups();$('#mlist').scrollTop=0;lazyWatch('xrest')}if(id==='fq'){foodQ=e.target.value;$('#fl').innerHTML=foodRows(foodQ,foodCat,'fnop');lazyWatch('frest');clearTimeout(offT);offT=setTimeout(()=>runOff(foodQ,'#offl','offsave'),700)}if(id==='mq'){pickQ=e.target.value;$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick');lazyWatch('mrest');clearTimeout(offT);offT=setTimeout(()=>runOff(pickQ,'#moffl','moff'),700)}});
 document.addEventListener('input',e=>typed(e.target));
+/* the eye must not take the cursor (and the keyboard) away from the field */
+document.addEventListener('mousedown',e=>{if(e.target.closest('.eye'))e.preventDefault()});
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key!=='Enter')return;if(id==='gp')A.gemail();if(id==='qw')A.qw();if(id==='mg')A.mok();if(id==='mxq')A.mxok();if(id==='mq')A.offp();if(id==='fq')A.offf()});
 trObs.observe(document.body,{childList:true,subtree:true,characterData:true});setLang(pickLang());
 /* the new version takes over when nothing is open or being typed */
@@ -2079,7 +2129,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
   SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
   /* the chosen language is kept for opening without a connection too */
-  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=78').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=79').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),stepBonus:d=>stepBonus(d),dayTarget:d=>dayTarget(d),fill:(d,p)=>fill(d,p),save:()=>save(),render:()=>render()};
 }

@@ -80,12 +80,15 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Tapping an exercise opens its sets (`fmSets`): `fmpick` chooses one (`fmAt`), `fmdel` removes one with Undo. A finished set that is opened stays finished (`fmRe`), its numbers are saved directly and "Done" starts no rest. Step keys are `first exercise-set`: whoever adds or removes a set in the guide must call `fmShift()`, otherwise Back and Skip point at the wrong set.
 - The timer has no pause and the guide has no notes field (notes are in the list): do not add them unless he asks.
 
-## Sign-in and sign-up (v79)
-- Styles `<style id="gate">`, screen `V.gate()`, drawn by `gateDraw()` (keeps what was typed). `newLook()` gives sheets and messages over it the new look. Every e-mail or password field has its name above it: `fld()` / `pwf()` (with the eye); never a placeholder alone.
-- Only parts marked `data-gx` differ between sign-in and sign-up. `gateSwap()`: old words leave in 160 ms, new ones enter in 240 ms, the rest glides 300 ms; the fields are never replaced. A new difference between the two needs its own `data-gx`.
-- Terms and Privacy are linked once, in the sentence at the bottom.
+## Sign-in and sign-up (v79, card design and all states v80)
+- Styles `<style id="gate">`, screen `V.gate()`, drawn by `gateDraw()` (keeps what was typed, the entrance plays once). `gateMode`: in, up, fp (forgot password), fs (link sent), cf (confirm the e-mail). `newLook()` gives sheets and messages over it the new look. Every e-mail or password field has its name above it: `fld()` / `pwf()` (with the eye); never a placeholder alone.
+- in <-> up: only parts marked `data-gx` change (`gateSwap()`), the fields are never replaced. Every other change: `gateTo(mode)`.
+- Errors: `fErr(id, text)` under the field, `gErr(text)` above the blue button, server answers through `signErr()`. Each one says what to do next. Never show the server's own words. A brand name inside a translated pattern needs the invisible mark (`Apple\\u2060`), otherwise Lithuanian shows the fruit.
+- Waiting: `gWait(button, text)`. The sign-in screen stays, with "Signing in…", until the data is here. `gateSkel()` = the screen is not ready yet.
+- Keyboard: `gateFit()` gives the screen the free part; `.kb` keeps the fields and the blue button, `.low` = little room.
 - Language sheet (`langModal`): chosen language first, then the phone's languages, then the rest in two columns.
-- There is no guest mode (owner's decision: an account is required). The privacy text exists twice, `LEGAL.privacy` and `privacy.html`: change both together.
+- There is no guest mode (owner's decision: an account is required).
+- **Terms and privacy**: 36 pieces per language at the end of `lang/*.js` (`LEGAL_T`), drawn by `legalHtml()`. Change all 30 languages and the date in `LEGAL` together; `{me}`, `{bk}`… are filled with the app's own menu names. `privacy.html` and `terms.html` are the public English copies: change them too.
 
 ## Opening without internet and syncing (v77)
 - **The phone's copy opens first, always.** `bootOpen()` sets `USER`/`ME` from the phone (`ironbook.me`, saved by `setMe`) and draws; the server is asked afterwards (`sync()`). Never wait for the network before the first drawing, never show sign-up when the phone knows an account (`ironbook.known`).

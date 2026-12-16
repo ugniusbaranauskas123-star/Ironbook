@@ -46,8 +46,8 @@ def run(lang,pg):
   for x in ('No connection. Try again when you are online.','Signed out. Changes that are not synced yet stay hidden on this phone until you sign in again.'):
     pg.evaluate("t=>{document.getElementById('app').innerHTML='<p>'+t+'</p>'}",x);pg.wait_for_timeout(60);grab('message')
   try:
-    for m in ('up','in'):
-      pg.evaluate("m=>{__d.gm(m);document.getElementById('app').innerHTML=__d.V.gate();document.getElementById('goff').hidden=false}",m);pg.wait_for_timeout(60);grab('gate-'+m)
+    for m in ('fp','fs','cf','up','in'):
+      pg.evaluate("m=>{__d.gm(m);document.getElementById('app').innerHTML=__d.V.gate();const g=document.getElementById('goff');if(g)g.hidden=false}",m);pg.wait_for_timeout(60);grab('gate-'+m)
     pg.evaluate("()=>document.querySelector('.eye').click()");grab('gate-eye')
   except Exception as e: print('gate fail',e,file=sys.stderr)
   for t in pg.evaluate("window.__toasts||[]"): seen.setdefault('TOAST:'+t,'toast')

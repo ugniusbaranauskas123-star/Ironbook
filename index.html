@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=70">
-<link rel="apple-touch-icon" href="icon-180.png?v=70">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=71">
+<link rel="apple-touch-icon" href="icon-180.png?v=71">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -589,7 +589,7 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 .tr .sets{display:grid;grid-template-columns:none;gap:8px;margin:0}.tr .srow{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 48px 44px;gap:8px;align-items:center}.tr .srow .h{font-size:12px;color:var(--sec);text-align:center}.tr .srow>:first-child{text-align:start}.tr .srow .mute{font-size:14px;font-variant-numeric:tabular-nums}.tr .srow input{text-align:center;font-weight:600;font-variant-numeric:tabular-nums;padding:0 4px}.tr .srow input::placeholder{color:var(--sec);font-weight:400;opacity:1}
 .tr .chk{width:48px;height:48px;padding:0;font-size:20px;color:var(--sec);display:grid;place-items:center}.tr .chk.on{background:var(--pos);color:#06150d}.tr .chk.new span{animation:var(--h-pop,h-pop 420ms cubic-bezier(.2,1.4,.4,1)) backwards}
 .tr .fin{display:grid;gap:12px}.tr .fin .card{margin:0;padding:0}.tr textarea{min-height:96px;padding:12px 16px;border:0;border-radius:20px;background:var(--card);font-size:16px}.tr textarea::placeholder{color:var(--sec)}.tr .fin .row>.grow{min-height:48px}
-:is(.tr,.bd,.cl) .grid2{gap:8px}:is(.tr,.bd,.cl) .stat{background:var(--card2);border:0;border-radius:12px;padding:12px}:is(.tr,.bd,.cl) .stat b{font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.02em}:is(.tr,.bd,.cl) .stat span{font-size:12px;color:var(--sec)}:is(.tr,.bd,.cl) .fig{margin:0;--ac:#4d82ff}:is(.tr,.bd,.cl) .fig text{font-size:12px;font-variant-numeric:tabular-nums}
+:is(.tr,.bd,.cl) .grid2{gap:8px}:is(.tr,.bd,.cl,.pf) .stat{background:var(--card2);border:0;border-radius:12px;padding:12px}:is(.tr,.bd,.cl,.pf) .stat b{font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.02em}:is(.tr,.bd,.cl,.pf) .stat span{font-size:12px;color:var(--sec)}:is(.tr,.bd,.cl) .fig{margin:0;--ac:#4d82ff}:is(.tr,.bd,.cl) .fig text{font-size:12px;font-variant-numeric:tabular-nums}
 .tr #pgl{display:grid;gap:8px;margin-top:4px;animation:h-in var(--h-in)}.tr #pgl button{display:block;width:100%;min-height:64px;padding:12px 16px;border:0;border-radius:12px;background:var(--card2);text-align:start;font-size:16px;font-weight:400}.tr #pgl button b{display:block;font-weight:600}.tr #pgl button span{font-size:14px;color:var(--sec)}.tr #pgl button.on{box-shadow:inset 0 0 0 2px var(--act)}
 .tr .exl{padding:12px 0;min-height:48px;align-items:center;border-top:1px solid var(--line)}.tr .exl .small{font-size:14px}.tr .exl.ssl{border-left:0;padding-left:0;padding-inline-start:12px;box-shadow:inset 3px 0 0 var(--rp)}[dir=rtl] .tr .exl.ssl{box-shadow:inset -3px 0 0 var(--rp)}
 .sk.tr .tpl,.sk.tr .hb{background:none!important;animation:none!important}.sk.tr .tpl .ph,.sk.tr .hb .ph{background:var(--line)!important;animation:h-breathe 1.4s ease-in-out infinite!important}.sk.tr textarea{color:transparent}.sk.tr .fig{visibility:hidden}
@@ -598,13 +598,13 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 .bd .od>button{display:inline-flex;align-items:center;gap:4px;margin:-8px 0 -8px;padding:8px 0}.bd .od i{display:grid}.bd .od [aria-expanded=true] i{transform:rotate(180deg)}.bd #wdx{margin-top:12px;animation:h-in var(--h-in)}
 :is(.bd,.cl) .stat span{display:block;line-height:1.4}.bd h2+.note,.bd .row+.note{margin-top:8px}:is(.bd,.cl) .fig{pointer-events:none}:is(.bd,.cl) .fig svg.late{animation:h-fade 320ms ease-out}
 .bd .wrow{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;min-height:56px;border-top:1px solid var(--line)}.bd .wrow:first-child{border-top:0}.bd .wrow b{font-weight:600;font-variant-numeric:tabular-nums}.bd .wrow.new{animation:h-in var(--h-in) backwards}
-.bd .phup{flex:none;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--card2);color:var(--ink);font-size:14px;font-weight:500;transition:transform 430ms cubic-bezier(.383,.672,.032,1)}.bd .phup.down{transform:scale(.97);transition:transform 120ms ease-out}
+:is(.bd,.pf) .phup{flex:none;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--card2);color:var(--ink);font-size:14px;font-weight:500;transition:transform 430ms cubic-bezier(.383,.672,.032,1)}:is(.bd,.pf) .phup.down{transform:scale(.97);transition:transform 120ms ease-out}
 :is(.bd,.cl) .phg button{width:100%;min-height:0;padding:0;border-radius:12px;background:var(--card2);opacity:1}:is(.bd,.cl) .phg button:disabled{animation:h-breathe 1.4s ease-in-out infinite}:is(.bd,.cl) .phg img{opacity:0;transition:opacity 240ms ease-out}:is(.bd,.cl) .phg img.in{opacity:1}
 :is(.bd,.cl) .phg span{left:4px;bottom:4px;right:auto;max-width:calc(100% - 8px);padding:2px 8px;border-radius:8px;background:#08090dd9;color:var(--ink);font-size:12px;font-weight:500}
 .phbig{position:relative;aspect-ratio:3/4;max-height:62vh;width:100%;margin-top:12px;border-radius:12px;overflow:hidden;background:var(--card2)}.phbig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.phbig .hi{opacity:0;transition:opacity 240ms ease-out}.phbig .hi.in{opacity:1}#modal.h button.phdl{width:100%;min-height:48px;margin-top:8px;color:var(--neg);font-size:16px}
 .sk.bd .phup{color:transparent;animation:h-breathe 1.4s ease-in-out infinite}.sk.bd .phup .ph,.sk.bd .phg .ph{background:none!important}.sk.bd .od .ph{background:var(--line)!important}
 /* ---------- Clients in the same system ---------- */
-.cl .top{padding-bottom:4px}.cl .cp{margin:0 0 16px;min-height:21px;overflow-wrap:anywhere}.cl .cp::first-letter{text-transform:none}.cl .cp b{font-weight:600;color:var(--ink)}.cl .mt0 p b{display:inline;color:var(--ink)}.cl .top .row{gap:12px}.cl .top .row button{flex:none}.cl h1{min-width:0;overflow-wrap:anywhere}
+:is(.cl,.pf) .top{padding-bottom:4px}:is(.cl,.pf) .cp{margin:0 0 16px;min-height:21px;overflow-wrap:anywhere}.cl .cp::first-letter{text-transform:none}.cl .cp b{font-weight:600;color:var(--ink)}.cl .mt0 p b{display:inline;color:var(--ink)}.cl .top .row{gap:12px}.cl .top .row button{flex:none}.cl h1{min-width:0;overflow-wrap:anywhere}
 .cl .ccard{width:100%;text-align:start;font-size:16px;font-weight:400;line-height:1.5;color:var(--ink)}.cl .ccard .row{align-items:baseline;gap:12px}.cl .ccard .nm{min-width:0;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}.cl .ccard .row .small{flex:none}.cl .ccard .small{margin:0;font-size:14px;font-variant-numeric:tabular-nums}.cl .ccard .mute{color:var(--sec)}.cl .ccard.new{animation:h-in var(--h-in) backwards;animation-delay:calc(var(--n,0)*45ms)}
 .cl .bk{justify-self:start;margin:0 0 4px;padding:8px 0}.cl .mt0{padding:0;border:0}
 .cl table,.cl thead,.cl tbody{display:block}.cl table{font-size:14px;font-variant-numeric:tabular-nums}
@@ -614,6 +614,17 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 .cl .cw,.cl details{padding:16px 0;border-top:1px solid var(--line)}.cl .rows>:first-child{padding-top:0;border-top:0}.cl .rows>:last-child{padding-bottom:0}.cl .cw>b{display:block;font-weight:600}.cl .cw>.small{display:block;font-size:14px;color:var(--sec)}.cl .cw>div.small{margin-top:8px;color:var(--ink)}.cl .cw .note{margin-top:8px}
 .cl summary{display:flex;align-items:center;gap:12px;min-height:44px;list-style:none;cursor:pointer}.cl summary::-webkit-details-marker{display:none}.cl summary b{font-weight:600}.cl summary>.mute{flex:none;display:grid;color:var(--sec)}.cl details[open] summary>.mute{transform:rotate(180deg)}.cl .pltx{display:grid;gap:16px;padding-top:12px;animation:h-in var(--h-in)}.cl .pltx b{font-weight:600}.cl .pltx .num{flex:none}.cl .pltx .row+.row{margin-top:4px}
 .cl button.rmc.ghost{color:var(--neg)}.cl .clsk{pointer-events:none}.cl .clsk .ccard{background:var(--card)!important;animation:none!important}.cl .clsk .ccard .ph{background:var(--line)!important;animation:h-breathe 1.4s ease-in-out infinite!important}.cl .clsk .ccard .stat{background:var(--card2)}.cl.go .clsk .ccard{animation:h-in var(--h-in) backwards!important;animation-delay:calc(var(--n,0)*45ms)!important}
+/* ---------- Me in the same system ---------- */
+.pf h2+.note,.pf .row+.note,.pf h3+.note,.pf p+.note{margin-top:8px}.pf h3{margin:0;font-size:16px;font-weight:600;color:var(--ink)}.pf .note b,.pf p b{font-weight:600;color:var(--ink)}.pf .note{overflow-wrap:anywhere}
+.pf .ddh i{color:var(--sec)}.pf .ver{margin-top:-8px;font-size:12px}.pf .err{color:var(--neg)}.pf .tag{display:inline-flex;align-items:center;min-height:28px;background:var(--card2);border:0;border-radius:8px;padding:4px 8px;color:var(--ink);font-size:14px;font-weight:400;white-space:normal;text-align:start}.pf button.tag{min-height:44px;padding:8px 12px;border-radius:12px;gap:8px}
+.pf .tgs{display:flex;flex-wrap:wrap;gap:8px}.pf .gls{display:grid}.pf .gl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.pf .gl>:last-child{font-size:14px}.pf .gl:first-child{border-top:0;padding-top:0}.pf .gl:last-child{padding-bottom:0}
+.pf .pfs{display:grid;gap:8px}.pf .pfs button{display:block;min-height:64px;padding:12px 16px;text-align:start;font-size:16px;font-weight:400}.pf .pfs b{display:block;font-weight:600}.pf .pfs button>span{font-size:14px;color:var(--sec)}.pf .pfs button.on{box-shadow:inset 0 0 0 2px var(--act)}
+.pf .grid2{gap:12px 8px;align-items:end}.pf .w2{grid-column:1/-1}.pf label.f{min-width:0}.pf select{width:100%;min-width:0;text-overflow:ellipsis}.pf label.f input{font-weight:600;font-variant-numeric:tabular-nums}.pf input::placeholder{font-weight:400;color:var(--sec)}
+.pf .acts2{display:flex;flex-wrap:wrap;gap:8px}.pf .acts2>*{flex:1 1 auto}.pf .phup{display:flex;justify-content:center;margin:0}.pf .so{padding-top:16px;border-top:1px solid var(--line)}.pf .ghost.neg,.pfe .ghost.neg{margin:0}.pf .jb{flex:none;min-height:48px}.pf #cc{min-width:0}
+.pf .mrs{display:grid}.pf .mr{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.pf .mr span{color:var(--sec)}.pf .mr b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.pf .bigk{margin-top:8px}.pf .okl b{color:var(--pos)}.pf textarea{min-height:96px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);font-size:16px}.pf textarea::placeholder{color:var(--sec)}
+.pf .pfe .note{margin:16px 0 0!important}.pf .pfe .note button{min-height:44px;padding:4px 8px;color:var(--act);font-size:14px}.pf .mep{display:block;padding:0}.pf div.mep:not(.card){background:none}
+.sk.pf .phup,.sk.pf textarea{color:transparent}.sk.pf .tag:not(button),.sk.pf .pfs button.on{background:none;box-shadow:none}
 /* the rest timer bar stays free: the back-to-top button moves above it */
 #timer:not([hidden])~#btt{bottom:calc(144px + env(safe-area-inset-bottom))}
 /* workout editor and program sheet */
@@ -621,7 +632,7 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 #modal.h .edn{font-size:16px}#modal.h .edx input{background:var(--bg);min-height:44px}#modal.h .edx .ib{background:none;color:var(--sec);font-size:20px;border:0}#modal.h .pfoot{background:var(--card);border-color:var(--line)}#modal.h .pfoot button{min-height:48px;font-size:16px}
 #modal.h #bgs .card{border:0;border-radius:12px;background:var(--card2)}
 @media(prefers-reduced-motion:reduce){
-  .bd .wrow.new,.bd #wdx,.bd .fig svg.late,.cl .fig svg.late,.cl .ccard.new,.cl .pltx{animation:h-fade 200ms!important}.bd .phup.down{transform:none;opacity:.8}
+  .bd .wrow.new,.bd #wdx,.bd .fig svg.late,.cl .fig svg.late,.cl .ccard.new,.cl .pltx{animation:h-fade 200ms!important}:is(.bd,.pf) .phup.down{transform:none;opacity:.8}
   .tr .hx.new,.tr .srow.new,.tr .chk.new span,.tr #pgl{animation:h-fade 200ms!important}
   .dt .opn.new,.dt .card.new,.dt .meal.new,.dt .own.new{animation:h-fade 200ms!important}
   .hm.go .en,.hm .ml.new{animation:h-fade 200ms!important}.hm.bye .en,.hm .bye,.hm.sk.out,#modal.h.bye:not([hidden]) .sheet,#modal.h.bye::before,.toast.h.bye{animation:h-gone 160ms forwards!important}
@@ -642,12 +653,12 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=70"></script>
-<script src="planner.js?v=70"></script>
-<script src="lang/master.js?v=70"></script>
-<script src="lang/rev.js?v=70"></script>
-<script src="supabase.js?v=70"></script>
-<script src="motion.js?v=70" defer></script>
+<script src="foods.js?v=71"></script>
+<script src="planner.js?v=71"></script>
+<script src="lang/master.js?v=71"></script>
+<script src="lang/rev.js?v=71"></script>
+<script src="supabase.js?v=71"></script>
+<script src="motion.js?v=71" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1142,7 +1153,7 @@ function lazyMore(id){const z=lz(id),e=$('#'+id),s=$(LZ_ROOT[id]);if(z.io)z.io.d
   if(past){s.scrollTo({top:top+e.getBoundingClientRect().top-r.top,behavior:'instant'});requestAnimationFrame(()=>{s.style.overflowAnchor=''})}
   if(z.rest.length)lazyWatch(id);else e.remove()}
 /* for the translation check: draw everything */
-const lazyAll=()=>{for(const id in LZ)while($('#'+id))lazyMore(id)};
+const lazyAll=()=>{for(const id in LZ)while($('#'+id))lazyMore(id);meFill(1)};
 function foodRows(q,cat,act){q=q.toLowerCase().trim();const L=allFoods().filter(f=>(!cat||f.cat===cat)&&(!q||f.name.toLowerCase().includes(q)||fName(f).toLowerCase().includes(q))).sort((a,b)=>fName(a).localeCompare(fName(b),LANG));
   const row=f=>`<button data-a="${act}" data-v="${f.id}"><div class="row between nw"><span>${esc(f.name)}</span>${act==='delfood'&&f.cat==='My foods'?'<span class="small mute">delete</span>':''}</div>${macTags(f)}</button>`,A=L.slice(0,150).map(f=>()=>row(f)),id={fnop:'frest',mpick:'mrest'}[act];
   return (id?lazyList(id,q+'|'+cat,A):A.map(f=>f()).join(''))+(L.length>150?`<p class="note">${L.length-150} more — keep typing to narrow down.</p>`:'')||'<p class="note" style="margin:10px 4px">No basic foods match. Store products appear below, or add it as your own food.</p>'}
@@ -1159,42 +1170,53 @@ V.body=()=>{const W=S.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)),
   ${W.length?'<div class="fig"><svg id="wc"></svg></div>':`<div class="mt0"><i>${LINE}</i><p class="grow sub">Add weigh-ins to see your trend.</p></div>`}</section>
   ${photoCard()}${W.length?`<section class="card en" style="--n:4"><div class="rows">${lazyList('wrest','w|'+ALL.cur,W.slice().reverse().slice(0,60).map(w=>()=>`<div class="wrow" data-key="w-${w.date}"><span>${fmtD(w.date)}</span><b>${esc(w.kg)} kg</b><button class="x" data-a="delw" data-v="${w.date}" aria-label="Delete">×</button></div>`))}</div></section>`:''}</div>`};
 
-function macroWhy(){const p=S.profile,m=targetMeta(p),t=S.targets.rest,w=+p.weight||75,row=(a,b)=>`<div class="row between nw" style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="small">${a}</span><b class="small" data-noi18n>${b}</b></div>`;
-  return `<div style="margin-top:14px">${row(trText(m.measured?'Maintenance (measured from your logs)':'Maintenance (formula estimate)'),m.tdee+' kcal')}${row(trText('Goal change per day'),(m.delta>0?'+':'')+m.delta+' kcal')}${row(trText('Weekly average target'),m.avg+' kcal')}
+function macroWhy(){const p=S.profile,m=targetMeta(p),t=S.targets.rest,w=+p.weight||75,row=(a,b)=>`<div class="mr"><span>${a}</span><b data-noi18n>${b}</b></div>`;
+  return `<div class="mrs">${row(trText(m.measured?'Maintenance (measured from your logs)':'Maintenance (formula estimate)'),m.tdee+' kcal')}${row(trText('Goal change per day'),(m.delta>0?'+':'')+m.delta+' kcal')}${row(trText('Weekly average target'),m.avg+' kcal')}
   ${row(trText('Protein'),t.p+' g · '+(t.p/w).toFixed(1)+' g/kg')}${row(trText('Fat'),t.f+' g · '+Math.round(t.f*9/t.kcal*100)+'%')}${row(trText('Carbs'),t.c+' g · '+(t.c/w).toFixed(1)+' g/kg')}</div>
   <p class="note">Calories: Mifflin–St Jeor (or Katch–McArdle with body fat %) × activity, or your real maintenance from your logs. Fat loss is set to 0.4–0.75% of body weight a week, muscle gain to +100–450 kcal. Protein 1.4–2.2 g/kg (1 g per cm of height if heavier), fat 25% of calories (at least 0.6 g/kg), carbs the rest. Training days get a bit more, rest days a bit less.</p>`}
 function realTdeeCard(){const r=measureTDEE(),p=S.profile;
-  if(!r.ok)return `<section class="card"><h2>Real maintenance</h2><p class="note">${p.tdee?`<b>${trText('Using your real maintenance ✓')}</b> ${p.tdee} kcal<br>`:''}Log food and weigh in for 2 weeks — then the app learns your real maintenance calories.</p>${p.tdee?'<button class="sm" style="margin-top:8px" data-a="tdeeoff">Back to formula</button>':''}</section>`;
-  return `<section class="card glow"><h2>Real maintenance</h2><div class="big">${r.tdee}<small>kcal</small></div><p class="note">${trText('From your last {0} days of food logs and weigh-ins. The formula guessed {1} kcal.').replace('{0}',r.days).replace('{1}',r.formula)}</p>
-  ${+p.tdee===r.tdee?`<p class="small" style="margin-top:8px"><b>Using your real maintenance ✓</b></p><button class="sm" style="margin-top:8px" data-a="tdeeoff">Back to formula</button>`:`<button class="pri" style="width:100%;margin-top:10px" data-a="tdeeon" data-v="${r.tdee}">Use my real maintenance</button>`}</section>`}
+  if(!r.ok)return `<section class="card"><div><h2>Real maintenance</h2><p class="note">${p.tdee?`<b>${trText('Using your real maintenance ✓')}</b> ${p.tdee} kcal<br>`:''}Log food and weigh in for 2 weeks — then the app learns your real maintenance calories.</p></div>${p.tdee?'<button class="wide" data-a="tdeeoff">Back to formula</button>':''}</section>`;
+  return `<section class="card"><div><h2>Real maintenance</h2><div class="bigk"><b>${r.tdee}</b><small>kcal</small></div><p class="note">${trText('From your last {0} days of food logs and weigh-ins. The formula guessed {1} kcal.').replace('{0}',r.days).replace('{1}',r.formula)}</p></div>
+  ${+p.tdee===r.tdee?`<p class="okl"><b>Using your real maintenance ✓</b></p><button class="wide" data-a="tdeeoff">Back to formula</button>`:`<button class="wide" data-a="tdeeon" data-v="${r.tdee}">Use my real maintenance</button>`}</section>`}
 function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / weights',cardio:'Cardio',none:'No training'};
-  const row=(l,v)=>`<div class="row nw" style="margin-top:8px;align-items:flex-start"><span class="small mute" style="width:92px;flex:none">${l}</span><span class="small">${v}</span></div>`;
-  return `<section class="card glow"><h2>Goals, training & food</h2>${row('Goals',(p.goals||[]).map(g=>`<span class="tag" style="margin:0 4px 4px 0;display:inline-block">${esc((G[g]||{}).name||g)}</span>`).join(''))}
+  const row=(l,v)=>`<div class="gl"><span class="sub">${l}</span><span>${v}</span></div>`;
+  return `<section class="card en" style="--n:4"><h2>Goals, training & food</h2><div class="gls">${row('Goals',`<span class="tgs">${(p.goals||[]).map(g=>`<span class="tag">${esc((G[g]||{}).name||g)}</span>`).join('')}</span>`)}
   ${row('Training',(p.train||[]).map(x=>`<span>${esc(tl[x]||x)}</span>`).join(', ')+(gymOn(p)?' · <span>'+esc(progName(S))+'</span>':'')+(cardioOn(p)&&p.cardio.length?' · '+p.cardio.map(x=>'<span>'+esc(x)+'</span>').join(', '):''))}
   ${row('Food',(p.diet||[]).map(x=>`<span>${esc((D[x]||{}).name||x)}</span>`).join(', ')+' · '+(+p.meals||4)+' '+'meals'+((p.fav||[]).length?' · '+p.fav.map(k=>esc((F[k]||[k])[0])).join(', '):''))}
   ${(p.avoid||[]).length?row("Don't eat",p.avoid.map(k=>`<span>${esc((AVOIDS()[k]||{}).name||k)}</span>`).join(', ')):''}
   ${(p.bfast||[]).length?row('Breakfast',p.bfast.map(k=>`<span>${esc(BFASTS()[k]||k)}</span>`).join(', ')):''}
   ${p.powder?row('Protein powder',p.powder==='no'?'No, only regular food':'Yes, I use it'):''}
-  ${(p.like||[]).length?row('More often',p.like.map(n=>`<button class="tag" style="margin:0 4px 4px 0" data-a="unpref" data-k="like" data-v="${esc(n)}" aria-label="Remove"><span>${esc(n)}</span> ×</button>`).join('')):''}
-  ${(p.dislike||[]).length?row('Never',p.dislike.map(n=>`<button class="tag" style="margin:0 4px 4px 0" data-a="unpref" data-k="dislike" data-v="${esc(n)}" aria-label="Remove"><span>${esc(n)}</span> ×</button>`).join('')):''}
-  <p class="note" style="margin-top:10px">Tap a food in a meal plan to see it more often or never again.</p>
-  <button class="pri" style="width:100%;margin-top:14px" data-a="editgoals">Change goals, training & food</button></section>`}
-V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o)=>`<label class="f">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
-  tg=t=>`<div class="grid4" style="margin-top:6px">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="text" inputmode="numeric" autocomplete="off" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}" style="padding:9px 6px"></label>`).join('')}</div>`;
-  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v70</p></section>${accountCard()}
-  ${sb?`<section class="card glow"><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p><div class="row" style="margin-top:10px"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card glow"><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p><div class="pick" style="margin-top:10px">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
-  <div class="row" style="margin-top:10px"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
-  ${goalsCard()}
-  <section class="card"><h2>Calorie calculator</h2><div class="grid2" style="margin-top:12px">${sel('sex','Sex',[['m','Male'],['f','Female']])}${f('age','Age')}${f('height','Height (cm)')}${f('weight','Weight (kg)','step="0.1"')}
-  ${sel('act','Activity outside gym',ACT.map(([v,t])=>[v,t+' · Counts as about '+stepBase(v).toLocaleString('en')+' steps a day']))}${f('stepGoal','Daily step goal','step="500"')}
+  ${['like','dislike'].map(q=>(p[q]||[]).length?row(q==='like'?'More often':'Never',`<span class="tgs">${p[q].map(n=>`<button class="tag" data-a="unpref" data-k="${q}" data-v="${esc(n)}" aria-label="Remove"><span>${esc(n)}</span> ×</button>`).join('')}</span>`):'').join('')}</div>
+  <p class="note">Tap a food in a meal plan to see it more often or never again.</p>
+  <button class="${sb&&!USER?'':'pri '}wide" data-a="editgoals">Change goals, training & food</button></section>`}
+/* the long lower part of Me: built after the entrance, one card per frame. Until then each card has an empty place of the height it had last time.
+   No value depends on these cards: everything lives in S and is saved on change. */
+const ME_LOW={calc:1090,tdee:127,targets:447,backup:411,install:127,end:129};
+let meFull=false,meT=0;const meKey=()=>'ironbook.meh.'+LANG+'.'+innerWidth;
+const meH=()=>{try{return JSON.parse(localStorage.getItem(meKey())||'{}')}catch(e){return {}}};
+function meCard(k){const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o,c='')=>`<label class="f${c}">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
+  tg=t=>`<div class="grid4">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="text" inputmode="numeric" autocomplete="off" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}"></label>`).join('')}</div>`;
+  if(k==='calc')return `<section class="card"><h2>Calorie calculator</h2><div class="grid2">${sel('sex','Sex',[['m','Male'],['f','Female']])}${f('age','Age')}${f('height','Height (cm)')}${f('weight','Weight (kg)','step="0.1"')}
+  ${sel('act','Activity outside gym',ACT.map(([v,t])=>[v,t+' · Counts as about '+stepBase(v).toLocaleString('en')+' steps a day']),' w2')}${f('stepGoal','Daily step goal','step="500"')}
   ${f('bf','Body fat % (optional)','step="0.5" placeholder="—"')}${f('pk','Protein (g per kg)','step="0.1" placeholder="auto"')}${f('extra','Extra kcal on training days','placeholder="auto"')}</div>
-  <button class="pri" style="margin-top:12px;width:100%" data-a="calc">Recalculate targets</button>${macroWhy()}</section>
-  ${realTdeeCard()}
-  <section class="card"><h2>Daily targets</h2><h3 style="margin-top:12px;color:var(--cy)">Training day</h3>${tg('train')}<h3 style="margin-top:14px;color:var(--bl)">Rest day</h3>${tg('rest')}</section>
-  <section class="card"><h2>Backup</h2><p class="note">Data is saved on this phone only. Back up now and then, or to move phones.</p><div class="row" style="margin-top:10px"><button data-a="export">Save backup file</button><button data-a="copyx">Copy backup</button></div>
-  <textarea id="imp" placeholder="Paste a backup here to restore it" style="margin-top:10px"></textarea><div class="row" style="margin-top:8px"><button data-a="import">Restore pasted backup</button><label style="display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 14px;min-height:44px;cursor:pointer;font-weight:600">Open file<input type="file" id="impf" accept=".json,application/json" style="display:none"></label></div></section>
-  <section class="card"><h2>Install on your phone</h2><p class="note"><b>iPhone:</b> open in Safari → Share → Add to Home Screen.<br><b>Android:</b> Chrome ⋮ menu → Install app.</p></section>
-  <button class="ghost" style="width:100%" data-a="reset">Reset this profile</button>${legalFoot()}`};
+  <button class="wide" data-a="calc">Recalculate targets</button>${macroWhy()}</section>`;
+  if(k==='tdee')return realTdeeCard();
+  if(k==='targets')return `<section class="card"><h2>Daily targets</h2><div class="st8"><h3>Training day</h3>${tg('train')}</div><div class="st8"><h3>Rest day</h3>${tg('rest')}</div></section>`;
+  if(k==='backup')return `<section class="card"><div><h2>Backup</h2><p class="note">Data is saved on this phone only. Back up now and then, or to move phones.</p></div><div class="acts2"><button data-a="export">Save backup file</button><button data-a="copyx">Copy backup</button></div>
+  <textarea id="imp" placeholder="Paste a backup here to restore it"></textarea><div class="acts2"><button data-a="import">Restore pasted backup</button><label class="phup">Open file<input type="file" id="impf" accept=".json,application/json" hidden></label></div></section>`;
+  if(k==='install')return `<section class="card"><div><h2>Install on your phone</h2><p class="note"><b>iPhone:</b> open in Safari → Share → Add to Home Screen.<br><b>Android:</b> Chrome ⋮ menu → Install app.</p></div></section>`;
+  return `<div class="pfe"><button class="ghost wide neg" data-a="reset">Reset this profile</button>${legalFoot()}</div>`}
+/* a place is filled while the person may already be scrolling: if it is above the middle of the screen, what they look at stays still */
+function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('div');b.innerHTML=meCard(k);if(TR)trNode(b);const x=b.firstElementChild;x.dataset.mk=k;trFlush();const r=el.getBoundingClientRect(),past=r.bottom<s.getBoundingClientRect().top+s.clientHeight/2&&s.scrollTop>0,h0=el.offsetHeight,y=s.scrollTop;if(past)s.style.overflowAnchor='none';el.replaceWith(x);trObs.takeRecords();
+  if(past){const d=x.offsetHeight-h0;if(d)s.scrollTo({top:y+d,behavior:'instant'});requestAnimationFrame(()=>{s.style.overflowAnchor=''})}}
+function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
+  if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
+V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v71</p></section>${accountCard()}
+  ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
+  <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
+  ${goalsCard()}
+  ${Object.keys(ME_LOW).map(k=>full?meCard(k).replace(/^<(\w+)/,`<$1 data-mk="${k}"`):`<div class="${k==='end'?'':'card '}mep" data-me="${k}" aria-hidden="true" style="height:${+H[k]||ME_LOW[k]}px"></div>`).join('')}</div>`};
 
 /* ---------- picker modal ---------- */
 /* a sheet opens in two steps: 1) the content is built, translated, laid out and painted while still invisible (.prep),
@@ -1286,7 +1308,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=70';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=71';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1328,7 +1350,7 @@ try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createCl
 const isCoach=()=>!!(ME&&ME.role==='coach');
 const site=()=>location.origin+location.pathname;
 function schedulePush(){if(!sb||!USER||S.cloud!==USER.id)return;clearTimeout(pushT);syncMsg='Saving…';pushT=setTimeout(push,1500)}
-async function push(){if(!sb||!USER||S.cloud!==USER.id)return;const st=S;try{const {error}=await sb.from('profiles').update({name:st.name,data:st,updated_at:new Date().toISOString()}).eq('id',USER.id);syncMsg=error?'Not synced — will retry':'Synced ✓'}catch(e){syncMsg='Offline — will sync when online'}const el=$('#syncm');if(el)el.textContent=syncMsg}
+async function push(){if(!sb||!USER||S.cloud!==USER.id)return;const st=S;try{const {error}=await sb.from('profiles').update({name:st.name,data:st,updated_at:new Date().toISOString()}).eq('id',USER.id);syncMsg=error?'Not synced — will retry':'Synced ✓'}catch(e){syncMsg='Offline — will sync when online'}const el=$('#syncm');if(el){el.textContent=syncMsg;el.classList.toggle('err',syncErr())}}
 addEventListener('online',()=>push());
 async function loadMe(){if(!sb||!USER)return;let data=null,error=null;try{({data,error}=await sb.from('profiles').select('*').eq('id',USER.id).maybeSingle())}catch(e){error=e}if(error||!data){ME_READY=true;render();return}
   const remote=migrate(data.data);ME=Object.assign({},data,{data:null});
@@ -1385,15 +1407,16 @@ function newPwModal(){openModal('Set a new password',`<input id="np" type="passw
 const authErr=e=>{const m=(e&&e.message)||'Something went wrong';return /Invalid login/i.test(m)?'Wrong email or password':/already registered/i.test(m)?'That email already has an account — sign in instead':/not confirmed/i.test(m)?'Confirm your email first (check your inbox)':m};
 
 /* account card in Me */
-function accountCard(){if(!sb)return `<section class="card"><h2>Account</h2><p class="note">Accounts need an internet connection</p></section>`;
-  if(!USER)return `<section class="card glow"><h2>Account</h2><p class="note">Create a free account to back up your data, use it on any device, add private progress photos and join a coach.</p><div class="row" style="margin-top:12px"><button class="pri grow" data-a="auth" data-v="up">Create account</button><button class="grow" data-a="auth" data-v="in">Sign in</button></div></section>`;
+const syncErr=()=>/^(Not synced|Offline)/.test(syncMsg);
+function accountCard(){const c=h=>`<section class="card en" style="--n:2">${h}</section>`;if(!sb)return c(`<div><h2>Account</h2><p class="note">Accounts need an internet connection</p></div>`);
+  if(!USER)return c(`<div><h2>Account</h2><p class="note">Create a free account to back up your data, use it on any device, add private progress photos and join a coach.</p></div><div class="row"><button class="pri grow" data-a="auth" data-v="up">Create account</button><button class="grow" data-a="auth" data-v="in">Sign in</button></div>`);
   const linked=S.cloud===USER.id;
-  return `<section class="card glow"><div class="row between nw"><h2>Account</h2>${isCoach()?'<span class="tag hot">Coach</span>':''}</div><p class="note">${esc(USER.email)} · <span id="syncm">${linked?esc(syncMsg||'Synced ✓'):'This profile is not linked'}</span></p>
-  ${linked?'':`<button class="sm" style="margin-top:8px" data-a="linkme">Use this profile for my account</button>`}
-  ${isCoach()?`<div class="stat" style="margin-top:12px"><span>Your coach code — give it to your clients</span><b style="color:var(--cy);letter-spacing:.04em">${esc(ME.coach_code||'—')}</b></div><div class="row" style="margin-top:8px"><button class="sm" data-a="copycode">Copy code</button><button class="sm pri" data-a="tab" data-v="coach">Open coach dashboard</button></div>`
-   :ME&&ME.coach_id?`<p style="margin:12px 0 4px">Coached by <b>${esc(myCoach||'your coach')}</b></p><p class="note" style="margin-top:0">Your coach can see your workouts, food logs, weight, plans and progress photos.</p><button class="sm ghost" data-a="leavecoach">Leave coach</button>`
-   :`<h3 style="margin-top:14px">Join a coach</h3><p class="note" style="margin-top:4px">Your coach will be able to see your workouts, food logs, weight, plans and progress photos. You can leave any time.</p><div class="row nw" style="margin-top:8px"><input id="cc" placeholder="Coach code, e.g. IRON-AB12C" class="grow" autocapitalize="characters"><button class="pri" data-a="joincoach">Join</button></div>`}
-  <div class="row" style="margin-top:14px"><button class="sm" data-a="signout">Sign out</button><button class="sm ghost" style="color:var(--neg)" data-a="delacct">Delete account</button></div></section>`}
+  return c(`<div><div class="row between nw"><h2>Account</h2>${isCoach()?'<span class="tag">Coach</span>':''}</div><p class="note">${esc(USER.email)} · <span id="syncm" role="status"${linked&&syncErr()?' class="err"':''}>${linked?esc(syncMsg||'Synced ✓'):'This profile is not linked'}</span></p></div>
+  ${linked?'':`<button class="wide" data-a="linkme">Use this profile for my account</button>`}
+  ${isCoach()?`<div class="stat"><span>Your coach code — give it to your clients</span><b>${esc(ME.coach_code||'—')}</b></div><div class="acts2"><button data-a="copycode">Copy code</button><button data-a="tab" data-v="coach">Open coach dashboard</button></div>`
+   :ME&&ME.coach_id?`<div><p>Coached by <b>${esc(myCoach||'your coach')}</b></p><p class="note">Your coach can see your workouts, food logs, weight, plans and progress photos.</p></div><button class="ghost wide" data-a="leavecoach">Leave coach</button>`
+   :`<div class="jn"><h3>Join a coach</h3><p class="note">Your coach will be able to see your workouts, food logs, weight, plans and progress photos. You can leave any time.</p></div><div class="row nw"><input id="cc" placeholder="Coach code, e.g. IRON-AB12C" class="grow" autocapitalize="characters" aria-label="Coach code, e.g. IRON-AB12C"><button class="jb" data-a="joincoach">Join</button></div>`}
+  <div class="acts2 so"><button data-a="signout">Sign out</button><button class="ghost neg" data-a="delacct">Delete account</button></div>`)}
 
 /* photos */
 /* every photo has a small copy for the grid (360 px wide): the same name with ".t_" in front, in the same private folder. Names that start with a dot are never shown as photos. */
@@ -1520,7 +1543,7 @@ function draw(c){const s=document.getElementById(c.id);if(!s)return;const go=()=
   g+=`<text x="${L}" y="${H-4}" font-size="11" font-family="var(--mono)" fill="var(--mute)">${fmtD(P[0].d,{day:'numeric',month:'short'})}</text><text x="${W-R}" y="${H-4}" font-size="11" font-family="var(--mono)" fill="var(--mute)" text-anchor="end">${fmtD(P[P.length-1].d,{day:'numeric',month:'short'})}</text>`;s.innerHTML=g};
   const ro=new ResizeObserver(go);ro.observe(s);ros.push(ro)}
 /* screens that already have the new design */
-const NEW_UI=['today','diet','train','body','coach'];
+const NEW_UI=['today','diet','train','body','coach','more'];
 let logoOn=false;
 const hasSession=()=>{try{return !!authStore.getItem('sb-'+new URL(SB_URL).hostname.split('.')[0]+'-auth-token')}catch(e){return false}};
 function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
@@ -1541,7 +1564,7 @@ function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
 const scrTop=y=>{const e=document.getElementById('scr');if(e)e.scrollTo({top:y,behavior:'instant'})};
 /* opening a screen: heavy extras (more foods, photos) wait until the cards have settled */
 const SETTLE=450;let navT=-1e9;const settleIn=()=>Math.max(0,SETTLE-(performance.now()-navT));
-const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}navT=performance.now();for(const q of ['frest','trest','hrest','prest','wrest','crest','cwrest'])lz(q).n=0;scrTop(0);render()};
+const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}navT=performance.now();for(const q of ['frest','trest','hrest','prest','wrest','crest','cwrest'])lz(q).n=0;meFull=false;scrTop(0);render()};
 let undoFn=null;function toast(t,undo,ok){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div'),h=!!document.documentElement.dataset.scr;d.className='toast'+(h?' h':'');if(h){d.setAttribute('role','status');if(ok)d.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';const s=document.createElement('span');s.textContent=t;d.appendChild(s)}else d.textContent=t;undoFn=undo||null;if(undo){const b=document.createElement('button');b.className='sm';b.dataset.a='undo';b.textContent='Undo';b.style.cssText='margin-left:10px;min-height:30px;background:var(--ink);border-color:var(--ink);color:var(--bg)';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>toastBye(d),undo?6000:2600)}
 const toastBye=d=>{if(!d.classList.contains('h')){d.remove();return}d.classList.add('bye');setTimeout(()=>d.remove(),160)};
 let tEnd=0,tInt=null,tTot=0,tBig=false;

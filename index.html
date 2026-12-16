@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=77">
-<link rel="apple-touch-icon" href="icon-180.png?v=77">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=78">
+<link rel="apple-touch-icon" href="icon-180.png?v=78">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -352,32 +352,7 @@ nav button.on svg,nav button.on{color:var(--ac)}
 #calbox .card{border:0;padding:0;margin:0;background:none;box-shadow:none}
 .dayt{min-height:32px;padding:2px 10px;font-size:13px}
 .steprow{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;min-height:44px;background:var(--card2);text-align:left}.steprow span:first-child{flex:1;color:var(--sec);font-weight:400}.steprow b{font-family:var(--mono);font-weight:500}.steprow .mute{font-size:13px}
-#timer{cursor:pointer}
-#rt{position:fixed;inset:0;z-index:8;background:#000000c7;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:24px}#rt[hidden]{display:none}
-.rtbox{width:min(360px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 20px 12px;text-align:center}
-.rtl{margin:0 0 8px;color:var(--sec);font-size:15px}
-.rtring{position:relative;width:min(260px,70vw);aspect-ratio:1;margin:0 auto}.rtring svg{width:100%;height:100%;display:block}
-#rtarc{transition:stroke-dashoffset .1s linear,stroke .3s}
-#rtnum{position:absolute;inset:0;display:grid;place-items:center;font:500 56px/1 var(--mono);letter-spacing:-.02em;color:var(--ink)}
-#rt.done #rtarc{stroke:var(--pos)}#rt.done #rtnum{color:var(--pos)}
-.rtbtn{margin-top:20px}.rtbtn button{flex:1;font-family:var(--mono)}.rthide{width:100%;margin-top:6px}
 .mono{font-family:var(--mono)}
-#fm{position:fixed;inset:0;z-index:7;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#fm[hidden]{display:none}
-.fmtop{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;max-width:640px;width:100%;margin:0 auto}.fmtop b{flex:1;text-align:center;font-weight:500}.fmtop .mono{color:var(--sec);min-width:52px;text-align:right}
-.fmbar{height:4px;background:var(--field);margin:0 auto;max-width:616px;width:calc(100% - 24px);border-radius:2px;overflow:hidden}.fmbar i{display:block;height:100%;background:var(--pos);transition:width .4s var(--ease)}
-.fmbody{flex:1;overflow-y:auto;padding:14px 12px 24px;max-width:640px;width:100%;margin:0 auto}
-.fmrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid var(--line);background:var(--card)}
-.fmrow i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:500 12px var(--mono);background:var(--card2);color:var(--sec);flex:none}
-.fmrow .fmn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fmrow .fms{color:var(--sec);font-size:13px}.fmrow .fmv{font:500 13px var(--mono);color:var(--sec)}
-.fmrow.ok{background:color-mix(in srgb,var(--pos) 14%,var(--card));border-color:color-mix(in srgb,var(--pos) 40%,transparent)}.fmrow.ok i{background:var(--pos);color:#06150d}
-.fmrow.up{opacity:.6}
-.fmh{margin:16px 4px 6px;font-size:13px;color:var(--sec)}
-.fmcur{background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 55%,transparent);border-radius:16px;padding:16px;margin:10px 0;transition:background-color .3s var(--ease),border-color .3s var(--ease)}
-.fmcur h2{font-size:24px;margin-top:2px}.fmnow{margin:0;color:var(--act);font-size:13px;font-weight:500}
-.fmcur.ok{background:color-mix(in srgb,var(--pos) 22%,var(--card));border-color:var(--pos)}.fmcur.fin{border-color:color-mix(in srgb,var(--pos) 55%,transparent)}.fin .fmnow{color:var(--pos)}
-.fmin{display:grid;gap:8px;margin-top:16px}.fmin>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.fmin>div>span{flex:1 1 0;min-width:0;overflow-wrap:break-word}
-.stp{display:flex;flex:none;align-items:center;gap:6px}.stp button{width:44px;flex:none;padding:0;font-size:20px}.stp input{text-align:center;font:500 22px Inter,system-ui,sans-serif;min-height:48px;padding:4px;width:100px}@media(max-width:359px){.fmin>div{flex-direction:column;align-items:stretch;gap:4px}.fmin>div>span{flex:none}.stp input{flex:1;width:auto}}
-.fmgo{width:100%;min-height:54px;font-size:17px;margin-top:16px}.fmbk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fmbk:empty{display:none}.fmbk button{flex:1 1 auto;min-height:48px;margin:0}
 
 /* tabs: long words (e.g. Lithuanian) stay inside the blue button */
 .seg button{padding:4px 5px;flex:1 1 auto;min-width:0;white-space:normal;line-height:1.15;font-size:clamp(13px,3.8vw,15px);hyphens:auto;overflow-wrap:break-word}
@@ -386,8 +361,6 @@ nav button.on svg,nav button.on{color:var(--ac)}
 .tag.ss{color:var(--act);border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
 .card.sst,.edx.sst{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}.card.ssb,.edx.ssb{border-top:0;border-top-left-radius:0;border-top-right-radius:0}
 .card.sst,.card.ssb,.edx.sst,.edx.ssb{border-left-color:var(--ac)}
-.fmss{padding:14px 0 0;margin-top:14px;border-top:1px solid var(--line)}.fmss:first-of-type{border-top:0;margin-top:0}.fmss h2{font-size:20px;margin:0}.fmss .fmin{margin-top:10px}
-.fmss .chk{height:44px;flex:none}.fmss.ok h2{color:var(--pos)}.fmss.ok .chk{background:var(--pos);border-color:var(--pos);color:#06150d}.fmss.ok .fmin{opacity:.5;pointer-events:none}
 /* workout editor */
 #edl{flex:1 1 auto!important;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 0}
 .edx{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:8px 8px 10px 12px;margin-bottom:0}
@@ -406,15 +379,8 @@ button{transition:background-color .12s var(--ease),border-color .12s var(--ease
 button:active:not(:disabled){transform:scale(.97);filter:brightness(1.18)}
 button.pri:active:not(:disabled){filter:brightness(1.12)}
 .seg button:active,nav button:active{transform:scale(.94)}
-#rt.in{animation:rtfade .18s var(--ease)}#rt.in .rtbox{animation:rtpop .26s var(--ease)}
 @keyframes rtfade{from{background:#0000;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}@keyframes rtpop{from{transform:scale(.92);opacity:0}}
-#fm.in{animation:fmin .24s var(--ease)}@keyframes fmin{from{transform:translateX(24px);opacity:0}}
 #modal:not([hidden]) .sheet{animation:mup .26s var(--ease)}@keyframes mup{from{transform:translateY(24px);opacity:.3}}
-.fmrt{display:flex;align-items:center;gap:8px;margin:10px auto 0;max-width:616px;width:calc(100% - 24px);padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);animation:rtpop .22s var(--ease)}.fmrt[hidden]{display:none}
-.fmring{width:44px;height:44px;flex:none}.fmring svg{width:100%;height:100%;display:block}#fmrta{transition:stroke-dashoffset .1s linear}
-.fmrt b{display:block;font:500 20px/1.1 var(--mono)}.fmrt .sm{font-family:var(--mono);padding:4px 8px}
-.fmrt.done #fmrta{stroke:var(--pos)}.fmrt.done b{color:var(--pos)}
-.fmcur.ok{animation:okpulse .38s var(--ease)}@keyframes okpulse{40%{transform:scale(1.015)}}
 #mtray{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:30vh;overflow-y:auto}#mtray[hidden],#xtray[hidden],.pfoot[hidden]{display:none}
 .trow{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:10px;background:color-mix(in srgb,var(--ac) 12%,var(--card2));border:1px solid color-mix(in srgb,var(--ac) 35%,transparent)}.trow .gw{width:92px;flex:none}.trow .x{width:30px}
 #xtray{margin-top:8px}#xtray button{min-height:34px;font-size:13px;padding:4px 10px}
@@ -648,10 +614,59 @@ html.net #timer{bottom:calc(106px + env(safe-area-inset-bottom))}html.net #btt{b
   #modal.h:not([hidden]) .sheet,#modal.h:not([hidden])::before,.toast.h{animation:h-fade 200ms!important}
   html[data-scr] button.down:not(:disabled),html[data-scr] .hm .card.down,#modal.h button.down:not(:disabled){transform:none;opacity:.8}}
 </style>
+<style id="guide">
+/* ---------- step-by-step guide and rest timer, v78 ----------
+   Same tokens as the other screens (html[data-scr]). Everything that is pressed is at the bottom, under the thumb; reading is above it. */
+#fm,#rt,#timer{--e:cubic-bezier(.2,.8,.2,1);font-size:16px;line-height:1.5}
+#fm{position:fixed;inset:0;z-index:7;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#fm[hidden],#rt[hidden],#timer[hidden],.fmrt[hidden],.fmrb[hidden],.rtnx[hidden]{display:none}
+#fm button,#rt button,#timer button{min-height:48px;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font:500 16px/1.25 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:8px 12px;margin:0}
+#fm button.ghost,#rt button.ghost{background:none;color:var(--sec)}#fm p{margin:0}
+.fmtop{display:flex;align-items:center;gap:8px;padding:4px 16px 4px 4px;max-width:640px;width:100%;margin:0 auto;flex:none}#fm .fmtop button{min-height:44px;font-size:14px;white-space:nowrap}.fmtop b{flex:1;min-width:0;text-align:center;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fmtop .mono{color:var(--sec);font-size:14px;min-width:44px;text-align:end}
+.fmbar{flex:none;height:4px;width:calc(100% - 32px);max-width:608px;margin:0 auto;border-radius:2px;background:var(--field);overflow:hidden}.fmbar i,.rbar i{display:block;height:100%;transform-origin:0 50%}.fmbar i{background:var(--pos);transition:transform 320ms var(--e)}[dir=rtl] .fmbar i,[dir=rtl] .rbar i{transform-origin:100% 50%}
+.fmbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 16px;max-width:640px;width:100%;margin:0 auto}
+.fmcur{position:relative;background:var(--card);border-radius:20px;padding:16px;display:grid;gap:4px;overflow:hidden}.fmcur h2{font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0 0 4px;overflow-wrap:anywhere;text-wrap:balance}.fmnow{color:var(--act);font-size:14px;font-weight:500}
+.fmcur .sub{font-size:14px;color:var(--sec)}.fmcur .sub .mono{color:var(--ink)}.fmup{font-size:14px;color:var(--pos);font-weight:500;margin-top:4px!important}
+.fmcur::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#4cc38a40;opacity:0;pointer-events:none}.fmcur.ok{animation:fm-ok 380ms var(--e)}.fmcur.ok::after{opacity:1;animation:h-fade 120ms ease-out}@keyframes fm-ok{40%{transform:scale(1.015)}}.fin .fmnow{color:var(--pos)}
+.fmls{margin-top:16px}.fmh{margin:0 0 4px!important;font-size:14px;color:var(--sec)}.fmrow{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.fmh+.fmrow{border-top:0}
+.fmrow i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:500 12px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--card2);color:var(--sec)}.fmx{display:flex;align-items:center;gap:8px;text-align:start}#fm button.fmx{min-height:44px;padding:0;background:none;border-radius:8px}.fmx h2{flex:1;margin:0!important}.fmx svg{flex:none;width:20px;height:20px;color:var(--sec)}#fm section[data-a]{cursor:pointer}
+#fm button.fmrow{width:100%;padding:8px 0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:14px;font-weight:400;text-align:start}#fm .fmh+button.fmrow{border-top:0}
+.fmpk{display:grid;gap:8px;padding:12px 0 4px}.fmpr{display:flex;align-items:stretch;border-radius:16px;background:var(--card2)}.fmpr.bye{opacity:0;transform:translateY(8px);transition:opacity 160ms ease-in,transform 160ms ease-in}#modal .fmpr button{min-height:60px;margin:0;border:0;border-radius:16px;background:none;color:var(--ink);font-size:16px;font-weight:400}#modal .fmpr button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 4px 8px 12px;text-align:start}#modal .fmpr .fmdel{flex:none;width:60px;padding:0;font-size:28px;color:var(--neg)}.fmpk i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 14px Inter,system-ui,sans-serif;background:var(--raise);color:var(--ink)}.fmpk .ok i{background:#1b3a2c;color:var(--pos)}.fmpk b{flex:1;font-weight:600}.fmpk .fmv{font-weight:500;font-variant-numeric:tabular-nums;color:var(--sec)}.fmpk .now{box-shadow:inset 0 0 0 2px #4d82ff}.fmpk .nw{color:var(--act);font-size:14px;font-weight:500}
+.fmrow .fmn{flex:1;min-width:0;overflow-wrap:anywhere}.fmrow .fms{flex:none;color:var(--sec)}.fmrow .fmv{flex:none;font-weight:600}.fmrow.ok i{background:#1b3a2c;color:var(--pos)}
+/* the numbers: value in the middle, − and + at the edges where the thumb is */
+.fmin{display:grid;gap:8px}.stp{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;background:var(--card2);border-radius:16px}.stp label{display:grid;align-content:center;justify-items:center;padding:6px 0 4px;min-width:0;cursor:text}.stp label span{font-size:12px;line-height:1.3;color:var(--sec);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fm .stp input{width:100%;height:36px;min-height:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;outline:0;text-align:center;color:var(--ink);font:600 28px/36px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}#fm .stp:focus-within,#fm .stp.foc{box-shadow:inset 0 0 0 2px #4d82ff}
+#fm .stp button{min-height:64px;padding:0;background:none;border-radius:16px;font-size:28px;font-weight:400;color:var(--act)}
+.fmdock{flex:none;display:grid;gap:12px;width:100%;max-width:640px;margin:0 auto;padding:12px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#fm .fmgo{width:100%;min-height:56px;border-radius:16px;font-size:17px;font-weight:600;background:var(--ac);color:#fff}.fmbk{display:flex;gap:8px;margin-top:-4px}.fmbk:empty{display:none}#fm .fmbk button{flex:1 1 0;min-width:0;min-height:48px;font-size:14px}
+.fmrb,.rtbtn{display:grid!important;grid-template-columns:1fr 1fr 1.3fr;gap:8px}.fmrb[hidden]{display:none!important}
+/* superset: two exercises, so their numbers stay beside their names and scroll with them */
+.fmss{display:grid;gap:4px;padding-top:12px;margin-top:8px;border-top:1px solid var(--line)}.fmss h2{font-size:20px;margin:0}#fm .fmss .chk{flex:none;width:48px;height:48px;padding:0;background:var(--card2);color:var(--ink);font-size:18px}#fm .fmss.ok .chk{background:#1b3a2c;color:var(--pos)}.fmss.ok h2{color:var(--pos)}.fmss.ok .fmin{pointer-events:none}.fmss.ok .stp{background:none}.fmss .fmin{margin-top:8px}
+@media(min-width:374px){.fmss .fmin{grid-template-columns:1fr 1fr}.fmss .stp{grid-template-columns:44px minmax(0,1fr) 44px}#fm .fmss .stp input{font-size:24px}.fmss .stp label span{max-width:none;margin:0 -14px;overflow:visible}}
+/* rest */
+.rbar{height:8px;border-radius:4px;background:var(--field);overflow:hidden}.rbar i{background:#4d82ff;border-radius:4px}
+.fmrt{display:grid;text-align:center;padding:4px 0 20px}.fmrt span,.rtl{color:var(--sec);font-size:16px}.fmrt b,#rtnum{display:block;font-size:min(27vw,108px);line-height:1;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--ink);margin:4px 0 16px}
+.fmrt.done b,#rt.done #rtnum,#timer.done b{color:var(--pos);letter-spacing:-.03em}.fmrt.done span,#rt.done .rtl{color:var(--pos);font-weight:600}.fmrt.done b,#rt.done #rtnum{font-size:min(17vw,72px);line-height:1.1}.fmrt.done .rbar,#rt.done .rbar,#timer.done .rbar{background:var(--pos)}
+#rt{position:fixed;inset:0;z-index:8;background:#000000b3;display:flex;align-items:flex-end;justify-content:center}.rtbox{width:min(640px,100%);background:var(--card);border-radius:24px 24px 0 0;padding:20px 16px calc(12px + env(safe-area-inset-bottom));text-align:center}.rtl{margin:0}
+.rtnx{display:grid;gap:2px;margin:20px 0 0;padding:12px 16px;border-radius:16px;background:var(--card2);text-align:start}.rtnx span,.rtnx em{font-size:14px;font-style:normal;color:var(--sec)}.rtnx b{font-size:20px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+#rt .rtbtn{margin-top:16px}#rt .rtbtn button{min-height:56px;border-radius:16px;background:var(--raise)}#rt .rthide{width:100%;margin-top:8px}
+#timer{position:fixed;z-index:6;left:12px;right:12px;max-width:616px;margin:0 auto;bottom:calc(74px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;width:auto;transform:none;padding:8px 8px 12px 16px;border:0!important;border-radius:20px;background:var(--card2);color:var(--ink);box-shadow:0 12px 32px #000000a6;cursor:pointer;overflow:hidden}
+#timer b{flex:0 0 auto;font:600 32px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--ink)}#timer span{flex:1 1 0;min-width:0;font-size:14px;line-height:1.25;color:var(--sec)}#timer button{flex:none;min-height:44px;font-size:14px;background:var(--raise)}#timer .rbar{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0}#timer.done b{font-size:22px}
+html.net #timer{bottom:calc(104px + env(safe-area-inset-bottom))}
+/* movement: enter 240 ms + 12 px, 45 ms apart; only transform and opacity */
+#fm.in .en,#fm.go .fmbody .en{animation:fm-en 240ms var(--e) calc(var(--n)*45ms) backwards}@keyframes fm-en{from{opacity:0;transform:translateY(12px)}}#fm.in{animation:h-fade 160ms ease-out}.fmrt:not([hidden]),.fmrb:not([hidden]){animation:fm-en 240ms var(--e)}#fm.still .fmrt:not([hidden]),#fm.still .fmrb:not([hidden]){animation:none}
+#rt:not([hidden]){animation:h-fade 240ms ease-out}#rt:not([hidden]) .rtbox{animation:var(--h-sheet,h-rise 380ms cubic-bezier(.2,.9,.25,1))}#timer:not([hidden]){animation:fm-en 240ms var(--e)}
+/* keyboard open, and low phones */
+#fm.kb .fmbk,#fm.kb .fmrb{display:none!important}#fm.kb{box-shadow:0 100vh 0 100vh var(--bg)}#fm.kb .fmdock{gap:8px;padding-bottom:8px}#fm.kb .fmbody{padding-top:8px}#fm.kb .fmrt{grid-template-columns:auto 1fr;align-items:baseline;gap:0 12px;text-align:start;padding-bottom:12px}#fm.kb .fmrt b{order:-1;font-size:40px;margin:0 0 8px}#fm.kb .fmrt .rbar{grid-column:1/-1}#fm.kb .fmls{display:none}#fm.low .fmtop{display:none}#fm.low .fmbar{margin-top:8px}#fm.low .fmbody{padding:4px 16px 0}#fm.low .fmcur:not(:has(.fmss)){padding:4px 0;background:none;border-radius:0}#fm.low .fmcur h2{font-size:18px}#fm.low.rest .fmcur:not(:has(.fmss)){display:none}
+@media(max-width:359px){#fm .fmrb button,#rt .rtbtn button{font-size:15px;padding:8px 4px}}
+@media(max-height:700px){.fmrt{padding-bottom:12px}.fmrt b{font-size:min(26vw,88px);margin:0 0 10px}#fm .stp button{min-height:56px}.stp label{padding:3px 0 2px}#fm .stp input{height:32px;line-height:32px;font-size:26px}.fmdock{gap:8px}.fmbk{margin-top:0}}
+@media(max-height:600px){#fm.rest .fmbody{padding-top:8px}#fm .fmrt{grid-template-columns:auto 1fr;align-items:baseline;gap:0 12px;text-align:start;padding-bottom:8px}#fm .fmrt b{order:-1;font-size:64px;margin:0 0 6px}#fm .fmrt.done b{font-size:48px}#fm .fmrt .rbar{grid-column:1/-1}#fm.rest .fmcur:not(:has(.fmss)){padding:8px 16px;gap:0}#fm .fmbk button{min-height:44px}.fmcur{padding:12px 16px}.fmcur h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){#fm .en,#fm.in,.fmrt,.fmrb,#timer,#rt .rtbox{animation:h-fade 200ms!important}.fmcur.ok{animation:none}.fmbar i{transition:none}}
+</style>
 <div class="sbar"></div><div id="scr"><main id="app"><p class="empty">Loading…</p></main></div>
 <div id="fm" hidden></div>
-<div id="timer" hidden data-a="tshow"><b>2:00</b><span class="small mute">rest</span><button class="sm" data-a="t30">+30s</button><button class="sm" data-a="tskip">Skip</button></div>
-<div id="rt" hidden><div class="rtbox"><p class="rtl">Rest</p><div class="rtring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="96" fill="none" stroke="var(--field)" stroke-width="12"/><circle id="rtarc" cx="110" cy="110" r="96" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" transform="rotate(-90 110 110)"/></svg><b id="rtnum">2:00</b></div>
+<div id="timer" hidden data-a="tshow"><b>2:00</b><span class="small mute">rest</span><button class="sm" data-a="t30">+30s</button><button class="sm" data-a="tskip">Skip</button><div class="rbar"><i></i></div></div>
+<div id="rt" hidden><div class="rtbox"><p class="rtl">Rest</p><b id="rtnum">2:00</b><div class="rbar"><i id="rtarc"></i></div>
+<div class="rtnx" id="rtnx" hidden><span>Up next</span><b data-noi18n></b><em data-noi18n></em></div>
 <div class="row nw rtbtn"><button data-a="tm15">−15s</button><button data-a="t30">+30s</button><button data-a="tskip">Skip</button></div><button class="ghost rthide" data-a="thide">Hide</button></div></div>
 <div id="modal" hidden><div class="sheet"><div class="row nw"><h2 class="grow" id="mtitle">Add food</h2><button class="sm ghost" data-a="mclose">Close</button></div><div id="mbody"></div></div></div>
 <nav id="nav"><button id="netb" data-a="net" hidden></button>
@@ -662,13 +677,13 @@ html.net #timer{bottom:calc(106px + env(safe-area-inset-bottom))}html.net #btt{b
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=77"></script>
-<script src="planner.js?v=77"></script>
-<script src="lang/master.js?v=77"></script>
-<script src="lang/rev.js?v=77"></script>
-<script src="supabase.js?v=77"></script>
-<script src="sync.js?v=77"></script>
-<script src="motion.js?v=77" defer></script>
+<script src="foods.js?v=78"></script>
+<script src="planner.js?v=78"></script>
+<script src="lang/master.js?v=78"></script>
+<script src="lang/rev.js?v=78"></script>
+<script src="supabase.js?v=78"></script>
+<script src="sync.js?v=78"></script>
+<script src="motion.js?v=78" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1252,7 +1267,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v77</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v78</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1348,7 +1363,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=77';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=78';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1652,11 +1667,13 @@ function fmSteps(){const a=S.active,R=[];if(!a)return R;for(let h=0;h<a.ex.lengt
 const stDone=s=>s.it.every(t=>t.x.done);
 /* Back in the guide: the steps in the order they were done or skipped. fmAt = the step the person went back to */
 let fmHist=[],fmHid='',fmAt=null;
-const fmLog=k=>{if(fmHid!==S.active.id){fmHid=S.active.id;fmHist=[]}fmHist.push(k);fmAt=null};
+const fmLog=k=>{if(fmHid!==S.active.id){fmHid=S.active.id;fmHist=[]}fmHist.push(k);fmAt=null;fmRe=null};
 /* the last step that can be taken back; without a record (ticked in the list) the last done one */
 function fmPrev(R){if(!S.active)return null;const H=fmHid===S.active.id?fmHist:[];for(let i=H.length-1;i>=0;i--){const s=R.find(x=>x.key===H[i]);if(s&&(stDone(s)||fmSkip.has(s.key)))return s}
   const c=fmCur(R);return R.slice(0,c?R.indexOf(c):R.length).reverse().find(stDone)||R.slice().reverse().find(stDone)||null}
-const fmCur=R=>R.find(s=>s.key===fmAt&&!stDone(s))||R.find(s=>!stDone(s)&&!fmSkip.has(s.key))||R.find(s=>!stDone(s));
+/* fmRe = a finished set opened to correct its numbers. It stays finished the whole time, so nothing can get lost */
+let fmRe=null;
+const fmCur=R=>R.find(s=>s.key===fmAt&&(!stDone(s)||fmRe===s.key))||R.find(s=>!stDone(s)&&!fmSkip.has(s.key))||R.find(s=>!stDone(s));
 function fmGuess(t){const e=t.e,x=t.x,cd=e.unit==='min',prev=t.j>0?e.sets[t.j-1]:null,li=lastInfo(e.name),ls=li?li.e.sets.filter(z=>z.r):[],pg=li?progress(e,li):null;
   const tr=(e.target||'').split('× ')[1]||'',hi=(tr.match(/(\d+)\s*$/)||[])[1]||'';
   const w=x.dw?x.dw:x.w!==''&&x.w!=null?x.w:(prev&&prev.w)||(pg&&pg.up?pg.w:'')||((ls[t.j]||ls[ls.length-1]||{}).w)||'';
@@ -1664,29 +1681,45 @@ function fmGuess(t){const e=t.e,x=t.x,cd=e.unit==='min',prev=t.j>0?e.sets[t.j-1]
 function fmRender(){const el=$('#fm');if(!el)return;if(!fmOn||!S.active){el.hidden=true;el.innerHTML='';return}
   const R=fmSteps(),T=fmTasks(),done=T.filter(t=>t.x.done).length,cur=fmCur(R);
   const label=t=>`<span class="fmn">${esc(trText(t.e.name))}</span><span class="fms">${esc(trText('Set {0}').replace('{0}',t.j+1))}</span>`;
-  const doneRows=R.filter(s=>s!==cur).flatMap(s=>s.it).filter(t=>t.x.done).slice(-3).map(t=>`<div class="fmrow ok"><i>✓</i>${label(t)}<span class="fmv">${t.x.w?esc(t.x.w)+' × ':''}${esc(t.x.r)}</span></div>`).join('');
-  const next=R.filter(s=>s!==cur&&!stDone(s)).slice(0,3).map(s=>`<div class="fmrow up"><i>${R.indexOf(s)+1}</i>${s.ss?`<span class="fmn" style="white-space:normal">${s.it.map(t=>esc(trText(t.e.name))).join(' + ')}</span><span class="fms">${esc(trText('Round {0}').replace('{0}',s.j+1))}</span>`:label(s.it[0])}</div>`).join('');
-  const block=(t,k)=>{const g=fmGuess(t);return `${t.e.target?`<p class="small mute" style="margin:4px 0 0">Goal: ${esc(t.e.target)}</p>`:''}
-    ${g.li?`<p class="small mute" style="margin:2px 0 0">Last time: <span class="mono">${esc(setsTxt(g.li.e))}</span></p>`:''}
-    ${g.pg&&g.pg.up?`<p class="small" style="margin:6px 0 0;color:var(--pos)">${esc(trText('You hit {0} reps on every set — go up to {1} kg').replace('{0}',g.pg.hi).replace('{1}',g.pg.w))}</p>`:''}
-    <div class="fmin"><div><span class="small mute">${g.cd?'Level':'kg'}</span><div class="stp"><button data-a="fmstep" data-k="w${k}" data-v="${g.cd?-1:-2.5}" aria-label="Less">−</button><input id="fmw${k}" type="text" inputmode="decimal" autocomplete="off" value="${esc(g.w)}" placeholder="0"><button data-a="fmstep" data-k="w${k}" data-v="${g.cd?1:2.5}" aria-label="More">+</button></div></div>
-    <div><span class="small mute">${g.cd?'Minutes':'Reps'}</span><div class="stp"><button data-a="fmstep" data-k="r${k}" data-v="-1" aria-label="Less">−</button><input id="fmr${k}" type="text" inputmode="numeric" autocomplete="off" value="${esc(g.r)}" placeholder="0"><button data-a="fmstep" data-k="r${k}" data-v="1" aria-label="More">+</button></div></div></div>`};
-  const bk=fmPrev(R)?'<button data-a="fmback">‹ Back</button>':'';let main;
-  if(cur){main=cur.ss?`<section class="fmcur" id="fmcur"><p class="fmnow"><span>Superset</span> · ${trText('Round {0} of {1}').replace('{0}',cur.j+1).replace('{1}',cur.n)}</p>
-    ${cur.it.map((t,k)=>`<div class="fmss${t.x.done?' ok':''}" id="fmss${k}"><div class="row between nw"><h2 class="grow">${esc(trText(t.e.name))}</h2><button class="chk" data-a="fmone" data-v="${k}" aria-label="Set done">✓</button></div>${block(t,k)}</div>`).join('')}
-    <button class="pri fmgo" data-a="fmdone">✓ Done</button><div class="fmbk">${bk}<button class="ghost" data-a="fmskip">Skip this round</button></div></section>`
-   :`<section class="fmcur" id="fmcur"><p class="fmnow">Now · ${trText('Set {0} of {1}').replace('{0}',cur.j+1).replace('{1}',cur.n)}</p><h2>${esc(trText(cur.it[0].e.name))}</h2>
-    ${block(cur.it[0],0)}
-    <button class="pri fmgo" data-a="fmdone">✓ Done</button><div class="fmbk">${bk}<button class="ghost" data-a="fmskip">Skip this set</button></div></section>`}
-  else main=`<section class="fmcur fin"><p class="fmnow">All sets done</p><h2>Workout complete</h2><p class="small mute">${done} sets · ${r0(vol(S.active)).toLocaleString()} kg volume</p><button class="pri fmgo" data-a="fmfinish">Finish workout</button><div class="fmbk">${bk}</div></section>`;
-  el.innerHTML=`<div class="fmtop"><button class="sm ghost" data-a="fmexit">‹ List</button><b>${esc(trText(S.active.name))}</b><span class="mono small">${done}/${T.length}</span></div>
-  <div class="fmbar"><i style="width:${T.length?done/T.length*100:0}%"></i></div>
-  <div class="fmrt" id="fmrt" hidden><div class="fmring"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--field)" stroke-width="5"/><circle id="fmrta" cx="28" cy="28" r="24" fill="none" stroke="var(--ac)" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" transform="rotate(-90 28 28)"/></svg></div><div class="grow"><span class="small mute" id="fmrtl">Rest</span><b id="fmrtn">0:00</b></div><button class="sm" data-a="tm15">−15s</button><button class="sm" data-a="t30">+30s</button><button class="sm" data-a="tskip">Skip</button></div>
-  <div class="fmbody">${doneRows}${main}${next?`<p class="fmh">Up next</p>${next}`:''}</div>`;el.hidden=false;if(tEnd>0)tick()}
+  const stepOf=t=>R.find(s=>s.it.some(q=>q.x===t.x)).key;
+  const doneRows=R.filter(s=>s!==cur).flatMap(s=>s.it).filter(t=>t.x.done).slice(-3).map(t=>`<button class="fmrow ok" data-a="fmsets" data-v="${stepOf(t)}"><i>✓</i>${label(t)}<span class="fmv">${t.x.w?esc(t.x.w)+' × ':''}${esc(t.x.r)}</span></button>`).join('');
+  const next=R.filter(s=>s!==cur&&!stDone(s)).slice(0,3).map(s=>`<button class="fmrow up" data-a="fmsets" data-v="${s.key}"><i>${R.indexOf(s)+1}</i>${s.ss?`<span class="fmn">${s.it.map(t=>esc(trText(t.e.name))).join(' + ')}</span><span class="fms">${esc(trText('Round {0}').replace('{0}',s.j+1))}</span>`:label(s.it[0])}</button>`).join('');
+  /* what helps to choose the weight (above) and the two numbers (in reach of the thumb) */
+  const hints=t=>{const g=fmGuess(t);return `${t.e.target?`<p class="sub">Goal: ${esc(t.e.target)}</p>`:''}${g.li?`<p class="sub">Last time: <span class="mono">${esc(setsTxt(g.li.e))}</span></p>`:''}${g.pg&&g.pg.up?`<p class="fmup">${esc(trText('You hit {0} reps on every set — go up to {1} kg').replace('{0}',g.pg.hi).replace('{1}',g.pg.w))}</p>`:''}`};
+  const stp=(id,l,v,by,m)=>`<div class="stp"><button data-a="fmstep" data-k="${id}" data-v="${-by}" aria-label="Less">−</button><label><span>${l}</span><input id="fm${id}" type="text" inputmode="${m}" autocomplete="off" value="${esc(v)}" placeholder="0"></label><button data-a="fmstep" data-k="${id}" data-v="${by}" aria-label="More">+</button></div>`;
+  const nums=(t,k)=>{const g=fmGuess(t);return `<div class="fmin">${stp('w'+k,g.cd?'Level':'kg',g.w,g.cd?1:2.5,'decimal')}${stp('r'+k,g.cd?'Minutes':'Reps',g.r,1,'numeric')}</div>`};
+  const bk=fmPrev(R)?'<button data-a="fmback">‹ Back</button>':'';let main,dock;
+  if(cur){const ss=cur.ss;main=ss?`<section class="fmcur en" id="fmcur" style="--n:0"><p class="fmnow"><span>Superset</span> · ${trText('Round {0} of {1}').replace('{0}',cur.j+1).replace('{1}',cur.n)}</p>
+    ${cur.it.map((t,k)=>`<div class="fmss${t.x.done?' ok':''}" id="fmss${k}"><div class="row between nw"><button class="fmx grow" data-a="fmsets" data-v="${cur.key}"><h2>${esc(trText(t.e.name))}</h2>${CHEV}</button><button class="chk" data-a="fmone" data-v="${k}" aria-label="Set done">✓</button></div>${hints(t)}${nums(t,k)}</div>`).join('')}</section>`
+   :`<section class="fmcur en" id="fmcur" style="--n:0" data-a="fmsets" data-v="${cur.key}"><p class="fmnow">Now · ${trText('Set {0} of {1}').replace('{0}',cur.j+1).replace('{1}',cur.n)}</p><button class="fmx" data-a="fmsets" data-v="${cur.key}"><h2>${esc(trText(cur.it[0].e.name))}</h2>${CHEV}</button>${hints(cur.it[0])}</section>`;
+    dock=`${ss?'':nums(cur.it[0],0)}<button class="pri fmgo" data-a="fmdone">✓ Done</button><div class="fmbk">${fmRe===cur.key?'<button data-a="fmback">‹ Back</button>':`${bk}<button class="ghost" data-a="fmskip">${ss?'Skip this round':'Skip this set'}</button>`}</div>`}
+  else{main=`<section class="fmcur fin en" style="--n:0"><p class="fmnow">All sets done</p><h2>Workout complete</h2><p class="sub">${done} sets · ${r0(vol(S.active)).toLocaleString()} kg volume</p></section>`;dock=`<button class="pri fmgo" data-a="fmfinish">Finish workout</button><div class="fmbk">${bk}</div>`}
+  const key=S.active.id+'|'+(cur?cur.key:'fin'),fresh=key!==fmKey;fmKey=key;
+  /* a rest that is already running does not come in again */const had=$('#fmrt');el.classList.toggle('still',!!had&&!had.hidden);
+  el.innerHTML=`<div class="fmtop"><button class="ghost" data-a="fmexit">‹ List</button><b>${esc(trText(S.active.name))}</b><span class="mono">${done}/${T.length}</span></div>
+  <div class="fmbar"><i style="transform:scaleX(${T.length?done/T.length:0})"></i></div>
+  <div class="fmbody"><div class="fmrt" id="fmrt" hidden><span id="fmrtl">Rest</span><b id="fmrtn">0:00</b><div class="rbar"><i></i></div></div>
+  ${main}${next?`<div class="fmls en" style="--n:1"><p class="fmh">Up next</p>${next}</div>`:''}${doneRows?`<div class="fmls en" style="--n:2">${doneRows}</div>`:''}</div>
+  <div class="fmdock en" style="--n:3"><div class="fmrb" id="fmrb" hidden><button data-a="tm15">−15s</button><button data-a="t30">+30s</button><button data-a="tskip">Skip</button></div>${dock}</div>`;
+  el.classList.toggle('go',fresh);el.hidden=false;fmFit();if(tEnd>0)tick(true)}
+function fmSets(key){const R=fmSteps(),a=R.find(s=>s.key===key),cur=fmCur(R);if(!a)return;const h=key.split('-')[0],L=R.filter(s=>s.key.split('-')[0]===h);
+  openModal(a.it.map(t=>trText(t.e.name)).join(' + '),`<div class="fmpk">${L.map(s=>{const on=s===cur,ok=stDone(s),v=s.it.filter(t=>t.x.done).map(t=>(t.x.w?t.x.w+' × ':'')+t.x.r).join(' · ');return `<div class="fmpr${on?' now':''}${ok?' ok':''}"><button data-a="fmpick" data-v="${s.key}"${on?' aria-current="step"':''}><i>${ok?'✓':s.j+1}</i><b>${esc(trText(s.ss?'Round {0}':'Set {0}').replace('{0}',s.j+1))}</b>${v?`<span class="fmv">${esc(v)}</span>`:''}${on?'<span class="nw">Now</span>':''}</button><button class="fmdel" data-a="fmdel" data-v="${s.key}" aria-label="Remove set">−</button></div>`}).join('')}</div>`)}
+/* a set left out or put back: the steps after it get other numbers, so everything that remembers a step moves with them */
+function fmShift(h,j,by){const f=k=>{if(!k)return k;const [a,b]=k.split('-');if(a!==h||+b<j)return k;if(by<0&&+b===j)return null;return h+'-'+(+b+by)};
+  fmHist=fmHist.map(f).filter(Boolean);fmSkip=new Set([...fmSkip].map(f).filter(Boolean));fmAt=f(fmAt);fmRe=f(fmRe)}
+/* "−" in the list of sets: one set (a whole round of a superset) goes at once and can be undone */
+function fmDel(key){const c=fmSteps().find(s=>s.key===key),a=S.active;if(!c||!a)return;const h=key.split('-')[0],j=c.j,out=c.it.map(t=>[t.e,t.x]),more=c.n>1;if(fmHid!==a.id){fmHid=a.id;fmHist=[]}
+  const show=()=>{save();render();fmRender();if(fmTasks().length&&!fmTasks().some(t=>!t.x.done))tOff();wkKeep()};
+  out.forEach(([e])=>e.sets.splice(j,1));fmShift(h,j,-1);show();if(more)fmSets(h+'-0');else closeModal();
+  toast('Removed',()=>{if(S.active!==a||out.some(([e])=>!a.ex.includes(e)))return;out.forEach(([e,x])=>e.sets.splice(j,0,x));fmShift(h,j,1);show();if($('.fmpk')&&!$('#modal').hidden||!more)fmSets(h+'-'+j);toast('Restored')})}
+let fmKey='';
+/* keyboard open: the guide takes exactly the part of the screen that is still free, so both numbers and "Done" stay above the keys */
+function fmFit(kb){const el=$('#fm'),v=window.visualViewport;if(!el||el.hidden)return;const k=kb!==undefined?kb:v?innerHeight-v.height:0,on=k>120;el.classList.toggle('kb',on);el.classList.toggle('low',on&&innerHeight-k<320);el.style.height=on?innerHeight-k+'px':'';el.style.top=on&&v&&kb===undefined?v.offsetTop+'px':'';const f=document.activeElement;if(on&&f&&f.closest('.fmbody'))f.closest('.stp').scrollIntoView({block:'nearest'})}
+if(window.visualViewport)for(const e of ['resize','scroll'])visualViewport.addEventListener(e,()=>fmFit());
 function fmPut(t,k){const r=$('#fmr'+k).value.trim();if(!r){$('#fmr'+k).focus();return false}t.x.w=$('#fmw'+k).value.trim();t.x.r=r;t.x.done=true;delete t.x.dw;delete t.x.dr;return true}
 /* what is typed in the guide is kept at once as a draft (dw, dr); the set counts only after "Done" */
-function fmDraft(el){const m=/^fm([wr])(\d+)$/.exec(el.id);if(!m||$('#fmcur.ok'))return;const c=fmCur(fmSteps()),s=c&&c.it[+m[2]];if(!s||s.x.done)return;const v=el.value.trim().replace(/\.$/,'');if(v)s.x['d'+m[1]]=v;else delete s.x['d'+m[1]];save()}
-function fmOpen(){fmOn=true;fmSkip=new Set();const el=$('#fm');fmRender();if(el){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}wkKeep()}
+function fmDraft(el){const m=/^fm([wr])(\d+)$/.exec(el.id);if(!m||$('#fmcur.ok'))return;const c=fmCur(fmSteps()),s=c&&c.it[+m[2]];if(!s||s.x.done&&fmRe!==c.key)return;const v=el.value.trim().replace(/\.$/,'');if(s.x.done){if(v||m[1]==='w')s.x[m[1]]=v;save();return}if(v)s.x['d'+m[1]]=v;else delete s.x['d'+m[1]];save()}
+function fmOpen(){fmOn=true;fmSkip=new Set();fmKey='';const el=$('#fm');fmRender();if(el){el.classList.remove('in');void el.offsetWidth;el.classList.add('in');setTimeout(()=>el.classList.remove('in'),500)}wkKeep()}
 /* ---------- render & charts ---------- */
 function draw(c){const s=document.getElementById(c.id);if(!s)return;const go=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const P=c.pts,dn=d=>pd(d).getTime()/864e5,xs=P.map(p=>dn(p.d)),ys=P.map(p=>p.y);let x0=Math.min(...xs),x1=Math.max(...xs);if(x1===x0){x0-=1;x1+=1}let y0=Math.min(...ys),y1=Math.max(...ys),pp=(y1-y0)*0.15||1;y0-=pp;y1+=pp;
   const L=40,R=10,T=10,B=24,X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);let g='<defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--ac)" stop-opacity=".14"/><stop offset="1" stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs>';
@@ -1746,21 +1779,28 @@ const WK_K='ironbook.workout';let resumed=false;
 function wkKeep(){if(!resumed)return;try{if(!S.active)localStorage.removeItem(WK_K);else localStorage.setItem(WK_K,JSON.stringify({id:S.active.id,at:Date.now(),fm:fmOn,skip:[...fmSkip],hist:fmHid===S.active.id?fmHist:[],cur:fmAt,end:tEnd,tot:tTot,big:tBig}))}catch(e){}}
 const wkForget=()=>{resumed=false;try{localStorage.removeItem(WK_K)}catch(e){}};
 function wkResume(){let w=null;try{w=JSON.parse(localStorage.getItem(WK_K))}catch(e){}resumed=true;const a=S.active,now=Date.now();if(!w||!a||a.id!==w.id||!(now-w.at<WK_MS)){wkKeep();return}
-  if(w.end>0){tEnd=w.end;tTot=w.tot;tDone=tEnd<=now;tBig=!!w.big&&!tDone&&!w.fm;clearInterval(tInt);tInt=tDone?null:setInterval(tick,100)}
+  if(w.end>0){tEnd=w.end;tTot=w.tot;tDone=tEnd<=now;tBig=!!w.big&&!tDone&&!w.fm;clearInterval(tInt);tInt=tDone?null:setInterval(()=>tick(),100)}
   if(Array.isArray(w.hist)){fmHid=a.id;fmHist=w.hist}if(w.fm){go('train','workout');fmOpen();fmSkip=new Set(w.skip||[]);fmAt=w.cur||null;fmRender()}
   if(tEnd>0)tick();wkKeep()}
 addEventListener('pagehide',()=>wkKeep());
-function tOff(){tEnd=0;tDone=false;clearInterval(tInt);tInt=null;tBig=false;$('#timer').hidden=true;$('#rt').hidden=true;const f=$('#fmrt');if(f)f.hidden=true}
+function tOff(){tEnd=0;tDone=false;clearInterval(tInt);tInt=null;tBig=false;$('#timer').hidden=true;$('#rt').hidden=true;fmRest(false)}
 const tLab=(e,t)=>{if(e&&e.dataset.l!==t){e.dataset.l=t;e.textContent=t}};
-/* rest timer: a big ring that shrinks as the rest runs out; Hide turns it into the small bar at the bottom */
-function tick(){const bar=$('#timer'),rt=$('#rt');if(!bar||!rt)return;const left=Math.max(0,(tEnd-Date.now())/1000),sec=Math.ceil(left),txt=sec<=0?'Go':Math.floor(sec/60)+':'+pad(sec%60);
+/* the line under the time shrinks on the graphics chip: one animation for the whole rest, started again only when the end changes */
+function restBar(i){const left=tEnd-Date.now(),k=tEnd+'|'+tTot;if(!i||i.dataset.k===k)return;i.dataset.k=k;i.getAnimations().forEach(a=>a.cancel());const p=tTot&&left>0?Math.min(1,left/1000/tTot):0;i.style.transform='scaleX(0)';if(p)i.animate([{transform:`scaleX(${p})`},{transform:'scaleX(0)'}],{duration:left,easing:'linear'})}
+/* rest starts or ends in the guide: the exercise slides to its new place, the buttons under the thumb stay */
+function fmRest(on,still){const f=$('#fmrt');if(!f||f.hidden===!on)return;const c=$('#fmcur'),y=c&&c.getBoundingClientRect().top;if(!still)$('#fm').classList.remove('still');f.hidden=!on;$('#fmrb').hidden=!on;$('#fm').classList.toggle('rest',on);if(!c||still||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const d=y-c.getBoundingClientRect().top;if(d)c.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
+/* rest timer: big numbers in a sheet from the bottom; Hide turns it into the small bar above the menu */
+function tick(still){const bar=$('#timer'),rt=$('#rt');if(!bar||!rt)return;const left=Math.max(0,(tEnd-Date.now())/1000),sec=Math.ceil(left),txt=sec<=0?'Go':Math.floor(sec/60)+':'+pad(sec%60);
   if(sec<=0&&tInt&&Date.now()-tEnd>3500){tDone=true;tBig=false}tLab(bar.querySelector('span'),tDone?'Rest is over':'rest');tLab($('#fmrtl'),tDone?'Rest is over':'Rest');
-  bar.querySelector('b').textContent=txt;$('#rtnum').textContent=txt;$('#rtarc').style.strokeDashoffset=(603.19*(1-(tTot?Math.min(1,left/tTot):0))).toFixed(1);
-  const fr=$('#fmrt'),on=tEnd>0&&(sec>0||tDone||Date.now()-tEnd<3500);if(fr){fr.hidden=!on;$('#fmrtn').textContent=txt;$('#fmrta').style.strokeDashoffset=(150.8*(1-(tTot?Math.min(1,left/tTot):0))).toFixed(1);fr.classList.toggle('done',sec<=0)}
-  rt.hidden=!tBig||fmOn;bar.hidden=tBig||fmOn;rt.classList.toggle('done',sec<=0);bar.classList.toggle('done',tDone);
+  bar.querySelector('b').textContent=txt;$('#rtnum').textContent=txt;restBar($('#rtarc'));restBar(bar.querySelector('.rbar i'));
+  const fr=$('#fmrt'),on=tEnd>0&&(sec>0||tDone||Date.now()-tEnd<3500);if(fr){fmRest(on,still===true);$('#fmrtn').textContent=txt;restBar(fr.querySelector('.rbar i'));fr.classList.toggle('done',sec<=0)}
+  rt.hidden=!tBig||fmOn;bar.hidden=tBig||fmOn;if(!rt.hidden)rtNext();rt.classList.toggle('done',sec<=0);bar.classList.toggle('done',tDone);
   if(sec<=0&&tInt){clearInterval(tInt);tInt=null;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>{if(!tInt&&!tDone&&tEnd>0&&Date.now()>=tEnd){tOff();wkKeep()}},3500)}}
-function startTimer(sec){const rtEl=$('#rt');if(rtEl&&rtEl.hidden&&!fmOn){rtEl.classList.remove('in');void rtEl.offsetWidth;rtEl.classList.add('in')}tTot=sec;tEnd=Date.now()+sec*1000;tDone=false;tBig=!fmOn;clearInterval(tInt);tInt=setInterval(tick,100);tick();wkKeep()}
-const runT=()=>{if(!tInt&&tEnd>Date.now())tInt=setInterval(tick,100);tick()};
+/* what comes after this rest */
+function rtNext(){const c=S.active&&fmCur(fmSteps()),x=$('#rtnx');x.hidden=!c;if(!c)return;tLab(x.querySelector('b'),c.it.map(t=>trText(t.e.name)).join(' + '));tLab(x.querySelector('em'),trText(c.ss?'Round {0} of {1}':'Set {0} of {1}').replace('{0}',c.j+1).replace('{1}',c.n))}
+function startTimer(sec){const rtEl=$('#rt');if(rtEl&&rtEl.hidden&&!fmOn){rtEl.classList.remove('in');void rtEl.offsetWidth;rtEl.classList.add('in')}tTot=sec;tEnd=Date.now()+sec*1000;tDone=false;tBig=!fmOn;clearInterval(tInt);tInt=setInterval(()=>tick(),100);tick();wkKeep()}
+const runT=()=>{if(!tInt&&tEnd>Date.now())tInt=setInterval(()=>tick(),100);tick()};
 const HARD=['delacct','phdel','rmclient','leavecoach'];let hardFn=null;
 function arm(b,fn){if(b&&HARD.includes(b.dataset.a)){hardFn=fn;const l=b.textContent.trim();openModal(l,`<div style="padding-top:8px"><p class="note" style="margin:0 0 14px">This can't be undone.</p><button class="pri" style="width:100%;background:var(--neg)" data-a="hardok">${esc(l)}</button><button class="ghost" style="width:100%;margin-top:6px" data-a="mclose">Cancel</button></div>`);return}
   const before=JSON.stringify(ALL);undoFn=null;fn();if(!undoFn)toast('Removed',()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')})}
@@ -1872,13 +1912,17 @@ const A={
   fmskip:()=>{const R=fmSteps(),c=fmCur(R);if(c){fmSkip.add(c.key);fmLog(c.key)}if(R.every(s=>stDone(s)||fmSkip.has(s.key)))fmSkip=new Set(c?[c.key]:[]);fmRender();wkKeep()},
   /* superset: tick one exercise (tap again to untick); the last tick finishes the round */
   fmone:d=>{const c=fmCur(fmSteps()),t=c&&c.it[d.v];if(!t)return;if(!t.x.done&&!c.it.some(o=>o!==t&&!o.x.done)){A.fmdone();return}
-    if(t.x.done)t.x.done=false;else if(!fmPut(t,+d.v))return;save();render();$('#fmss'+d.v).classList.toggle('ok',t.x.done);{const T=fmTasks(),k=T.filter(x=>x.x.done).length;$('#fm .fmtop .mono').textContent=k+'/'+T.length;$('#fm .fmbar i').style.width=k/T.length*100+'%'}},
-  fmdone:()=>{const c=fmCur(fmSteps());if(!c)return;const L=c.it.map((t,k)=>[t,k]).filter(([t])=>!t.x.done),miss=L.find(([,k])=>!$('#fmr'+k).value.trim());if(miss){$('#fmr'+miss[1]).focus();return}
+    if(t.x.done)t.x.done=false;else if(!fmPut(t,+d.v))return;save();render();$('#fmss'+d.v).classList.toggle('ok',t.x.done);{const T=fmTasks(),k=T.filter(x=>x.x.done).length;$('#fm .fmtop .mono').textContent=k+'/'+T.length;$('#fm .fmbar i').style.transform='scaleX('+k/T.length+')'}},
+  fmdone:()=>{const c=fmCur(fmSteps());if(!c)return;if(fmRe===c.key&&stDone(c)){const e=c.it.findIndex((t,k)=>!$('#fmr'+k).value.trim());if(e>=0){$('#fmr'+e).focus();return}fmRe=fmAt=null;save();render();const q=$('#fmcur');if(q)q.classList.add('ok');setTimeout(fmRender,380);return}const L=c.it.map((t,k)=>[t,k]).filter(([t])=>!t.x.done),miss=L.find(([,k])=>!$('#fmr'+k).value.trim());if(miss){$('#fmr'+miss[1]).focus();return}
     L.forEach(([t,k])=>fmPut(t,k));fmSkip.delete(c.key);fmLog(c.key);save();render();const card=$('#fmcur');if(card)card.classList.add('ok');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
     /* after the last set there is nothing to rest for */if(!fmTasks().some(t=>!t.x.done)){tOff();wkKeep()}else if(live()&&c.it.some(t=>t.e.unit!=='min'))startTimer(+S.active.rest||120);setTimeout(fmRender,380)},
   /* the last step opens again with the same numbers; it does not count until "Done" */
-  fmback:()=>{if($('#fmcur.ok'))return;const s=fmPrev(fmSteps());if(!s)return;const i=fmHid===S.active.id?fmHist.lastIndexOf(s.key):-1;if(i>=0)fmHist.length=i;
-    if(stDone(s)){s.it.forEach(({x})=>{x.dw=x.w;x.dr=x.r;x.r='';x.done=false});tOff()}fmSkip.delete(s.key);fmAt=s.key;save();render();fmRender();wkKeep()},
+  /* all sets of one exercise (or rounds of a superset): pick the one to do now */
+  fmsets:d=>{if(!$('#fmcur.ok'))fmSets(d.v)},
+  fmdel:(d,b)=>{const r=b.closest('.fmpr');if(!r||document.querySelector('.fmpr.bye'))return;r.classList.add('bye');setTimeout(()=>fmDel(d.v),160)},
+  fmpick:d=>{const s=fmSteps().find(x=>x.key===d.v);if(!s)return;fmAt=s.key;fmRe=stDone(s)?s.key:null;fmSkip.delete(s.key);closeModal();fmRender();wkKeep()},
+  fmback:()=>{if($('#fmcur.ok'))return;if(fmRe){fmRe=fmAt=null;fmRender();wkKeep();return}const s=fmPrev(fmSteps());if(!s)return;const i=fmHid===S.active.id?fmHist.lastIndexOf(s.key):-1;if(i>=0)fmHist.length=i;
+    if(stDone(s)){s.it.forEach(({x})=>{x.dw=x.w;x.dr=x.r;x.r='';x.done=false});tOff()}fmSkip.delete(s.key);fmAt=s.key;fmRe=null;save();render();fmRender();wkKeep()},
   fmfinish:()=>{fmOn=false;fmRender();A.finish();wkKeep()},
   setdone:d=>{const x=S.active.ex[d.i].sets[d.j];x.done=!x.done;if(x.done){if(!x.r){const tr=(S.active.ex[d.i].target.split('× ')[1]||'').split('-').pop();if(+tr)x.r=tr}const L=S.active.ex,h=ssHead(L,+d.i),g=L.slice(h,ssEnd(L,+d.i)+1);if(!fmTasks().some(t=>!t.x.done)){tOff();wkKeep()}else if(live()&&g.every(e=>!e.sets[d.j]||e.sets[d.j].done)&&g.some(e=>e.unit!=='min'))startTimer(+S.active.rest||120)}save();render()},
   addset:d=>{const e=S.active.ex[d.i],l=e.sets[e.sets.length-1]||{};e.sets.push({w:l.w||'',r:l.r||'',done:false});save();render()},
@@ -2035,7 +2079,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
   SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
   /* the chosen language is kept for opening without a connection too */
-  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=77').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=78').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),stepBonus:d=>stepBonus(d),dayTarget:d=>dayTarget(d),fill:(d,p)=>fill(d,p),save:()=>save(),render:()=>render()};
 }

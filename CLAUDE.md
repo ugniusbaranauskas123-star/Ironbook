@@ -16,7 +16,7 @@ The owner wants new features to follow the current design and animations, never 
 - **No "tap again to confirm".** Local deletes happen at once and show an Undo toast (`arm()` does this). Only irreversible online actions (delete account, delete photo, remove client, leave coach) ask once in a bottom sheet.
 - **Spacing/radius:** 4px grid; cards radius 16 / padding 16; buttons radius 10; small buttons 8.
 - **Motion:** one easing `var(--ease)`; press = `button:active` scale .97 (already global); sheets slide up (`#modal .sheet`), full-screen views slide in like `#fm.in`, pop-ups fade+scale like `#rt.in`. Durations 120–300 ms. No looping/bouncy animations.
-- **Patterns to reuse:** bottom sheet `openModal(title, html)`; full-screen step view like `#fm`; pickers collect several items (tray + "Add N" button) instead of closing after one; ring progress like the calorie ring / rest timer.
+- **Patterns to reuse:** bottom sheet `openModal(title, html)`; full-screen step view like `#fm`; pickers collect several items (tray + "Add N" button) instead of closing after one; ring progress like the calorie ring; the rest timer is big numbers with a shrinking line (v78).
 - **Supersets:** `ex.ss === true` = done together with the exercise above it (templates and sessions). Remove exercises with `exDrop()`, never a bare `splice`, so links stay right. The guide works in rounds (`fmSteps()`).
 - **Workout editor:** `edOpen(id)` / `edNew()` is the only place where workout days are edited. Meal plans changed by hand get `edited=true` so a profile change does not delete them.
 - **Day screen:** the Today screen shows any day. Everything on it must read and write `day()`, never `today()` (`VD` = open earlier day). Workouts for an earlier day get `past=true` (no rest timer).
@@ -24,7 +24,7 @@ The owner wants new features to follow the current design and animations, never 
 - Translate every new string (see above) and test with `tools/i18n_check.py`; render the new screen in a headless browser and look at it before pushing.
 
 ## Home screen (Today) — new design system, v64
-The owner approved this look. Screens that have it: the `NEW_UI` list (today, diet, train since v68, body since v69, coach since v70, more (Me) since v71). Still in the old look: sign-in/setup, the step-by-step guide `#fm` and the rest timer layout. Do not spread it to another screen until he asks; one screen at a time.
+The owner approved this look. Screens that have it: the `NEW_UI` list (today, diet, train since v68, body since v69, coach since v70, more (Me) since v71). The step-by-step guide `#fm` and the rest timer since v78. Still in the old look: sign-in/setup. Do not spread it to another screen until he asks; one screen at a time.
 - Code: `<style id="home">` (tokens + rules), `V.today`, `rings()`/`ringsRun()`, `homeSkel()`, `homeIn()`, `homeLeave()`; tap feedback and springs in `motion.js`. Everything is scoped to `html[data-scr]` (set only for `NEW_UI` screens), `.hm`, `#modal.h` (sheets opened from them) and `.toast.h`, so other screens are untouched.
 - One blue button per screen (`.pri`): the workout; "Add food" only when there is no workout to start. Macro rings are three shades of blue. Type 12/14/16/20/30/44, space 4/8/12/16/24/32, radius 12 controls / 20 cards, touch targets 44px+.
 - Motion: enter 240 ms + 12px, 45 ms apart, max 8 · exit 160 ms · press .97 in 120 ms, spring back (350/32) · sheets spring 350/32 · success pop spring 400/18 · rings 320 ms by rotation. Animate transform and opacity only, no animation library. Reduced motion = fades.
@@ -72,6 +72,13 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 
 ## Back in the guide (v76)
 - `fmHist` = steps in the order they were done or skipped (kept in `ironbook.workout`), `fmAt` = the step the person went back to. `fmback` turns a done step into drafts, so it does not count until "Done" again. Every new way to finish or skip a step must call `fmLog(key)`.
+
+## Step-by-step guide and rest timer (v78, approved in a preview)
+- Styles: `<style id="guide">`. Everything that is pressed is in `.fmdock` at the bottom (numbers, Done, Back/Skip, rest buttons `#fmrb`); reading is above it in `.fmbody`. Nothing important at the very top. A superset keeps its numbers beside each exercise, in the scrolling part.
+- Numbers `.stp`: "102.5" must be whole at 320–430 px, also with the keyboard open. `fmFit()` gives the guide the free part of the screen (`visualViewport`): `.kb` = keyboard open, `.low` = little room left; Back/Skip and the rest buttons are hidden meanwhile.
+- Rest: `#fmrt` in the guide, `#rt` (sheet, shows what comes next, `rtNext`) and `#timer` (bar) in the list. The line is one animation for the whole rest (`restBar`), started again only when the end time changes; never redraw it in `tick()`. `fmRest()` shows and hides the rest, the exercise slides.
+- Tapping an exercise opens its sets (`fmSets`): `fmpick` chooses one (`fmAt`), `fmdel` removes one with Undo. A finished set that is opened stays finished (`fmRe`), its numbers are saved directly and "Done" starts no rest. Step keys are `first exercise-set`: whoever adds or removes a set in the guide must call `fmShift()`, otherwise Back and Skip point at the wrong set.
+- The timer has no pause and the guide has no notes field (notes are in the list): do not add them unless he asks.
 
 ## Opening without internet and syncing (v77)
 - **The phone's copy opens first, always.** `bootOpen()` sets `USER`/`ME` from the phone (`ironbook.me`, saved by `setMe`) and draws; the server is asked afterwards (`sync()`). Never wait for the network before the first drawing, never show sign-up when the phone knows an account (`ironbook.known`).

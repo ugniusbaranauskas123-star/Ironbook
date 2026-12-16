@@ -21,14 +21,14 @@
     if(io)io.disconnect();
     if(document.documentElement.dataset.scr==='today')return; /* the home screen has its own entrance (index.html, homeIn) */
     io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root:s,rootMargin:'0px 0px -6% 0px'});
-    const vh=s.clientHeight;let n=0;
-    a.querySelectorAll('.card').forEach(el=>{
-      const top=el.getBoundingClientRect().top,inView=top<vh;
-      if(inView&&!fresh)return;
-      el.classList.add('rv');
-      if(inView){el.style.transitionDelay=Math.min(n++,6)*55+'ms';requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));setTimeout(()=>{el.style.transitionDelay=''},900)}
-      else io.observe(el)});
+    /* measure every card first, then change them: one layout calculation instead of one per card */
+    const vh=s.clientHeight,C=[...a.querySelectorAll('.card')].map(el=>[el,el.getBoundingClientRect().top]);let n=0;
+    if(fresh){const h=document.documentElement;h.classList.add('moving');clearTimeout(mvT);mvT=setTimeout(()=>h.classList.remove('moving'),600)}
+    C.forEach(([el,top])=>{
+      if(top>=vh){el.classList.add('rv');io.observe(el);return}
+      if(fresh&&n<8&&el.animate)el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:250,delay:n++*45,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})});
   }
+  let mvT=0;
   let rq=0;const queue=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{reveal();sticky()})};
 
   /* 5 — sticky header: the page title stays on top and condenses as you scroll */

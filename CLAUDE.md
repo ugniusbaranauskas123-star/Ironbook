@@ -32,6 +32,13 @@ The owner approved this look in a preview and asked for it on the Today screen O
 - A redraw of the same day must not replay the entrance; only new items move (`homeIn`).
 - Loading = skeleton built from the real layout (`homeSkel`). Empty and error texts say what to do next.
 
+## Screen changes (v66) — keep them smooth
+- `render()` builds and translates the new screen off screen, then inserts it once. Never insert first and translate after; call `trFlush()` before `trObs.takeRecords()` so waiting messages still get translated.
+- `trText` remembers results per language table (`trMem`); `setLang` clears it. Do not cache translated text anywhere else.
+- `go()` scrolls to the top before drawing. Heavy extras wait for `settleIn()` (450 ms): more foods (`foodWatch`/`foodMore`), photos (`photoSrc`). Search, filter and sorting always use all foods; only the drawing is in portions.
+- Photo places use the remembered number of photos (`phCount`), so nothing below moves.
+- `reveal()` in motion.js: measure all cards first, then change them; only visible cards animate, max 8; hidden ones must not animate (`.card.rv:not(.in)`). `html.moving` switches the menu blur off for 600 ms.
+
 ## Every update — fixed routine (the owner relies on this)
 1. Make the change following the rules above.
 2. Run `python3 tools/i18n_check.py` (0 missing everywhere) and a headless-browser pass over the changed screens (no old colours/emoji/console errors); look at the screenshots.

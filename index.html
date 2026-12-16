@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=65">
-<link rel="apple-touch-icon" href="icon-180.png?v=65">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=66">
+<link rel="apple-touch-icon" href="icon-180.png?v=66">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -436,6 +436,11 @@ input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0}
 #modal.full .sheet{width:min(640px,100%);max-height:none;height:100%;border-radius:0;border:0;padding-top:calc(12px + env(safe-area-inset-top))}
 #modal.full:not([hidden]) .sheet{animation:fmin .26s var(--ease)}
 .toast{max-width:calc(100% - 24px);gap:10px}.toast button{flex:none;white-space:nowrap;margin-left:0!important}
+/* v66: while a new screen moves in, the menu and header are not blurred; the blur returns when it has settled */
+html.moving nav,html.moving .sbar,html.moving .top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.phg img[data-src]{visibility:hidden}
+/* cards below the screen hide at once (no invisible fade-out); they still fade in when scrolled to */
+.card.rv:not(.in){transition:none}
 </style>
 <style id="home">
 /* ---------- Home screen (Today) design system, v64 ----------
@@ -545,12 +550,12 @@ html[data-scr=today] button.down:not(:disabled),html[data-scr=today] .hm .card.d
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=65"></script>
-<script src="planner.js?v=65"></script>
-<script src="lang/master.js?v=65"></script>
-<script src="lang/rev.js?v=65"></script>
-<script src="supabase.js?v=65"></script>
-<script src="motion.js?v=65" defer></script>
+<script src="foods.js?v=66"></script>
+<script src="planner.js?v=66"></script>
+<script src="lang/master.js?v=66"></script>
+<script src="lang/rev.js?v=66"></script>
+<script src="supabase.js?v=66"></script>
+<script src="motion.js?v=66" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1003,8 +1008,19 @@ const fName=f=>trText(f.name);
 function recentRows(){const seen=new Set(),ids=[];Object.keys(S.log).sort().reverse().forEach(k=>{(S.log[k].items||[]).slice().reverse().forEach(x=>{if(ids.length<8&&!seen.has(x.food)){seen.add(x.food);ids.push(x.food)}})});
   const L=ids.map(id=>allFoods().find(f=>f.id===id)).filter(Boolean);if(!L.length)return '';
   return `<h3 class="rech">Recent</h3>`+L.map(f=>`<button data-a="mpick" data-v="${f.id}"><div class="row between nw"><span>${esc(f.name)}</span></div>${macTags(f)}</button>`).join('')+`<h3 class="rech">All foods</h3>`}
+/* the Foods list shows the first rows at once and adds the rest as you scroll. Search, filter and order always use every food. */
+const FOOD_FIRST=14,FOOD_MORE=30;let foodRest=[],foodN=0,foodKey='',foodIO=null,foodT=0;
+function foodWatch(wait){clearTimeout(foodT);if(foodIO)foodIO.disconnect();if(!$('#frest'))return;if(wait){foodT=setTimeout(foodWatch,wait);return}
+  foodIO=new IntersectionObserver(x=>{if(x.some(y=>y.isIntersecting))foodMore()},{root:$('#scr'),rootMargin:'100000px 0px 1400px 0px'});foodIO.observe($('#frest'))}
+function foodMore(){const e=$('#frest'),s=$('#scr');if(foodIO)foodIO.disconnect();if(!e)return;const h=foodRest.splice(0,FOOD_MORE).map(f=>f());foodN+=h.length;const b=document.createElement('div');b.innerHTML=h.join('');if(TR)trNode(b);trFlush();
+  /* the end of the list is in the upper half of the screen or above it: the person is looking at what comes after, so keep that in place */
+  const r=e.getBoundingClientRect(),past=r.top<s.clientHeight/2,top=s.scrollTop;if(past)s.style.overflowAnchor='none';e.before(...b.childNodes);trObs.takeRecords();
+  if(past){s.scrollTo({top:top+e.getBoundingClientRect().top-r.top,behavior:'instant'});requestAnimationFrame(()=>{s.style.overflowAnchor=''})}
+  if(foodRest.length)foodWatch(0);else e.remove()}
 function foodRows(q,cat,act){q=q.toLowerCase().trim();const L=allFoods().filter(f=>(!cat||f.cat===cat)&&(!q||f.name.toLowerCase().includes(q)||fName(f).toLowerCase().includes(q))).sort((a,b)=>fName(a).localeCompare(fName(b),LANG));
-  return L.slice(0,150).map(f=>`<button data-a="${act}" data-v="${f.id}"><div class="row between nw"><span>${esc(f.name)}</span>${act==='delfood'&&f.cat==='My foods'?'<span class="small mute">delete</span>':''}</div>${macTags(f)}</button>`).join('')+(L.length>150?`<p class="note">${L.length-150} more — keep typing to narrow down.</p>`:'')||'<p class="note" style="margin:10px 4px">No basic foods match. Store products appear below, or add it as your own food.</p>'}
+  const row=f=>`<button data-a="${act}" data-v="${f.id}"><div class="row between nw"><span>${esc(f.name)}</span>${act==='delfood'&&f.cat==='My foods'?'<span class="small mute">delete</span>':''}</div>${macTags(f)}</button>`,A=L.slice(0,150);let k=A.length;
+  if(act==='fnop'){const key=q+'|'+cat;if(key!==foodKey){foodKey=key;foodN=0}foodN=k=Math.min(A.length,Math.max(FOOD_FIRST,foodN));foodRest=A.slice(k).map(f=>()=>row(f))}
+  return A.slice(0,k).map(row).join('')+(k<A.length?'<div id="frest"></div>':'')+(L.length>150?`<p class="note">${L.length-150} more — keep typing to narrow down.</p>`:'')||'<p class="note" style="margin:10px 4px">No basic foods match. Store products appear below, or add it as your own food.</p>'}
 const chips=(a,cur)=>`<div class="chips"><button data-a="${a}" data-v="" class="${!cur?'on':''}">All</button>${CATS.concat(S.custom.length?['My foods']:[]).map(c=>`<button data-a="${a}" data-v="${esc(c)}" class="${cur===c?'on':''}">${esc(c)}</button>`).join('')}</div>`;
 function foodView(){return `<section class="card glow"><input id="fq" placeholder="Search ${allFoods().length} foods, store brands or a barcode" value="${esc(foodQ)}" type="search">${chips('fcat',foodCat)}<p class="small mute" style="margin:0">Per 100 g</p><div id="offl" class="pick" style="gap:0"></div><div id="fl" class="pick" style="margin-top:6px;gap:0">${foodRows(foodQ,foodCat,'fnop')}</div></section>
   <section class="card"><h3>Add your own food</h3><p class="note" style="margin-top:2px">Values per 100 g, from the label.</p><input id="fn" placeholder="Food name" style="margin-top:8px"><div class="grid4" style="margin-top:8px"><input id="fk" type="text" inputmode="decimal" autocomplete="off" placeholder="kcal" aria-label="kcal"><input id="fp" type="text" inputmode="decimal" autocomplete="off" placeholder="Protein" aria-label="Protein g"><input id="fc" type="text" inputmode="decimal" autocomplete="off" placeholder="Carbs" aria-label="Carbs g"><input id="ff" type="text" inputmode="decimal" autocomplete="off" placeholder="Fat" aria-label="Fat g"></div><button class="pri" style="margin-top:10px;width:100%" data-a="newfood">Add food</button>
@@ -1040,7 +1056,7 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
   <button class="pri" style="width:100%;margin-top:14px" data-a="editgoals">Change goals, training & food</button></section>`}
 V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o)=>`<label class="f">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
   tg=t=>`<div class="grid4" style="margin-top:6px">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="text" inputmode="numeric" autocomplete="off" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}" style="padding:9px 6px"></label>`).join('')}</div>`;
-  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v65</p></section>${accountCard()}
+  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v66</p></section>${accountCard()}
   ${sb?`<section class="card glow"><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p><div class="row" style="margin-top:10px"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card glow"><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p><div class="pick" style="margin-top:10px">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1112,7 +1128,10 @@ function ownSheet(){if(!S.templates.length){A.ownzero();return}openModal('Create
 const LANGS=[['en','English'],['zh-CN','简体中文'],['zh-TW','繁體中文'],['hi','हिन्दी'],['es','Español'],['fr','Français'],['ar','العربية',1],['pt','Português'],['ru','Русский'],['id','Bahasa Indonesia'],['de','Deutsch'],['ja','日本語'],['tr','Türkçe'],['vi','Tiếng Việt'],['tl','Filipino'],['ko','한국어'],['fa','فارسی',1],['it','Italiano'],['th','ไทย'],['pl','Polski'],['uk','Українська'],['ms','Bahasa Melayu'],['ro','Română'],['nl','Nederlands'],['az','Azərbaycanca'],['el','Ελληνικά'],['cs','Čeština'],['hu','Magyar'],['sv','Svenska'],['lt','Lietuvių']];
 let LANG='en',TR=null,TRP=[];
 function pickLang(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}').lang;if(s)return s}catch(e){}const n=(navigator.language||'en');const f=LANGS.find(l=>l[0].toLowerCase()===n.toLowerCase())||LANGS.find(l=>l[0].split('-')[0]===n.split('-')[0].toLowerCase());return f?f[0]:'en'}
-function trText(t){if(!TR)return t;const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core)return t;let r=TR.get(core);
+/* remembered translations belong to one language table (TR); a new table always starts empty */
+const trMem=new Map();let trMemOf=null;
+function trText(t){if(!TR)return t;if(trMemOf!==TR){trMem.clear();trMemOf=TR}let v=trMem.get(t);if(v===undefined){v=trFind(t);if(trMem.size>5000)trMem.clear();trMem.set(t,v)}return v}
+function trFind(t){const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core)return t;let r=TR.get(core);
   // "Rest day · 5 meals": translate each part first, so a pattern like "{0} meals" doesn't swallow the whole line
   if(r===undefined&&core.includes(' · ')){const parts=core.split(' · '),tp=parts.map(x=>trText(x));if(tp.some((x,i)=>x!==parts[i]))r=tp.join(' · ')}
   if(r===undefined){for(const [re,out] of TRP){const x=core.match(re);if(x){r=out.replace(/\{(\d)\}/g,(_,i)=>{const v=x[+i+1];const tv=TR.get(v);return tv===undefined?v:tv});break}}}
@@ -1124,14 +1143,17 @@ function trAttrs(e){if(!e.getAttribute)return;let m=AORIG.get(e);for(const a of 
 function trNode(root){if(!root)return;if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest('[data-noi18n],script,style'))trTextNode(root);return}
   if(root.nodeType!==1||root.closest('[data-noi18n]'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&(n.hasAttribute('data-noi18n')||/^(SCRIPT|STYLE)$/.test(n.tagName))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   trAttrs(root);let n;while(n=w.nextNode()){if(n.nodeType===3)trTextNode(n);else trAttrs(n)}}
-const trObs=new MutationObserver(ms=>{if(!TR)return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)}});
-function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0];document.documentElement.lang=code;document.documentElement.dir=L[2]?'rtl':'ltr';
+const trRun=ms=>{if(!TR)return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)}},trObs=new MutationObserver(trRun);
+/* translate everything that is still waiting (a message, a sheet) before the observer's list is emptied */
+const trFlush=()=>trRun(trObs.takeRecords());
+function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===code)||LANGS[0];document.documentElement.lang=code;document.documentElement.dir=L[2]?'rtl':'ltr';
   ALL.lang=code;try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}
   if(code==='en'){TR=null;TRP=[];render();trNode(document.body);cb&&cb();return}
-  const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
+  const ready=()=>{if(LANG!==code)return; /* another language was picked while this one was loading */
+    trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=65';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=66';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1187,7 +1209,7 @@ async function loadMe(){if(!sb||!USER)return;let data=null,error=null;try{({data
     if(!(rt>(S._t||0)+2000))push();else syncMsg='Synced ✓';
   }else{if(!k){if(S.cloud&&S.cloud!==USER.id){k=uid();ALL.p[k]=fresh('');ALL.cur=k;S=ALL.p[k];W.O=null}S.cloud=USER.id;k=ALL.cur}else{ALL.cur=k;S=ALL.p[k]}save();push()}
   if(ME.coach_id&&!isCoach()){try{const r=await sb.rpc('my_coach');myCoach=r.data||'Your coach'}catch(e){}}else myCoach=null;
-  PH=null;ME_READY=true;render();if(tab==='body')loadPhotos()}
+  PH=null;ME_READY=true;render();if(tab==='body')loadPhotos();else if(S.photoConsent&&phCount()===null)setTimeout(()=>{if(PH===null)loadPhotos()},3000)}
 let AUTH_READY=!sb,ME_READY=false,SPLASH=true;
 /* without "Remember me" you sign in every time you open the app:
    closing it, or leaving it in the background for 2+ minutes, signs you out */
@@ -1244,11 +1266,15 @@ function accountCard(){if(!sb)return `<section class="card"><h2>Account</h2><p c
 async function listPhotos(folder){const {data,error}=await sb.storage.from('progress').list(folder,{limit:200,sortBy:{column:'name',order:'desc'}});if(error)throw error;
   const files=(data||[]).filter(f=>f.name&&!f.name.startsWith('.'));if(!files.length)return [];const paths=files.map(f=>folder+'/'+f.name);
   const s=await sb.storage.from('progress').createSignedUrls(paths,3600);return files.map((f,i)=>({path:paths[i],date:f.name.slice(0,10),url:(s.data&&s.data[i]&&s.data[i].signedUrl)||''}))}
-async function loadPhotos(){if(!sb||!USER)return;try{PH=await listPhotos(USER.id)}catch(e){PH=[]}const g=$('#phg');if(g)g.innerHTML=photoGrid(PH,true)}
-const photoGrid=(L,own)=>L===null?'<p class="note">Loading photos…</p>':L.length?`<div class="phg">${L.map((p,i)=>`<button data-a="phview" data-i="${i}" data-o="${own?1:0}"><img src="${p.url.startsWith('https://')?esc(p.url):''}" alt="Progress photo ${esc(p.date)}" loading="lazy"><span>${fmtD(p.date,{day:'numeric',month:'short'})}</span></button>`).join('')}</div>`:'<p class="note">No photos yet.</p>';
+/* how many photos this person had last time (this phone only), so their places can be kept ready */
+const phCount=n=>{const k='ironbook.photos.'+(USER&&USER.id);try{if(n===undefined){const v=localStorage.getItem(k);return v===null?null:+v}localStorage.setItem(k,n)}catch(e){}return null};
+/* pictures start loading only when the screen has settled */
+function photoSrc(wait){if(wait){setTimeout(photoSrc,wait);return}document.querySelectorAll('#phg img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})}
+async function loadPhotos(){if(!sb||!USER)return;try{PH=await listPhotos(USER.id);phCount(PH.length)}catch(e){PH=[]}const g=$('#phg');if(g)g.innerHTML=photoGrid(PH,true)}
+const photoGrid=(L,own)=>L===null?(own&&phCount()>0?`<div class="phg" role="img" aria-label="Loading photos…">${'<button disabled tabindex="-1" aria-hidden="true"></button>'.repeat(Math.min(200,phCount()))}</div>`:'<p class="note">Loading photos…</p>'):L.length?`<div class="phg">${L.map((p,i)=>`<button data-a="phview" data-i="${i}" data-o="${own?1:0}"><img ${own&&settleIn()?'data-src':'src'}="${p.url.startsWith('https://')?esc(p.url):''}" alt="Progress photo ${esc(p.date)}" loading="lazy" decoding="async"><span>${fmtD(p.date,{day:'numeric',month:'short'})}</span></button>`).join('')}</div>`:'<p class="note">No photos yet.</p>';
 function photoCard(){if(!USER)return `<section class="card"><h2>Progress photos</h2><p class="note">Create a free account (Me → Account) to add private progress photos.</p></section>`;
   if(!S.photoConsent)return `<section class="card"><h2>Progress photos</h2><p class="note">Photos are stored privately in Ironbook's cloud. Only you can see them — and your coach, if you join one. You can delete any photo, or your whole account, at any time.</p><button class="pri" style="width:100%;margin-top:12px" data-a="phconsent">I agree — enable photos</button></section>`;
-  if(PH===null)setTimeout(loadPhotos,0);
+  if(PH===null)setTimeout(loadPhotos,settleIn());
   return `<section class="card"><div class="row between nw"><h2>Progress photos</h2><label class="pri phup">+ Add photo<input type="file" id="phf" accept="image/*" hidden></label></div><p class="note">Same light, same pose, same time of day works best.</p><div id="phg" style="margin-top:10px">${photoGrid(PH,true)}</div></section>`}
 async function compress(file){const img=await createImageBitmap(file);const sc=Math.min(1,1440/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.82))}
 async function uploadPhoto(file){if(!USER)return;const g=$('#phg');if(g)g.insertAdjacentHTML('afterbegin','<p class="note">Uploading…</p>');try{const blob=await compress(file);const path=`${USER.id}/${today()}_${Date.now()}.jpg`;const {error}=await sb.storage.from('progress').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;toast('Photo saved privately');await loadPhotos()}catch(e){toast('Upload failed — check your connection');loadPhotos()}}
@@ -1334,9 +1360,13 @@ function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
   A0.removeAttribute('aria-busy');$('#nav').inert=false;
   if(sb&&!USER){SPLASH=false;delete R.dataset.scr;$('#nav').hidden=true;$('#app').innerHTML=V.gate();return}
   SPLASH=false;
-  const onb=!S.onb||W.edit;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const home=!onb&&tab==='today';if(home){if(R.dataset.scr!=='today')R.dataset.scr='today'}else delete R.dataset.scr;if(home&&homePre){A0.replaceChildren(homePre);homePre=null}else A0.innerHTML=onb?V.onb():V[tab]();if(home)homeIn(was,sk);charts.forEach(draw)}
+  const onb=!S.onb||W.edit;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const home=!onb&&tab==='today';if(home){if(R.dataset.scr!=='today')R.dataset.scr='today'}else delete R.dataset.scr;let N;if(home&&homePre){N=[homePre];homePre=null}else{const box=document.createElement('div');box.innerHTML=onb?V.onb():V[tab]();if(TR)trNode(box);N=[...box.childNodes]}
+  /* the new screen is already translated: insert it once, so the phone calculates the layout once */
+  trFlush();A0.replaceChildren(...N);trObs.takeRecords();if(!home&&tab==='diet')foodWatch(settleIn());if(!home&&tab==='body')photoSrc(settleIn());if(home)homeIn(was,sk);charts.forEach(draw)}
 const scrTop=y=>{const e=document.getElementById('scr');if(e)e.scrollTo({top:y,behavior:'instant'})};
-const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}render();scrTop(0)};
+/* opening a screen: heavy extras (more foods, photos) wait until the cards have settled */
+const SETTLE=450;let navT=-1e9;const settleIn=()=>Math.max(0,SETTLE-(performance.now()-navT));
+const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}navT=performance.now();foodN=0;scrTop(0);render()};
 let undoFn=null;function toast(t,undo,ok){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div'),h=document.documentElement.dataset.scr==='today';d.className='toast'+(h?' h':'');if(h){d.setAttribute('role','status');if(ok)d.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';const s=document.createElement('span');s.textContent=t;d.appendChild(s)}else d.textContent=t;undoFn=undo||null;if(undo){const b=document.createElement('button');b.className='sm';b.dataset.a='undo';b.textContent='Undo';b.style.cssText='margin-left:10px;min-height:30px;background:var(--ink);border-color:var(--ink);color:var(--bg)';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>toastBye(d),undo?6000:2600)}
 const toastBye=d=>{if(!d.classList.contains('h')){d.remove();return}d.classList.add('bye');setTimeout(()=>d.remove(),160)};
 let tEnd=0,tInt=null,tTot=0,tBig=false;
@@ -1582,7 +1612,7 @@ document.addEventListener('focusin',e=>{const el=e.target;numTap=null;if(!isNumF
 document.addEventListener('click',e=>{const el=e.target;if(el!==numTap)return;numTap=null;selAll(el);const v=el.value;
   /* iPhone can move the cursor just after the tap: select once more if nothing was typed yet */
   setTimeout(()=>{if(el.value===v&&el.selectionStart===el.selectionEnd)selAll(el)},60)});
-document.addEventListener('input',e=>{const de=e.target;if(de.getAttribute('aria-invalid'))de.removeAttribute('aria-invalid');if(isNumF(de)&&/[٠-٩۰-۹]/.test(de.value))de.value=de.value.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);if(de&&de.inputMode==='numeric'&&/\D/.test(de.value))de.value=de.value.replace(/\D/g,'');if(de&&de.inputMode==='decimal'&&de.value.includes(',')){const ps=de.selectionStart;de.value=de.value.replace(/,/g,'.');try{de.setSelectionRange(ps,ps)}catch(_){}}const id=e.target.id;if(e.target.classList.contains('tg')&&pickSel[+e.target.dataset.i])pickSel[+e.target.dataset.i].g=e.target.value;if(id==='mxq'){const q=e.target.value.trim();$('#mlist').innerHTML=q?exRows(q):exGroups();$('#mlist').scrollTop=0}if(id==='fq'){foodQ=e.target.value;$('#fl').innerHTML=foodRows(foodQ,foodCat,'fnop');clearTimeout(offT);offT=setTimeout(()=>runOff(foodQ,'#offl','offsave'),700)}if(id==='mq'){pickQ=e.target.value;$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick');clearTimeout(offT);offT=setTimeout(()=>runOff(pickQ,'#moffl','moff'),700)}});
+document.addEventListener('input',e=>{const de=e.target;if(de.getAttribute('aria-invalid'))de.removeAttribute('aria-invalid');if(isNumF(de)&&/[٠-٩۰-۹]/.test(de.value))de.value=de.value.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);if(de&&de.inputMode==='numeric'&&/\D/.test(de.value))de.value=de.value.replace(/\D/g,'');if(de&&de.inputMode==='decimal'&&de.value.includes(',')){const ps=de.selectionStart;de.value=de.value.replace(/,/g,'.');try{de.setSelectionRange(ps,ps)}catch(_){}}const id=e.target.id;if(e.target.classList.contains('tg')&&pickSel[+e.target.dataset.i])pickSel[+e.target.dataset.i].g=e.target.value;if(id==='mxq'){const q=e.target.value.trim();$('#mlist').innerHTML=q?exRows(q):exGroups();$('#mlist').scrollTop=0}if(id==='fq'){foodQ=e.target.value;$('#fl').innerHTML=foodRows(foodQ,foodCat,'fnop');foodWatch(0);clearTimeout(offT);offT=setTimeout(()=>runOff(foodQ,'#offl','offsave'),700)}if(id==='mq'){pickQ=e.target.value;$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick');clearTimeout(offT);offT=setTimeout(()=>runOff(pickQ,'#moffl','moff'),700)}});
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key!=='Enter')return;if(id==='gp')A.gemail();if(id==='qw')A.qw();if(id==='mg')A.mok();if(id==='mxq')A.mxok();if(id==='mq')A.offp();if(id==='fq')A.offf()});
 trObs.observe(document.body,{childList:true,subtree:true,characterData:true});setLang(pickLang());
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!rl&&!document.querySelector('#modal:not([hidden])')){rl=1;location.reload()}})}catch(e){}}

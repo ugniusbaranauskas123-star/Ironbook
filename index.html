@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=66">
-<link rel="apple-touch-icon" href="icon-180.png?v=66">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=67">
+<link rel="apple-touch-icon" href="icon-180.png?v=67">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -439,6 +439,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0}
 /* v66: while a new screen moves in, the menu and header are not blurred; the blur returns when it has settled */
 html.moving nav,html.moving .sbar,html.moving .top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .phg img[data-src]{visibility:hidden}
+/* sheets (v67): only transform and opacity move. The dark background is its own layer that fades, instead of repainting its colour */
+#modal:not([hidden]){animation:none}#modal{background:none}#modal::before{content:"";position:absolute;inset:0;background:#0000006b;pointer-events:none;animation:h-fade .2s ease-out}#modal .sheet{position:relative;will-change:transform,opacity}
+/* while it is being prepared, taps stop here (never reach the screen behind) and do nothing */
+#modal.prep .sheet{pointer-events:none}#modal.prep:not([hidden]) .sheet{animation:none!important;opacity:.01}#modal.prep::before{animation:none!important;opacity:0}
+body:has(#modal:not([hidden])) nav,body:has(#modal:not([hidden])) .sbar,body:has(#modal:not([hidden])) main .top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@keyframes rtfade{from{opacity:0}}
 /* cards below the screen hide at once (no invisible fade-out); they still fade in when scrolled to */
 .card.rv:not(.in){transition:none}
 </style>
@@ -498,7 +504,8 @@ html[data-scr=today] nav,html[data-scr=today] .sbar,html[data-scr=today] main .t
 #modal.h .sheet{position:relative;background:var(--card);border:0;border-radius:24px 24px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 12px 32px #000000a6}
 #modal.h:not(.full) .sheet::after{content:"";position:absolute;left:0;right:0;top:99%;height:48px;background:var(--card)}
 #modal.h.full .sheet{padding-top:calc(12px + env(safe-area-inset-top));border-radius:0}
-#modal.h:not([hidden]) .sheet,#modal.h.full:not([hidden]) .sheet{animation:h-rise var(--h-sheet,380ms cubic-bezier(.2,.9,.25,1))}
+/* the spring is written as keyframes by motion.js: iPhone moves linear() curves on the page thread, plain keyframes on the graphics chip */
+#modal.h:not([hidden]) .sheet,#modal.h.full:not([hidden]) .sheet{animation:var(--h-sheet,h-rise 380ms cubic-bezier(.2,.9,.25,1))}
 #modal.h h2{font-size:20px;font-weight:600}#modal.h .note{font-size:14px;color:var(--sec)}#modal.h #mbody .small{font-size:14px}
 #modal.h button{min-height:44px;border-radius:12px;border-color:transparent;font-size:14px}#modal.h button.pri{min-height:48px;font-size:16px;background:var(--ac);color:#fff}
 #modal.h button.ghost{color:var(--sec)}
@@ -512,7 +519,7 @@ html[data-scr=today] nav,html[data-scr=today] .sbar,html[data-scr=today] main .t
 #modal.h .cal .ln{width:auto}#modal.h .cal .ln i{width:16px;height:3px}#modal.h .cal .ln i.w,#modal.h .legend i[style*="var(--bl)"]{background:var(--rp)!important}#modal.h .legend{gap:4px 16px}
 /* messages */
 .toast.h{width:max-content;min-height:52px;padding:4px 16px;border:0;border-radius:16px;background:var(--card2);font-weight:500;gap:8px;box-shadow:0 12px 32px #000000a6;animation:h-toast var(--h-in)}
-.toast.h .ico{width:20px;height:20px;color:var(--pos);stroke-width:2.5;animation:h-pop var(--h-pop,420ms cubic-bezier(.2,1.4,.4,1)) 120ms backwards}
+.toast.h .ico{width:20px;height:20px;color:var(--pos);stroke-width:2.5;animation:var(--h-pop,h-pop 420ms cubic-bezier(.2,1.4,.4,1)) 120ms backwards}
 .toast.h button{min-height:44px!important;background:none!important;color:var(--act)!important;border:0;margin-inline-end:-12px}
 /* motion: enter 240ms + 12px, 45ms apart (max 8) · exit 160ms · press .97 in 120ms, then a spring back */
 @keyframes h-in{from{opacity:0;transform:translateY(12px)}}@keyframes h-out{to{opacity:0;transform:translateY(8px)}}
@@ -520,10 +527,10 @@ html[data-scr=today] nav,html[data-scr=today] .sbar,html[data-scr=today] main .t
 @keyframes h-pop{from{opacity:0;transform:scale(.6)}}@keyframes h-rise{from{transform:translateY(100%)}}@keyframes h-fade{from{opacity:0}}@keyframes h-gone{to{opacity:0}}@keyframes h-breathe{50%{opacity:.5}}
 .hm.go .en,.hm .ml.new{animation:h-in var(--h-in) backwards;animation-delay:calc(var(--n,0)*45ms)}
 .hm.bye{pointer-events:none}.hm.bye .en,.hm .bye{animation:h-out var(--h-out) forwards;pointer-events:none}
-.hm.go .tag.hot,.hm .tag.hot.new{animation:h-pop var(--h-pop,420ms cubic-bezier(.2,1.4,.4,1)) 200ms backwards}
+.hm.go .tag.hot,.hm .tag.hot.new{animation:var(--h-pop,h-pop 420ms cubic-bezier(.2,1.4,.4,1)) 200ms backwards}
 #modal.h.bye{pointer-events:none}#modal.h.bye::before{animation:h-gone var(--h-out) forwards}#modal.h.bye:not([hidden]) .sheet{animation:h-out var(--h-out) forwards}
 .toast.h.bye{animation:h-toastout var(--h-out) forwards}
-html[data-scr=today] button,#modal.h button,.toast.h button,.hm .card{transition:transform var(--h-rel,320ms cubic-bezier(.2,.9,.25,1))}
+html[data-scr=today] button,#modal.h button,.toast.h button,.hm .card{transition:transform 430ms cubic-bezier(.383,.672,.032,1)}
 html[data-scr=today] button:active:not(:disabled),#modal.h button:active:not(:disabled),.toast.h button:active:not(:disabled){transform:none;filter:none}
 html[data-scr=today] button.down:not(:disabled),html[data-scr=today] .hm .card.down,#modal.h button.down:not(:disabled),.toast.h button.down:not(:disabled){transform:scale(.97);transition:transform 120ms ease-out}
 /* loading: the real layout with its ink removed, so nothing jumps when the data arrives */
@@ -550,12 +557,12 @@ html[data-scr=today] button.down:not(:disabled),html[data-scr=today] .hm .card.d
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=66"></script>
-<script src="planner.js?v=66"></script>
-<script src="lang/master.js?v=66"></script>
-<script src="lang/rev.js?v=66"></script>
-<script src="supabase.js?v=66"></script>
-<script src="motion.js?v=66" defer></script>
+<script src="foods.js?v=67"></script>
+<script src="planner.js?v=67"></script>
+<script src="lang/master.js?v=67"></script>
+<script src="lang/rev.js?v=67"></script>
+<script src="supabase.js?v=67"></script>
+<script src="motion.js?v=67" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -632,7 +639,7 @@ function exSearch(q){const W=exNorm(q).split(' ').filter(Boolean).map(exStem);if
   const best=sc.some(r=>r.full)?sc.filter(r=>r.full):sc.filter(r=>r.hit>=Math.max(...sc.map(r=>r.hit)));
   return best.sort((a,b)=>(b.start-a.start)||a.x.n.localeCompare(b.x.n)).slice(0,60).map(r=>r.x)}
 function exRows(q){const L=exSearch(q);if(!L.length)return `<p class="note" style="margin:10px 4px">No exercise matches. You can add it with the name you typed.</p>`;
-  return L.map(({n,g})=>`<button data-a="mxpick" data-v="${esc(n)}" class="${(pickSel||[]).includes&&pickSel.includes(n)?'bon':''}">${esc(n)} <span class="small mute">· <span>${esc(g)}</span></span></button>`).join('')}
+  return lazyList('xrest','q|'+q,L.map(({n,g})=>()=>`<button data-a="mxpick" data-v="${esc(n)}" class="${(pickSel||[]).includes&&pickSel.includes(n)?'bon':''}">${esc(n)} <span class="small mute">· <span>${esc(g)}</span></span></button>`))}
 
 const ACT=[[1.2,'Sedentary','Desk job, under 5,000 steps a day'],[1.375,'Lightly active','About 5,000–7,500 steps a day'],[1.465,'Moderately active','About 7,500–10,000 steps a day'],[1.55,'Active','10,000–12,500 steps, or on your feet most of the day'],[1.725,'Very active','12,500+ steps, or a physical job'],[1.9,'Extremely active','Heavy manual labour or two training sessions a day']];
 const GL=()=>window.IB_PLAN.GOALS,DIETS=()=>window.IB_PLAN.DIETS,FAVS=()=>window.IB_PLAN.FAV;
@@ -950,7 +957,7 @@ function homeLeave(fn){const h=$('#app>.hm:not(.sk)'),j=++homeJob;if(!h){fn();re
 /* help sentences only while someone is new: fewer than 5 logged days + workouts */
 const newbie=()=>Object.values(S.log).filter(l=>l.items&&l.items.length).length+S.sessions.length<5;
 function calSheet(){openModal('Calendar',`<div id="calbox" style="overflow-y:auto;padding-top:4px">${calendar()}</div>`)}
-function stepSheet(){const d=day(),past=d<today(),st=stepsOf(d);openModal(past?'Steps':'Steps today',`<div style="padding-top:10px"><input id="qs" type="text" inputmode="numeric" autocomplete="off" min="0" max="100000" placeholder="0" value="${st||''}" aria-label="Steps"><p class="note">${past?fmtD(d,{weekday:'long',day:'numeric',month:'long'}):'Copy today\'s steps from Apple Health or Google Fit.'}</p><button class="pri" style="width:100%;margin-top:12px" data-a="qs">Save</button></div>`);setTimeout(()=>{const q=$('#qs');if(q)q.focus()},80)}
+function stepSheet(){const d=day(),past=d<today(),st=stepsOf(d);openModal(past?'Steps':'Steps today',`<div style="padding-top:10px"><input id="qs" type="text" inputmode="numeric" autocomplete="off" min="0" max="100000" placeholder="0" value="${st||''}" aria-label="Steps"><p class="note">${past?fmtD(d,{weekday:'long',day:'numeric',month:'long'}):'Copy today\'s steps from Apple Health or Google Fit.'}</p><button class="pri" style="width:100%;margin-top:12px" data-a="qs">Save</button></div>`);/* the keyboard comes only when the sheet has stopped */setTimeout(()=>{const q=$('#qs');if(q)q.focus({preventScroll:true})},KEYB_MS)}
 
 V.train=()=>`<header class="top"><h1>Train</h1></header>${seg('sub',sub.train,[['workout','Workout'],['history','History'],['progress','Progress'],['program','Program']],'data-k="train" ')}<div style="height:14px"></div>`+({workout:wkView,history:histView,progress:progView,program:progrView})[sub.train]();
 function wkView(){const s=S.active;if(!s)return `<section class="card glow"><h2>Start a workout</h2>${S.templates.length?'':'<p class="note">No workout days yet — build one below.</p>'}${S.templates.map(t=>`<div class="tplr"><button class="tpl" data-a="start" data-v="${t.id}"><span><b>${esc(t.name)}</b><br><span class="small mute">${t.ex.map(e=>esc(trText(e.name))).slice(0,4).join(', ')}${t.ex.length>4?'…':''}</span></span>${t.id===(nextTpl()||{}).id?'<span class="tag hot">Next</span>':''}</button><button class="edb" data-a="edopen" data-v="${t.id}" aria-label="Edit workout">${PEN}</button></div>`).join('')}<button class="tpl" data-a="start" data-v=""><b>Empty workout</b><span>+</span></button></section><section class="card"><h2>Your own plan</h2><p class="note" style="margin:4px 0 12px">Pick the exercises, sets and reps yourself.</p><button class="pri" style="width:100%" data-a="ownplan">Create my own plan</button>${S.templates.length?'<button class="ghost" style="width:100%;margin-top:6px" data-a="sub" data-k="train" data-v="program">Edit my program</button>':''}</section>`;
@@ -1008,19 +1015,23 @@ const fName=f=>trText(f.name);
 function recentRows(){const seen=new Set(),ids=[];Object.keys(S.log).sort().reverse().forEach(k=>{(S.log[k].items||[]).slice().reverse().forEach(x=>{if(ids.length<8&&!seen.has(x.food)){seen.add(x.food);ids.push(x.food)}})});
   const L=ids.map(id=>allFoods().find(f=>f.id===id)).filter(Boolean);if(!L.length)return '';
   return `<h3 class="rech">Recent</h3>`+L.map(f=>`<button data-a="mpick" data-v="${f.id}"><div class="row between nw"><span>${esc(f.name)}</span></div>${macTags(f)}</button>`).join('')+`<h3 class="rech">All foods</h3>`}
-/* the Foods list shows the first rows at once and adds the rest as you scroll. Search, filter and order always use every food. */
-const FOOD_FIRST=14,FOOD_MORE=30;let foodRest=[],foodN=0,foodKey='',foodIO=null,foodT=0;
-function foodWatch(wait){clearTimeout(foodT);if(foodIO)foodIO.disconnect();if(!$('#frest'))return;if(wait){foodT=setTimeout(foodWatch,wait);return}
-  foodIO=new IntersectionObserver(x=>{if(x.some(y=>y.isIntersecting))foodMore()},{root:$('#scr'),rootMargin:'100000px 0px 1400px 0px'});foodIO.observe($('#frest'))}
-function foodMore(){const e=$('#frest'),s=$('#scr');if(foodIO)foodIO.disconnect();if(!e)return;const h=foodRest.splice(0,FOOD_MORE).map(f=>f());foodN+=h.length;const b=document.createElement('div');b.innerHTML=h.join('');if(TR)trNode(b);trFlush();
+/* long lists: the first rows are drawn at once, the rest as you scroll. Search, filter and order always use every item.
+   id = the marker at the end of the list, root = what scrolls, A = one function per row */
+const LZ_ROOT={frest:'#scr',mrest:'#mlist',xrest:'#mlist'},LZ_FIRST=14,LZ_MORE=30,LZ={};
+const lz=id=>LZ[id]||(LZ[id]={n:0,key:'',rest:[],io:null,t:0});
+function lazyList(id,key,A){const z=lz(id);if(z.key!==key){z.key=key;z.n=0}const k=z.n=Math.min(A.length,Math.max(LZ_FIRST,z.n));z.rest=A.slice(k);return A.slice(0,k).map(f=>f()).join('')+(k<A.length?`<div id="${id}"></div>`:'')}
+function lazyWatch(id,wait){const z=lz(id);clearTimeout(z.t);if(z.io)z.io.disconnect();const e=$('#'+id),s=$(LZ_ROOT[id]);if(!e||!s)return;if(wait){z.t=setTimeout(()=>lazyWatch(id),wait);return}
+  z.io=new IntersectionObserver(x=>{if(x.some(y=>y.isIntersecting))lazyMore(id)},{root:s,rootMargin:'100000px 0px 1400px 0px'});z.io.observe(e)}
+function lazyMore(id){const z=lz(id),e=$('#'+id),s=$(LZ_ROOT[id]);if(z.io)z.io.disconnect();if(!e||!s)return;const h=z.rest.splice(0,LZ_MORE).map(f=>f());z.n+=h.length;const b=document.createElement('div');b.innerHTML=h.join('');if(TR)trNode(b);trFlush();
   /* the end of the list is in the upper half of the screen or above it: the person is looking at what comes after, so keep that in place */
-  const r=e.getBoundingClientRect(),past=r.top<s.clientHeight/2,top=s.scrollTop;if(past)s.style.overflowAnchor='none';e.before(...b.childNodes);trObs.takeRecords();
+  const r=e.getBoundingClientRect(),past=r.top<s.getBoundingClientRect().top+s.clientHeight/2&&s.scrollTop>0,top=s.scrollTop;if(past)s.style.overflowAnchor='none';e.before(...b.childNodes);trObs.takeRecords();
   if(past){s.scrollTo({top:top+e.getBoundingClientRect().top-r.top,behavior:'instant'});requestAnimationFrame(()=>{s.style.overflowAnchor=''})}
-  if(foodRest.length)foodWatch(0);else e.remove()}
+  if(z.rest.length)lazyWatch(id);else e.remove()}
+/* for the translation check: draw everything */
+const lazyAll=()=>{for(const id in LZ)while($('#'+id))lazyMore(id)};
 function foodRows(q,cat,act){q=q.toLowerCase().trim();const L=allFoods().filter(f=>(!cat||f.cat===cat)&&(!q||f.name.toLowerCase().includes(q)||fName(f).toLowerCase().includes(q))).sort((a,b)=>fName(a).localeCompare(fName(b),LANG));
-  const row=f=>`<button data-a="${act}" data-v="${f.id}"><div class="row between nw"><span>${esc(f.name)}</span>${act==='delfood'&&f.cat==='My foods'?'<span class="small mute">delete</span>':''}</div>${macTags(f)}</button>`,A=L.slice(0,150);let k=A.length;
-  if(act==='fnop'){const key=q+'|'+cat;if(key!==foodKey){foodKey=key;foodN=0}foodN=k=Math.min(A.length,Math.max(FOOD_FIRST,foodN));foodRest=A.slice(k).map(f=>()=>row(f))}
-  return A.slice(0,k).map(row).join('')+(k<A.length?'<div id="frest"></div>':'')+(L.length>150?`<p class="note">${L.length-150} more — keep typing to narrow down.</p>`:'')||'<p class="note" style="margin:10px 4px">No basic foods match. Store products appear below, or add it as your own food.</p>'}
+  const row=f=>`<button data-a="${act}" data-v="${f.id}"><div class="row between nw"><span>${esc(f.name)}</span>${act==='delfood'&&f.cat==='My foods'?'<span class="small mute">delete</span>':''}</div>${macTags(f)}</button>`,A=L.slice(0,150).map(f=>()=>row(f)),id={fnop:'frest',mpick:'mrest'}[act];
+  return (id?lazyList(id,q+'|'+cat,A):A.map(f=>f()).join(''))+(L.length>150?`<p class="note">${L.length-150} more — keep typing to narrow down.</p>`:'')||'<p class="note" style="margin:10px 4px">No basic foods match. Store products appear below, or add it as your own food.</p>'}
 const chips=(a,cur)=>`<div class="chips"><button data-a="${a}" data-v="" class="${!cur?'on':''}">All</button>${CATS.concat(S.custom.length?['My foods']:[]).map(c=>`<button data-a="${a}" data-v="${esc(c)}" class="${cur===c?'on':''}">${esc(c)}</button>`).join('')}</div>`;
 function foodView(){return `<section class="card glow"><input id="fq" placeholder="Search ${allFoods().length} foods, store brands or a barcode" value="${esc(foodQ)}" type="search">${chips('fcat',foodCat)}<p class="small mute" style="margin:0">Per 100 g</p><div id="offl" class="pick" style="gap:0"></div><div id="fl" class="pick" style="margin-top:6px;gap:0">${foodRows(foodQ,foodCat,'fnop')}</div></section>
   <section class="card"><h3>Add your own food</h3><p class="note" style="margin-top:2px">Values per 100 g, from the label.</p><input id="fn" placeholder="Food name" style="margin-top:8px"><div class="grid4" style="margin-top:8px"><input id="fk" type="text" inputmode="decimal" autocomplete="off" placeholder="kcal" aria-label="kcal"><input id="fp" type="text" inputmode="decimal" autocomplete="off" placeholder="Protein" aria-label="Protein g"><input id="fc" type="text" inputmode="decimal" autocomplete="off" placeholder="Carbs" aria-label="Carbs g"><input id="ff" type="text" inputmode="decimal" autocomplete="off" placeholder="Fat" aria-label="Fat g"></div><button class="pri" style="margin-top:10px;width:100%" data-a="newfood">Add food</button>
@@ -1056,7 +1067,7 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
   <button class="pri" style="width:100%;margin-top:14px" data-a="editgoals">Change goals, training & food</button></section>`}
 V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o)=>`<label class="f">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
   tg=t=>`<div class="grid4" style="margin-top:6px">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="text" inputmode="numeric" autocomplete="off" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}" style="padding:9px 6px"></label>`).join('')}</div>`;
-  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v66</p></section>${accountCard()}
+  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v67</p></section>${accountCard()}
   ${sb?`<section class="card glow"><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p><div class="row" style="margin-top:10px"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card glow"><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p><div class="pick" style="margin-top:10px">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1072,24 +1083,32 @@ V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="t
   <button class="ghost" style="width:100%" data-a="reset">Reset this profile</button>${legalFoot()}`};
 
 /* ---------- picker modal ---------- */
-function openModal(title,html,full){$('#mtitle').textContent=title;$('#mbody').innerHTML=html;const m=$('#modal');clearTimeout(modT);m.classList.remove('bye');m.classList.toggle('h',document.documentElement.dataset.scr==='today'&&!ED);m.classList.toggle('full',!!full);m.hidden=false}
-let modT=0;const closeModal=()=>{const m=$('#modal');if(!m.hidden&&m.classList.contains('h')){if(!m.classList.contains('bye')){m.classList.add('bye');modT=setTimeout(()=>{m.hidden=true;m.classList.remove('bye')},160)}}else m.hidden=true;pickCb=null;pickSel=null;pickOne=false};
+/* a sheet opens in two steps: 1) the content is built, translated, laid out and painted while still invisible (.prep),
+   2) two frames later the ready picture is moved up. Nothing may be built while it moves: sheetAfter(fn) waits until it has stopped. */
+let sheetMoves=false,sheetJobs=[],sheetT=0,prepT=0;const sheetAfter=fn=>{if(sheetMoves)sheetJobs.push(fn);else fn()};
+/* the keyboard also waits. One plain timer started by the tap (under 1 s), otherwise iPhone does not open the keyboard */
+const KEYB_MS=600;
+function openModal(title,html,full){const m=$('#modal'),opening=m.hidden||m.classList.contains('bye'),box=document.createElement('div');box.innerHTML=html;if(TR)trNode(box);$('#mtitle').textContent=title;trFlush();$('#mbody').replaceChildren(...box.childNodes);trObs.takeRecords();
+  clearTimeout(modT);m.classList.remove('bye');m.classList.toggle('h',document.documentElement.dataset.scr==='today'&&!ED);m.classList.toggle('full',!!full);
+  if(opening){m.classList.add('prep');sheetMoves=true;sheetJobs=[];clearTimeout(sheetT);clearTimeout(prepT);let gone=false;const go=()=>{if(gone||!m.classList.contains('prep'))return;gone=true;clearTimeout(prepT);m.classList.remove('prep');sheetT=setTimeout(()=>{sheetMoves=false;sheetJobs.splice(0).forEach(f=>f())},m.classList.contains('h')?480:310)};requestAnimationFrame(()=>requestAnimationFrame(go));prepT=setTimeout(go,400)}
+  m.hidden=false}
+let modT=0;const closeModal=()=>{const m=$('#modal');clearTimeout(sheetT);sheetMoves=false;sheetJobs=[];if(!m.hidden&&m.classList.contains('h')){if(!m.classList.contains('bye')){m.classList.remove('prep');m.classList.add('bye');modT=setTimeout(()=>{m.hidden=true;m.classList.remove('bye')},160)}}else{m.classList.remove('prep');m.hidden=true}pickCb=null;pickSel=null;pickOne=false};
 /* pickers collect: tap foods or exercises, keep searching, add them all at once */
-function foodPicker(cb,withMeal,meal){pickCb=cb;pickSel=[];pickOne=false;pickQ='';pickCat='';const d=tab==='diet'?logDate:day(),ml=[...new Set(['Breakfast','Lunch','Snack','Dinner'].concat(((S.log[d]||{}).items||[]).map(x=>x.meal)))];
+function foodPicker(cb,withMeal,meal){lz('mrest').n=0;pickCb=cb;pickSel=[];pickOne=false;pickQ='';pickCat='';const d=tab==='diet'?logDate:day(),ml=[...new Set(['Breakfast','Lunch','Snack','Dinner'].concat(((S.log[d]||{}).items||[]).map(x=>x.meal)))];
   openModal('Add food',`<input id="mq" type="search" placeholder="Search food, brand or barcode" style="margin-top:10px" autocomplete="off">${chips('pcat','')}
   <div id="mtray" hidden></div>
   <div id="mlist"><div id="mloc">${recentRows()}${foodRows('','','mpick')}</div><div id="moffl" class="pick" style="gap:0"></div></div>
-  <div id="mfoot" class="pfoot" hidden><div class="row nw">${withMeal?`<select id="mmeal" class="grow" aria-label="Meal">${ml.map(m=>`<option value="${esc(m)}"${m===meal?' selected':''}>${esc(m)}</option>`).join('')}</select>`:''}<button class="pri grow" data-a="mok" id="mokb">Add</button></div></div>`,true);setTimeout(()=>{const q=$('#mq');if(q&&innerWidth>700)q.focus()},50)}
+  <div id="mfoot" class="pfoot" hidden><div class="row nw">${withMeal?`<select id="mmeal" class="grow" aria-label="Meal">${ml.map(m=>`<option value="${esc(m)}"${m===meal?' selected':''}>${esc(m)}</option>`).join('')}</select>`:''}<button class="pri grow" data-a="mok" id="mokb">Add</button></div></div>`,true);sheetAfter(()=>lazyWatch('mrest'));setTimeout(()=>{const q=$('#mq');if(q&&innerWidth>700)q.focus({preventScroll:true})},KEYB_MS)}
 const lastG=id=>{for(const k of Object.keys(S.log).sort().reverse()){const x=(S.log[k].items||[]).slice().reverse().find(x=>x.food===id);if(x)return x.g}return 100};
 function trayFood(){const t=$('#mtray'),f=$('#mfoot');if(!t)return;t.hidden=!pickSel.length;f.hidden=!pickSel.length;
   t.innerHTML=pickSel.map((x,i)=>`<div class="trow"><span class="grow">${esc(food(x.id).name)}</span><label class="gw"><input type="text" inputmode="decimal" autocomplete="off" class="tg" data-i="${i}" value="${esc(x.g)}" aria-label="grams"><span>g</span></label><button class="x" data-a="trm" data-i="${i}" aria-label="Remove">×</button></div>`).join('');
   $('#mokb').textContent=trText(pickSel.length===1?'Add 1 food':'Add {0} foods').replace('{0}',pickSel.length)}
-function exPicker(cb,o={}){pickCb=cb;pickSel=[];pickOne=!!o.one;pickG=o.group||'';openModal(o.title||'Add exercise',`<input id="mxq" type="search" placeholder="Search exercises" style="margin-top:10px" autocomplete="off"><button class="sm" style="width:100%;margin-top:8px" data-a="mxok">+ Add the name I typed</button><div class="chips" id="xgrp" style="margin-top:8px">${['',...Object.keys(EXLIB)].map(g=>`<button data-a="xgrp" data-v="${esc(g)}" class="${g===pickG?'on':''}">${g?esc(g):'All'}</button>`).join('')}</div><div id="xtray" class="chipw" hidden></div><div id="mlist">${exGroups()}</div><div id="xfoot" class="pfoot" hidden><button class="pri" style="width:100%" data-a="xadd" id="xaddb">Add</button></div>`,true);const on=$('#xgrp .on');if(on&&pickG)on.parentElement.scrollLeft=on.offsetLeft-60}
+function exPicker(cb,o={}){lz('xrest').n=0;pickCb=cb;pickSel=[];pickOne=!!o.one;pickG=o.group||'';openModal(o.title||'Add exercise',`<input id="mxq" type="search" placeholder="Search exercises" style="margin-top:10px" autocomplete="off"><button class="sm" style="width:100%;margin-top:8px" data-a="mxok">+ Add the name I typed</button><div class="chips" id="xgrp" style="margin-top:8px">${['',...Object.keys(EXLIB)].map(g=>`<button data-a="xgrp" data-v="${esc(g)}" class="${g===pickG?'on':''}">${g?esc(g):'All'}</button>`).join('')}</div><div id="xtray" class="chipw" hidden></div><div id="mlist">${exGroups()}</div><div id="xfoot" class="pfoot" hidden><button class="pri" style="width:100%" data-a="xadd" id="xaddb">Add</button></div>`,true);sheetAfter(()=>lazyWatch('xrest'));const on=$('#xgrp .on');if(on&&pickG)on.parentElement.scrollLeft=on.offsetLeft-60}
 const exGroupOf=n=>Object.keys(EXLIB).find(g=>EXLIB[g].includes(n))||'';
 function trayEx(){const t=$('#xtray'),f=$('#xfoot');if(!t)return;t.hidden=!pickSel.length;f.hidden=!pickSel.length;
   t.innerHTML=pickSel.map((n,i)=>`<button class="on" data-a="xrm" data-i="${i}" aria-label="Remove"><span>${esc(n)}</span> <span aria-hidden="true">×</span></button>`).join('');$('#xaddb').textContent=trText(pickSel.length===1?'Add 1 exercise':'Add {0} exercises').replace('{0}',pickSel.length);
   document.querySelectorAll('#mlist [data-a=mxpick]').forEach(b=>b.classList.toggle('bon',pickSel.includes(b.dataset.v)))}
-const exGroups=()=>Object.entries(EXLIB).filter(([g])=>!pickG||g===pickG).map(([g,l])=>`<h3 style="margin:14px 4px 4px;color:var(--cy)">${g}</h3>`+l.map(n=>`<button data-a="mxpick" data-v="${esc(n)}" class="${(pickSel||[]).includes&&pickSel.includes(n)?'bon':''}">${esc(n)}</button>`).join('')).join('');
+const exGroups=()=>lazyList('xrest','g|'+pickG,Object.entries(EXLIB).filter(([g])=>!pickG||g===pickG).flatMap(([g,l])=>[()=>`<h3 style="margin:14px 4px 4px;color:var(--cy)">${g}</h3>`].concat(l.map(n=>()=>`<button data-a="mxpick" data-v="${esc(n)}" class="${(pickSel||[]).includes&&pickSel.includes(n)?'bon':''}">${esc(n)}</button>`))));
 
 
 
@@ -1153,7 +1172,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=66';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=67';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1362,11 +1381,11 @@ function render(){ros.forEach(r=>r.disconnect());ros=[];charts=[];
   SPLASH=false;
   const onb=!S.onb||W.edit;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const home=!onb&&tab==='today';if(home){if(R.dataset.scr!=='today')R.dataset.scr='today'}else delete R.dataset.scr;let N;if(home&&homePre){N=[homePre];homePre=null}else{const box=document.createElement('div');box.innerHTML=onb?V.onb():V[tab]();if(TR)trNode(box);N=[...box.childNodes]}
   /* the new screen is already translated: insert it once, so the phone calculates the layout once */
-  trFlush();A0.replaceChildren(...N);trObs.takeRecords();if(!home&&tab==='diet')foodWatch(settleIn());if(!home&&tab==='body')photoSrc(settleIn());if(home)homeIn(was,sk);charts.forEach(draw)}
+  trFlush();A0.replaceChildren(...N);trObs.takeRecords();if(!home&&tab==='diet')lazyWatch('frest',settleIn());if(!home&&tab==='body')photoSrc(settleIn());if(home)homeIn(was,sk);charts.forEach(draw)}
 const scrTop=y=>{const e=document.getElementById('scr');if(e)e.scrollTo({top:y,behavior:'instant'})};
 /* opening a screen: heavy extras (more foods, photos) wait until the cards have settled */
 const SETTLE=450;let navT=-1e9;const settleIn=()=>Math.max(0,SETTLE-(performance.now()-navT));
-const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}navT=performance.now();foodN=0;scrTop(0);render()};
+const go=(t,s)=>{tab=t;if(s)sub[t]=s;if(t==='coach'){CL=CL||null}navT=performance.now();lz('frest').n=0;scrTop(0);render()};
 let undoFn=null;function toast(t,undo,ok){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div'),h=document.documentElement.dataset.scr==='today';d.className='toast'+(h?' h':'');if(h){d.setAttribute('role','status');if(ok)d.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';const s=document.createElement('span');s.textContent=t;d.appendChild(s)}else d.textContent=t;undoFn=undo||null;if(undo){const b=document.createElement('button');b.className='sm';b.dataset.a='undo';b.textContent='Undo';b.style.cssText='margin-left:10px;min-height:30px;background:var(--ink);border-color:var(--ink);color:var(--bg)';d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>toastBye(d),undo?6000:2600)}
 const toastBye=d=>{if(!d.classList.contains('h')){d.remove();return}d.classList.add('bye');setTimeout(()=>d.remove(),160)};
 let tEnd=0,tInt=null,tTot=0,tBig=false;
@@ -1491,9 +1510,9 @@ const A={
   delset:d=>{S.active.ex[d.i].sets.splice(d.j,1);save();render()},
   delex:(d,b)=>arm(b,()=>{exDrop(S.active.ex,+d.i);save();render()}),
   exmodal:()=>exPicker(name=>{S.active.ex.push(mkEx(name,isCardio(name)?1:3,''));save();closeModal();render()}),
-  xgrp:d=>{pickG=d.v;const q=$('#mxq');if(q)q.value='';document.querySelectorAll('#xgrp button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));$('#mlist').innerHTML=exGroups();$('#mlist').scrollTop=0},
+  xgrp:d=>{pickG=d.v;const q=$('#mxq');if(q)q.value='';document.querySelectorAll('#xgrp button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));$('#mlist').innerHTML=exGroups();$('#mlist').scrollTop=0;lazyWatch('xrest')},
   mxpick:d=>{if(pickOne){pickCb&&pickCb(d.v);return}const i=pickSel.indexOf(d.v);if(i>=0)pickSel.splice(i,1);else pickSel.push(d.v);trayEx()},
-  mxok:()=>{const q=$('#mxq'),v=q.value.trim();if(!v){q.focus();return}if(pickOne){pickCb&&pickCb(v);return}if(!pickSel.includes(v))pickSel.push(v);q.value='';$('#mlist').innerHTML=exGroups();trayEx()},
+  mxok:()=>{const q=$('#mxq'),v=q.value.trim();if(!v){q.focus();return}if(pickOne){pickCb&&pickCb(v);return}if(!pickSel.includes(v))pickSel.push(v);q.value='';$('#mlist').innerHTML=exGroups();lazyWatch('xrest');trayEx()},
   xrm:d=>{pickSel.splice(+d.i,1);trayEx()},
   xadd:()=>{const L=pickSel.slice(),cb=pickCb;if(!L.length||!cb)return;L.forEach(n=>cb(n));if(ED){save();ED.y=1e6;edRender()}toast(trText(L.length===1?'Added 1 exercise':'Added {0} exercises').replace('{0}',L.length))},
   finish:()=>{const s=S.active;if(!s)return;if(!s.ex.some(e=>e.sets.some(x=>x.r||x.done))){toast('No sets are ticked yet');return}const back=RET||(tab==='today'?day():null);RET=null;delete s.orig;delete s.past;s.ex.forEach(e=>e.sets=e.sets.filter(x=>x.r||x.done));for(let i=s.ex.length-1;i>=0;i--)if(!s.ex[i].sets.length)exDrop(s.ex,i);S.sessions.push(s);S.active=null;const l=dayLog(s.date);if(!l.type)l.type='train';save();hist=s.id;if(back){VD=s.date<today()?s.date:null;go('today')}else render();toast('Workout saved — see History')},
@@ -1520,12 +1539,12 @@ const A={
     if(e.ss)nw.ss=true;L[i]=nw;if(done.length){const h=ssHead(L,i);L.splice(h,0,Object.assign({},e,{sets:done,ss:false}))}})},{one:true,title:'Replace exercise',group:exGroupOf(e.name)})},
   deltpl:(d,b)=>arm(b,()=>{S.templates.splice(d.i,1);save();render()}),
   addfood:d=>{const dt=tab==='diet'?logDate:day();foodPicker((id,g,meal)=>{dayLog(dt).items.push({food:id,g,meal:meal||'Snack'});save();closeModal();render();toast('Added to '+(meal||'Snack'),null,1)},true,d&&d.m)},
-  mpick:(d,b)=>{if(pickOne&&pickCb){pickCb(d.v);return}if(!pickSel.some(x=>x.id===d.v))pickSel.push({id:d.v,g:lastG(d.v)});const q=$('#mq');if(q&&q.value){q.value='';pickQ='';$('#mloc').innerHTML=recentRows()+foodRows('',pickCat,'mpick');$('#moffl').innerHTML='';$('#mlist').scrollTop=0}trayFood()},
+  mpick:(d,b)=>{if(pickOne&&pickCb){pickCb(d.v);return}if(!pickSel.some(x=>x.id===d.v))pickSel.push({id:d.v,g:lastG(d.v)});const q=$('#mq');if(q&&q.value){q.value='';pickQ='';$('#mloc').innerHTML=recentRows()+foodRows('',pickCat,'mpick');lazyWatch('mrest');$('#moffl').innerHTML='';$('#mlist').scrollTop=0}trayFood()},
   trm:d=>{pickSel.splice(+d.i,1);trayFood()},
   mok:()=>{const bad=pickSel.findIndex(x=>!(+x.g>0));if(bad>=0){const el=document.querySelector(`.tg[data-i="${bad}"]`);if(el)el.focus();return}const L=pickSel.slice(),cb=pickCb,ml=$('#mmeal')&&$('#mmeal').value;if(!L.length||!cb)return;L.forEach(x=>cb(x.id,+x.g,ml));if(L.length>1)toast(trText('Added {0} foods').replace('{0}',L.length),null,1)},
   usew:d=>{S.active.ex[d.i].sets.forEach(x=>{if(!x.done)x.w=d.v});save();render();toast(trText('Weights set to {0} kg').replace('{0}',d.v))},
   mclose:()=>edClose(),
-  pcat:d=>{pickCat=d.v;document.querySelectorAll('#modal .chips button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick')},
+  pcat:d=>{pickCat=d.v;document.querySelectorAll('#modal .chips button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick');lazyWatch('mrest')},
   fcat:d=>{foodCat=d.v;render()},fnop:()=>{},
   clearday:()=>{const u=snap(logDate);const l=dayLog(logDate);l.items=[];l.type=null;save();render();toast('Day cleared',u)},
   undo:()=>{const f=undoFn;undoFn=null;document.querySelectorAll('.toast').forEach(toastBye);if(f)f()},
@@ -1602,7 +1621,7 @@ const C={
   pig:(d,v)=>{S.plans[d.i].edited=true;S.plans[d.i].meals[d.j].items[d.k].g=+v;return 1},
   tg:(d,v)=>S.targets[d.t][d.k]=+v,prof:(d,v)=>S.profile[d.k]=d.k==='sex'?v:v===''?null:+v,progex:(d,v)=>{progEx=v;return 1}
 };
-document.addEventListener('click',e=>{if(e.target.id==='modal'){edClose();return}const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;e.preventDefault();A[b.dataset.a](b.dataset,b)});
+document.addEventListener('click',e=>{if(e.target.id==='modal'){if(!e.target.classList.contains('prep'))edClose();return}const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;e.preventDefault();A[b.dataset.a](b.dataset,b)});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.files[0]){el.files[0].text().then(restore);return}if(el.id==='phf'&&el.files[0]){uploadPhoto(el.files[0]);el.value='';return}const k=el.dataset&&el.dataset.c;if(!k||!C[k])return;const re=C[k](el.dataset,el.value,el);save();if(re===1)render()});
 /* number fields: the first tap selects the whole number, so typing replaces it; a second tap places the cursor as usual.
    Text fields with a number keypad, because iPhone cannot select inside type="number". */
@@ -1612,7 +1631,7 @@ document.addEventListener('focusin',e=>{const el=e.target;numTap=null;if(!isNumF
 document.addEventListener('click',e=>{const el=e.target;if(el!==numTap)return;numTap=null;selAll(el);const v=el.value;
   /* iPhone can move the cursor just after the tap: select once more if nothing was typed yet */
   setTimeout(()=>{if(el.value===v&&el.selectionStart===el.selectionEnd)selAll(el)},60)});
-document.addEventListener('input',e=>{const de=e.target;if(de.getAttribute('aria-invalid'))de.removeAttribute('aria-invalid');if(isNumF(de)&&/[٠-٩۰-۹]/.test(de.value))de.value=de.value.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);if(de&&de.inputMode==='numeric'&&/\D/.test(de.value))de.value=de.value.replace(/\D/g,'');if(de&&de.inputMode==='decimal'&&de.value.includes(',')){const ps=de.selectionStart;de.value=de.value.replace(/,/g,'.');try{de.setSelectionRange(ps,ps)}catch(_){}}const id=e.target.id;if(e.target.classList.contains('tg')&&pickSel[+e.target.dataset.i])pickSel[+e.target.dataset.i].g=e.target.value;if(id==='mxq'){const q=e.target.value.trim();$('#mlist').innerHTML=q?exRows(q):exGroups();$('#mlist').scrollTop=0}if(id==='fq'){foodQ=e.target.value;$('#fl').innerHTML=foodRows(foodQ,foodCat,'fnop');foodWatch(0);clearTimeout(offT);offT=setTimeout(()=>runOff(foodQ,'#offl','offsave'),700)}if(id==='mq'){pickQ=e.target.value;$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick');clearTimeout(offT);offT=setTimeout(()=>runOff(pickQ,'#moffl','moff'),700)}});
+document.addEventListener('input',e=>{const de=e.target;if(de.getAttribute('aria-invalid'))de.removeAttribute('aria-invalid');if(isNumF(de)&&/[٠-٩۰-۹]/.test(de.value))de.value=de.value.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);if(de&&de.inputMode==='numeric'&&/\D/.test(de.value))de.value=de.value.replace(/\D/g,'');if(de&&de.inputMode==='decimal'&&de.value.includes(',')){const ps=de.selectionStart;de.value=de.value.replace(/,/g,'.');try{de.setSelectionRange(ps,ps)}catch(_){}}const id=e.target.id;if(e.target.classList.contains('tg')&&pickSel[+e.target.dataset.i])pickSel[+e.target.dataset.i].g=e.target.value;if(id==='mxq'){const q=e.target.value.trim();$('#mlist').innerHTML=q?exRows(q):exGroups();$('#mlist').scrollTop=0;lazyWatch('xrest')}if(id==='fq'){foodQ=e.target.value;$('#fl').innerHTML=foodRows(foodQ,foodCat,'fnop');lazyWatch('frest');clearTimeout(offT);offT=setTimeout(()=>runOff(foodQ,'#offl','offsave'),700)}if(id==='mq'){pickQ=e.target.value;$('#mloc').innerHTML=foodRows(pickQ,pickCat,'mpick');lazyWatch('mrest');clearTimeout(offT);offT=setTimeout(()=>runOff(pickQ,'#moffl','moff'),700)}});
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key!=='Enter')return;if(id==='gp')A.gemail();if(id==='qw')A.qw();if(id==='mg')A.mok();if(id==='mxq')A.mxok();if(id==='mq')A.offp();if(id==='fq')A.offf()});
 trObs.observe(document.body,{childList:true,subtree:true,characterData:true});setLang(pickLang());
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!rl&&!document.querySelector('#modal:not([hidden])')){rl=1;location.reload()}})}catch(e){}}

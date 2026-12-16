@@ -35,9 +35,15 @@ The owner approved this look in a preview and asked for it on the Today screen O
 ## Screen changes (v66) — keep them smooth
 - `render()` builds and translates the new screen off screen, then inserts it once. Never insert first and translate after; call `trFlush()` before `trObs.takeRecords()` so waiting messages still get translated.
 - `trText` remembers results per language table (`trMem`); `setLang` clears it. Do not cache translated text anywhere else.
-- `go()` scrolls to the top before drawing. Heavy extras wait for `settleIn()` (450 ms): more foods (`foodWatch`/`foodMore`), photos (`photoSrc`). Search, filter and sorting always use all foods; only the drawing is in portions.
+- `go()` scrolls to the top before drawing. Heavy extras wait for `settleIn()` (450 ms): more foods (`lazyWatch`/`lazyMore`), photos (`photoSrc`). Search, filter and sorting always use all foods; only the drawing is in portions.
 - Photo places use the remembered number of photos (`phCount`), so nothing below moves.
 - `reveal()` in motion.js: measure all cards first, then change them; only visible cards animate, max 8; hidden ones must not animate (`.card.rv:not(.in)`). `html.moving` switches the menu blur off for 600 ms.
+
+## Sheets (v67) — keep them smooth on iPhone
+- **Never use CSS `linear(...)` curves for movement.** iPhone (WebKit) runs them on the page thread, so they stutter whenever the page works; Chrome does not show this. Springs are written as plain keyframes by `spring()` in motion.js. To imitate iPhone in Chrome, start it with `--disable-threaded-animation`.
+- `openModal` builds, translates and paints the sheet while it is invisible (`.prep`), then moves it two frames later. Nothing may be added while it moves: use `sheetAfter(fn)`. Open the keyboard with one plain `setTimeout(..., KEYB_MS)`.
+- Long lists in sheets and on Foods use `lazyList`/`lazyWatch` (14 rows, then 30 at a time). After replacing a list's HTML, always call `lazyWatch(id)`.
+- Animate only transform and opacity: never background colour, blur, shadow or height.
 
 ## Every update — fixed routine (the owner relies on this)
 1. Make the change following the rules above.

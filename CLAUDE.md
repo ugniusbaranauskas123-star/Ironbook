@@ -24,13 +24,19 @@ The owner wants new features to follow the current design and animations, never 
 - Translate every new string (see above) and test with `tools/i18n_check.py`; render the new screen in a headless browser and look at it before pushing.
 
 ## Home screen (Today) — new design system, v64
-The owner approved this look in a preview and asked for it on the Today screen ONLY. Do not spread it to other screens until he asks; build one screen at a time and show a preview first.
-- Code: `<style id="home">` (tokens + rules), `V.today`, `rings()`/`ringsRun()`, `homeSkel()`, `homeIn()`, `homeLeave()`; tap feedback and springs in `motion.js`. Everything is scoped to `html[data-scr=today]`, `.hm`, `#modal.h` (sheets opened from Today) and `.toast.h`, so other screens are untouched.
+The owner approved this look. Screens that have it: the `NEW_UI` list (today, diet, train since v68). Still in the old look: body, more (Me), coach, sign-in/setup, the step-by-step guide `#fm` and the rest timer layout. Do not spread it to another screen until he asks; one screen at a time.
+- Code: `<style id="home">` (tokens + rules), `V.today`, `rings()`/`ringsRun()`, `homeSkel()`, `homeIn()`, `homeLeave()`; tap feedback and springs in `motion.js`. Everything is scoped to `html[data-scr]` (set only for `NEW_UI` screens), `.hm`, `#modal.h` (sheets opened from them) and `.toast.h`, so other screens are untouched.
 - One blue button per screen (`.pri`): the workout; "Add food" only when there is no workout to start. Macro rings are three shades of blue. Type 12/14/16/20/30/44, space 4/8/12/16/24/32, radius 12 controls / 20 cards, touch targets 44px+.
 - Motion: enter 240 ms + 12px, 45 ms apart, max 8 · exit 160 ms · press .97 in 120 ms, spring back (350/32) · sheets spring 350/32 · success pop spring 400/18 · rings 320 ms by rotation. Animate transform and opacity only, no animation library. Reduced motion = fades.
 - **Keep it smooth (v65):** never change text, size or SVG on every frame while cards move. Rings are HTML halves rotated with `element.animate` (graphics chip), the number counts only after a change on the same day, only blocks on screen animate (`homeSeen`), the new day is built while the old one fades (`homePre`), no `backdrop-filter` on this screen. Check with a 6x slowed processor: under 16 ms of work per frame.
 - A redraw of the same day must not replay the entrance; only new items move (`homeIn`).
 - Loading = skeleton built from the real layout (`homeSkel`). Empty and error texts say what to do next.
+
+## Diet and Train in the same system (v68)
+- Wrapper `.hm.dt` (Train adds `.tr`). Blocks that enter: class `en` + `--n`; things that should move when they are new: `data-key` (never `data-k`, the actions use it). `scrState()`/`scrIn()` compare before and after a redraw; tabs are `segN()`, bars `barsN()`, empty states `emptyN(icon, text)`.
+- Deletes fade first with `goneThen(b, selector, run)`; it handles one delete at a time on purpose, because the buttons carry list positions.
+- Unfinished workout: the one blue button is "Step by step", "Finish workout" when every set is ticked, "+ Add exercise" when there are no exercises. Ticked sets are green.
+- Long Train lists use `lazyList` with smaller portions (`LZ_N`: exercises, history, workout days). A finished list stays complete after a redraw, so the scroll never jumps.
 
 ## Screen changes (v66) — keep them smooth
 - `render()` builds and translates the new screen off screen, then inserts it once. Never insert first and translate after; call `trFlush()` before `trObs.takeRecords()` so waiting messages still get translated.

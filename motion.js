@@ -19,7 +19,7 @@
     const s=scr(),a=app();if(!s||!a||RM)return;
     const tab=curTab(),fresh=tab!==lastTab;lastTab=tab;
     if(io)io.disconnect();
-    if(document.documentElement.dataset.scr==='today')return; /* the home screen has its own entrance (index.html, homeIn) */
+    if(document.documentElement.dataset.scr)return; /* the home screen has its own entrance (index.html, homeIn) */
     io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root:s,rootMargin:'0px 0px -6% 0px'});
     /* measure every card first, then change them: one layout calculation instead of one per card */
     const vh=s.clientHeight,C=[...a.querySelectorAll('.card')].map(el=>[el,el.getBoundingClientRect().top]);let n=0;
@@ -50,7 +50,7 @@
   let pr=null;const lift=()=>{if(!pr)return;const p=pr;pr=null;clearTimeout(p.w);if(p.t)setTimeout(()=>p.el.classList.remove('down'),Math.max(0,120-(performance.now()-p.t)))};
   const press=p=>{p.t=performance.now();p.el.classList.add('down')};
   document.addEventListener('pointerdown',e=>{lift();if(e.target.closest('input,select,textarea'))return;
-    const el=e.target.closest('button,.hm .card');if(!el||el.disabled||!(document.documentElement.dataset.scr==='today'||el.closest('#modal.h')))return;
+    const el=e.target.closest('button,.hm .card');if(!el||el.disabled||!(document.documentElement.dataset.scr||el.closest('#modal.h')))return;
     const p=pr={el,t:0,w:0};if(el.matches('.card')||el.closest('#mlist'))p.w=setTimeout(()=>press(p),70);else press(p)},{passive:true});
   document.addEventListener('pointerup',()=>{if(pr&&!pr.t){clearTimeout(pr.w);press(pr)}lift()},{passive:true});
   document.addEventListener('pointercancel',()=>{if(pr&&!pr.t){clearTimeout(pr.w);pr=null}lift()},{passive:true});

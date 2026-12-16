@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=62">
-<link rel="apple-touch-icon" href="icon-180.png?v=62">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=63">
+<link rel="apple-touch-icon" href="icon-180.png?v=63">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -380,7 +380,8 @@ nav button.on svg,nav button.on{color:var(--ac)}
 .fmgo{width:100%;min-height:54px;font-size:17px;margin-top:16px}.fmskip{width:100%;margin-top:4px}
 
 /* tabs: long words (e.g. Lithuanian) stay inside the blue button */
-.seg button{padding-left:4px;padding-right:4px;flex:1 1 auto;min-width:0}
+.seg button{padding:4px 5px;flex:1 1 auto;min-width:0;white-space:normal;line-height:1.15;font-size:clamp(13px,3.8vw,15px);hyphens:auto;overflow-wrap:break-word}
+.gty{display:grid;gap:8px;margin-top:12px}.gty button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:48px;background:var(--field)}.gty button.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.gty .small{white-space:nowrap;font-weight:400}
 /* supersets: linked cards/rows read as one block */
 .tag.ss{color:var(--act);border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
 .card.sst,.edx.sst{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}.card.ssb,.edx.ssb{border-top:0;border-top-left-radius:0;border-top-right-radius:0}
@@ -450,12 +451,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=62"></script>
-<script src="planner.js?v=62"></script>
-<script src="lang/master.js?v=62"></script>
-<script src="lang/rev.js?v=62"></script>
-<script src="supabase.js?v=62"></script>
-<script src="motion.js?v=62" defer></script>
+<script src="foods.js?v=63"></script>
+<script src="planner.js?v=63"></script>
+<script src="lang/master.js?v=63"></script>
+<script src="lang/rev.js?v=63"></script>
+<script src="supabase.js?v=63"></script>
+<script src="motion.js?v=63" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -633,7 +634,7 @@ Object.values(ALL.p).forEach(migrate);
 let S=ALL.p[ALL.cur];
 function save(){S._t=Date.now();ALL.p[ALL.cur]=S;try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){}if(typeof schedulePush==='function')schedulePush()}
 
-let genType='train',tab='today',hist=null,progEx=null,planOpen=null,logDate=today(),foodQ='',foodCat='',charts=[],ros=[],pickCb=null,pickQ='',pickCat='',pickSel=null,pickOne=false,pickG='';
+let genType='both',tab='today',hist=null,progEx=null,planOpen=null,logDate=today(),foodQ='',foodCat='',charts=[],ros=[],pickCb=null,pickQ='',pickCat='',pickSel=null,pickOne=false,pickG='';
 /* VD = the day open on the Today screen (null = today); RET = day to return to after finishing a workout opened from it */
 let VD=null,RET=null;const day=()=>VD&&VD<today()?VD:today(),shiftD=(d,k)=>{const x=pd(d);x.setDate(x.getDate()+k);return ds(x)};
 /* rest timers only while really training, not when filling in an earlier day */
@@ -745,7 +746,7 @@ V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,N=5,ph=(id,l,v,a='')=>`<input i
     <h3 class="wsec">What do you usually eat for breakfast?</h3><p class="note" style="margin:-4px 2px 10px">Your breakfasts will mostly be these.</p>${wChips('bfast',Object.entries(BFASTS()).map(([k,v])=>[k,v]))}
     <h3 class="wsec">Do you use protein powder?</h3>${wOpts('powder',[['yes','Yes, I use it','A shake can be part of your plan, e.g. after training'],['no','No, only regular food','Plans use only regular food']])}
     <h3 class="wsec"><span>Foods you like</span> <span class="small mute">(optional)</span></h3><p class="note" style="margin:-4px 2px 10px">Your plans will use these more often.</p>${wChips('fav',Object.entries(FAVS()).map(([k,v])=>[k,v[0]]))}
-    <button class="pri wgo" data-a="onbdone">${W.edit?'Save and update my plan':'Build my plan'}</button>`][st]();
+    <button class="pri wgo" data-a="onbdone">${W.edit?'Save and update my plan':'Finish setup'}</button>`][st]();
   return `<div class="wiz">${head}<div class="wstep ${W.dir>0?'fwd':W.dir<0?'wbk':''}">${body}</div></div>`};
 function wSave(){const O=W.O,g=id=>{const e=$('#'+id);return e?e.value:null};if($('#o_name')){O.name=g('o_name').trim();O.sex=g('o_sex');O.age=g('o_age');O.height=g('o_h');O.weight=g('o_w')}}
 function wGo(d){wSave();if(W.edit&&W.step+d<2){W.edit=false;W.O=null;render();scrTop(0);return}W.dir=d;W.step=Math.max(0,Math.min(5,W.step+d));render();scrTop(0)}
@@ -812,7 +813,7 @@ V.today=()=>{const d=day(),past=d<today(),dw=S.weights.find(w=>w.date===d),items
   <section class="card glow"><div class="row between nw"><h2>${tr||past?'Food':'Today\'s food'}</h2>${tr?`<button class="sm dayt" data-a="dtype" data-d="${d}" data-v="${t==='train'?'rest':'train'}" aria-label="Switch day type">${t==='train'?'Training day':'Rest day'} <span class="mute">⇄</span></button>`:''}</div>
   ${rings(tot,g,past)}
   <p class="small mute" style="margin:10px 0 0;text-align:center">${trText('Target {0} kcal').replace('{0}',r0(g.kcal))}${g.bonus?' ('+trText('+{0} from steps').replace('{0}',g.bonus)+')':''} · ${trText('Eaten {0} kcal').replace('{0}',r0(tot.kcal))}</p>
-  <div class="row nw" style="margin-top:14px"><button class="pri grow" data-a="addfood">+ Add food</button>${pt?`<button class="grow" data-a="pickplan" data-v="${pt}" data-m="useplan">Log ${esc(planLabel(pt))}</button>`:''}</div>
+  <div class="row nw" style="margin-top:14px"><button class="pri grow" data-a="addfood">+ Add food</button>${pt?`<button class="grow" data-a="pickplan" data-v="${pt}" data-m="useplan">Log ${esc(planLabel(pt))}</button>`:''}</div>${S.plans.length||past?'':'<button style="width:100%;margin-top:8px" data-a="toplans">Build a meal plan</button>'}
   ${items.length?`<div class="list" style="margin-top:12px">${[...new Set(items.map(x=>x.meal))].map(m=>{const its=items.filter(x=>x.meal===m);return `<div class="row between nw" style="padding:8px 0"><span class="small" style="min-width:0"><b>${esc(m)}</b><br><span class="mute">${its.map(x=>esc(trText(food(x.food).name))).join(', ')}</span></span><span class="small mute" style="white-space:nowrap">${r0(macros(its).kcal)} kcal</span></div>`}).join('')}</div><button class="sm" style="width:100%;margin-top:8px" data-a="calopen" data-v="${d}">Open food log</button>`:''}
   <button class="steprow" data-a="stepsheet"><span>${past?'Steps':'Steps today'}</span><b>${st?st.toLocaleString():'0'}</b><span class="mute">Edit</span></button></section>
   ${cardioOn(p)?`<section class="card"><div class="row between"><h2>Cardio</h2>${S.sessions.some(s=>s.date===d&&s.cardio)?past?'':'<span class="tag hot">✓ done today</span>':''}</div>${S.sessions.filter(s=>s.date===d&&s.cardio).map(sesCard).join('')}${newbie()?'<p class="note">Tap what you did, then type the minutes.</p>':''}<div class="chipw" style="margin-top:10px">${(p.cardio.length?p.cardio:CARDIO_T.slice(0,4)).map(c=>`<button data-a="cardio" data-d="${d}" data-v="${esc(c)}">+ <span>${esc(c)}</span></button>`).join('')}<button data-a="cardio" data-d="${d}" data-v="">+ Other</button></div></section>`:''}
@@ -862,13 +863,13 @@ function logView(){const l=S.log[logDate]||{items:[]},t=dayType(logDate),tot=mac
 /* a meal's macros as one thin stacked bar (share of calories) with the grams underneath */
 function mbar(m){const P=m.p*4,C=m.c*4,F=m.f*9,T=P+C+F||1;return `<div class="mbar"><i style="width:${P/T*100}%;background:var(--rp)"></i><i style="width:${C/T*100}%;background:var(--rc)"></i><i style="width:${F/T*100}%;background:var(--rf)"></i></div><div class="mleg"><span class="p">P ${r1(m.p)}</span><span class="c">C ${r1(m.c)}</span><span class="fa">F ${r1(m.f)}</span></div>`}
 function planView(){const p=S.profile,D=DIETS();return `<section class="card glow"><h2>Build a meal plan</h2>${newbie()?'<p class="note">Builds real meals and sets the grams to hit your targets. Tap again for a different mix.</p>':''}
-  ${trains(p)?`<div style="margin-top:12px">${seg('gtype',genType,[['train','Training day'],['rest','Rest day']])}</div>`:''}
+  ${trains(p)?`<div class="gty" role="radiogroup" aria-label="Build a meal plan">${[['train','Training day plan',r0(S.targets.train.kcal)+' kcal'],['rest','Rest day plan',r0(S.targets.rest.kcal)+' kcal'],['both','Both plans',r0(S.targets.train.kcal)+' + '+r0(S.targets.rest.kcal)+' kcal']].map(([k,l,x])=>`<button role="radio" aria-checked="${genType===k}" class="${genType===k?'on':''}" data-a="gtype" data-v="${k}"><span>${l}</span><span class="small mute">${x}</span></button>`).join('')}</div>`:''}
   <button class="ddh" style="margin-top:8px" data-a="ddt" data-v="gpref" aria-expanded="false"><span><span class="small mute">Change preferences</span><b style="font-size:15px">${trText('{0} meals').replace('{0}',+p.meals||4)} · ${(p.diet||['all']).map(k=>esc((D[k]||{name:k}).name)).join(', ')}</b></span><i>▾</i></button><div id="gpref" hidden>
   <h3 class="wsec" style="margin-top:14px">Meals per day</h3><div class="mnum" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1,2,3,4,5,6].map(v=>`<button class="${+p.meals===v?'on':''}" data-a="gmeals" data-v="${v}">${v}</button>`).join('')}</div>
   <h3 class="wsec">How do you eat?</h3><div class="chipw">${Object.entries(D).map(([k,d])=>`<button data-a="gdiet" data-v="${k}" class="${(p.diet||[]).includes(k)?'on':''}">${esc(d.name)}</button>`).join('')}</div>
-  </div><button class="pri" style="width:100%;margin-top:14px" data-a="gen">Generate plan</button><button style="width:100%;margin-top:8px" data-a="addplan">Create my own meal plan</button></section>`+(S.plans.length?'<h2 style="margin:22px 2px 12px">Your meal plans</h2>':'')+
+  </div><button class="pri" style="width:100%;margin-top:14px" data-a="gen">Generate plan</button><button style="width:100%;margin-top:8px" data-a="addplan">Create my own meal plan</button></section>`+(S.plans.length?`<div class="row between nw" style="margin:22px 2px 12px"><h2 style="margin:0">Your meal plans</h2>${S.plans.length>1?'<button class="sm ghost" data-a="delplans">Delete all</button>':''}</div>`:'<p class="empty"><b>No meal plans yet</b><br>Generate one here or create your own.</p>')+
   S.plans.map((p,i)=>{const tot=macros(p.meals.flatMap(m=>m.items)),g=S.targets[p.type],op=planOpen===p.id,fib=Math.round(p.meals.flatMap(m=>m.items).reduce((a,x)=>a+window.IB_PLAN.fiberOf(food(x.food).name,x.g),0)),SA=window.IB_PLAN.SAT,its=p.meals.flatMap(m=>m.items),sat=its.length&&tot.kcal>0&&its.every(x=>SA[food(x.food).name]!=null)?Math.round(its.reduce((a,x)=>a+SA[food(x.food).name]*x.g/100,0)*900/tot.kcal):null,sug=sat!=null?Math.round(its.reduce((a,x)=>a+window.IB_PLAN.SUGAR[food(x.food).name]*x.g/100,0)*400/tot.kcal):null;
-  return `<section class="card" id="pl-${p.id}"><button class="tpl" style="margin:0;border:0;padding:0;background:none" data-a="openplan" data-v="${p.id}"><span><b style="font-size:17px">${esc(p.name)}</b><br><span class="small mute">${trains(S.profile)?(p.type==='train'?'Training day':'Rest day'):'Every day'} · ${p.meals.length} meals</span>${macTags(tot)}${fib?`<span class="small mute">${trText('Fiber ≈ {0} g').replace('{0}',fib)}${sat!=null?' · '+trText('Saturated fat ≈ {0}% of calories').replace('{0}',sat)+' · '+trText('Added sugar ≈ {0}% of calories').replace('{0}',sug):''}</span>`:''}</span>${op?'<span class="mute">▴</span>':`<span class="tag">Edit</span>`}</button>
+  return `<section class="card" id="pl-${p.id}"><button class="tpl" style="margin:0;border:0;padding:0;background:none" data-a="openplan" data-v="${p.id}"><span><b style="font-size:17px">${esc(p.name)}</b><br><span class="small mute">${trains(S.profile)?(p.type==='train'?'Training day':'Rest day'):'Every day'} · ${p.meals.length} meals</span>${macTags(tot)}${fib?`<span class="small mute">${trText('Fiber ≈ {0} g').replace('{0}',fib)}${sat!=null?' · '+trText('Saturated fat ≈ {0}% of calories').replace('{0}',sat)+' · '+trText('Added sugar ≈ {0}% of calories').replace('{0}',sug):''}</span>`:''}</span>${op?'<span class="mute">▴</span>':''}</button>${op?'':`<div class="row nw" style="margin-top:12px"><button class="sm grow" data-a="openplan" data-v="${p.id}">Edit</button><button class="sm ghost" data-a="delplan" data-i="${i}">Delete</button></div>`}
   ${op?`<div style="display:grid;gap:10px;margin-top:12px"><label class="f">Plan name<input data-c="pn" data-i="${i}" value="${esc(trText(p.name))}"></label>${trains(S.profile)?`<label class="f">Day type<select data-c="pt" data-i="${i}"><option value="train"${p.type==='train'?' selected':''}>Training day</option><option value="rest"${p.type==='rest'?' selected':''}>Rest day</option></select></label>`:''}</div>
   <div style="margin-top:8px">${meters(tot,g)}</div>
   ${p.meals.map((m,j)=>{const mt=macros(m.items);return `<div class="meal"><div class="mhd"><input class="mname" data-c="pm" data-i="${i}" data-j="${j}" value="${esc(trText(m.name))}" aria-label="Meal name"><b class="mk">${r0(mt.kcal)}<small> kcal</small></b><button class="ib" data-a="swapmeal" data-i="${i}" data-j="${j}" aria-label="Swap this meal" title="Swap this meal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.6L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.6L20 16M20 20v-4h-4"/></svg></button><button class="ib" data-a="delmeal" data-i="${i}" data-j="${j}" aria-label="Remove meal">×</button></div>${mbar(mt)}
@@ -917,7 +918,7 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
   <button class="pri" style="width:100%;margin-top:14px" data-a="editgoals">Change goals, training & food</button></section>`}
 V.more=()=>{const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o)=>`<label class="f">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
   tg=t=>`<div class="grid4" style="margin-top:6px">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="text" inputmode="numeric" autocomplete="off" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}" style="padding:9px 6px"></label>`).join('')}</div>`;
-  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v62</p></section>${accountCard()}
+  return `<header class="top"><h1>Me</h1><p>Account, profiles, targets and your data</p></header><section class="card"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>▾</i></button><p class="small mute" style="margin:8px 2px 0" data-noi18n>Ironbook v63</p></section>${accountCard()}
   ${sb?`<section class="card glow"><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p><div class="row" style="margin-top:10px"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card glow"><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p><div class="pick" style="margin-top:10px">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1008,7 +1009,7 @@ function setLang(code,cb){LANG=code;const L=LANGS.find(l=>l[0]===code)||LANGS[0]
   const ready=()=>{const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=62';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=63';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 function langModal(){openModal('Language',`<div id="mlist">${LANGS.map(([c,n])=>`<button data-a="setlang" data-v="${c}" data-noi18n style="${c===LANG?'color:var(--cy);font-weight:600':''}">${esc(n)}${c===LANG?' ✓':''}</button>`).join('')}</div>`)}
 const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 
@@ -1307,9 +1308,10 @@ const A={
     else{const pr=gym?O.prog:'none';if(!edit||S.program!==pr){S.program=pr;S.pname='';S.templates=PROGS[pr]?progTemplates(pr):[]}}
     const pr=S.program;
     S.targets=calcTargets(p);if(!S.weights.length)addW(today(),p.weight);
-    const auto=trains(p)?[genPlan('train',p.meals,p.diet),genPlan('rest',p.meals,p.diet)]:[genPlan('rest',p.meals,p.diet)];
-    S.plans=(edit?S.plans.filter(x=>!x.auto||x.edited):[]).concat(auto);planOpen=auto[0].id;S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);
-    toast(edit?'Plan updated ✓':'Your plan is ready');if(gym&&pr==='custom'&&!S.templates.length)setTimeout(()=>edNew(),400)},
+    /* sign-up makes no meal plans: the person generates them on the Diet screen. A profile change rebuilds only the generated plans that already exist. */
+    if(edit){const tr=trains(p);S.plans=S.plans.filter(x=>!x.auto||x.edited||tr||x.type==='rest').map(x=>{if(!x.auto||x.edited)return x;const q=genPlan(x.type,p.meals,p.diet);q.id=x.id;q.name=x.name;return q})}else S.plans=[];
+    planOpen=null;S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);
+    toast(edit?'Plan updated ✓':'Your profile is ready');if(gym&&pr==='custom'&&!S.templates.length)setTimeout(()=>edNew(),400)},
   dtype:d=>{dayLog(d.d).type=d.v;save();render()},
   start:d=>{if(S.active){go('train','workout');fmOpen();return}S.active=newSession(S.templates.find(t=>t.id===d.v));const past=d.d&&d.d<today();if(past){S.active.date=d.d;S.active.past=true;RET=d.d}else RET=null;save();go('train','workout');if(S.active.ex.length&&!past)fmOpen()},
   fmopen:()=>fmOpen(),fmexit:()=>{fmOn=false;fmRender();render();if(tEnd>Date.now()){tBig=false;tick()}},
@@ -1389,10 +1391,15 @@ const A={
   gmeals:d=>{S.profile.meals=+d.v;save();render()},
   gdiet:d=>{const L=S.profile.diet=(S.profile.diet||['all']).slice(),v=d.v,i=L.indexOf(v);if(i>=0)L.splice(i,1);else if(v==='all')L.splice(0,L.length,'all');else{L.push(v);const a=L.indexOf('all');if(a>=0)L.splice(a,1);if(['veg','vgn','pes'].includes(v))['veg','vgn','pes'].filter(x=>x!==v).forEach(x=>{const j=L.indexOf(x);if(j>=0)L.splice(j,1)})}
     if(!L.length)L.push('all');const lc=S.profile.diet.includes('lc')!==L.includes('lc');S.profile.diet=L;if(lc)S.targets=calcTargets(S.profile);save();render()},
-  gen:()=>{const p=genPlan(trains(S.profile)?genType:'rest',S.profile.meals,S.profile.diet);S.plans.unshift(p);planOpen=p.id;save();render();toast('Plan built')},
+  gen:()=>{const p=S.profile,ty=!trains(p)?['rest']:genType==='both'?['train','rest']:[genType],N=ty.map(t=>genPlan(t,p.meals,p.diet)),old=N.map(q=>S.plans.find(x=>x.auto&&!x.edited&&x.type===q.type)).filter(Boolean);
+    const run=()=>{S.plans=N.concat(S.plans.filter(x=>!old.includes(x)));planOpen=N.length===1?N[0].id:null},msg=N.length>1?'Plans built':'Plan built';
+    if(old.length)undoable(msg,run);else{run();save();render();toast(msg)}
+    const el=document.getElementById('pl-'+N[0].id);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},
+  delplans:()=>undoable('Meal plans deleted',()=>{S.plans=[];planOpen=null}),
+  toplans:()=>go('diet','plans'),
   regen:d=>{const o=S.plans[d.i];undoable('Plan built',()=>{const p=genPlan(o.type,o.auto.meals,o.auto.diet);p.id=o.id;p.name=o.name;S.plans[d.i]=p})},
   openplan:d=>{planOpen=planOpen===d.v?null:d.v;render()},
-  addplan:()=>{const p={id:uid(),name:'My plan',type:trains(S.profile)?genType:'rest',meals:['Breakfast','Lunch','Snack','Dinner'].map(m=>({name:m,items:[]}))};S.plans.unshift(p);planOpen=p.id;save();render();const el=document.getElementById('pl-'+p.id);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},
+  addplan:()=>{const p={id:uid(),name:'My plan',type:trains(S.profile)?(genType==='rest'?'rest':'train'):'rest',meals:['Breakfast','Lunch','Snack','Dinner'].map(m=>({name:m,items:[]}))};S.plans.unshift(p);planOpen=p.id;save();render();const el=document.getElementById('pl-'+p.id);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},
   dupplan:d=>{const p=JSON.parse(JSON.stringify(S.plans[d.i]));p.id=uid();p.name=p.name+' (copy)';delete p.auto;S.plans.splice(d.i+1,0,p);planOpen=p.id;save();render()},
   copyplan:d=>copyText(planText(S.plans[d.i]),'Plan copied — paste it anywhere'),
   delplan:(d,b)=>arm(b,()=>{S.plans.splice(d.i,1);save();render()}),

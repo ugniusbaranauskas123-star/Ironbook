@@ -60,7 +60,7 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Fields with `data-c` are saved on every keystroke (`typed()`), so `C[...]` must be safe to call often; only `change` may redraw. Empty is never saved while typing. On leaving, an empty field gets its old value back, except `mayClear()` (notes, program name, "auto" fields).
 - Guide numbers are drafts (`x.dw`, `x.dr`) until "Done", because reps in `x.r` make a set count when the workout is finished. Finishing removes drafts and `t0`.
 - **Sign-in rule (owner's decision):** without "Remember me" closing the app or 2+ minutes in the background signs out, but never during a workout (`wkLive()`: started under 6 hours ago, not an earlier day). `authMove()` moves the sign-in between session and phone storage when that changes. Sign out only with `outNow()`: it works at once and without a connection; `authDead` stops an old sign-in from coming back.
-- Guide and rest timer live in `ironbook.workout` (this phone only, not synced): `wkKeep()` after every change, `wkResume()` once after the first draw. `tDone` = the rest ended while nobody was looking: shown until dismissed.
+- Guide and rest timer live in `ironbook.workout` (this phone only, not synced): `wkKeep()` after every change, `wkResume()` once after the first draw. `tDone` = the rest ended while nobody was looking: shown until dismissed. The timer always stops when the workout is finished or discarded and after the last set (v74).
 
 ## Every day starts fresh (v73, owner's decision)
 - `S.active` = the workout open now. `S.open` = unfinished ones, each shown only on the page of its own day (`openCard(a)`). Never block today because of an older workout, and never delete one silently.

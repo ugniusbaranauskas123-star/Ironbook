@@ -24,7 +24,7 @@ The owner wants new features to follow the current design and animations, never 
 - Translate every new string (see above) and test with `tools/i18n_check.py`; render the new screen in a headless browser and look at it before pushing.
 
 ## Home screen (Today) — new design system, v64
-The owner approved this look. Screens that have it: the `NEW_UI` list (today, diet, train since v68, body since v69, coach since v70, more (Me) since v71). The step-by-step guide `#fm` and the rest timer since v78. The sign-in screen since v79. Still in the old look: the first setup. Do not spread it to another screen until he asks; one screen at a time.
+The owner approved this look. Screens that have it: the `NEW_UI` list (today, diet, train since v68, body since v69, coach since v70, more (Me) since v71). The step-by-step guide `#fm` and the rest timer since v78. The sign-in screen since v79, the first setup since v82. No screen is left in the old look.
 - Code: `<style id="home">` (tokens + rules), `V.today`, `rings()`/`ringsRun()`, `homeSkel()`, `homeIn()`, `homeLeave()`; tap feedback and springs in `motion.js`. Everything is scoped to `html[data-scr]` (set only for `NEW_UI` screens), `.hm`, `#modal.h` (sheets opened from them) and `.toast.h`, so other screens are untouched.
 - One blue button per screen (`.pri`): the workout; "Add food" only when there is no workout to start. Macro rings are three shades of blue. Type 12/14/16/20/30/44, space 4/8/12/16/24/32, radius 12 controls / 20 cards, touch targets 44px+.
 - Motion: enter 240 ms + 12px, 45 ms apart, max 8 · exit 160 ms · press .97 in 120 ms, spring back (350/32) · sheets spring 350/32 · success pop spring 400/18 · rings 320 ms by rotation. Animate transform and opacity only, no animation library. Reduced motion = fades.
@@ -89,6 +89,12 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Language sheet (`langModal`): chosen language first, then the phone's languages, then the rest in two columns.
 - There is no guest mode (owner's decision: an account is required).
 - **Terms and privacy**: 36 pieces per language at the end of `lang/*.js` (`LEGAL_T`), drawn by `legalHtml()`. Change all 30 languages and the date in `LEGAL` together; `{me}`, `{bk}`… are filled with the app's own menu names. `privacy.html` and `terms.html` are the public English copies: change them too.
+
+## First setup and "Edit goals" (v82)
+- Styles `<style id="setup">`, screen `V.onb`, wrapper `.wz`; `W.edit` = opened from Me (same screens, starts at step 2). One card per question (`card(key, html)`); a card that appears later needs its own key, `wIn()` moves only new ones. The blue button is in `.wzd`, errors above it through `wErr(text, ids)`, never a toast. Step 2 has no button: a choice goes on by itself.
+- Answers of an unfinished first setup are kept in `ironbook.setup`, one draft for each account (or profile): `wKeep()` after every change, `wInit()` restores, `wDrop()` when it is finished or the account is removed. Never in edit mode. With a draft the setup also opens and can be finished without a connection.
+- Steps change through `wLeave(fn)` (160 ms); `wBusy` stops double taps. Keyboard: `gateFit()` works for `.wz` too.
+- Beginner plans choose exercises at random: to compare versions, fix `Math.random` first.
 
 ## Larger text, delete and finish sheets (v81)
 - `textScale()` (first script in the page) reads the phone's text size, 100–130 %: `--fs` for ordinary text, `--fb` for titles and numbers from 24 px (half the growth). **Every font size is written `calc(Npx*var(--fs))`, never plain px.** `html.txl` = larger than 110 %: things side by side move to their own rows (`<style id="fine">`, block `@fit`). Test new screens with `textScale(1.3)` at 320 px. Do not name a state class on `<html>` like an existing class (`big` was one).

@@ -13,7 +13,7 @@ The owner wants new features to follow the current design and animations, never 
 - **One accent: electric blue** `--ac` (#4d82ff), text-safe `--act`. Primary buttons = `button.pri` (blue). Selected chips/tabs blue. Green `--pos` only for "done/good", red `--neg` only for delete/errors.
 - **No** gradients on buttons, no glows, no neon borders, no emoji as icons, no `!` in UI text, no greeting headlines. Icons are thin line SVGs (`class="ico"`, stroke 1.6).
 - **Type:** Inter only (the owner does NOT want a square/monospace font), weights 400–600. Numbers use Inter with `tabular-nums`.
-- **No "tap again to confirm".** Local deletes happen at once and show an Undo toast (`arm()` does this). Only irreversible online actions (delete account, delete photo, remove client, leave coach) ask once in a bottom sheet.
+- **No "tap again to confirm".** Local deletes happen at once and show an Undo toast (`arm()` does this). Only irreversible online actions (delete account, delete photo, remove client, leave coach, reset profile, replace with a backup) ask once in a bottom sheet.
 - **Spacing/radius:** 4px grid; cards radius 16 / padding 16; buttons radius 10; small buttons 8.
 - **Motion:** one easing `var(--ease)`; press = `button:active` scale .97 (already global); sheets slide up (`#modal .sheet`), full-screen views slide in like `#fm.in`, pop-ups fade+scale like `#rt.in`. Durations 120–300 ms. No looping/bouncy animations.
 - **Patterns to reuse:** bottom sheet `openModal(title, html)`; full-screen step view like `#fm`; pickers collect several items (tray + "Add N" button) instead of closing after one; ring progress like the calorie ring; the rest timer is big numbers with a shrinking line (v78).
@@ -113,6 +113,13 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Sign out by the person = `leaveNow()`: synced data is removed from the phone, unsynced changes stay hidden (bound by `cloud`) until the same account signs in. Sign out by the rule = `outNow()`: data stays. Another account never sees them; `myAll()` keeps them out of the backup file.
 - Data that cannot be read: `DEAD` blocks `store()` and shows `deadScreen()`; never replace it silently.
 - `sw.js` answers from the phone's copy; a new version is downloaded whole, checked (`Ironbook vNN` in the page) and then takes over. A new file must be added to `F` there. Bump `V` in sw.js (one place).
+
+## Reset and backup stay with the account (v83)
+- A profile belongs to the account in `.cloud`. Whoever replaces `S` with other content must use `keepOf(old, new)` (keeps the account, the reset time, the photo consent). Never put a profile without `.cloud` on screen while somebody is signed in.
+- `.rst` = when the profile was reset. `inUse(p)` (= finished setup or reset) is the test for "this is real data, sync and open it", not `.onb` alone. A reset goes to the server at once as an empty profile; other phones join it through the base: old records go, their own new ones stay.
+- Who signs in gets only their own profile, an empty one (`unused`) or data made before the first sign-in on this phone (`.pre`). A leftover profile without an account is never given away, shown or deleted.
+- `restore()` only opens a sheet (whose backup, when saved, now / in the backup); `bkok` replaces. Only a backup of the signed-in account can be restored; another or an unknown one is refused with the reason. Backups hold `acc` (account, e-mail, date) and only the own profile.
+- `.ask` sheets scroll; test long ones at 320x568 with larger text.
 
 ## Screen changes (v66) — keep them smooth
 - `render()` builds and translates the new screen off screen, then inserts it once. Never insert first and translate after; call `trFlush()` before `trObs.takeRecords()` so waiting messages still get translated.

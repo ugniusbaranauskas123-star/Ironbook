@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=82">
-<link rel="apple-touch-icon" href="icon-180.png?v=82">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=83">
+<link rel="apple-touch-icon" href="icon-180.png?v=83">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -754,9 +754,10 @@ body:has(#app>.wz) main{padding-bottom:0}
 </style>
 <style id="fine">
 /* ---------- v81: delete and finish sheets, larger text, labels that did not fit ---------- */
-#modal#modal .ask{display:grid;gap:8px;padding-top:4px}#modal#modal .ask p{margin:0;font-size:calc(16px*var(--fs));line-height:1.5;color:var(--ink);overflow-wrap:anywhere}#modal#modal .ask p.s{font-size:calc(14px*var(--fs));color:var(--sec)}
+#modal#modal .ask{display:grid;gap:8px;padding-top:4px;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:max-content}#modal#modal .ask p{margin:0;font-size:calc(16px*var(--fs));line-height:1.5;color:var(--ink);overflow-wrap:anywhere}#modal#modal .ask p.s{font-size:calc(14px*var(--fs));color:var(--sec)}
 #modal#modal .ask button{width:100%;min-height:48px;margin:0;padding:12px 16px;border:0;border-radius:12px;font-size:calc(16px*var(--fs));line-height:1.3;font-weight:600}
 #modal#modal .ask .kill{margin-top:12px;background:#c8323f;color:#fff}#modal#modal .ask .keep{background:var(--card2);color:var(--ink);font-weight:500}
+#modal#modal .bkt{width:100%;table-layout:fixed;hyphens:auto;margin:8px 0;border-collapse:collapse;font-size:calc(14px*var(--fs));font-variant-numeric:tabular-nums}#modal#modal .bkt :is(th,td){padding:8px 0 8px 12px;border-bottom:1px solid var(--line);text-align:end;vertical-align:bottom;font-weight:500;color:var(--ink);overflow-wrap:break-word}#modal#modal .bkt :is(th,td):first-child{width:42%;padding-inline:0;text-align:start}#modal#modal .bkt thead th{color:var(--sec)}
 #modal#modal .ask.fin button{text-align:start}#modal#modal .ask.fin b{display:block;font-weight:600}#modal#modal .ask.fin span{display:block;margin-top:4px;font-size:calc(14px*var(--fs));line-height:1.4;font-weight:400;color:var(--sec)}
 #modal#modal .ask.fin .pri{background:var(--ac);color:#fff}#modal#modal .ask.fin .pri span{color:#fff}#modal#modal .ask.fin .alt{background:var(--card2);color:var(--ink)}
 #modal#modal .ask.fin .keep{margin-top:8px;text-align:center;background:none;box-shadow:inset 0 0 0 1.5px #6b748a}
@@ -813,13 +814,13 @@ html.txl .fmrb{flex-wrap:wrap}html.txl #fm .fmrb button{padding:8px;min-width:mi
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=82"></script>
-<script src="planner.js?v=82"></script>
-<script src="lang/master.js?v=82"></script>
-<script src="lang/rev.js?v=82"></script>
-<script src="supabase.js?v=82"></script>
-<script src="sync.js?v=82"></script>
-<script src="motion.js?v=82" defer></script>
+<script src="foods.js?v=83"></script>
+<script src="planner.js?v=83"></script>
+<script src="lang/master.js?v=83"></script>
+<script src="lang/rev.js?v=83"></script>
+<script src="supabase.js?v=83"></script>
+<script src="sync.js?v=83"></script>
+<script src="motion.js?v=83" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1415,7 +1416,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v82</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v83</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1512,7 +1513,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=82';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=83';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 /* the chosen language first, then the phone's own languages, then the rest */
 function langModal(){const own=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase()),rank=c=>{const l=c.toLowerCase(),i=own.findIndex(x=>x===l||x.split('-')[0]===l);return c===LANG?-1:i<0?99:i};
   openModal('Language',`<div id="mlist" class="lgs">${LANGS.slice().sort((a,b)=>rank(a[0])-rank(b[0])).map(([c,n])=>`<button data-a="setlang" data-v="${c}" lang="${c}" data-noi18n${c===LANG?' class="on" aria-current="true"':''}>${c===LANG?`<span>${esc(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:esc(n)}</button>`).join('')}</div>`);const l=$('#mlist');if(l)l.scrollTop=0}
@@ -1556,6 +1557,9 @@ const site=()=>location.origin+location.pathname;
    ironbook.sync.<account> = {at: the server's version, b: fingerprints of it, t: S._t that is on the server, ok: when, s: sent but not confirmed}. Joining rules: sync.js */
 const ME_K='ironbook.me',KN_K='ironbook.known',OPEN_K='ironbook.open',SY_K=u=>'ironbook.sync.'+u;
 const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},jdel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+/* every profile is bound to its account by .cloud, also after "Reset this profile" (.rst = when it was reset; the setup may still be open).
+   A profile without it is never given to whoever signs in next: only an empty one, or one made before the first sign-in on this phone (.pre) */
+const inUse=p=>!!(p.onb||p.rst),unused=p=>!p.cloud&&!inUse(p)&&(!p.name||p.name==='Me')&&!(p.weights||[]).length&&!(p.sessions||[]).length;
 const profOf=u=>Object.keys(ALL.p).find(k=>ALL.p[k].cloud===u),tokenNow=()=>{try{return JSON.parse(authStore.getItem(AK))||{}}catch(e){return {}}};
 const noNet=()=>navigator.onLine===false;
 let NOTOK=false,NOCON=noNet(),LOADERR=false,SY={},bootT={},syRun=null,syMore=false,syT=0,syN=0,syAt=0,syFirst=true;
@@ -1584,11 +1588,11 @@ async function sync1(u){await authed();
   for(let n=0;n<6;n++){const st=S,m=syGet(u),mine=()=>USER&&USER.id===u&&S===st;if(!mine())return;
     if(n||syFirst||!m.at||!m.b||st._t===m.t){const {data,error}=await late(sb.from('profiles').select('*').eq('id',u).maybeSingle());if(error)throw error;if(!data)throw new Error('no row');if(!mine())return;
       const first=syFirst;setMe(data);const R0=data.data,sy=R0&&R0.sy,R=migrate(R0),at=data.updated_at||null;
-      if(R&&R.onb&&!(at===m.at&&m.b)){if(uiBusy())return 'wait';
+      if(R&&inUse(R)&&!(at===m.at&&m.b)){if(uiBusy())return 'wait';
         const sent=(m.s||[]).find(x=>x.t===R._t&&sy===R._t),b=sent?sent.b:m.b||null,g=SYNC.merge(st,R,b,Date.parse(at)>(bootT[u]||st._t||0)+2000,Date.now(),!!b&&sy!==R._t);
         if(g.changed){if(fmOn&&g.S.active!==st.active)return 'wait';for(const k in st)if(!(k in g.S))delete st[k];Object.assign(st,g.S)}
         delete st.sy;st._t=g.same?R._t||Date.now():Math.max(Date.now(),(st._t||0)+1);store();
-        m.at=at;m.b=SYNC.base(R);m.s=[];m.t=g.same?st._t:0;syPut(u);
+        m.at=at;m.b=SYNC.base(R);m.s=[];m.t=g.same?st._t:0;syPut(u);if(st.onb)wDrop(u);
         if(g.changed)render();if(g.conf)toast('Changed in two places')}
       else if(!R||!R.onb)m.at=at;
       syFirst=false;if(first)afterFirst();
@@ -1608,11 +1612,11 @@ function setMe(row){const was=ME&&[ME.role,ME.coach_id,ME.coach_code].join(),old
 function afterFirst(){if(tab==='body'&&(PHERR||PH===null))loadPhotos();else if(S.photoConsent&&phCount()===null)setTimeout(()=>{if(PH===null)loadPhotos()},3000)}
 /* this account has no data on this phone yet: bring it. Without an answer the screen says so; it never falls to the setup */
 async function loadMe(){if(!sb||!USER)return;const u=USER.id;let row=null;try{await authed();const r=await late(sb.from('profiles').select('*').eq('id',u).maybeSingle());if(r.error)throw r.error;row=r.data;if(!row)throw new Error('no row')}catch(e){
-    if(USER&&USER.id===u&&!ME_READY){if(wDraft(u)&&!S.onb&&!S.cloud){S.cloud=u;save();NOCON=true;ME_READY=true;render();return}LOADERR=true;ME_READY=true;render()}return}
+    if(USER&&USER.id===u&&!ME_READY){if(wDraft(u)&&unused(S)){S.cloud=u;save();NOCON=true;ME_READY=true;render();return}LOADERR=true;ME_READY=true;render()}return}
   if(!USER||USER.id!==u)return;if(profOf(u)){LOADERR=false;ME_READY=true;render();sync();return}
-  const R=migrate(row.data),free=!S.cloud&&!S.onb,m=SY[u]={at:row.updated_at||null};
-  if(R&&R.onb){delete R.sy;const k=free?ALL.cur:uid();ALL.p[k]=Object.assign(R,{cloud:u});ALL.cur=k;S=ALL.p[k];store();m.b=SYNC.base(S);m.t=S._t;m.ok=Date.now();m.s=[];syPut(u);authMove();syncMsg='Synced ✓'}
-  else{if(S.cloud){const k=uid();ALL.p[k]=migrate(fresh(''));ALL.cur=k;S=ALL.p[k];W.O=null}S.cloud=u;save()}
+  const R=migrate(row.data),free=unused(S),m=SY[u]={at:row.updated_at||null};
+  if(R&&inUse(R)){delete R.sy;const k=free?ALL.cur:uid();ALL.p[k]=Object.assign(R,{cloud:u});ALL.cur=k;S=ALL.p[k];store();m.b=SYNC.base(S);m.t=S._t;m.ok=Date.now();m.s=[];syPut(u);authMove();syncMsg='Synced ✓'}
+  else{if(!free&&!(S.pre&&!S.cloud)){const k=uid();ALL.p[k]=migrate(fresh(''));ALL.cur=k;S=ALL.p[k];W.O=null}delete S.pre;S.cloud=u;save()}
   LOADERR=false;NOCON=false;syFirst=false;ME_READY=true;setMe(row);render();netDraw();afterFirst();sync()}
 addEventListener('online',()=>{syN=0;if(LOADERR)A.loadagain();else if(USER)sync();netDraw()});
 addEventListener('offline',()=>{NOCON=true;netDraw();if(!USER)gateProbe()});
@@ -1629,12 +1633,12 @@ function outNow(scope){let k='';try{k=(JSON.parse(authStore.getItem(AK))||{}).ac
 /* the person signs out (or takes another account): nothing of this account stays readable for the next one.
    Synced data is removed from the phone. Changes the server does not have yet are sent; if that fails they stay hidden until the same account signs in */
 function leaveNow(scope){const u=USER&&USER.id,k=u&&profOf(u);wkForget();if(!u){outNow(scope);return}
-  const tok=tokenNow().access_token,todo=k&&ALL.p[k].onb&&unsynced(u),m=syGet(u);jdel(ME_K);jset(KN_K,1);let ask=null;
+  const tok=tokenNow().access_token,todo=k&&inUse(ALL.p[k])&&unsynced(u),m=syGet(u);jdel(ME_K);jset(KN_K,1);let ask=null;
   if(todo){const p=ALL.p[k];ask=lastPush(u,p,m,tok).then(ok=>{if(USER&&USER.id===u)return;if(ok&&ALL.p[k]===p)dropAcc(u);else if(profOf(u))toast('Signed out. Changes that are not synced yet stay hidden on this phone until you sign in again.')})}
   outNow(scope);if(!todo){dropAcc(u);render()}return ask}
 async function lastPush(u,p,m,tok){if(!tok||!m.at||noNet())return false;const t=p._t,body=JSON.parse(JSON.stringify(p));body.sy=t;m.s=(m.s||[]).concat({t,b:SYNC.base(body)}).slice(-3);syPut(u);
   try{const r=await late(fetch(SB_URL+'/rest/v1/profiles?id=eq.'+u+'&updated_at=eq.'+encodeURIComponent(m.at)+'&select=updated_at',{method:'PATCH',keepalive:body.length<6e4,headers:{apikey:SB_KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({name:p.name,data:body,updated_at:new Date().toISOString()})}));return r.ok&&(await r.json()).length>0}catch(e){return false}}
-function dropAcc(u){const k=profOf(u);if(k){delete ALL.p[k];if(ALL.cur===k||!ALL.p[ALL.cur]){let c=Object.keys(ALL.p).find(x=>!ALL.p[x].cloud);if(!c){c=uid();ALL.p[c]=migrate(fresh('Me'))}ALL.cur=c;S=ALL.p[c];W.O=null}store()}
+function dropAcc(u){const k=profOf(u);if(k){delete ALL.p[k];if(ALL.cur===k||!ALL.p[ALL.cur]){let c=Object.keys(ALL.p).find(x=>unused(ALL.p[x]));if(!c){c=uid();ALL.p[c]=migrate(fresh('Me'))}ALL.cur=c;S=ALL.p[c];W.O=null}store()}
   wDrop(u);delete SY[u];[SY_K(u),'ironbook.photos.'+u,'ironbook.clients.'+u].forEach(jdel);SYNC.kv.del('cl.'+u)}
 const markSeen=()=>{try{localStorage.setItem(SEEN_K,String(Date.now()))}catch(e){}};
 lockCheck();
@@ -1644,12 +1648,12 @@ let dayNow=today();function newDay(){if(today()===dayNow||document.hidden||(sb&&
   if(logDate===dayNow)logDate=today();dayNow=today();VD=null;calM=null;wkDay();render()}
 addEventListener('pagehide',markSeen);setInterval(()=>{if(!document.hidden){markSeen();authMove();newDay()}},30000);
 /* closes everything that belongs to the person who was here */
-function clearView(){fmOn=false;fmRender();tOff();resumed=false;ME=null;PH=null;PHERR=false;signed.clear();CL=null;CLERR=false;coachSel=null;coachPH={};myCoach=null;tab='today';W.O=null;W.edit=false;syFirst=true;syncMsg='';clearTimeout(syT);clearTimeout(pushT)}
+function clearView(){if(undoFn){undoFn=null;document.querySelectorAll('.toast').forEach(x=>x.remove())}fmOn=false;fmRender();tOff();resumed=false;ME=null;PH=null;PHERR=false;signed.clear();CL=null;CLERR=false;coachSel=null;coachPH={};myCoach=null;tab='today';W.O=null;W.edit=false;syFirst=true;syncMsg='';clearTimeout(syT);clearTimeout(pushT)}
 function signedOut(){clearView();USER=null;NOTOK=false;LOADERR=false;gateMode='in';gateMail='';gateRem=null;render()}
-function enter(user){if(USER){const was=USER.id;clearView();if(!unsynced(was))dropAcc(was)}USER=user;NOTOK=false;LOADERR=false;syFirst=true;jset(KN_K,1);
+function enter(user){if(USER){const was=USER.id;clearView();if(!unsynced(was))dropAcc(was)}USER=user;NOTOK=false;LOADERR=false;syFirst=true;if(!jget(KN_K)&&!S.cloud&&S.onb){S.pre=1;store()}jset(KN_K,1);
   const c=jget(ME_K),k=profOf(user.id);ME=c&&c.id===user.id?c:null;myCoach=ME&&ME.myCoach||null;if(!ME)jset(ME_K,{id:user.id,email:user.email});
   if(k){ALL.cur=k;S=ALL.p[k];W.O=null}
-  if(k&&S.onb){if(!syGet(user.id).at)bootT[user.id]=S._t||1;store();authMove();ME_READY=true;render();setTimeout(sync,0)}
+  if(k&&inUse(S)){if(!syGet(user.id).at)bootT[user.id]=S._t||1;store();authMove();ME_READY=true;render();setTimeout(sync,0)}
   else if(k&&noNet()&&wDraft(user.id)){ME_READY=true;NOCON=true;store();render()}
   else{if(k)delete S.cloud;ME_READY=false;render();setTimeout(loadMe,0)}}
 function onAuth(ev,session){if(DEAD||authDead&&session)return;const first=!AUTH_READY;AUTH_READY=true;
@@ -1659,11 +1663,11 @@ function onAuth(ev,session){if(DEAD||authDead&&session)return;const first=!AUTH_
   if(USER&&USER.id===session.user.id){USER=session.user;needIn(false);setTimeout(sync,0);return}
   enter(session.user)}
 /* opening from the phone's copy, before anything is asked from the network */
-const mayOpen=()=>{const c=jget(ME_K),k=c&&c.id&&profOf(c.id);return k&&(ALL.p[k].onb||wDraft(c.id))?c:null};
+const mayOpen=()=>{const c=jget(ME_K),k=c&&c.id&&profOf(c.id);return k&&(inUse(ALL.p[k])||wDraft(c.id))?c:null};
 function openLocal(u,tok){const c=jget(ME_K);ALL.cur=profOf(u.id);S=ALL.p[ALL.cur];USER=u;NOTOK=!tok;NOCON=noNet();ME=c&&c.id===u.id?c:null;myCoach=ME&&ME.myCoach||null;if(!ME)jset(ME_K,{id:u.id,email:u.email});jset(KN_K,1);
   if(!syGet(u.id).at)bootT[u.id]=S._t||1;syncMsg=NOCON?'Offline — will sync when online':'';AUTH_READY=ME_READY=true;SPLASH=false}
 function bootOpen(){if(!sb||DEAD)return;const s=tokenNow().user,c=mayOpen();let f=null;try{f=sessionStorage.getItem(OPEN_K)}catch(e){}
-  if(s&&s.id){const k=profOf(s.id);if(k&&ALL.p[k].onb)openLocal(s,true)}
+  if(s&&s.id){const k=profOf(s.id);if(k&&inUse(ALL.p[k]))openLocal(s,true)}
   else if(c&&(keepIn()||noNet()||f===c.id))openLocal({id:c.id,email:c.email},false);
   if(USER)setTimeout(sync,0)}
 /* the sign-in screen without an answer from the server: the data of the last account opens by itself, or with a button when something is already typed */
@@ -1985,9 +1989,10 @@ function tick(still){const bar=$('#timer'),rt=$('#rt');if(!bar||!rt)return;const
 function rtNext(){const c=S.active&&fmCur(fmSteps()),x=$('#rtnx');x.hidden=!c;if(!c)return;tLab(x.querySelector('b'),c.it.map(t=>trText(t.e.name)).join(' + '));tLab(x.querySelector('em'),trText(c.ss?'Round {0} of {1}':'Set {0} of {1}').replace('{0}',c.j+1).replace('{1}',c.n))}
 function startTimer(sec){const rtEl=$('#rt');if(rtEl&&rtEl.hidden&&!fmOn){rtEl.classList.remove('in');void rtEl.offsetWidth;rtEl.classList.add('in')}tTot=sec;tEnd=Date.now()+sec*1000;tDone=false;tBig=!fmOn;clearInterval(tInt);tInt=setInterval(()=>tick(),100);tick();wkKeep()}
 const runT=()=>{if(!tInt&&tEnd>Date.now())tInt=setInterval(()=>tick(),100);tick()};
-const HARD=['delacct','phdel','rmclient','leavecoach'];let hardFn=null;
+const HARD=['delacct','phdel','rmclient','leavecoach','reset'];let hardFn=null;
 /* what exactly goes away; the red button repeats the action, "Cancel" looks different */
-const HARDT={delacct:()=>['Your account and everything in it will be deleted: profile, goals, workouts, plans, food log, weight and progress photos.',"This can't be undone."],
+const HARDT={reset:()=>['Everything in this profile will be deleted on all your devices: profile, goals, workouts, plans, food log and weight. Your account, coach and progress photos stay.',"This can't be undone. Save a backup file first if you may need this data later."],
+  delacct:()=>['Your account and everything in it will be deleted: profile, goals, workouts, plans, food log, weight and progress photos.',"This can't be undone."],
   phdel:b=>[`This progress photo will be deleted: ${b.dataset.d||''}`,"This can't be undone."],
   rmclient:b=>[`This client will be removed from your list: ${b.dataset.n||''}. You will no longer see their workouts, food, weight and photos. Their own data stays.`,'To connect again, the coach code must be entered.'],
   leavecoach:()=>['Your coach will no longer see your workouts, food, weight, plans and photos. Your own data stays.','To connect again, the coach code must be entered.']};
@@ -2000,11 +2005,22 @@ const protFood=id=>{const f=food(id);return f.kcal>0&&f.p*4/f.kcal>=.35};
 function fill(d,p){const l=dayLog(d),b=stepBonus(d),all=p.meals.flatMap(m=>m.items),K=all.filter(x=>!protFood(x.food)).reduce((a,x)=>a+food(x.food).kcal*x.g/100,0),r=K>0?(K+b)/K:1;
   l.items=p.meals.flatMap(m=>m.items.map(x=>({food:x.food,g:protFood(x.food)?x.g:Math.round(x.g*r),meal:m.name})));l.type=p.type;save()}
 function addW(d,v){S.weights=S.weights.filter(w=>w.date!==d);S.weights.push({date:d,kg:v});S.profile.weight=S.weights.reduce((a,w)=>w.date>=a.date?w:a).kg;save()}
-/* a backup holds only what the signed-in person can see */
-const myAll=()=>({...ALL,p:Object.fromEntries(Object.entries(ALL.p).filter(([k,p])=>k===ALL.cur||!p.cloud||USER&&p.cloud===USER.id))});
-function restore(txt){try{const x=JSON.parse(txt);if(x&&x.p&&x.p[x.cur]){const u=USER&&USER.id;Object.values(x.p).forEach(migrate);
-  /* data of other accounts on this phone stays as it was */for(const k in x.p)if(x.p[k].cloud&&x.p[k].cloud!==u)delete x.p[k].cloud;
-  const own=Object.values(x.p).some(p=>p.cloud===u);for(const k in ALL.p){const p=ALL.p[k];if(p.cloud&&(p.cloud!==u||!own))x.p[x.p[k]?uid():k]=p}x.lang=x.lang||ALL.lang;ALL=x;S=ALL.p[ALL.cur]}else throw 0;save();render();toast('Backup restored')}catch(e){toast('That isn’t an Ironbook backup')}}
+/* a backup holds only the signed-in person's own profile, and says whose it is and when it was saved */
+const myAll=()=>({...ALL,acc:USER?{id:USER.id,email:USER.email||'',at:today()}:undefined,p:Object.fromEntries(Object.entries(ALL.p).filter(([k,p])=>USER?p.cloud===USER.id:k===ALL.cur||!p.cloud))});
+/* new content for a profile: the account, the time of the last reset and the photo consent stay */
+function keepOf(old,p){for(const k of ['sy','pre','conf','cloud','rst'])delete p[k];if(old.cloud)p.cloud=old.cloud;if(old.rst)p.rst=old.rst;if(old.photoConsent)p.photoConsent=old.photoConsent;p._t=old._t;p.last=null;return p}
+/* a backup is never used at once: first a sheet says whose it is and what will be replaced. Only a backup of the signed-in account can be restored */
+let bkNew=null;function restore(txt){let x,p;const u=USER&&USER.id,bad=()=>toast('That isn’t an Ironbook backup');bkNew=null;
+  try{x=JSON.parse(txt);const ok=v=>v&&typeof v==='object'&&!Array.isArray(v);if(!ok(x)||!ok(x.p)||!ok(x.p[x.cur]))throw 0;const P=Object.values(x.p).filter(ok);p=u&&P.find(q=>q.cloud===u);
+    if(!p){const o=P.find(q=>q.cloud),w=o&&(x.acc&&x.acc.id===o.cloud&&x.acc.email||o.name);
+      openModal('Restore backup',`<div class="ask"><p>${esc(o?`This backup is from another account: ${w||'—'}`:'This backup does not say which account it is from.')}</p><p class="s">Nothing was restored or changed. A backup can only be restored to the account it was made from.</p><button class="keep" data-a="mclose">Close</button></div>`);return}
+    if(!p.onb||['sessions','weights','templates','plans','custom','open'].some(k=>p[k]!=null&&!Array.isArray(p[k]))||['log','profile','targets','steps'].some(k=>p[k]!=null&&!ok(p[k])))throw 0;
+    p=migrate(Object.assign(fresh(p.name),p))}catch(e){bad();return}
+  const days=q=>Object.keys(q.log||{}).filter(d=>(q.log[d].items||[]).length),last=[...p.sessions,...p.weights].map(v=>v.date).concat(days(p)).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort().pop(),D=d=>fmtD(d,{year:'numeric',month:'long',day:'numeric'}),own=x.acc&&x.acc.id===u&&/^\d{4}-\d\d-\d\d$/.test(x.acc.at)?x.acc.at:'',
+    row=(l,f)=>`<tr><th scope="row">${l}</th><td>${f(S)}</td><td>${f(p)}</td></tr>`;
+  bkNew={u,p};openModal('Restore backup',`<div class="ask"><p>${esc(`This backup is from your account: ${USER.email||S.name}`)}</p>${own?`<p class="s">${esc(`Saved: ${D(own)}`)}</p>`:last?`<p class="s">${esc(`Last entry: ${D(last)}`)}</p>`:''}
+    <table class="bkt"><thead><tr><td></td><th scope="col">Now</th><th scope="col">In the backup</th></tr></thead><tbody>${row('Training',q=>q.sessions.length)}${row('Body weight',q=>q.weights.length)}${row('Food log',q=>days(q).length)}${row('Meal plans',q=>q.plans.length)}</tbody></table>
+    <p class="s">Everything you have now will be replaced with this backup on all your devices. Anything added after the backup will be gone. Your account, coach and progress photos stay.</p><button class="kill" data-a="bkok">Replace with this backup</button><button class="keep" data-a="mclose">Cancel</button></div>`)}
 /* a field with a wrong value: red border, what to type, cursor in the field */
 function badField(i,m,txt){const a=$(i),b=$(m);if(b){b.textContent=txt;b.classList.add('err')}if(a){a.setAttribute('aria-invalid','true');a.focus()}}
 const n=x=>+String(x??'').trim().replace(',','.');
@@ -2227,7 +2243,10 @@ const A={
   export:()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(myAll())],{type:'application/json'}));a.download='ironbook-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Use Copy backup instead')}},
   copyx:()=>copyText(JSON.stringify(myAll()),'Backup copied — paste it into Notes'),
   import:()=>restore($('#imp').value),
-  reset:(d,b)=>arm(b,()=>{const nm=S.name;S=fresh(nm);ALL.p[ALL.cur]=S;save();render()}),
+  /* empties the profile and starts the setup again. It stays the profile of the same account, so the empty one replaces the data on the server and on the other phones */
+  reset:(d,b)=>arm(b,()=>{wkForget();tOff();W.O=null;W.edit=false;S=keepOf(S,fresh(S.name));if(S.cloud){S.rst=Date.now();wDrop(S.cloud)}ALL.p[ALL.cur]=S;save();render();scrTop(0)}),
+  bkok:()=>{const n=bkNew;bkNew=null;closeModal();if(!n||!USER||USER.id!==n.u||S.cloud!==n.u)return;const before=JSON.stringify(ALL);wkForget();tOff();planOpen=null;S=ALL.p[ALL.cur]=keepOf(S,n.p);save();render();
+    toast('Backup restored',()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')},1)},
   t30:()=>{const now=Date.now();tDone=false;if(tEnd<now){tEnd=now;tTot=0}tEnd+=30000;tTot=Math.max(tTot+30,(tEnd-now)/1000);runT();wkKeep()},
   tm15:()=>{if(tDone)return;tEnd=Math.max(Date.now(),tEnd-15000);tick();wkKeep()},
   net:()=>netSheet(),netgo:()=>{closeModal();syN=0;if(noNet())toast(NONET);else sync().then(()=>{if(NOCON)toast(NONET)})},
@@ -2253,7 +2272,7 @@ const C={
   tg:(d,v)=>S.targets[d.t][d.k]=+v,prof:(d,v)=>S.profile[d.k]=d.k==='sex'?v:v===''?null:+v,progex:(d,v)=>{progEx=v;return 1}
 };
 document.addEventListener('click',e=>{if(e.target.id==='modal'){if(!e.target.classList.contains('prep'))edClose();return}const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;e.preventDefault();A[b.dataset.a](b.dataset,b)});
-document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.files[0]){el.files[0].text().then(restore);return}if(el.id==='phf'&&el.files[0]){uploadPhoto(el.files[0]);el.value='';return}const k=el.dataset&&el.dataset.c;if(!k||!C[k])return;
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.files[0]){el.files[0].text().then(restore);el.value='';return}if(el.id==='phf'&&el.files[0]){uploadPhoto(el.files[0]);el.value='';return}const k=el.dataset&&el.dataset.c;if(!k||!C[k])return;
   /* an emptied field gets its earlier value back, except where empty means something (notes, "auto", program name) */
   if(isTxt(el)&&!el.value.trim()&&!mayClear(el)&&edv.el===el)el.value=edv.v;if(el.inputMode==='decimal')el.value=el.value.replace(/\.$/,'');
   const re=C[k](el.dataset,el.value,el);save();if(edv.el===el)edv.v=el.value;if(re===1)render()});
@@ -2282,7 +2301,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
   SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
   /* the chosen language is kept for opening without a connection too */
-  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=82').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=83').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),stepBonus:d=>stepBonus(d),dayTarget:d=>dayTarget(d),fill:(d,p)=>fill(d,p),save:()=>save(),render:()=>render()};
 }

@@ -50,7 +50,7 @@
   let pr=null;const lift=()=>{if(!pr)return;const p=pr;pr=null;clearTimeout(p.w);if(p.t)setTimeout(()=>p.el.classList.remove('down'),Math.max(0,120-(performance.now()-p.t)))};
   const press=p=>{p.t=performance.now();p.el.classList.add('down')};
   document.addEventListener('pointerdown',e=>{lift();if(e.target.closest('input,select,textarea'))return;
-    const el=e.target.closest('button,.phup,.hm .card');if(!el||el.disabled||!(document.documentElement.dataset.scr||el.closest('#modal.h')||el.closest('.gate')))return;
+    const el=e.target.closest('button,.phup,.hm .card');if(!el||el.disabled||!(document.documentElement.dataset.scr||el.closest('#modal.h')||el.closest('.gate,.wz')))return;
     const p=pr={el,t:0,w:0};if(el.matches('.card')||el.closest('#mlist'))p.w=setTimeout(()=>press(p),70);else press(p)},{passive:true});
   document.addEventListener('pointerup',()=>{if(pr&&!pr.t){clearTimeout(pr.w);press(pr)}lift()},{passive:true});
   document.addEventListener('pointercancel',()=>{if(pr&&!pr.t){clearTimeout(pr.w);pr=null}lift()},{passive:true});

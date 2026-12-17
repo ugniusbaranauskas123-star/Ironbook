@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=81">
-<link rel="apple-touch-icon" href="icon-180.png?v=81">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=82">
+<link rel="apple-touch-icon" href="icon-180.png?v=82">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -428,7 +428,7 @@ body:has(#modal:not([hidden])) nav,body:has(#modal:not([hidden])) .sbar,body:has
    Approved by the owner in a preview first. Applies ONLY to the Today screen (.hm), the sheets opened
    from it (#modal.h) and its messages (.toast.h). Other screens keep the look above.
    Type 12/14/16/20/30/44 · space 4/8/12/16/24/32 · radius 12 controls, 20 cards · one blue button per screen. */
-html[data-scr],#modal.h,.toast.h,.gate{
+html[data-scr],#modal.h,.toast.h,.gate,.wz{
   --bg:#08090d;--card:#12141b;--card2:#1c1f29;--field:#1c1f29;--raise:#272b38;--line:#272b38;
   --ink:#eef0f6;--sec:#9aa1b5;--mute:#9aa1b5;
   --ac:#2563eb;--act:#8ab0ff;--on-ac:#fff;--cy:var(--act);
@@ -720,6 +720,38 @@ html.net #timer{bottom:calc(104px + env(safe-area-inset-bottom))}
 @media(max-height:600px){#fm.rest .fmbody{padding-top:8px}#fm .fmrt{grid-template-columns:auto 1fr;align-items:baseline;gap:0 12px;text-align:start;padding-bottom:8px}#fm .fmrt b{order:-1;font-size:calc(64px*var(--fb));margin:0 0 6px}#fm .fmrt.done b{font-size:calc(48px*var(--fb))}#fm .fmrt .rbar{grid-column:1/-1}#fm.rest .fmcur:not(:has(.fmss)){padding:8px 16px;gap:0}#fm .fmbk button{min-height:44px}.fmcur{padding:12px 16px}.fmcur h2{font-size:calc(20px*var(--fs))}}
 @media(prefers-reduced-motion:reduce){#fm .en,#fm.in,.fmrt,.fmrb,#timer,#rt .rtbox{animation:h-fade 200ms!important}.fmcur.ok{animation:none}.fmbar i{transition:none}}
 </style>
+<style id="setup">
+/* ---------- first setup and "Edit goals" (v82): the look of the sign-in screen, tokens from <style id="home"> (.wz) ---------- */
+body:has(#app>.wz) main{padding-bottom:0}
+.wz{font-size:calc(16px*var(--fs));line-height:1.5;color:var(--ink);min-height:calc(100dvh - 12px - env(safe-area-inset-top))}
+.wz button{min-height:48px;border:0;border-radius:12px;font-size:calc(16px*var(--fs));color:var(--ink);transition:transform 430ms cubic-bezier(.383,.672,.032,1)}.wz button:active:not(:disabled){transform:none;filter:none}.wz button.down:not(:disabled){transform:scale(.97);transition:transform 120ms ease-out}
+.wz .langb{min-height:44px;font-size:calc(14px*var(--fs));padding:8px 12px;background:var(--card2)}
+/* where the person is: back, five parts of the line, number */
+.wzt{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;min-height:44px;margin:-12px -16px 0;padding:12px 16px 8px;background:var(--bg)}.wz .wzb{flex:none;min-height:44px;padding:0 12px;margin-inline-start:-12px;background:none;color:var(--sec);font-size:calc(14px*var(--fs));font-weight:500}
+.wzs{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.wzs span{height:6px;border-radius:3px;background:var(--raise);overflow:hidden}.wzs i{display:block;height:100%;border-radius:3px;background:var(--rp);transform-origin:0 50%}[dir=rtl] .wzs i{transform-origin:100% 50%}.wzs i.nu{animation:wz-fill 240ms cubic-bezier(.2,.8,.2,1) backwards}@keyframes wz-fill{from{transform:scaleX(0)}}
+.wzn{flex:none;font-size:calc(14px*var(--fs));font-weight:500;font-variant-numeric:tabular-nums}
+.wzh{margin:12px 0 16px}.wzh h1{margin:0;font-size:calc(30px*var(--fb));line-height:1.2;font-weight:600;letter-spacing:-.02em;overflow-wrap:break-word}.wzh p{margin:8px 0 0;font-size:calc(16px*var(--fs));color:var(--sec)}.wzh b{font-weight:600;color:var(--ink)}
+.wzc{display:grid;gap:12px;margin:0 0 12px;padding:16px;border-radius:20px;background:var(--card)}.wzc h2{margin:0;font-size:calc(20px*var(--fs));line-height:1.25;font-weight:600;letter-spacing:-.01em;overflow-wrap:break-word}.wzc h2 .small{font-size:calc(14px*var(--fs));font-weight:400;color:var(--sec)}.wzc h3{margin:4px 0 -4px;font-size:calc(14px*var(--fs));font-weight:500;color:var(--sec);line-height:1.4;letter-spacing:0}.wzc .note,.wz>.note{margin:0;font-size:calc(14px*var(--fs));color:var(--sec)}.wzc h2+.note{margin-top:-8px}
+.wz .pick{gap:8px;margin:0}.wz .pick button{position:relative;padding:12px 16px;padding-inline-end:52px;background:var(--card2);text-align:start;line-height:1.35}.wz .pick b{font-weight:600;overflow-wrap:anywhere}.wz .pick span{display:block;margin-top:4px;font-size:calc(14px*var(--fs));line-height:1.4;color:var(--sec);overflow-wrap:break-word}
+.wz .pick button.on{border:0;box-shadow:inset 0 0 0 2px var(--act)}
+.wz .pick button::after,.wz .pick.multi button::after{content:"";position:absolute;right:auto;inset-inline-end:16px;top:50%;width:24px;height:24px;margin-top:-12px;border:1.5px solid #6b748a;border-radius:50%;background:none}.wz .pick.multi button::after{border-radius:8px}
+.wz .pick button.on::after,.wz .pick.multi button.on::after{content:"";border-color:var(--ac);background:var(--ac) center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.wz .chipw{gap:8px}.wz .chipw button{min-height:44px;padding:8px 16px;background:var(--card2);color:var(--ink);font-size:calc(14px*var(--fs));font-weight:500;line-height:1.3;max-width:100%;overflow-wrap:break-word}.wz .chipw button.on,.wz .mnum button.on{background:var(--ac);color:#fff}
+.wz .mnum{gap:8px}.wz .mnum button{padding:0;background:var(--card2);font-family:inherit;font-weight:600}
+.wz .seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:0;border-radius:12px;background:var(--bg);overflow:visible}.wz .seg button{flex:1 1 auto;min-width:max-content;max-width:100%;min-height:44px;padding:8px 12px;border-radius:8px;background:none;color:var(--sec);font-size:calc(14px*var(--fs));font-weight:500}.wz .seg button.on{background:var(--raise);color:var(--ink);box-shadow:inset 0 0 0 2px var(--act)}
+.wzf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;align-items:end}.wzf .w2{grid-column:1/-1}.wz .fld label{overflow-wrap:break-word}.wz .fld :is(input,select){width:100%;min-height:48px;margin:0;padding:0 12px;border:1px solid #6b748a;border-radius:12px;background:var(--field);color:var(--ink);font-size:calc(16px*var(--fs))}.wz .fld :is(input,select):focus{border-color:var(--act)}.wz .fld input[aria-invalid=true]{border-color:var(--neg)}
+/* what the app does: three lines with an icon */
+.wzi{display:grid;gap:16px}.wzi>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;align-items:start}.wzi i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--card2);color:var(--act)}.wzi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.wzi b{display:block;font-weight:600}.wzi span span{display:block;font-size:calc(14px*var(--fs));color:var(--sec)}
+.wz .wzl{margin:0 0 4px;text-align:center;font-size:calc(14px*var(--fs));color:var(--sec)}.wz .wzl button{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;background:none;color:var(--act);font-size:calc(14px*var(--fs));font-weight:500;text-decoration:underline;text-underline-offset:3px}
+/* the blue button is always at the bottom of the screen, also above the keyboard */
+.wzd{position:sticky;bottom:0;z-index:3;margin:auto -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.wzd .pri{width:100%;margin:0;background:var(--ac);color:#fff;font-weight:600}.wzd .gerr{margin:0 0 12px}.wzx{height:calc(16px + env(safe-area-inset-bottom))}
+#app>.wz{margin:0 2px}
+.wz.go .en,.wz .wzc.new{animation:h-in var(--h-in) backwards;animation-delay:calc(var(--n,0)*45ms)}
+#scr:has(.wz.kb){scroll-padding:8px 0 96px}.wz.kb{min-height:0}.wz.kb .wzh p{display:none}.wz.kb .wzh{margin:4px 0 8px}.wz.kb .wzh h1{font-size:calc(20px*var(--fb))}.wz.kb .wzd{padding:8px 16px}.wz.kb.low :is(.wzt,.wzh){display:none}.wz.kb .wzc{padding:12px 16px}
+.wz.sk{pointer-events:none}.wz.sk .ph{display:inline}.wz.sk :is(button,input,select,i){border-color:transparent!important;box-shadow:none!important}.wz.sk .wzi svg,.wz.sk .langb svg,.wz.sk .pick button::after{visibility:hidden}.wz.sk .gbr .ph{all:unset}
+@media (prefers-reduced-motion:reduce){.wz.go .en,.wz .wzc.new{animation:h-fade 200ms!important}.wzs i.nu{animation:none!important}.wz button.down:not(:disabled){transform:none;opacity:.8}}
+@media(max-width:374px){html.txl .wzf{grid-template-columns:minmax(0,1fr)}.wz .mnum{grid-template-columns:repeat(3,minmax(0,1fr))!important}.wzc{padding:12px}.wz .pick button{padding-inline:12px 44px}.wz .pick button::after,.wz .pick.multi button::after{inset-inline-end:12px}}html.txl .wz .mnum{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+</style>
 <style id="fine">
 /* ---------- v81: delete and finish sheets, larger text, labels that did not fit ---------- */
 #modal#modal .ask{display:grid;gap:8px;padding-top:4px}#modal#modal .ask p{margin:0;font-size:calc(16px*var(--fs));line-height:1.5;color:var(--ink);overflow-wrap:anywhere}#modal#modal .ask p.s{font-size:calc(14px*var(--fs));color:var(--sec)}
@@ -781,13 +813,13 @@ html.txl .fmrb{flex-wrap:wrap}html.txl #fm .fmrb button{padding:8px;min-width:mi
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=81"></script>
-<script src="planner.js?v=81"></script>
-<script src="lang/master.js?v=81"></script>
-<script src="lang/rev.js?v=81"></script>
-<script src="supabase.js?v=81"></script>
-<script src="sync.js?v=81"></script>
-<script src="motion.js?v=81" defer></script>
+<script src="foods.js?v=82"></script>
+<script src="planner.js?v=82"></script>
+<script src="lang/master.js?v=82"></script>
+<script src="lang/rev.js?v=82"></script>
+<script src="supabase.js?v=82"></script>
+<script src="sync.js?v=82"></script>
+<script src="motion.js?v=82" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1066,50 +1098,61 @@ function wInit(edit){const p=S.profile;W={step:edit?2:0,dir:1,edit:!!edit,O:{nam
   act:edit?p.act:1.465,goals:edit?(p.goals||[]).slice():[],train:edit?(p.train||[]).slice():[],cardio:edit?(p.cardio||[]).slice():[],prog:PROGS[S.program]||S.program==='custom'?S.program:'ul',
   diet:edit?(p.diet||['all']).slice():['all'],fav:edit?(p.fav||[]).slice():[],meals:edit?(+p.meals||4):4,
   avoid:edit?(p.avoid||[]).slice():[],bfast:edit?(p.bfast||[]).slice():[],powder:edit?(p.powder||''):'',
-  lvl:edit?(p.lvl||(S.program==='beginner'?'new':'')):'',bgd:String((p.bg||{}).days||3),bgm:String((p.bg||{}).min||30),bge:(p.bg||{}).eq||'gym'}}}
-const wOpts=(k,opts)=>`<div class="pick">${opts.map(([v,t,d])=>`<button data-a="wpick" data-k="${k}" data-v="${v}" class="${String(W.O[k])===String(v)?'on':''}"><b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</button>`).join('')}</div>`;
-const wMulti=(k,opts)=>`<div class="pick multi">${opts.map(([v,t,d])=>`<button data-a="wtog" data-k="${k}" data-v="${v}" class="${W.O[k].includes(v)?'on':''}" aria-pressed="${W.O[k].includes(v)}"><b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</button>`).join('')}</div>`;
+  lvl:edit?(p.lvl||(S.program==='beginner'?'new':'')):'',bgd:String((p.bg||{}).days||3),bgm:String((p.bg||{}).min||30),bge:(p.bg||{}).eq||'gym'}};
+  const d=!edit&&wDraft(wKey());if(d){for(const k in W.O)if(d.O[k]!==undefined&&Array.isArray(d.O[k])===Array.isArray(W.O[k]))W.O[k]=d.O[k];W.step=Math.min(5,+d.step||0);W.dir=0}}
+const wBtn=(a,k,v,on,t,d)=>`<button data-a="${a}" data-k="${k}" data-v="${v}" class="${on?'on':''}" aria-pressed="${on}"><b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</button>`;
+const wOpts=(k,opts)=>`<div class="pick">${opts.map(([v,t,d])=>wBtn('wpick',k,v,String(W.O[k])===String(v),t,d)).join('')}</div>`;
+const wMulti=(k,opts)=>`<div class="pick multi">${opts.map(([v,t,d])=>wBtn('wtog',k,v,W.O[k].includes(v),t,d)).join('')}</div>`;
 const wChips=(k,opts)=>`<div class="chipw">${opts.map(([v,t])=>`<button data-a="wtog" data-k="${k}" data-v="${v}" class="${W.O[k].includes(v)?'on':''}" aria-pressed="${W.O[k].includes(v)}">${esc(t)}</button>`).join('')}</div>`;
 const WEIGHT_G=['lose','lose_s','tone','keep','gain_s','gain'],EXTRA_G=['strong','fit','health'];
-V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,N=5,ph=(id,l,v,a='')=>`<input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="${l}" aria-label="${l}" value="${esc(v)}" ${a}>`;
-  const head=st?`<div class="wtop"><button class="sm ghost" data-a="wback">${W.edit&&st===2?'‹ <span>Cancel</span>':'‹ Back'}</button><div class="wbar"><i style="width:${st/N*100}%"></i></div><span class="small mute">${st}/${N}</span></div>`:'';
-  const G=GL(),gym=O.train.includes('gym'),car=O.train.includes('cardio');
+/* first setup and "Edit goals": the questions are the same, W.edit skips the first two. A card that can appear later has its own data-key (wIn) */
+V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,N=5;let cn=1;
+  const G=GL(),gym=O.train.includes('gym'),car=O.train.includes('cardio'),card=(k,h)=>`<section class="wzc en" data-key="${k}" style="--n:${++cn}">${h}</section>`,
+    hd=(t,p)=>`<div class="wzh en" style="--n:1"><h1>${t}</h1><p>${p}</p></div>`,num=(id,l,v)=>`<div class="fld"><label for="${id}">${l}</label><input id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(v)}"></div>`,
+    dock=(t,a='wnext')=>`<div class="wzd"><div class="gerr" id="werr" role="alert" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg><span></span></div><button class="pri" id="wgo" data-a="${a}">${t}</button></div>`,
+    ic=d=>`<i><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></i>`;
+  const head=st?`<div class="wzt"><button class="wzb" data-a="wback">${W.edit&&st===2?'‹ <span>Cancel</span>':'‹ Back'}</button><div class="wzs" role="progressbar" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${st}">${[1,2,3,4,5].map(i=>`<span>${i<=st?`<i${i===st&&W.dir>0?' class="nu"':''}></i>`:''}</span>`).join('')}</div><span class="wzn">${st}/${N}</span></div>`
+    :`<div class="gtop en"><span class="gbr" data-noi18n><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#4d82ff" fill-rule="evenodd" d="M39 24H79V126.6A73 73 0 1 1 79 193.4V232H39Z M143 130a30 30 0 1 1 0 60a30 30 0 1 1 0-60Z"/></svg>Ironbook</span><button class="langb" data-a="langm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg> <span data-noi18n>${esc(langName())}</span> ▾</button></div>`;
   const body=[
-  ()=>`<div class="row" style="justify-content:flex-end"><button class="sm langb" data-a="langm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg> <span data-noi18n>${esc(langName())}</span> ▾</button></div><div class="wel"><div class="wlogo"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="var(--ac)" fill-rule="evenodd" d="M39 24H79V126.6A73 73 0 1 1 79 193.4V232H39Z M143 130a30 30 0 1 1 0 60a30 30 0 1 1 0-60Z"/></svg></div>
-    <h1 style="font-size:calc(40px*var(--fb))">Hello${O.name?', '+esc(O.name):''}</h1><p class="lead">Welcome to <b>Ironbook</b> — your training log and nutrition coach in one app.</p>
-    <div class="feat"><div><b>Train smarter</b><span>Science-based programs or your own workouts. Log every set, beat last time, watch your strength climb.</span></div>
-    <div><b>Eat with a plan</b><span>Calorie and macro targets made for your body, full meal plans built for you, and one-tap logging.</span></div>
-    <div><b>See your progress</b><span>Body-weight trend, weekly averages and personal records — all in one place.</span></div></div>
-    <p class="note" style="text-align:center">Takes about one minute.</p></div>
-    <button class="pri wgo" data-a="wnext">Get started</button>${legalFoot()}`,
-  ()=>`<h1>About you</h1><p class="lead">We use this to calculate your energy needs.</p><div class="grid2" style="margin-top:16px"><input id="o_name" placeholder="Your name" aria-label="Name" value="${esc(O.name)}" style="grid-column:1/-1">
-    <select id="o_sex" aria-label="Sex"><option value="m"${O.sex==='m'?' selected':''}>Male</option><option value="f"${O.sex==='f'?' selected':''}>Female</option></select>${ph('o_age','Age',O.age)}${ph('o_h','Height (cm)',O.height)}${ph('o_w','Weight (kg)',O.weight,'step="0.1"')}</div>
-    <button class="pri wgo" data-a="wnext">Continue</button>`,
-  ()=>`<h1>Daily activity</h1><p class="lead">How active are you outside the gym? Training is counted separately.</p>${wOpts('act',ACT.map(([v,t,d])=>[v,t,d+' · Counts as about '+stepBase(v).toLocaleString('en')+' steps a day']))}<p class="note">Steps you type in above this number give you extra calories that day.</p>`,
-  ()=>`<h1>Your goals</h1><p class="lead">What do you want? Pick as many as you like.</p>${wMulti('goals',WEIGHT_G.map(k=>[k,G[k].name,G[k].desc]))}
-    <h3 class="wsec">I also want to…</h3>${wMulti('goals',EXTRA_G.map(k=>[k,G[k].name,G[k].desc]))}
-    <button class="pri wgo" data-a="wnext">Continue</button>`,
-  ()=>`<h1>How do you train?</h1><p class="lead">Pick all that fit you. No training is fine too — you'll just get a nutrition plan.</p>
-    ${wMulti('train',[['gym','Gym / weights','Lifting with a training program'],['cardio','Cardio','Running, cycling, swimming, walking and more'],['none','No training','Just eat right — nutrition only']])}
-    ${gym||car?`<h3 class="wsec">Your experience</h3>${wOpts('lvl',[['new','New to training','Less than about 6 months, or starting again after a long break'],['exp','I already train','Pick a split or build your own']])}`:''}
-    ${(gym||car)&&O.lvl==='new'?`<h3 class="wsec">Your beginner plan</h3><p class="note" style="margin:-4px 2px 10px">We build short workouts for you from your answers. You can change them later.</p>
-      <p class="small mute" style="margin:0 2px 6px">Days a week</p>${seg('wpick',String(O.bgd),[['2','2'],['3','3'],['4','4']],'data-k="bgd" ')}
-      <p class="small mute" style="margin:12px 2px 6px">Time per workout</p>${seg('wpick',String(O.bgm),[['30','30 min'],['45','45 min']],'data-k="bgm" ')}
-      ${gym?`<p class="small mute" style="margin:12px 2px 6px">Where you train</p>${seg('wpick',O.bge,[['gym','Gym'],['db','Dumbbells'],['home','Home']],'data-k="bge" ')}`:''}`:''}
-    ${gym&&O.lvl!=='new'?`<h3 class="wsec">Pick your gym split</h3>${wOpts('prog',Object.entries(PROGS).map(([k,g])=>[k,g.name,g.days+' · '+g.t.map(x=>trText(x[0])).join(', ')]).concat([['custom','Custom program','Build every workout yourself from 100+ exercises']]))}`:''}
-    ${car?`<h3 class="wsec">What cardio do you do?</h3>${wChips('cardio',CARDIO_T.map(c=>[c,c]))}`:''}
-    <button class="pri wgo" data-a="wnext">Continue</button>`,
-  ()=>`<h1>Nutrition</h1><p class="lead">Tell us how you eat — your meal plan is built from this.</p>
-    <h3 class="wsec">How do you eat?</h3>${wMulti('diet',Object.entries(DIETS()).map(([k,d])=>[k,d.name,d.desc]))}
-    <h3 class="wsec">Meals per day</h3><div class="mnum" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1,2,3,4,5,6].map(v=>`<button data-a="wmeals" data-v="${v}" class="${+O.meals===v?'on':''}">${v}</button>`).join('')}</div>
-    <h3 class="wsec">What don't you eat?</h3><p class="note" style="margin:-4px 2px 10px">These foods will never appear in your plans.</p>${wChips('avoid',Object.entries(AVOIDS()).map(([k,v])=>[k,v.name]))}
-    <h3 class="wsec">What do you usually eat for breakfast?</h3><p class="note" style="margin:-4px 2px 10px">Your breakfasts will mostly be these.</p>${wChips('bfast',Object.entries(BFASTS()).map(([k,v])=>[k,v]))}
-    <h3 class="wsec">Do you use protein powder?</h3>${wOpts('powder',[['yes','Yes, I use it','A shake can be part of your plan, e.g. after training'],['no','No, only regular food','Plans use only regular food']])}
-    <h3 class="wsec"><span>Foods you like</span> <span class="small mute">(optional)</span></h3><p class="note" style="margin:-4px 2px 10px">Your plans will use these more often.</p>${wChips('fav',Object.entries(FAVS()).map(([k,v])=>[k,v[0]]))}
-    <button class="pri wgo" data-a="onbdone">${W.edit?'Save and update my plan':'Finish setup'}</button>`][st]();
-  return `<div class="wiz">${head}<div class="wstep ${W.dir>0?'fwd':W.dir<0?'wbk':''}">${body}</div></div>`};
+  ()=>hd(`Hello${O.name?', '+esc(O.name):''}`,'Welcome to <b>Ironbook</b> — your training log and nutrition coach in one app.')+card('feat',`<div class="wzi"><div>${ic('<path d="M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8"/>')}<span><b>Train smarter</b><span>Science-based programs or your own workouts. Log every set, beat last time, watch your strength climb.</span></span></div>
+    <div>${ic('<circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="4"/><path d="M12 2v3"/>')}<span><b>Eat with a plan</b><span>Calorie and macro targets made for your body, full meal plans built for you, and one-tap logging.</span></span></div>
+    <div>${ic('<path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/>')}<span><b>See your progress</b><span>Body-weight trend, weekly averages and personal records — all in one place.</span></span></div></div>`)+
+    `<p class="wzl en" style="--n:3">Takes about one minute.</p><p class="wzl en" style="--n:4">© 2026 ${OWNER}. All rights reserved.<br><button data-a="legal" data-v="terms">Terms of use</button> · <button data-a="legal" data-v="privacy">Privacy policy</button></p>`+dock('Get started'),
+  ()=>hd('About you','We use this to calculate your energy needs.')+card('you',`<div class="wzf"><div class="fld w2"><label for="o_name">Your name</label><input id="o_name" value="${esc(O.name)}"></div>
+    <div class="fld"><label for="o_sex">Sex</label><select id="o_sex"><option value="m"${O.sex==='m'?' selected':''}>Male</option><option value="f"${O.sex==='f'?' selected':''}>Female</option></select></div>${num('o_age','Age',O.age)}${num('o_h','Height (cm)',O.height)}${num('o_w','Weight (kg)',O.weight)}</div>`)+dock('Continue'),
+  ()=>hd('Daily activity','How active are you outside the gym? Training is counted separately.')+card('act',wOpts('act',ACT.map(([v,t,d])=>[v,t,d+' · Counts as about '+stepBase(v).toLocaleString('en')+' steps a day']))+'<p class="note">Steps you type in above this number give you extra calories that day.</p>')+'<div class="wzx"></div>',
+  ()=>hd('Your goals','What do you want? Pick as many as you like.')+card('goals',wMulti('goals',WEIGHT_G.map(k=>[k,G[k].name,G[k].desc])))+card('goals2',`<h2>I also want to…</h2>${wMulti('goals',EXTRA_G.map(k=>[k,G[k].name,G[k].desc]))}`)+dock('Continue'),
+  ()=>hd('How do you train?',"Pick all that fit you. No training is fine too — you'll just get a nutrition plan.")+
+    card('train',wMulti('train',[['gym','Gym / weights','Lifting with a training program'],['cardio','Cardio','Running, cycling, swimming, walking and more'],['none','No training','Just eat right — nutrition only']]))+
+    (gym||car?card('lvl',`<h2>Your experience</h2>${wOpts('lvl',[['new','New to training','Less than about 6 months, or starting again after a long break'],['exp','I already train','Pick a split or build your own']])}`):'')+
+    ((gym||car)&&O.lvl==='new'?card('bg',`<h2>Your beginner plan</h2><p class="note">We build short workouts for you from your answers. You can change them later.</p>
+      <h3>Days a week</h3>${seg('wpick',String(O.bgd),[['2','2'],['3','3'],['4','4']],'data-k="bgd" ')}
+      <h3>Time per workout</h3>${seg('wpick',String(O.bgm),[['30','30 min'],['45','45 min']],'data-k="bgm" ')}
+      ${gym?`<h3>Where you train</h3>${seg('wpick',O.bge,[['gym','Gym'],['db','Dumbbells'],['home','Home']],'data-k="bge" ')}`:''}`):'')+
+    (gym&&O.lvl!=='new'?card('prog',`<h2>Pick your gym split</h2>${wOpts('prog',Object.entries(PROGS).map(([k,g])=>[k,g.name,g.days+' · '+g.t.map(x=>trText(x[0])).join(', ')]).concat([['custom','Custom program','Build every workout yourself from 100+ exercises']]))}`):'')+
+    (car?card('cardio',`<h2>What cardio do you do?</h2>${wChips('cardio',CARDIO_T.map(c=>[c,c]))}`):'')+dock('Continue'),
+  ()=>hd('Nutrition','Tell us how you eat — your meal plan is built from this.')+
+    card('diet',`<h2>How do you eat?</h2>${wMulti('diet',Object.entries(DIETS()).map(([k,d])=>[k,d.name,d.desc]))}`)+
+    card('meals',`<h2>Meals per day</h2><div class="mnum" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1,2,3,4,5,6].map(v=>`<button data-a="wmeals" data-v="${v}" class="${+O.meals===v?'on':''}" aria-pressed="${+O.meals===v}">${v}</button>`).join('')}</div>`)+
+    card('avoid',`<h2>What don't you eat?</h2><p class="note">These foods will never appear in your plans.</p>${wChips('avoid',Object.entries(AVOIDS()).map(([k,v])=>[k,v.name]))}`)+
+    card('bfast',`<h2>What do you usually eat for breakfast?</h2><p class="note">Your breakfasts will mostly be these.</p>${wChips('bfast',Object.entries(BFASTS()).map(([k,v])=>[k,v]))}`)+
+    card('powder',`<h2>Do you use protein powder?</h2>${wOpts('powder',[['yes','Yes, I use it','A shake can be part of your plan, e.g. after training'],['no','No, only regular food','Plans use only regular food']])}`)+
+    card('fav',`<h2><span>Foods you like</span> <span class="small">(optional)</span></h2><p class="note">Your plans will use these more often.</p>${wChips('fav',Object.entries(FAVS()).map(([k,v])=>[k,v[0]]))}`)+
+    dock(W.edit?'Save and update my plan':'Finish setup','onbdone')][st]();
+  return `<div class="wiz wz">${head}${body}</div>`};
+/* after drawing: a new step enters once (max 8 blocks, only what is on screen); on the same step only a card that was not there before */
+let wAt='';function wIn(was){const g=$('#app>.wz');if(!g||g.classList.contains('sk'))return;g.querySelectorAll('.pick b').forEach(x=>{const t=x.firstChild;if(/\/\S/.test(t.data))t.data=t.data.replace(/\/(?=\S)/g,'/\u200b')});const k=W.step+'|'+W.edit,open=!was||k!==wAt;wAt=k;const y=$('#scr').clientHeight+$('#scr').scrollTop;let i=0;
+  if(open){g.querySelectorAll('.en').forEach((x,j)=>{if(j>7||x.offsetTop>y)x.classList.remove('en')});g.classList.add('go')}
+  else g.querySelectorAll('.wzc').forEach(x=>{if(!was.has(x.dataset.key)){x.style.setProperty('--n',i++);x.classList.add('new')}})}
+/* answers of an unfinished first setup stay on this phone (one draft for each account or profile) until the setup is finished */
+const WK='ironbook.setup',wKey=()=>USER&&S.cloud===USER.id?USER.id:'p:'+ALL.cur,wDraft=k=>{const d=(jget(WK)||{})[k];return d&&d.O&&d.step>=0?d:null},wDrop=k=>{const D=jget(WK)||{};delete D[k];Object.keys(D).length?jset(WK,D):jdel(WK)};
+function wKeep(){if(W.edit||!W.O||S.onb)return;wSave();const D=jget(WK)||{},k=wKey();if(!W.step&&!D[k])return;for(const x in D)if(x.startsWith('p:')&&!ALL.p[x.slice(2)])delete D[x];D[k]={step:W.step,O:W.O};jset(WK,D)}
+const wErr=(t,ids)=>{(ids||[]).forEach(id=>{const i=$('#'+id);i.setAttribute('aria-invalid','true');i.setAttribute('aria-describedby','werr')});eShow($('#werr'),t);if(ids&&ids.length){const i=$('#'+ids[0]);i.focus({preventScroll:true});i.closest('.fld').scrollIntoView({block:'center',behavior:'instant'})}};
+document.addEventListener('input',e=>{if(e.target.closest('.wz')){const x=$('#werr');if(x)x.hidden=true;wKeep()}});document.addEventListener('change',e=>{if(e.target.closest('.wz'))wKeep()});
+addEventListener('pagehide',()=>{if($('#app>.wz'))wKeep()});
 function wSave(){const O=W.O,g=id=>{const e=$('#'+id);return e?e.value:null};if($('#o_name')){O.name=g('o_name').trim();O.sex=g('o_sex');O.age=g('o_age');O.height=g('o_h');O.weight=g('o_w')}}
-function wGo(d){wSave();if(W.edit&&W.step+d<2){W.edit=false;W.O=null;render();scrTop(0);return}W.dir=d;W.step=Math.max(0,Math.min(5,W.step+d));render();scrTop(0)}
+let wBusy=false;function wLeave(fn){const g=$('#app>.wz');if(!g){fn();return}if(wBusy)return;wBusy=true;if(document.activeElement)document.activeElement.blur();gLeave([...g.children].filter(x=>!x.matches('.wzt,.wzd')));setTimeout(()=>{wBusy=false;fn()},160)}
+function wGo(d){if(wBusy)return;wSave();if(W.edit&&W.step+d<2){wLeave(()=>{W.edit=false;W.O=null;render();scrTop(0)});return}wLeave(()=>{W.dir=d;W.step=Math.max(0,Math.min(5,W.step+d));wKeep();scrTop(0);render();scrTop(0);const h=$('.wzh h1');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}})}
 /* ---------- shopping list ---------- */
 let shopPlan=0,shopDays=7;
 function shopItems(){const pl=S.plans[shopPlan];if(!pl)return [];const tot={};pl.meals.forEach(m=>m.items.forEach(x=>{tot[x.food]=(tot[x.food]||0)+x.g*shopDays}));
@@ -1372,7 +1415,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v81</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v82</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1384,7 +1427,7 @@ V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout
 let sheetMoves=false,sheetJobs=[],sheetT=0,prepT=0;const sheetAfter=fn=>{if(sheetMoves)sheetJobs.push(fn);else fn()};
 /* the keyboard also waits. One plain timer started by the tap (under 1 s), otherwise iPhone does not open the keyboard */
 const KEYB_MS=600;
-const newLook=()=>!!(document.documentElement.dataset.scr||document.querySelector('#app>.gate'));
+const newLook=()=>!!(document.documentElement.dataset.scr||document.querySelector('#app>.gate,#app>.wz'));
 function openModal(title,html,full){const m=$('#modal'),opening=m.hidden||m.classList.contains('bye'),box=document.createElement('div');box.innerHTML=html;if(TR)trNode(box);$('#mtitle').textContent=title;trFlush();$('#mbody').replaceChildren(...box.childNodes);trObs.takeRecords();
   clearTimeout(modT);m.classList.remove('bye');m.classList.toggle('h',newLook());m.classList.toggle('full',!!full);
   if(opening){m.classList.add('prep');sheetMoves=true;sheetJobs=[];clearTimeout(sheetT);clearTimeout(prepT);let gone=false;const go=()=>{if(gone||!m.classList.contains('prep'))return;gone=true;clearTimeout(prepT);m.classList.remove('prep');sheetT=setTimeout(()=>{sheetMoves=false;sheetJobs.splice(0).forEach(f=>f())},m.classList.contains('h')?480:310)};requestAnimationFrame(()=>requestAnimationFrame(go));prepT=setTimeout(go,400)}
@@ -1469,7 +1512,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=81';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=82';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 /* the chosen language first, then the phone's own languages, then the rest */
 function langModal(){const own=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase()),rank=c=>{const l=c.toLowerCase(),i=own.findIndex(x=>x===l||x.split('-')[0]===l);return c===LANG?-1:i<0?99:i};
   openModal('Language',`<div id="mlist" class="lgs">${LANGS.slice().sort((a,b)=>rank(a[0])-rank(b[0])).map(([c,n])=>`<button data-a="setlang" data-v="${c}" lang="${c}" data-noi18n${c===LANG?' class="on" aria-current="true"':''}>${c===LANG?`<span>${esc(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:esc(n)}</button>`).join('')}</div>`);const l=$('#mlist');if(l)l.scrollTop=0}
@@ -1565,7 +1608,7 @@ function setMe(row){const was=ME&&[ME.role,ME.coach_id,ME.coach_code].join(),old
 function afterFirst(){if(tab==='body'&&(PHERR||PH===null))loadPhotos();else if(S.photoConsent&&phCount()===null)setTimeout(()=>{if(PH===null)loadPhotos()},3000)}
 /* this account has no data on this phone yet: bring it. Without an answer the screen says so; it never falls to the setup */
 async function loadMe(){if(!sb||!USER)return;const u=USER.id;let row=null;try{await authed();const r=await late(sb.from('profiles').select('*').eq('id',u).maybeSingle());if(r.error)throw r.error;row=r.data;if(!row)throw new Error('no row')}catch(e){
-    if(USER&&USER.id===u&&!ME_READY){LOADERR=true;ME_READY=true;render()}return}
+    if(USER&&USER.id===u&&!ME_READY){if(wDraft(u)&&!S.onb&&!S.cloud){S.cloud=u;save();NOCON=true;ME_READY=true;render();return}LOADERR=true;ME_READY=true;render()}return}
   if(!USER||USER.id!==u)return;if(profOf(u)){LOADERR=false;ME_READY=true;render();sync();return}
   const R=migrate(row.data),free=!S.cloud&&!S.onb,m=SY[u]={at:row.updated_at||null};
   if(R&&R.onb){delete R.sy;const k=free?ALL.cur:uid();ALL.p[k]=Object.assign(R,{cloud:u});ALL.cur=k;S=ALL.p[k];store();m.b=SYNC.base(S);m.t=S._t;m.ok=Date.now();m.s=[];syPut(u);authMove();syncMsg='Synced ✓'}
@@ -1592,7 +1635,7 @@ function leaveNow(scope){const u=USER&&USER.id,k=u&&profOf(u);wkForget();if(!u){
 async function lastPush(u,p,m,tok){if(!tok||!m.at||noNet())return false;const t=p._t,body=JSON.parse(JSON.stringify(p));body.sy=t;m.s=(m.s||[]).concat({t,b:SYNC.base(body)}).slice(-3);syPut(u);
   try{const r=await late(fetch(SB_URL+'/rest/v1/profiles?id=eq.'+u+'&updated_at=eq.'+encodeURIComponent(m.at)+'&select=updated_at',{method:'PATCH',keepalive:body.length<6e4,headers:{apikey:SB_KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({name:p.name,data:body,updated_at:new Date().toISOString()})}));return r.ok&&(await r.json()).length>0}catch(e){return false}}
 function dropAcc(u){const k=profOf(u);if(k){delete ALL.p[k];if(ALL.cur===k||!ALL.p[ALL.cur]){let c=Object.keys(ALL.p).find(x=>!ALL.p[x].cloud);if(!c){c=uid();ALL.p[c]=migrate(fresh('Me'))}ALL.cur=c;S=ALL.p[c];W.O=null}store()}
-  delete SY[u];[SY_K(u),'ironbook.photos.'+u,'ironbook.clients.'+u].forEach(jdel);SYNC.kv.del('cl.'+u)}
+  wDrop(u);delete SY[u];[SY_K(u),'ironbook.photos.'+u,'ironbook.clients.'+u].forEach(jdel);SYNC.kv.del('cl.'+u)}
 const markSeen=()=>{try{localStorage.setItem(SEEN_K,String(Date.now()))}catch(e){}};
 lockCheck();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){markSeen();if(USER&&ME_READY&&!NOCON&&!NOTOK&&unsynced(USER.id))sync()}else{lockCheck();newDay();if(USER&&(NOCON||unsynced(USER.id)||Date.now()-syAt>3e5)){syN=0;sync()}}});
@@ -1607,6 +1650,7 @@ function enter(user){if(USER){const was=USER.id;clearView();if(!unsynced(was))dr
   const c=jget(ME_K),k=profOf(user.id);ME=c&&c.id===user.id?c:null;myCoach=ME&&ME.myCoach||null;if(!ME)jset(ME_K,{id:user.id,email:user.email});
   if(k){ALL.cur=k;S=ALL.p[k];W.O=null}
   if(k&&S.onb){if(!syGet(user.id).at)bootT[user.id]=S._t||1;store();authMove();ME_READY=true;render();setTimeout(sync,0)}
+  else if(k&&noNet()&&wDraft(user.id)){ME_READY=true;NOCON=true;store();render()}
   else{if(k)delete S.cloud;ME_READY=false;render();setTimeout(loadMe,0)}}
 function onAuth(ev,session){if(DEAD||authDead&&session)return;const first=!AUTH_READY;AUTH_READY=true;
   if(ev==='PASSWORD_RECOVERY')setTimeout(newPwModal,50);
@@ -1615,7 +1659,7 @@ function onAuth(ev,session){if(DEAD||authDead&&session)return;const first=!AUTH_
   if(USER&&USER.id===session.user.id){USER=session.user;needIn(false);setTimeout(sync,0);return}
   enter(session.user)}
 /* opening from the phone's copy, before anything is asked from the network */
-const mayOpen=()=>{const c=jget(ME_K),k=c&&c.id&&profOf(c.id);return k&&ALL.p[k].onb?c:null};
+const mayOpen=()=>{const c=jget(ME_K),k=c&&c.id&&profOf(c.id);return k&&(ALL.p[k].onb||wDraft(c.id))?c:null};
 function openLocal(u,tok){const c=jget(ME_K);ALL.cur=profOf(u.id);S=ALL.p[ALL.cur];USER=u;NOTOK=!tok;NOCON=noNet();ME=c&&c.id===u.id?c:null;myCoach=ME&&ME.myCoach||null;if(!ME)jset(ME_K,{id:u.id,email:u.email});jset(KN_K,1);
   if(!syGet(u.id).at)bootT[u.id]=S._t||1;syncMsg=NOCON?'Offline — will sync when online':'';AUTH_READY=ME_READY=true;SPLASH=false}
 function bootOpen(){if(!sb||DEAD)return;const s=tokenNow().user,c=mayOpen();let f=null;try{f=sessionStorage.getItem(OPEN_K)}catch(e){}
@@ -1666,6 +1710,7 @@ function gateTo(m){const g=$('#app>.gate');if(gateBusy)return;if(!g){gateMode=m;
 /* a redraw (another language, an answer from the server) keeps what was typed; the entrance plays once */
 function gateDraw(){const old=$('#app>.gate'),e=$('#ge'),q=$('#gp'),v=old&&!old.classList.contains('sk')?[e?e.value:gateMail,q?q.value:'',q&&q.type==='text']:null;if($('#grem'))gateRem=$('#grem').checked;if(e)gateMail=e.value.trim();$('#app').innerHTML=V.gate();const g=$('#app>.gate');const t=performance.now();if(!old)gateT=t;if(t-gateT<450){g.classList.add('go');g.style.setProperty('--el',Math.round(t-gateT)+'ms')}else if(old.classList.contains('sk'))g.classList.add('gof');
   if(v){if($('#ge'))$('#ge').value=v[0];if($('#gp')){$('#gp').value=v[1];if(v[2])A.eye(0,$('#gp+.eye'))}if($('#grem')&&gateRem!==null){$('#grem').checked=gateRem;$('#gremt').textContent=REMT(gateRem)}}gateFit()}
+function setupSkel(dr){const was=W;wInit();W.step=dr.step;Object.assign(W.O,dr.O);const d=document.createElement('div');d.innerHTML=V.onb();W=was;$('#app').replaceChildren(toSkel(d.firstElementChild))}
 function gateSkel(){const d=document.createElement('div');d.innerHTML=V.gate();const g=toSkel(d.firstElementChild);$('#app').replaceChildren(g)}
 /* errors: under the field they belong to, or above the blue button; each says what to do next. They go away when the person types */
 const eShow=(el,t)=>{if(!el)return;const x=el.querySelector('span')||el;el.hidden=true;x.textContent=t;void el.offsetWidth;el.hidden=false};
@@ -1677,11 +1722,11 @@ const signErr=(e,prov)=>{const m=(e&&e.message)||'',c=(e&&(e.code||e.error_code)
 /* waiting: the button itself says what is happening; done() gives the words back */
 function gWait(b,t){const g=$('#app>.gate');if(!g||!b)return()=>{};const s=b.querySelector('span'),was=s.textContent,lg=LANG;g.classList.add('busy');g.setAttribute('aria-busy','true');b.classList.add('wait');s.textContent=t;return()=>{g.classList.remove('busy');g.removeAttribute('aria-busy');b.classList.remove('wait');if(lg===LANG)s.textContent=was}}
 /* the keyboard covers the lower part: the screen takes the free part and keeps only the fields and the blue button */
-let gKb;function gateFit(k){const g=$('#app>.gate'),s=$('#scr'),v=window.visualViewport;if(k!==undefined)gKb=k===null?undefined:k;if(!g){if(s.dataset.kb){s.style.top=s.style.bottom='';delete s.dataset.kb}return}
+let gKb;function gateFit(k){const g=$('#app>.gate')||$('#app>.wz:not(.sk)'),s=$('#scr'),v=window.visualViewport;if(k!==undefined)gKb=k===null?undefined:k;if(!g){if(s.dataset.kb){s.style.top=s.style.bottom='';delete s.dataset.kb}return}
   const f=document.activeElement,typing=f&&g.contains(f)&&f.matches('.fld input'),h=gKb!==undefined?gKb:v&&v.scale<1.05?innerHeight-v.height:0,on=h>120&&(typing||gKb!==undefined||g.classList.contains('kb'));
-  g.classList.toggle('kb',on);g.classList.toggle('low',on&&innerHeight-h<400);if(on){const t=v&&gKb===undefined?v.offsetTop:0;s.dataset.kb=1;s.style.top=t+'px';s.style.bottom=Math.max(0,h-t)+'px';const b=$('#ggo');if(b){b.scrollIntoView({block:'end',behavior:'instant'});if(typing){const r=f.closest('.fld').getBoundingClientRect(),q=s.getBoundingClientRect().top;if(r.top<q)s.scrollBy({top:r.top-q-4,behavior:'instant'})}}}else if(s.dataset.kb){s.style.top=s.style.bottom='';delete s.dataset.kb}}
+  g.classList.toggle('kb',on);g.classList.toggle('low',on&&innerHeight-h<400);if(on){const t=v&&gKb===undefined?v.offsetTop:0;s.dataset.kb=1;s.style.top=t+'px';s.style.bottom=Math.max(0,h-t)+'px';const b=$('#ggo');if(!b&&typing)f.closest('.fld').scrollIntoView({block:'nearest',behavior:'instant'});if(b){b.scrollIntoView({block:'end',behavior:'instant'});if(typing){const r=f.closest('.fld').getBoundingClientRect(),q=s.getBoundingClientRect().top;if(r.top<q)s.scrollBy({top:r.top-q-4,behavior:'instant'})}}}else if(s.dataset.kb){s.style.top=s.style.bottom='';delete s.dataset.kb}}
 if(window.visualViewport)for(const e of ['resize','scroll'])visualViewport.addEventListener(e,()=>gateFit());
-document.addEventListener('focusin',e=>{if(e.target.closest('.gate .fld'))setTimeout(gateFit,60)});
+document.addEventListener('focusin',e=>{if(e.target.closest(':is(.gate,.wz) .fld'))setTimeout(gateFit,60)});
 document.addEventListener('submit',e=>e.preventDefault());
 document.addEventListener('input',e=>{const i=e.target;if(i.matches('.fld input')){fClear(i);const x=$('#gerr');if(x&&i.closest('.gate'))x.hidden=true}});
 document.addEventListener('change',e=>{if(e.target.id==='grem')$('#gremt').textContent=REMT(e.target.checked)});
@@ -1867,19 +1912,19 @@ let logoOn=false;
 const hasSession=()=>{try{return !!authStore.getItem('sb-'+new URL(SB_URL).hostname.split('.')[0]+'-auth-token')}catch(e){return false}};
 let drawn=false;
 function render(){if(DEAD){deadScreen();return}ros.forEach(r=>r.disconnect());ros=[];charts=[];
-  homeJob++;const R=document.documentElement,A0=$('#app'),signed=!sb||USER||hasSession(),was=homeState(),sk=$('#app>.hm.sk:not(.out)');
+  homeJob++;const wz=$('#app>.wz:not(.sk)'),wzWas=wz&&new Set([...wz.querySelectorAll('[data-key]')].map(x=>x.dataset.key)),R=document.documentElement,A0=$('#app'),signed=!sb||USER||hasSession(),was=homeState(),sk=$('#app>.hm.sk:not(.out)');
   /* signed-in people see the logo while the data loads, then the home layout (skeleton) if it is still loading */
   if(SPLASH&&S.onb&&!W.edit&&signed&&!(sb&&AUTH_READY&&!USER)){SPLASH=false;logoOn=true;$('#nav').hidden=true;$('#app').innerHTML=`<div class="splash"><div class="wlogo"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="var(--ac)" fill-rule="evenodd" d="M39 24H79V126.6A73 73 0 1 1 79 193.4V232H39Z M143 130a30 30 0 1 1 0 60a30 30 0 1 1 0-60Z"/></svg></div><h1>Ironbook</h1></div>`;setTimeout(()=>{if(logoOn){logoOn=false;render()}},1500);return}
   if(sb&&AUTH_READY&&!USER)logoOn=false;if(logoOn)return;
   if(sb&&(!AUTH_READY||(USER&&!ME_READY))){if(S.onb&&!W.edit&&signed&&!(USER&&S.cloud!==USER.id)&&NEW_UI.includes(tab)){R.dataset.scr=tab;$('#nav').hidden=false;$('#nav').inert=true;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));if(!sk)A0.replaceChildren(homeSkel());A0.setAttribute('aria-busy','true');return}
-    delete R.dataset.scr;$('#nav').hidden=true;/* signing in: the screen stays, with "Signing in…" on its button, until the data is here */if(!$('#app>.gate')){gateSkel();A0.setAttribute('aria-busy','true')}return}
+    delete R.dataset.scr;$('#nav').hidden=true;/* signing in: the screen stays, with "Signing in…" on its button, until the data is here */if(!$('#app>.gate')){const c=jget(ME_K),u=USER&&USER.id||c&&c.id;if(signed&&u&&wDraft(u))setupSkel(wDraft(u));else gateSkel();A0.setAttribute('aria-busy','true')}return}
   A0.removeAttribute('aria-busy');$('#nav').inert=false;
   if(sb&&!USER){SPLASH=false;delete R.dataset.scr;$('#nav').hidden=true;gateDraw();netDraw();gateProbe();return}
   if(LOADERR){SPLASH=false;delete R.dataset.scr;$('#nav').hidden=true;A0.innerHTML=noteScreen('Could not load your data','Check your connection and try again. Nothing was deleted.','<button class="pri wgo" data-a="loadagain">Try again</button><button class="wide" data-a="signout" style="margin-top:8px">Sign out</button>');netDraw();return}
   SPLASH=false;
   const onb=!S.onb||W.edit;if(!onb&&tab==='today'&&day()===today()&&wkDay())homePre=null;$('#nav').hidden=onb;const nc=$('#navcoach');if(nc)nc.hidden=!(typeof isCoach==='function'&&isCoach());if(tab==='coach'&&!(typeof isCoach==='function'&&isCoach()))tab='today';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const home=!onb&&tab==='today',nui=!onb&&NEW_UI.includes(tab),wasS=nui&&!home?scrState():null;if(nui){if(R.dataset.scr!==tab)R.dataset.scr=tab}else delete R.dataset.scr;let N;if(home&&homePre){N=[homePre];homePre=null}else{const box=document.createElement('div');try{box.innerHTML=onb?V.onb():V[tab]()}catch(e){if(drawn)throw e;try{DEAD=localStorage.getItem(KEY)||'?'}catch(x){DEAD='?'}deadScreen();return}drawn=true;if(TR)trNode(box);if(!onb&&(tab==='body'||tab==='coach'))phKeep(box);N=[...box.childNodes]}
   /* the new screen is already translated: insert it once, so the phone calculates the layout once */
-  trFlush();A0.replaceChildren(...N);trObs.takeRecords();if(!home&&tab==='diet')lazyWatch('frest',settleIn());if(!home&&tab==='train')for(const q of ['trest','hrest','prest'])lazyWatch(q,settleIn());if(!home&&tab==='coach'){photoSrc(settleIn());lazyWatch('crest',settleIn());lazyWatch('cwrest',settleIn())}if(!home&&tab==='body'){photoSrc(settleIn());lazyWatch('wrest',settleIn())}if(home)homeIn(was,sk);else if(nui)scrIn(wasS,sk);
+  trFlush();A0.replaceChildren(...N);trObs.takeRecords();if(!home&&tab==='diet')lazyWatch('frest',settleIn());if(!home&&tab==='train')for(const q of ['trest','hrest','prest'])lazyWatch(q,settleIn());if(!home&&tab==='coach'){photoSrc(settleIn());lazyWatch('crest',settleIn());lazyWatch('cwrest',settleIn())}if(!home&&tab==='body'){photoSrc(settleIn());lazyWatch('wrest',settleIn())}if(onb){wIn(wzWas);gateFit()}else if(home)homeIn(was,sk);else if(nui)scrIn(wasS,sk);
   /* the app was restarted during a workout: back to the same place */if(!onb&&!resumed)setTimeout(()=>{if(!resumed)wkResume()},0);
   /* Body: the trend line is drawn when the cards have settled and fades in once; its place is kept */
   const late=!onb&&(tab==='body'||tab==='coach')?settleIn():0,C=charts;if(late)setTimeout(()=>{if(C===charts)C.forEach(c=>{const s=document.getElementById(c.id);if(s)s.classList.add('late');draw(c)})},late);else C.forEach(draw);netDraw()}
@@ -2014,19 +2059,19 @@ const A={
   cphretry:()=>{const c=(CL||[]).find(x=>x.id===coachSel);if(!c)return;delete coachPH[c.id];$('#cph').innerHTML=coachPhotos(c);coachPhLoad(c)},
   csel:d=>{coachSel=d.v||null;go('coach')},
   rmclient:(d,b)=>arm(b,async()=>{const {error}=await sb.rpc('remove_client',{p:d.v});if(error){toast(authErr(error));return}SYNC.kv.set('cl.'+USER.id,(CL||[]).filter(x=>x.id!==d.v));coachSel=null;CL=null;render();toast('Client removed')}),
-  wnext:()=>{wSave();const O=W.O;if(W.step===1&&(!+O.age||!+O.height||!+O.weight)){toast('Fill in age, height and weight');return}
-    if(W.step===3&&!O.goals.length){toast('Pick at least one goal');return}if(W.step===4&&!O.train.length){toast('Pick how you train');return}wGo(1)},
+  wnext:()=>{wSave();const O=W.O;if(W.step===1&&(!+O.age||!+O.height||!+O.weight)){const no=[['o_age',O.age],['o_h',O.height],['o_w',O.weight]].filter(x=>!+x[1]).map(x=>x[0]);wErr('Fill in age, height and weight',no);return}
+    if(W.step===3&&!O.goals.length){wErr('Pick at least one goal');return}if(W.step===4&&!O.train.length){wErr('Pick how you train');return}wGo(1)},
   wback:()=>wGo(-1),
-  wpick:(d,b)=>{W.O[d.k]=d.v;if(d.k==='lvl'){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);return}document.querySelectorAll(`[data-a=wpick][data-k="${d.k}"]`).forEach(x=>x.classList.toggle('on',x===b));if(d.k==='act')setTimeout(()=>wGo(1),260)},
+  wpick:(d,b)=>{if(wBusy)return;W.O[d.k]=d.v;wKeep();if(d.k==='lvl'){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);return}document.querySelectorAll(`[data-a=wpick][data-k="${d.k}"]`).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});if(d.k==='act')setTimeout(()=>wGo(1),260)},
   wtog:(d,b)=>{const O=W.O,L=O[d.k],v=d.v,i=L.indexOf(v);if(i>=0)L.splice(i,1);else{L.push(v);
       const ex=(grp)=>{if(grp.includes(v))for(const x of grp)if(x!==v){const j=L.indexOf(x);if(j>=0)L.splice(j,1)}};
       if(d.k==='train'){if(v==='none')L.splice(0,L.length,'none');else{const n=L.indexOf('none');if(n>=0)L.splice(n,1)}}
       if(d.k==='diet'){if(v==='all')L.splice(0,L.length,'all');else{const a=L.indexOf('all');if(a>=0)L.splice(a,1);ex(['veg','vgn','pes'])}}
 }
     if(d.k==='diet'&&!L.length)L.push('all');
-    if(d.k==='train'){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);return}
+    wKeep();{const x=$('#werr');if(x)x.hidden=true}if(d.k==='train'){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);return}
     document.querySelectorAll(`[data-a=wtog][data-k="${d.k}"]`).forEach(x=>{const on=L.includes(x.dataset.v);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})},
-  wmeals:(d,b)=>{W.O.meals=+d.v;document.querySelectorAll('[data-a=wmeals]').forEach(x=>x.classList.toggle('on',x===b))},
+  wmeals:(d,b)=>{W.O.meals=+d.v;wKeep();document.querySelectorAll('[data-a=wmeals]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})},
   calnav:d=>{calM=new Date(calM.getFullYear(),calM.getMonth()+ +d.v,1);const cb=$('#calbox');if(cb&&!$('#modal').hidden)cb.innerHTML=calendar();else render()},
   calsheet:()=>calSheet(),
   hardok:()=>{const f=hardFn;hardFn=null;closeModal();f&&f()},
@@ -2047,7 +2092,8 @@ const A={
     S.sessions.push({id:uid(),date:d.d,name:type,tpl:null,rest:0,notes:'',cardio:true,ex:[{name:type,unit:'min',target:'',sets:[{w:'',r:String(m),done:true}]}]});
     const l=dayLog(d.d);if(!l.type)l.type='train';save();closeModal();render();toast(trText(type)+' · '+m+' min ✓')},
   editgoals:()=>{wInit(true);render();scrTop(0)},
-  onbdone:()=>{wSave();const O=W.O,p=S.profile,edit=W.edit;if(!O.train.length)O.train=['none'];if(!O.goals.length)O.goals=['keep'];
+  onbdone:()=>{if(wBusy)return;if($('#app>.wz')){wLeave(()=>A.onbsave());return}A.onbsave()},
+  onbsave:()=>{wSave();const O=W.O,p=S.profile,edit=W.edit;if(!O.train.length)O.train=['none'];if(!O.goals.length)O.goals=['keep'];
     if(!edit){S.name=(O.name||'').trim()||'Me';p.sex=O.sex;p.age=+O.age;p.height=+O.height;p.weight=+O.weight}
     p.act=+O.act;p.goals=O.goals.slice();p.goal=window.IB_PLAN.goalAdj(p.goals);p.train=O.train.slice();p.cardio=O.cardio.slice();p.diet=O.diet.slice();p.fav=O.fav.slice();p.avoid=O.avoid.slice();p.bfast=O.bfast.slice();p.powder=O.powder||'';p.meals=Math.max(1,Math.min(6,+O.meals||4));
     const gym=p.train.includes('gym');p.lvl=O.lvl||'';
@@ -2058,7 +2104,7 @@ const A={
     S.targets=calcTargets(p);if(!S.weights.length)addW(today(),p.weight);
     /* sign-up makes no meal plans: the person generates them on the Diet screen. A profile change rebuilds only the generated plans that already exist. */
     if(edit){const tr=trains(p);S.plans=S.plans.filter(x=>!x.auto||x.edited||tr||x.type==='rest').map(x=>{if(!x.auto||x.edited)return x;const q=genPlan(x.type,p.meals,p.diet);q.id=x.id;q.name=x.name;return q})}else S.plans=[];
-    planOpen=null;S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);
+    planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);
     toast(edit?'Plan updated ✓':'Your profile is ready');if(gym&&pr==='custom'&&!S.templates.length)setTimeout(()=>edNew(),400)},
   dtype:d=>{dayLog(d.d).type=d.v;save();render()},
   start:d=>{const to=d.d&&d.d<today()?d.d:today();wkDay();if(S.active&&(S.active.date===to||(to===today()&&S.active.date<to))){go('train','workout');fmOpen();return}if(S.active)wkPark();S.active=newSession(S.templates.find(t=>t.id===d.v));const past=d.d&&d.d<today();if(past){S.active.date=d.d;S.active.past=true;RET=d.d}else RET=null;save();go('train','workout');if(S.active.ex.length&&!past)fmOpen()},
@@ -2236,7 +2282,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
   SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
   /* the chosen language is kept for opening without a connection too */
-  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=81').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=82').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),stepBonus:d=>stepBonus(d),dayTarget:d=>dayTarget(d),fill:(d,p)=>fill(d,p),save:()=>save(),render:()=>render()};
 }

@@ -1141,7 +1141,7 @@ V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,N=5;let cn=1;
     dock(W.edit?'Save and update my plan':'Finish setup','onbdone')][st]();
   return `<div class="wiz wz">${head}${body}</div>`};
 /* after drawing: a new step enters once (max 8 blocks, only what is on screen); on the same step only a card that was not there before */
-let wAt='';function wIn(was){const g=$('#app>.wz');if(!g||g.classList.contains('sk'))return;g.querySelectorAll('.pick b').forEach(x=>{const t=x.firstChild;if(/\/\S/.test(t.data))t.data=t.data.replace(/\/(?=\S)/g,'/\u200b')});const k=W.step+'|'+W.edit,open=!was||k!==wAt;wAt=k;const y=$('#scr').clientHeight+$('#scr').scrollTop;let i=0;
+let wAt='';function wIn(was){const g=$('#app>.wz');if(!g||g.classList.contains('sk'))return;g.querySelectorAll('.pick b').forEach(x=>{const t=x.firstChild;if(/\/\S/.test(t.data)&&/\S{16}/.test(t.data))t.data=t.data.replace(/\/(?=\S)/g,'/\u200b')});const k=W.step+'|'+W.edit,open=!was||k!==wAt;wAt=k;const y=$('#scr').clientHeight+$('#scr').scrollTop;let i=0;
   if(open){g.querySelectorAll('.en').forEach((x,j)=>{if(j>7||x.offsetTop>y)x.classList.remove('en')});g.classList.add('go')}
   else g.querySelectorAll('.wzc').forEach(x=>{if(!was.has(x.dataset.key)){x.style.setProperty('--n',i++);x.classList.add('new')}})}
 /* answers of an unfinished first setup stay on this phone (one draft for each account or profile) until the setup is finished */

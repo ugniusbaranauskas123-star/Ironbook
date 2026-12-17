@@ -90,6 +90,12 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - There is no guest mode (owner's decision: an account is required).
 - **Terms and privacy**: 36 pieces per language at the end of `lang/*.js` (`LEGAL_T`), drawn by `legalHtml()`. Change all 30 languages and the date in `LEGAL` together; `{me}`, `{bk}`… are filled with the app's own menu names. `privacy.html` and `terms.html` are the public English copies: change them too.
 
+## Larger text, delete and finish sheets (v81)
+- `textScale()` (first script in the page) reads the phone's text size, 100–130 %: `--fs` for ordinary text, `--fb` for titles and numbers from 24 px (half the growth). **Every font size is written `calc(Npx*var(--fs))`, never plain px.** `html.txl` = larger than 110 %: things side by side move to their own rows (`<style id="fine">`, block `@fit`). Test new screens with `textScale(1.3)` at 320 px. Do not name a state class on `<html>` like an existing class (`big` was one).
+- Menu labels: `fitNav()` gives each label the room it needs and lowers the size only when all together do not fit. Tabs (`.seg`) wrap to a second row, words are never cut.
+- Irreversible actions: `arm()` + `HARDT` say exactly what goes away and what stays; red `.kill` (#c8323f, white text), dark `.keep` = Cancel. "Finish workout" uses the same `.ask` layout: blue = main choice, outline = back to the workout.
+- Activity in Me opens a list (`actpick`/`actset`), because a select cuts the text.
+
 ## Opening without internet and syncing (v77)
 - **The phone's copy opens first, always.** `bootOpen()` sets `USER`/`ME` from the phone (`ironbook.me`, saved by `setMe`) and draws; the server is asked afterwards (`sync()`). Never wait for the network before the first drawing, never show sign-up when the phone knows an account (`ironbook.known`).
 - `NOTOK` = no usable sign-in: the data stays, "Sign in to sync". `NOCON` = no connection or no answer for 4 s. Both, and `S.conf`, are shown by `netDraw()` as the thin line on top of the menu; a tap opens `netSheet()`. No connection must never sign anyone out.

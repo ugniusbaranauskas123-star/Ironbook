@@ -35,7 +35,15 @@
   function sticky(){const s=scr();if(!s)return;document.documentElement.classList.toggle('mscrolled',s.scrollTop>12);
     /* 10 — back to top appears after scrolling down a bit */
     const b=document.getElementById('btt'),nav=document.getElementById('nav');
-    if(b)b.classList.toggle('show',s.scrollTop>600&&nav&&!nav.hidden)}
+    /* it never covers a field or a small button: it waits until the scroll stops, then looks at what is under it */
+    const on=s.scrollTop>600&&nav&&!nav.hidden;if(!b)return;clearTimeout(bT);if(!on){b.classList.remove('show');return}
+    if(b.classList.contains('show')&&under(b))b.classList.remove('show');bT=setTimeout(()=>b.classList.toggle('show',!under(b)&&!document.activeElement.matches('input,select,textarea')),140)}
+  let bT=0;const under=b=>{const x=b.offsetLeft+b.offsetWidth/2,y=b.offsetTop+b.offsetHeight/2,h=b.offsetWidth/2+6;
+    /* the place it has when shown (not the smaller one while hidden), 6 px around it */
+    const q={l:x-h,r:x+h,t:y-h,b:y+h};for(const i of document.querySelectorAll('#app input,#app select,#app textarea')){const a=i.getBoundingClientRect();if(a.width&&a.left<q.r&&q.l<a.right&&a.top<q.b&&q.t<a.bottom)return true}
+    for(const [px,py] of [[x,y],[x-h,y],[x+h,y],[x,y-h],[x,y+h],[x-h,y-h],[x+h,y-h],[x-h,y+h],[x+h,y+h]])for(const e of document.elementsFromPoint(px,py)){if(e===b||b.contains(e))continue;const c=e.closest('input,select,textarea,button,a');if(c&&(c.matches('input,select,textarea')||c.getBoundingClientRect().width<innerWidth*.6))return true;break}return false};
+  document.addEventListener('focusin',e=>{const b=document.getElementById('btt');if(b&&e.target.matches('input,select,textarea'))b.classList.remove('show')});
+  document.addEventListener('focusout',()=>setTimeout(sticky,60))
 
   document.addEventListener('touchstart',()=>{},{passive:true}); /* lets iOS show :active press states */
   /* Home screen springs: stiffness and damping turned into ordinary keyframes (25 steps).

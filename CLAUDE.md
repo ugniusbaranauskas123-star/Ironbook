@@ -121,6 +121,11 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - `restore()` only opens a sheet (whose backup, when saved, now / in the backup); `bkok` replaces. Only a backup of the signed-in account can be restored; another or an unknown one is refused with the reason. Backups hold `acc` (account, e-mail, date) and only the own profile.
 - `.ask` sheets scroll; test long ones at 320x568 with larger text.
 
+## Small fixes (v84)
+- Messages on screens with the menu sit at the bottom (`toastAt`), above the menu, `#timer` and `#netb`; those are fixed, so use `offsetTop`, never `offsetParent`. `toastMove()` runs when they appear. Messages never take taps except their button.
+- Numbers shown to people go through `nf()`, dates through `fmtD()` / `NLOC()` (Gregorian, Latin digits). English numbers inside translated patterns ("5,000") are reformatted by `trFind`.
+- The client's nutrition table is stacked by `clFit()` when the numbers or a word do not fit; `#btt` hides over fields and small buttons (`under()` in motion.js).
+
 ## Screen changes (v66) — keep them smooth
 - `render()` builds and translates the new screen off screen, then inserts it once. Never insert first and translate after; call `trFlush()` before `trObs.takeRecords()` so waiting messages still get translated.
 - `trText` remembers results per language table (`trMem`); `setLang` clears it. Do not cache translated text anywhere else.

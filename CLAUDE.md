@@ -126,6 +126,11 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Numbers shown to people go through `nf()`, dates through `fmtD()` / `NLOC()` (Gregorian, Latin digits). English numbers inside translated patterns ("5,000") are reformatted by `trFind`.
 - The client's nutrition table is stacked by `clFit()` when the numbers or a word do not fit; `#btt` hides over fields and small buttons (`under()` in motion.js).
 
+## Small fixes (v85)
+- Guide sets list: name, numbers and "Now" are in `.fmt` (wraps); a name keeps at least its longest word (`min-width:min-content`), never `overflow-wrap:anywhere`.
+- New food form: names above the fields (`label.f for=…`), inside only a unit; one column at ≤374 px with larger text. `html[data-scr] #scr` has a bottom scroll padding so a focused field stays above the menu.
+- Measure placeholders with their own font (`getComputedStyle(input,'::placeholder')`) against the inner width (minus padding).
+
 ## Screen changes (v66) — keep them smooth
 - `render()` builds and translates the new screen off screen, then inserts it once. Never insert first and translate after; call `trFlush()` before `trObs.takeRecords()` so waiting messages still get translated.
 - `trText` remembers results per language table (`trMem`); `setLang` clears it. Do not cache translated text anywhere else.

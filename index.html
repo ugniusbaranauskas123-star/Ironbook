@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=84">
-<link rel="apple-touch-icon" href="icon-180.png?v=84">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=85">
+<link rel="apple-touch-icon" href="icon-180.png?v=85">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -690,7 +690,9 @@ html.net #timer{bottom:calc(106px + env(safe-area-inset-bottom))}html.net #btt{b
 .fmls{margin-top:16px}.fmh{margin:0 0 4px!important;font-size:calc(14px*var(--fs));color:var(--sec)}.fmrow{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs))}.fmh+.fmrow{border-top:0}
 .fmrow i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:500 calc(12px*var(--fs)) Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--card2);color:var(--sec)}.fmx{display:flex;align-items:center;gap:8px;text-align:start}#fm button.fmx{min-height:44px;padding:0;background:none;border-radius:8px}.fmx h2{flex:1;margin:0!important}.fmx svg{flex:none;width:20px;height:20px;color:var(--sec)}#fm section[data-a]{cursor:pointer}
 #fm button.fmrow{width:100%;padding:8px 0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:calc(14px*var(--fs));font-weight:400;text-align:start}#fm .fmh+button.fmrow{border-top:0}
-.fmpk{display:grid;gap:8px;padding:12px 0 4px}.fmpr{display:flex;align-items:stretch;border-radius:16px;background:var(--card2)}.fmpr.bye{opacity:0;transform:translateY(8px);transition:opacity 160ms ease-in,transform 160ms ease-in}#modal .fmpr button{min-height:60px;margin:0;border:0;border-radius:16px;background:none;color:var(--ink);font-size:calc(16px*var(--fs));font-weight:400}#modal .fmpr button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 4px 8px 12px;text-align:start}#modal .fmpr .fmdel{flex:none;width:60px;padding:0;font-size:calc(28px*var(--fb));color:var(--neg)}.fmpk i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 calc(14px*var(--fs)) Inter,system-ui,sans-serif;background:var(--raise);color:var(--ink)}.fmpk .ok i{background:#1b3a2c;color:var(--pos)}.fmpk b{flex:1;font-weight:600}.fmpk .fmv{font-weight:500;font-variant-numeric:tabular-nums;color:var(--sec)}.fmpk .now{box-shadow:inset 0 0 0 2px #4d82ff}.fmpk .nw{color:var(--act);font-size:calc(14px*var(--fs));font-weight:500}
+.fmpk{display:grid;gap:8px;padding:12px 0 4px}.fmpr{display:flex;align-items:stretch;border-radius:16px;background:var(--card2)}.fmpr.bye{opacity:0;transform:translateY(8px);transition:opacity 160ms ease-in,transform 160ms ease-in}#modal .fmpr button{min-height:60px;margin:0;border:0;border-radius:16px;background:none;color:var(--ink);font-size:calc(16px*var(--fs));font-weight:400}#modal .fmpr button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 4px 8px 12px;text-align:start}#modal .fmpr .fmdel{flex:none;width:60px;padding:0;font-size:calc(28px*var(--fb));color:var(--neg)}.fmpk i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 calc(14px*var(--fs)) Inter,system-ui,sans-serif;background:var(--raise);color:var(--ink)}.fmpk .ok i{background:#1b3a2c;color:var(--pos)}.fmpk b{flex:1 0 auto;min-width:min-content;font-weight:600;overflow-wrap:normal;word-break:normal;hyphens:none}
+/* name, numbers and "Now" share the room beside the circle; what does not fit goes to the next line, a word is never cut */
+.fmpk .fmt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}.fmpk .fmv,.fmpk .nw{min-width:min-content;overflow-wrap:normal}.fmpk .fmv{font-weight:500;font-variant-numeric:tabular-nums;color:var(--sec)}.fmpk .now{box-shadow:inset 0 0 0 2px #4d82ff}.fmpk .nw{color:var(--act);font-size:calc(14px*var(--fs));font-weight:500}
 .fmrow .fmn{flex:1;min-width:0;overflow-wrap:anywhere}.fmrow .fms{flex:none;color:var(--sec)}.fmrow .fmv{flex:none;font-weight:600}.fmrow.ok i{background:#1b3a2c;color:var(--pos)}
 /* the numbers: value in the middle, − and + at the edges where the thumb is */
 .fmin{display:grid;gap:8px}.stp{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;background:var(--card2);border-radius:16px}.stp label{display:grid;align-content:center;justify-items:center;padding:6px 0 4px;min-width:0;cursor:text}.stp label span{font-size:calc(12px*var(--fs));line-height:1.3;color:var(--sec);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -749,7 +751,7 @@ body:has(#app>.wz) main{padding-bottom:0}
 .wzd{position:sticky;bottom:0;z-index:3;margin:auto -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.wzd .pri{width:100%;margin:0;background:var(--ac);color:#fff;font-weight:600}.wzd .gerr{margin:0 0 12px}.wzx{height:calc(16px + env(safe-area-inset-bottom))}
 #app>.wz{margin:0 2px}
 .wz.go .en,.wz .wzc.new{animation:h-in var(--h-in) backwards;animation-delay:calc(var(--n,0)*45ms)}
-#scr:has(.wz.kb){scroll-padding:8px 0 96px}.wz.kb{min-height:0}.wz.kb .wzh p{display:none}.wz.kb .wzh{margin:4px 0 8px}.wz.kb .wzh h1{font-size:calc(20px*var(--fb))}.wz.kb .wzd{padding:8px 16px}.wz.kb.low :is(.wzt,.wzh){display:none}.wz.kb .wzc{padding:12px 16px}
+html[data-scr] #scr{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}#scr:has(.wz.kb){scroll-padding:8px 0 96px}.wz.kb{min-height:0}.wz.kb .wzh p{display:none}.wz.kb .wzh{margin:4px 0 8px}.wz.kb .wzh h1{font-size:calc(20px*var(--fb))}.wz.kb .wzd{padding:8px 16px}.wz.kb.low :is(.wzt,.wzh){display:none}.wz.kb .wzc{padding:12px 16px}
 .wz.sk{pointer-events:none}.wz.sk .ph{display:inline}.wz.sk :is(button,input,select,i){border-color:transparent!important;box-shadow:none!important}.wz.sk .wzi svg,.wz.sk .langb svg,.wz.sk .pick button::after{visibility:hidden}.wz.sk .gbr .ph{all:unset}
 @media (prefers-reduced-motion:reduce){.wz.go .en,.wz .wzc.new{animation:h-fade 200ms!important}.wzs i.nu{animation:none!important}.wz button.down:not(:disabled){transform:none;opacity:.8}}
 @media(max-width:374px){html.txl .wzf{grid-template-columns:minmax(0,1fr)}.wz .mnum{grid-template-columns:repeat(3,minmax(0,1fr))!important}.wzc{padding:12px}.wz .pick button{padding-inline:12px 44px}.wz .pick button::after,.wz .pick.multi button::after{inset-inline-end:12px}}html.txl .wz .mnum{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -786,7 +788,9 @@ html:lang(ko) body{word-break:keep-all;overflow-wrap:break-word}.item *,.pick b{
 @media(max-width:340px){#mq::placeholder,#fq::placeholder,.grid4 input::placeholder{font-size:calc(12px*var(--fs))}#modal .row:not(:has(#mtitle)){flex-wrap:wrap}.hm .top h1{font-size:calc(24px*var(--fb))}}
 .pf :is(.f,.mr),.mr,.stat{hyphens:auto;overflow-wrap:break-word}.pf input::placeholder{font-size:calc(14px*var(--fs))}
 /* larger text (from 110 %): what stood side by side gets its own row */
-html.txl .hm .row:not(.calh):not(.dnav){flex-wrap:wrap}html.txl :is(.hm,#modal) .row>*{min-width:min-content;max-width:100%}html.txl :is(.hm,#modal) .row>.grow{flex:1 1 auto}html.txl #modal .row:not(:has(#mtitle)){flex-wrap:wrap}html.txl .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}html.txl .gw{padding:0 8px}html.txl #modal .sheet>.row.nw>.grow{flex:1 1 0}
+html.txl .hm .row:not(.calh):not(.dnav){flex-wrap:wrap}html.txl :is(.hm,#modal) .row>*{min-width:min-content;max-width:100%}html.txl :is(.hm,#modal) .row>.grow{flex:1 1 auto}html.txl #modal .row:not(:has(#mtitle)){flex-wrap:wrap}html.txl .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* new food: a name never cut; one column on a small phone with larger text */
+.dt .nf label.f{overflow-wrap:break-word;hyphens:manual}@media(max-width:374px){html.txl .dt .nf .grid4{grid-template-columns:1fr}}html.txl .gw{padding:0 8px}html.txl #modal .sheet>.row.nw>.grow{flex:1 1 0}
 html.txl .hm .row select.grow{min-width:8em}
 html.txl .hm .top .row{flex-wrap:nowrap}@media(max-width:400px){html.txl .hm .top h1{font-size:calc(24px*var(--fb))}}
 html.txl .hm .go1 b{font-size:calc(24px*var(--fb))}
@@ -817,13 +821,13 @@ html.txl .fmrb{flex-wrap:wrap}html.txl #fm .fmrb button{padding:8px;min-width:mi
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=84"></script>
-<script src="planner.js?v=84"></script>
-<script src="lang/master.js?v=84"></script>
-<script src="lang/rev.js?v=84"></script>
-<script src="supabase.js?v=84"></script>
-<script src="sync.js?v=84"></script>
-<script src="motion.js?v=84" defer></script>
+<script src="foods.js?v=85"></script>
+<script src="planner.js?v=85"></script>
+<script src="lang/master.js?v=85"></script>
+<script src="lang/rev.js?v=85"></script>
+<script src="supabase.js?v=85"></script>
+<script src="sync.js?v=85"></script>
+<script src="motion.js?v=85" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1368,7 +1372,7 @@ function foodRows(q,cat,act){q=q.toLowerCase().trim();const L=allFoods().filter(
   return (id?lazyList(id,q+'|'+cat,A):A.map(f=>f()).join(''))+(L.length>150?`<p class="note">${L.length-150} more — keep typing to narrow down.</p>`:'')||'<p class="note" style="margin:10px 4px">No basic foods match. Store products appear below, or add it as your own food.</p>'}
 const chips=(a,cur)=>`<div class="chips"><button data-a="${a}" data-v="" class="${!cur?'on':''}">All</button>${CATS.concat(S.custom.length?['My foods']:[]).map(c=>`<button data-a="${a}" data-v="${esc(c)}" class="${cur===c?'on':''}">${esc(c)}</button>`).join('')}</div>`;
 function foodView(){return `<section class="card en" style="--n:2"><input id="fq" placeholder="Food, brand or barcode" value="${esc(foodQ)}" type="search">${chips('fcat',foodCat)}<div class="fls"><p class="sub">Per 100 g</p><div id="offl"></div><div id="fl" class="flr">${foodRows(foodQ,foodCat,'fnop')}</div></div></section>
-  <section class="card en" style="--n:3"><div><h2>Add your own food</h2><p class="note">Values per 100 g, from the label.</p></div><div class="st8"><input id="fn" placeholder="Food name"><div class="grid4"><input id="fk" type="text" inputmode="decimal" autocomplete="off" placeholder="kcal" aria-label="kcal"><input id="fp" type="text" inputmode="decimal" autocomplete="off" placeholder="Protein" aria-label="Protein g"><input id="fc" type="text" inputmode="decimal" autocomplete="off" placeholder="Carbs" aria-label="Carbs g"><input id="ff" type="text" inputmode="decimal" autocomplete="off" placeholder="Fat" aria-label="Fat g"></div></div><button class="pri wide" data-a="newfood">Add food</button>
+  <section class="card en" style="--n:3"><div><h2>Add your own food</h2><p class="note">Values per 100 g, from the label.</p></div><div class="st8 nf"><label class="f" for="fn">Food name<input id="fn" autocomplete="off"></label><div class="grid4">${[['fk','kcal',''],['fp','Protein','g'],['fc','Carbs','g'],['ff','Fat','g']].map(([i,l,u])=>`<label class="f" for="${i}">${l}<input id="${i}" type="text" inputmode="decimal" autocomplete="off"${u?` placeholder="${u}"`:''}></label>`).join('')}</div></div><button class="pri wide" data-a="newfood">Add food</button>
   ${S.custom.length?`<div class="rows">${S.custom.map(f=>`<div class="row between nw own" data-key="own-${f.id}"><span>${esc(f.name)}</span><button class="ghost" data-a="delfood" data-v="${f.id}">Delete</button></div>`).join('')}</div>`:''}</section>
   <p class="note en" style="--n:4">Values are typical averages per 100 g. Branded products vary — add your own from the label for exact numbers.</p>`}
 
@@ -1421,7 +1425,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v84</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header><p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p><section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v85</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span> · ${r0(x.targets.rest.kcal)} kcal</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1518,7 +1522,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=84';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=85';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 /* the chosen language first, then the phone's own languages, then the rest */
 function langModal(){const own=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase()),rank=c=>{const l=c.toLowerCase(),i=own.findIndex(x=>x===l||x.split('-')[0]===l);return c===LANG?-1:i<0?99:i};
   openModal('Language',`<div id="mlist" class="lgs">${LANGS.slice().sort((a,b)=>rank(a[0])-rank(b[0])).map(([c,n])=>`<button data-a="setlang" data-v="${c}" lang="${c}" data-noi18n${c===LANG?' class="on" aria-current="true"':''}>${c===LANG?`<span>${esc(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:esc(n)}</button>`).join('')}</div>`);const l=$('#mlist');if(l)l.scrollTop=0}
@@ -1898,7 +1902,7 @@ function fmRender(){const el=$('#fm');if(!el)return;if(!fmOn||!S.active){el.hidd
   <div class="fmdock en" style="--n:3"><div class="fmrb" id="fmrb" hidden><button data-a="tm15">−15s</button><button data-a="t30">+30s</button><button data-a="tskip">Skip</button></div>${dock}</div>`;
   el.classList.toggle('go',fresh);el.hidden=false;fmFit();if(tEnd>0)tick(true)}
 function fmSets(key){const R=fmSteps(),a=R.find(s=>s.key===key),cur=fmCur(R);if(!a)return;const h=key.split('-')[0],L=R.filter(s=>s.key.split('-')[0]===h);
-  openModal(a.it.map(t=>trText(t.e.name)).join(' + '),`<div class="fmpk">${L.map(s=>{const on=s===cur,ok=stDone(s),v=s.it.filter(t=>t.x.done).map(t=>(t.x.w?t.x.w+' × ':'')+t.x.r).join(' · ');return `<div class="fmpr${on?' now':''}${ok?' ok':''}"><button data-a="fmpick" data-v="${s.key}"${on?' aria-current="step"':''}><i>${ok?'✓':s.j+1}</i><b>${esc(trText(s.ss?'Round {0}':'Set {0}').replace('{0}',s.j+1))}</b>${v?`<span class="fmv">${esc(v)}</span>`:''}${on?'<span class="nw">Now</span>':''}</button><button class="fmdel" data-a="fmdel" data-v="${s.key}" aria-label="Remove set">−</button></div>`}).join('')}</div>`)}
+  openModal(a.it.map(t=>trText(t.e.name)).join(' + '),`<div class="fmpk">${L.map(s=>{const on=s===cur,ok=stDone(s),v=s.it.filter(t=>t.x.done).map(t=>(t.x.w?t.x.w+' × ':'')+t.x.r).join(' · ');return `<div class="fmpr${on?' now':''}${ok?' ok':''}"><button data-a="fmpick" data-v="${s.key}"${on?' aria-current="step"':''}><i>${ok?'✓':s.j+1}</i><span class="fmt"><b>${esc(trText(s.ss?'Round {0}':'Set {0}').replace('{0}',s.j+1))}</b>${v?`<span class="fmv">${esc(v)}</span>`:''}${on?'<span class="nw">Now</span>':''}</span></button><button class="fmdel" data-a="fmdel" data-v="${s.key}" aria-label="Remove set">−</button></div>`}).join('')}</div>`)}
 /* a set left out or put back: the steps after it get other numbers, so everything that remembers a step moves with them */
 function fmShift(h,j,by){const f=k=>{if(!k)return k;const [a,b]=k.split('-');if(a!==h||+b<j)return k;if(by<0&&+b===j)return null;return h+'-'+(+b+by)};
   fmHist=fmHist.map(f).filter(Boolean);fmSkip=new Set([...fmSkip].map(f).filter(Boolean));fmAt=f(fmAt);fmRe=f(fmRe)}
@@ -2322,7 +2326,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
   SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
   /* the chosen language is kept for opening without a connection too */
-  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=84').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=85').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),stepBonus:d=>stepBonus(d),dayTarget:d=>dayTarget(d),fill:(d,p)=>fill(d,p),save:()=>save(),render:()=>render()};
 }

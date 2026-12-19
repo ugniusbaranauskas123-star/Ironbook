@@ -150,3 +150,9 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 3. Bump the version, push, and add a row at the top of `CHANGELOG.md`: version, date, what changed, which checks ran and their result, phone status ⏳.
 4. Tell the owner (in Lithuanian): the version number, what changed, screenshots of changed screens, what was checked, what could NOT be checked, and what to try on the phone.
 5. When he replies that it works on his phone ("Patikrinta vNN"), mark that row ✅; if he reports a problem, mark ❌ with a short note and fix it in the next version.
+
+## Beginner plans (v86 preview, branch `pavyzdys-treniruotes-pradedantiesiems`)
+- Exercises a beginner plan may use are in `BG_POOL` (per place) and `BG_META` ('pattern|joints|kind'). A new exercise needs both. "Home" = body only (no dumbbells, no rope).
+- `bgStrength()` fills slots (K knee, P push, H hip, R pull, V/U vertical, …); a slot with nothing left takes the next pattern in `BG_ALT`. Pain joints are never used; dislikes only when there is another choice. Never the same exercise twice in one day. Sets: `bgBudget()` = (T−8)/2.75, max 12; 2 days × 30 min uses supersets so each main movement gets 6 sets a week.
+- No generated plan without `bgAllowed(p)`: 18+, health check answered (`p.hc` holds only the result), a "yes" only with the doctor tick. Existing plans are never rebuilt because of this.
+- Progression: `progress()` +2.5 % upper / +5 % lower, rounded to `STEP()`, at least one step; RIR under `RIRT()` = stay; first set under the range twice = −10 %. `brk()` = break advice. Guide RIR is a draft (`x.dq`) until Done (`x.q`). Pain "strong" marks the rest of the exercise `x.off` (not steps, dropped on finish).

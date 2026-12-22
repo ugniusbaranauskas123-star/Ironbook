@@ -1221,7 +1221,9 @@ function newSession(t){return {id:uid(),t0:Date.now(),date:today(),name:t?t.name
 function mkEx(name,n,reps){const l=lastSets(name),ls=l?l.sets.filter(did):[];return {name,unit:isCardio(name)?'min':'kg',target:reps?`${n} × ${reps}`:'',sets:Array.from({length:n},(_,i)=>({w:(ls[i]||ls[ls.length-1]||{}).w||'',r:'',done:false}))}}
 
 /* ---------- targets & diet generator (see planner.js) ---------- */
-const calcTargets=p=>{const t=window.IB_PLAN.targets(p);if(t)delete t.meta;return t},reT=p=>{const t=calcTargets(p);if(t){S.targets=t;delete p.tgh}};
+const calcTargets=p=>{const t=window.IB_PLAN.targets(p);if(t)delete t.meta;return t},reT=p=>{const t=calcTargets(p);if(t){S.targets=t;delete p.tgh}},
+/* after "Edit goals": b = the calculation before the answers. Nothing that counts was changed = the saved targets stay. Targets typed by hand always stay; the note then offers the new ones */
+reEd=(p,b)=>{const T=S.targets;if(!(T&&T.rest&&+T.rest.kcal))return reT(p);if(JSON.stringify(calcTargets(p))===b)return;if(p.tgh)delete p.tgh;else reT(p)};
 const tSame=()=>['kcal','p','c','f'].every(k=>+S.targets.train[k]===+S.targets.rest[k]);
 /* saved targets never change by themselves: when the calculation gives something clearly different (not a few grams after a weigh-in), a card says so and offers it.
    p.tgh = typed by hand: that is a choice, so Diet stays quiet and only Me shows the card */
@@ -2305,8 +2307,8 @@ const A={
   bgnew:()=>{if(!BGP||!genOk(S.profile))return;const before=JSON.stringify(ALL),old=S.templates.filter(t=>t.rot),locked=new Set(old.flatMap(t=>t.ex.filter(e=>e.lock).map(e=>e.name))),T=bgTpl(BGP.out,BGP.gen);
     T.forEach(t=>{const o=old.find(x=>x.name===t.name);if(o)t.id=o.id;t.ex.forEach(e=>{if(locked.has(e.name))e.lock=true})});S.templates=S.templates.filter(t=>!t.rot).concat(T);S.profile.bgKey=BGP.key;BGP=null;save();closeModal();render();
     toast('New plan set',()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')})},
-  pguse:()=>{if(!PGP||!genOk(S.profile))return;const {pr,T,goals,key}=PGP,p=S.profile;PGP=null;/* an empty plan opens the editor; left empty, or with Undo, the old days are back */if(pr==='custom'){A.ownzero();return}
-    const before=JSON.stringify(ALL),tg=JSON.stringify(S.targets);S.program=pr;S.pname='';S.templates=T;if(key)p.bgKey=key;if(goals){reT(p);if(JSON.stringify(S.targets)!==tg)mpCheck()}save();closeModal();render();
+  pguse:()=>{if(!PGP||!genOk(S.profile))return;const {pr,T,key}=PGP,p=S.profile;PGP=null;/* an empty plan opens the editor; left empty, or with Undo, the old days are back */if(pr==='custom'){A.ownzero();return}
+    const before=JSON.stringify(ALL);S.program=pr;S.pname='';S.templates=T;if(key)p.bgKey=key;save();closeModal();render();
     toast('New plan set',()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')})},
   pgkeep:()=>{if(PGP&&PGP.key){S.profile.bgKey=PGP.key;save()}PGP=null;closeModal();toast('Kept your current plan')},
   bgkeep:()=>{if(BGP){S.profile.bgKey=BGP.key;BGP=null;save()}closeModal();toast('Kept your current plan')},
@@ -2399,7 +2401,7 @@ const A={
     const l=dayLog(d.d);if(!l.type)l.type='train';save();closeModal();render();toast(trText(type)+' · '+m+' min ✓')},
   editgoals:()=>{if(ageState(S.profile.age)==='none'){go('more');return}closeModal();wInit(true);render();scrTop(0)},
   onbdone:()=>{if(wBusy)return;if($('#app>.wz')){wLeave(()=>A.onbsave());return}A.onbsave()},
-  onbsave:()=>{wSave();const O=W.O,p=S.profile,edit=W.edit,up=wUp(),lv0=p.lvl||(S.program==='beginner'?'new':''),gym0=gymOn(p),prog0=W.prog0,ask=edit&&S.templates.length>0,done=t=>{planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);toast(t)};
+  onbsave:()=>{wSave();const O=W.O,p=S.profile,edit=W.edit,up=wUp(),lv0=p.lvl||(S.program==='beginner'?'new':''),gym0=gymOn(p),prog0=W.prog0,calc0=JSON.stringify(calcTargets(p)),ask=edit&&S.templates.length>0,done=t=>{planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);toast(t)};
     if(!edit&&!['teen','ok'].includes(ageState(O.age))){W.step=1;render();wErr(ageState(O.age)==='low'?'Ironbook is for people 16 and older.':'Enter your age, from 16 to 100.',['o_age']);return}
     if(up&&!(hcDone(O)&&(!hcYes(O)||O.hok==='y'))){W.step=4;render();wErr('Answer the health questions');return}if(!O.train.length)O.train=['none'];if(!O.goals.length)O.goals=['keep'];
     if(!edit){S.name=(O.name||'').trim()||'Me';p.sex=O.sex;p.age=+O.age;p.height=+O.height;p.weight=+O.weight;p.u18=0}
@@ -2418,7 +2420,7 @@ const A={
     else{const pr=gym?O.prog||S.program:'none';if(ask&&S.program!==pr){/* only when the person chose something else now */if(lv0!==p.lvl||gym0!==gym||gym&&prog0!==pr){const T=PROGS[pr]?progTemplates(pr):[];setTimeout(()=>pgAsk(pr,T,1),450)}}
       else if(!edit||S.program!==pr){S.program=pr;S.pname='';S.templates=PROGS[pr]?progTemplates(pr):[]}}
     const pr=S.program;
-    reT(p);if(!S.weights.length)addW(today(),p.weight);
+    if(edit&&!up)reEd(p,calc0);else reT(p);if(!S.weights.length)addW(today(),p.weight);
     /* sign-up makes no meal plans: the person generates them on the Diet screen. A profile change never touches the plans: mpCheck shows what would change and asks. */
     if(up){/* old plans stay as they are */}else if(edit)mpCheck();else S.plans=[];
     planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);
@@ -2525,7 +2527,7 @@ const A={
   shopcopy:async()=>{const t=shopText();try{await navigator.clipboard.writeText(t);toast('List copied ✓')}catch(e){openModal('Shopping list',`<textarea style="width:100%;min-height:50vh">${esc(t)}</textarea>`)}},
   gmeals:d=>{S.profile.meals=+d.v;save();render()},
   gdiet:d=>{const L=S.profile.diet=(S.profile.diet||['all']).slice(),v=d.v,i=L.indexOf(v);if(i>=0)L.splice(i,1);else if(v==='all')L.splice(0,L.length,'all');else{L.push(v);const a=L.indexOf('all');if(a>=0)L.splice(a,1);if(['veg','vgn','pes'].includes(v))['veg','vgn','pes'].filter(x=>x!==v).forEach(x=>{const j=L.indexOf(x);if(j>=0)L.splice(j,1)})}
-    if(!L.length)L.push('all');const lc=S.profile.diet.includes('lc')!==L.includes('lc');S.profile.diet=L;if(lc)reT(S.profile);save();render()},
+    if(!L.length)L.push('all');S.profile.diet=L;save();render()},
   gen:()=>{if(!genOk(S.profile))return;const p=S.profile,ty=!trains(p)?['rest']:genType==='both'?['train','rest']:[genType],N=ty.map(t=>genPlan(t,p.meals,p.diet)),old=N.map(q=>S.plans.find(x=>x.auto&&!x.edited&&x.type===q.type)).filter(Boolean);
     const run=()=>{S.planBak=null;S.plans=N.concat(S.plans.filter(x=>!old.includes(x)));planOpen=N.length===1?N[0].id:null},msg=N.length>1?'Plans built':'Plan built';
     if(old.length||S.planBak)undoable(msg,run);else{run();save();render();toast(msg)}

@@ -104,6 +104,15 @@ try:
   T('only the targets changed',json.loads(g.evaluate(SN))[1:]==json.loads(a)[1:]);g.evaluate("()=>{__d.S.log={x:1};__d.S.log={}}");g.click('.toast [data-a=undo]');g.wait_for_timeout(150);T('Undo brings the old ones back',g.evaluate(SN)==a)
   g.evaluate("()=>__d.A.tdeeon({v:'2400'})");T('real maintenance is used',g.evaluate("()=>__d.S.profile.tdee===2400&&__d.S.targets.rest.kcal<2400"));g.click('.toast [data-a=undo]');g.wait_for_timeout(100);T('real maintenance: Undo',json.loads(g.evaluate(SN))[0]==OLDT and not g.evaluate("()=>__d.S.profile.tdee"))
   g.evaluate("()=>{const d=__d;d.S.targets=d.calcTargets(d.S.profile);d.S.profile.weight+=1;d.save();d.go('diet','plans')}");T('one kilo more: no note yet','New calculation' not in txt(g));g.evaluate("()=>{__d.S.profile.weight+=5;__d.render()}");T('six kilos more: note','New calculation' in txt(g))
+  # typed and old targets are never replaced on the way (Diet choices, Edit goals)
+  E="c=>{const d=__d;d.A.editgoals();d.render();Object.assign(d.W.O,c);d.A.onbsave()}"
+  for nm,ty in(('typed',1),('old',0)):
+    g=page(b,url);g.evaluate(USER_,{});g.evaluate("([t,h])=>{const d=__d;d.S.targets=t;if(h)d.S.profile.tgh=1;d.save();d.go('diet','plans')}",[OLDT,ty]);TG="()=>__d.S.targets"
+    g.evaluate("()=>{__d.A.gdiet({v:'lc'});__d.A.gdiet({v:'lc'});__d.A.gdiet({v:'vgn'})}");T(nm+' targets: diet choices leave them',g.evaluate(TG)==OLDT)
+    g.evaluate("()=>{__d.A.gdiet({v:'all'})}");g.evaluate(E,{'fav':[]});g.wait_for_timeout(700);T(nm+' targets: Edit goals with only foods changed leaves them',g.evaluate(TG)==OLDT,g.evaluate(TG));g.evaluate("()=>__d.A.mclose&&__d.A.mclose()");g.wait_for_timeout(300)
+    g.evaluate("()=>{const d=__d;d.S.profile.goals=['keep'];d.save()}");g.evaluate(E,{'goals':['gain']});g.wait_for_timeout(700);n=g.evaluate("()=>__d.calcTargets(__d.S.profile)");T(nm+' targets: another goal '+('keeps them and offers the new ones' if ty else 'recalculates'),g.evaluate(TG)==(OLDT if ty else n))
+    if ty:g.evaluate("()=>__d.A.mclose&&__d.A.mclose()");g.wait_for_timeout(300);tab(g,'diet','plans');T('typed targets: the note is there','New calculation available' in txt(g),txt(g)[:400])
+    T(nm+' targets: no errors',not g.errs,g.errs)
   # coach
   x=g.evaluate("t=>{const d=__d,c=JSON.parse(JSON.stringify(d.S));const a=d.coachDetail({id:'c',email:'x',data:c});c.targets=t;return [a,d.coachDetail({id:'c',email:'x',data:c}),d.clientSummary({data:c}).tg.kcal]}",OLDT);T('coach: one line when equal','Targets: training' not in x[0] and re.search(r'Target \d+ kcal',x[0]));T('coach: both while they differ','training 2310 kcal' in x[1] and 'rest 2060 kcal' in x[1]);T('coach: no step calories',x[2] in(2310,2060),x[2])
   T('no errors 2',not g.errs,g.errs)

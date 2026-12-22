@@ -159,7 +159,10 @@ try:
       for tab,sub in(('today',''),('diet','plans'),('diet','log'),('diet','foods'),('train','program'),('train','workout'),('body',''),('more','')):
         g.evaluate("([a,b])=>__d.go(a,b||undefined)",[tab,sub]);g.wait_for_timeout(1000 if tab=='more' else 80);o.append(g.inner_text('#app'))
       for js in("__d.A.calc()","__d.A.gen()","__d.A.swapmeal({i:0,j:1})","__d.A.regen({i:0})","__d.A.tdeeon({v:'2600'})","(__d.A.editgoals(),__d.W.O.goals=['gain'],__d.A.onbsave())","(__d.A.editgoals(),Object.assign(__d.W.O,{lvl:'new',h0:'n',h1:'n',h2:'n',h3:'n'}),__d.A.onbsave())"):
-        g.evaluate("()=>{let k=11;Math.random=()=>(k=(k*16807)%2147483647)/2147483647;"+js+"}");o.append(re.sub(r'"id":"[^"]*"','',g.evaluate(KEEP)))
+        g.evaluate("()=>{let k=11;Math.random=()=>(k=(k*16807)%2147483647)/2147483647;"+js+"}");k=KEEP
+        if "lvl:'new'" in js:# since v89 another program asks first; after "yes" the days and targets are the same (the meal plans are made with other random numbers)
+          g.wait_for_timeout(700);g.evaluate("()=>{const b=document.querySelector('#modal:not([hidden]) [data-a=pguse]');b&&b.click()}");k=KEEP.replace('S.plans,','')
+        o.append(re.sub(r'"id":"[^"]*"','',g.evaluate(k)))
       o.append(g.evaluate("()=>{const o=[];for(const sex of ['m','f'])for(const age of [18,25,40,70,100])for(const goals of [['lose'],['tone'],['keep'],['gain']])for(const train of [['none'],['gym'],['cardio'],['gym','cardio']])o.push(IB_PLAN.targets({sex,age,goals,train,height:175,weight:72,act:1.465,diet:['all']}));return JSON.stringify(o)}"));R.append(o)
     for n,(x,y) in enumerate(zip(*R)):T(f'18+ same as before #{n}',x==y or n==len(R[0]) ,[z for z in zip(x.split('\n'),y.split('\n')) if z[0]!=z[1]][:2])
 finally:[x.kill() for x in srv]

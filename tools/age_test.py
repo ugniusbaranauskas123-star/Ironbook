@@ -124,6 +124,7 @@ try:
   g.context.set_offline(False);g.reload();g.wait_for_function('window.__d');g.wait_for_timeout(1700);gated(g,'after restart');T('after restart: data stays',g.evaluate(KEEP)==k)
   T('edit of training changes no plan',g.evaluate("()=>{__d.A.editgoals();return __d.W.step}")==4);g.click('#wgo');g.wait_for_timeout(400);T('… plans the same',g.evaluate(KEEP)==k)
   T('backup of an adult does not switch plans on',g.evaluate("()=>{const d=__d,o=JSON.parse(JSON.stringify(d.S));o.profile.age=30;o.profile.u18=0;const q=d.keepOf(d.S,o);return !IB_PLAN.genOk(q.profile)}"))
+  gu=page(b,url);gu.evaluate(ADULT);ku=gu.evaluate(KEEP);setage(gu,'17');T('17 by mistake: off, with Undo',gu.evaluate("()=>!IB_PLAN.genOk(__d.S.profile)") and gu.locator('.toast button').count()==1);gu.click('.toast button');gu.wait_for_timeout(200);T('… Undo: age, plans and targets as before',gu.evaluate("()=>__d.S.profile.age===30&&IB_PLAN.genOk(__d.S.profile)") and gu.evaluate(KEEP)==ku);gu.reload();gu.wait_for_function('window.__d');T('… also after a restart',gu.evaluate("()=>IB_PLAN.genOk(__d.S.profile)"))
   # wrong numbers in Me
   for v in('0','300'):
     g2=page(b,url);g2.evaluate(ADULT);k2=g2.evaluate(KEEP);setage(g2,v);T(f'Me {v}: not taken',g2.evaluate("()=>__d.S.profile.age===30&&!__d.S.profile.u18"));T(f'Me {v}: says why','from 16 to 100' in g2.inner_text('#agen'));T(f'Me {v}: nothing changed',g2.evaluate(KEEP)==k2)

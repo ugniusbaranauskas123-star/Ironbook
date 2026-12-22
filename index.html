@@ -2532,7 +2532,7 @@ const A={
 };
 /* the age in Me: the limits follow at once, also offline. An impossible number is not taken: the earlier one comes back */
 function setAge(v,el){const p=S.profile,s=ageState(v),on=genOk(p),m=$('#agen');if(s==='none'){if(edv.el===el&&edv.v!=='')p.age=+edv.v;el.value=p.age==null?'':p.age;if(m)m.textContent='Enter your age, from 16 to 100.';return}
-  p.age=+v;uMark(p);if(on&&!genOk(p))toast('Plans and targets are off. Your plans and history stay.');return 1}
+  const a0=p.age,u0=p.u18;p.age=+v;uMark(p);/* a slip of the finger: Undo gives the earlier age back, without the health questions */if(on&&!genOk(p))toast('Plans and targets are off. Your plans and history stay.',()=>{if(S.profile!==p)return;p.age=a0;p.u18=u0||0;save();render();toast('Restored')});return 1}
 const C={
   sname:(d,v)=>S.active.name=v,sdate:(d,v)=>{if(v&&v<=today()){S.active.date=v;S.active.past=v<today()}return 1},setw:(d,v,el)=>{const x=S.active.ex[d.i].sets[d.j];/* an emptied field gives the old number back: that is not typing */if(el&&!el.value.trim()&&v===x.ty)delete x.ty;else if(v!==x.w)wkTy(x);x.w=v;delete x.dw},setr:(d,v)=>{const x=S.active.ex[d.i].sets[d.j];x.r=v;delete x.dr},snotes:(d,v)=>S.active.notes=v,rest:(d,v)=>S.active.rest=+v,
   logdate:(d,v)=>{logDate=v||today();return 1},lg:(d,v)=>{dayLog(logDate).items[d.i].g=+v;return 1},

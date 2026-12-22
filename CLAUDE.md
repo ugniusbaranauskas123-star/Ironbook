@@ -200,3 +200,10 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Saved targets change only through `reT()` (Recalculate, real maintenance on/off, Edit goals when an answer that counts was changed: `reEd`), never by an update or by a food choice on Diet. Targets typed by hand (`p.tgh` 1) survive Edit goals every time; it becomes 2, so the note on Diet offers the new ones. Only `reT()` removes it. `tNew()` = the calculation differs clearly (50 kcal, 5 g protein, 20 g carbs, 10 g fat) and `tNewCard()` offers it in Me and Diet; `reU()` = Undo. `p.tgh` = typed by hand: Diet stays quiet.
 - Typed calories: never under `kcalFloor(p)`; while typing a smaller number is not saved, on leaving the lowest one is taken with a message.
 - Test: `python3 tools/nutrition_test.py [folder of the version before]`. The rules are written a second time inside it: change both.
+
+## Meals (v92)
+- Number of meals: the person chooses 1–6 (`mealN()` in the setup and on Diet); 4–5 are only marked (dot + sentence), default 4. Never change an existing choice or plan because of it.
+- Vegans have their own dishes in `planner.js` (`VEG_POOL`; `poolsOf(o)` picks the lists, `VGN_OK` = foods only their plans may use). A new vegan dish goes there, never into `B`/`M`/`SN`, otherwise everybody else's plans change. Lists marked `first` (`SOYM`) are strictly in order. No condiments; oil and hummus are counted.
+- `generate()` and `swapMeal()` return `null` and set `IB_PLAN.why`: 'age' or 'food' (no main dish is left). On `null` nothing changes and `noDish()` says it once.
+- A generated vegan plan under 95 % of the protein target says so in one sentence (`vgnShort`).
+- Test: `python3 tools/meals_test.py <folder of the version before>` (numbers alone: `node tools/meals_check.js`).

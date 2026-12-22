@@ -746,6 +746,7 @@ body:has(#app>.wz) main{padding-bottom:0}
 .wz .pick button::after,.wz .pick.multi button::after{content:"";position:absolute;right:auto;inset-inline-end:16px;top:50%;width:24px;height:24px;margin-top:-12px;border:1.5px solid #6b748a;border-radius:50%;background:none}.wz .pick.multi button::after{border-radius:8px}
 .wz .pick button.on::after,.wz .pick.multi button.on::after{content:"";border-color:var(--ac);background:var(--ac) center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
 .wz .chipw{gap:8px}.wz .chipw button{min-height:44px;padding:8px 16px;background:var(--card2);color:var(--ink);font-size:calc(14px*var(--fs));font-weight:500;line-height:1.3;max-width:100%;overflow-wrap:break-word}.wz .chipw button.on,.wz .mnum button.on{background:var(--ac);color:#fff}
+.dt .mrec+.note{margin-top:8px}.mrec .rc{position:relative}.mrec .rc::after{content:'';position:absolute;bottom:7px;inset-inline-start:calc(50% - 2px);width:4px;height:4px;border-radius:2px;background:var(--act)}.mrec .rc.on::after{background:#fff}
 .wz .mnum{gap:8px}.wz .mnum button{padding:0;background:var(--card2);font-family:inherit;font-weight:600}
 .wz .seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:0;border-radius:12px;background:var(--bg);overflow:visible}.wz .seg button{flex:1 1 auto;min-width:max-content;max-width:100%;min-height:44px;padding:8px 12px;border-radius:8px;background:none;color:var(--sec);font-size:calc(14px*var(--fs));font-weight:500}.wz .seg button.on{background:var(--raise);color:var(--ink);box-shadow:inset 0 0 0 2px var(--act)}
 .wzf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;align-items:end}.wzf .w2{grid-column:1/-1}.wz .fld label{overflow-wrap:break-word}.wz .fld :is(input,select){width:100%;min-height:48px;margin:0;padding:0 12px;border:1px solid #6b748a;border-radius:12px;background:var(--field);color:var(--ink);font-size:calc(16px*var(--fs))}.wz .fld :is(input,select):focus{border-color:var(--act)}.wz .fld input[aria-invalid=true]{border-color:var(--neg)}
@@ -1245,13 +1246,13 @@ function measureTDEE(){const end=pd(today());end.setDate(end.getDate()-1);const 
   return {ok:true,tdee,intake:Math.round(intake),perWeek:Math.round(slope*7*100)/100,days:21,formula}}
 function genPlan(type,meals,diet){const p=S.profile;if(!genOk(p))return null;meals=Math.max(1,Math.min(6,Math.round(+meals||p.meals||4)));diet=diet||p.diet||['all'];
   const adj=window.IB_PLAN.goalAdj(p.goals||[]),mode=adj<=-.05?'cut':adj>=.04?'bulk':'keep';
-  const r=window.IB_PLAN.generate(S.targets[type],Object.assign({age:p.age,u18:p.u18,meals,diet,fav:p.fav||[],lc:diet.includes('lc'),train:type==='train'&&trains(p),ttype:ttypeOf(p),mode,weight:+p.weight||75},prefsOf(p)));
+  const r=window.IB_PLAN.generate(S.targets[type],Object.assign({age:p.age,u18:p.u18,meals,diet,fav:p.fav||[],lc:diet.includes('lc'),train:type==='train'&&trains(p),ttype:ttypeOf(p),mode,weight:+p.weight||75},prefsOf(p)));if(!r)return null;
   const nm=trains(p)?(type==='train'?'Training day plan':'Rest day plan'):'Daily plan';
   return {id:uid(),name:nm,type,meals:r.meals.map(m=>({name:m.name,items:m.items.map(x=>({food:ID(x.name),g:x.g}))})),auto:{meals,diet}}}
 /* ---------- generated meal plans after "Edit goals" (v90): never rebuilt silently ----------
    S.profile.mp = {k: what the person already answered for [plan, reasons, kcal, protein], off: ids of generated plans made for earlier goals}
    S.planBak = the last replaced plans [{i: place, p: plan}], one value, until new ones are generated */
-let MPP=null;
+let MPP=null,mpNo=[];/* mpNo = plans that no longer fit and cannot be built again (no dish is left): they stay, with the note */
 const mpMine=x=>!!x.auto&&!x.edited,mpSum=x=>macros(x.meals.flatMap(m=>m.items)),mpDiet=d=>(d&&d.length?d:['all']).slice().sort().join(),mpNear=(a,b)=>Math.abs(a-b)<=.05*Math.max(a,b),
   mpBad=x=>window.IB_PLAN.notEaten(x.meals.flatMap(m=>m.items.map(i=>food(i.food).name)),Object.assign({diet:S.profile.diet},prefsOf(S.profile))),
   mpErr=x=>{const t=S.targets[x.type],m=mpSum(x);return (Math.abs(m.kcal-t.kcal)+Math.max(0,t.p-m.p)*4+Math.abs(m.c-t.c)*4+Math.abs(m.f-t.f)*9)/t.kcal},
@@ -1262,10 +1263,10 @@ function mpWhy(x){const p=S.profile,t=S.targets[x.type]||{},m=mpSum(x),W=[];if(x
   if(mpDiet(x.auto.diet)!==mpDiet(p.diet))W.push('diet');if(mpBad(x).length)W.push('no');if(x.meals.length!==+p.meals)W.push('n');return W}
 const mpSig=x=>{const t=S.targets[x.type]||{};return [x.id,JSON.stringify([mpWhy(x),mpDiet(S.profile.diet),mpBad(x).sort(),+S.profile.meals]),+t.kcal||0,+t.p||0]},mpBads=()=>S.plans.filter(x=>mpMine(x)&&mpWhy(x).length);
 /* the new version of each plan; n = null: not needed. Without training one plan stays, for every day. A plan that is only a little off and cannot be built closer is left out */
-function mpMake(L){const p=S.profile;let day=S.plans.some(x=>x.type==='rest');
-  return L.map(x=>{const W=mpWhy(x),r={id:x.id,h:SYNC.hash(x),o:x,W,n:null},gone=W.includes('day');if(gone&&day)return r;const q=genPlan(gone?'rest':x.type,p.meals,p.diet);if(gone)day=true;
+function mpMake(L){const p=S.profile;mpNo=[];let day=S.plans.some(x=>x.type==='rest');
+  return L.map(x=>{const W=mpWhy(x),r={id:x.id,h:SYNC.hash(x),o:x,W,n:null},gone=W.includes('day');if(gone&&day)return r;const q=genPlan(gone?'rest':x.type,p.meals,p.diet);if(!q){mpNo.push(x.id);return null}if(gone)day=true;
     if(!gone||x.name!=='Training day plan')q.name=x.name;q.id=x.id;r.n=q;return W.join()==='t'&&mpErr(q)>.7*mpErr(x)?null:r}).filter(Boolean)}
-function mpPrep(L){const R=mpMake(L);MPP=R.length?{R,K:L.map(mpSig),cur:ALL.cur,u:S.cloud}:null;return R.map(r=>r.id)}
+function mpPrep(L){const R=mpMake(L);MPP=R.length?{R,K:L.map(mpSig),cur:ALL.cur,u:S.cloud}:null;return R.map(r=>r.id).concat(mpNo)}
 /* after the goals are saved: the plans stay; the sheet is only prepared here */
 function mpCheck(){const p=S.profile,L=mpBads(),was=(p.mp||{}).k||[];MPP=null;if(!L.length){if(p.mp)p.mp=null;return}
   if(L.map(mpSig).every(k=>was.some(w=>w[0]===k[0]&&w[1]===k[1]&&mpNear(w[2],k[2])&&mpNear(w[3],k[3]))))return;
@@ -1347,7 +1348,7 @@ V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,yng=wYoung()&&(st===4||ageState
     (car?card('cardio',`<h2>What cardio do you do?</h2>${wChips('cardio',CARDIO_T.map(c=>[c,c]))}`):'')+dock('Continue'),
   ()=>hd('Nutrition','Tell us how you eat — your meal plan is built from this.')+
     card('diet',`<h2>How do you eat?</h2>${wMulti('diet',Object.entries(DIETS()).map(([k,d])=>[k,d.name,d.desc]))}`)+
-    card('meals',`<h2>Meals per day</h2><div class="mnum" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1,2,3,4,5,6].map(v=>`<button data-a="wmeals" data-v="${v}" class="${+O.meals===v?'on':''}" aria-pressed="${+O.meals===v}">${v}</button>`).join('')}</div>`)+
+    card('meals',`<h2>Meals per day</h2>${mealN('wmeals',+O.meals)}`)+
     card('avoid',`<h2>What don't you eat?</h2><p class="note">These foods will never appear in your plans.</p>${wChips('avoid',Object.entries(AVOIDS()).map(([k,v])=>[k,v.name]))}`)+
     card('bfast',`<h2>What do you usually eat for breakfast?</h2><p class="note">Your breakfasts will mostly be these.</p>${wChips('bfast',Object.entries(BFASTS()).map(([k,v])=>[k,v]))}`)+
     card('powder',`<h2>Do you use protein powder?</h2>${wOpts('powder',[['yes','Yes, I use it','A shake can be part of your plan, e.g. after training'],['no','No, only regular food','Plans use only regular food']])}`)+
@@ -1541,16 +1542,21 @@ function logView(){const l=S.log[logDate]||{items:[]},t=dayType(logDate),tot=mac
   ${meals.filter(m=>l.items.some(x=>x.meal===m)).map((m,q)=>{const its=l.items.map((x,i)=>[x,i]).filter(([x])=>x.meal===m),mt=macros(its.map(([x])=>x));return `<section class="card en" data-key="meal-${esc(m)}" style="--n:${Math.min(7,q+3)}"><div class="row between"><h2>${esc(m)}</h2><span class="sub num">${r0(mt.kcal)} kcal · ${r0(mt.p)} g protein</span></div><div class="rows">${its.map(([x,i])=>`<div class="item"><div><div>${esc(food(x.food).name)}</div>${macTags(macros([x]))}</div><input type="text" inputmode="decimal" autocomplete="off" data-c="lg" data-i="${i}" value="${esc(x.g)}" aria-label="grams"><button class="x" data-a="dellog" data-i="${i}" aria-label="Remove">×</button></div>`).join('')}</div><button data-a="addfood" data-m="${esc(m)}">+ Add to ${esc(m)}</button></section>`}).join('')||`<section class="card en" data-key="empty" style="--n:3"><div class="mt0"><i>${FORK}</i><p class="grow sub">Nothing logged for this day yet.</p></div></section>`}`}
 /* a meal's macros as one thin stacked bar (share of calories) with the grams underneath */
 function mbar(m){const P=m.p*4,C=m.c*4,F=m.f*9,T=P+C+F||1;return `<div class="mbar"><i style="width:${P/T*100}%;background:var(--rp)"></i><i style="width:${C/T*100}%;background:var(--rc)"></i><i style="width:${F/T*100}%;background:var(--rf)"></i></div><div class="mleg"><span class="p">P ${r1(m.p)}</span><span class="c">C ${r1(m.c)}</span><span class="fa">F ${r1(m.f)}</span></div>`}
+/* number of meals: the person chooses; 4–5 are only marked as recommended (a dot and a sentence), nothing is changed for them */
+const mealN=(a,cur)=>`<div class="mnum mrec" role="radiogroup" aria-label="Meals per day" aria-describedby="mrecn" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1,2,3,4,5,6].map(v=>`<button role="radio" aria-checked="${cur===v}" class="${cur===v?'on':''}${v===4||v===5?' rc':''}" data-a="${a}" data-v="${v}">${v}</button>`).join('')}</div><p class="note" id="mrecn">4–5 meals a day are recommended, but any number works.</p>`;
+/* no dish is left (IB_PLAN.why 'food'): one message, nothing changes */
+const noDish=()=>toast('No meals fit what you eat. Allow a few more foods and try again.');
+const vgnShort=(p,tot,g)=>p.auto&&(p.auto.diet||[]).includes('vgn')&&g&&g.p&&tot.p<g.p*.95?`<p class="note">${trText('This plan reaches about {0} g of protein. Your target is {1} g.').replace('{0}',r0(tot.p)).replace('{1}',r0(g.p))}</p>`:'';
 function planView(){const p=S.profile,D=DIETS(),gen=genOk(p),same=gen&&tSame();return (gen?(p.tgh&&p.tgh!==2?'':tNewCard(0,' en',' style="--n:2"'))+`<section class="card en" style="--n:2"><h2>Build a meal plan</h2>${newbie()?'<p class="note">Builds real meals and sets the grams to hit your targets. Tap again for a different mix.</p>':''}${same||!trains(p)?`<p class="sub">${trText('Target {0} kcal').replace('{0}',r0(S.targets.rest.kcal))}</p>`:''}
   ${trains(p)?`<div class="gty" role="radiogroup" aria-label="Build a meal plan">${[['train','Training day plan',r0(S.targets.train.kcal)+' kcal'],['rest','Rest day plan',r0(S.targets.rest.kcal)+' kcal'],['both','Both plans',r0(S.targets.train.kcal)+' + '+r0(S.targets.rest.kcal)+' kcal']].map(([k,l,x])=>`<button role="radio" aria-checked="${genType===k}" class="${genType===k?'on':''}" data-a="gtype" data-v="${k}"><span>${l}</span>${same?'':`<span class="small mute">${x}</span>`}</button>`).join('')}</div>`:''}
   <button class="ddh" data-a="ddt" data-v="gpref" aria-expanded="false"><span><span class="small mute">Change preferences</span><b>${trText('{0} meals').replace('{0}',+p.meals||4)} · ${(p.diet||['all']).map(k=>esc((D[k]||{name:k}).name)).join(', ')}</b></span><i>${CHEV}</i></button><div id="gpref" hidden>
-  <h3 class="wsec">Meals per day</h3><div class="mnum" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1,2,3,4,5,6].map(v=>`<button class="${+p.meals===v?'on':''}" data-a="gmeals" data-v="${v}">${v}</button>`).join('')}</div>
+  <h3 class="wsec">Meals per day</h3>${mealN('gmeals',+p.meals||4)}
   <h3 class="wsec">How do you eat?</h3><div class="chipw">${Object.entries(D).map(([k,d])=>`<button data-a="gdiet" data-v="${k}" class="${(p.diet||[]).includes(k)?'on':''}">${esc(d.name)}</button>`).join('')}</div>
   </div><div class="st8"><button class="pri wide" data-a="gen">Generate plan</button><button class="wide" data-a="addplan">Create my own meal plan</button></div></section>`:`<section class="card en" style="--n:2">${ageBox()}<button class="wide${ageOk(p.age)?'':' pri'}" data-a="addplan">Create my own meal plan</button></section>`)+(S.plans.length?`<div class="row between nw hd en" style="--n:3"><h2>Your meal plans</h2>${S.plans.length>1?'<button class="ghost" data-a="delplans">Delete all</button>':''}</div>`:`<section class="card en" data-key="empty" style="--n:3"><div class="mt0"><i>${FORK}</i><p class="grow"><b>No meal plans yet</b>${gen?'<span class="sub">Generate one here or create your own.</span>':''}</p></div></section>`)+
   S.plans.map((p,i)=>{const tot=macros(p.meals.flatMap(m=>m.items)),g=S.targets[p.type],op=planOpen===p.id,fib=Math.round(p.meals.flatMap(m=>m.items).reduce((a,x)=>a+window.IB_PLAN.fiberOf(food(x.food).name,x.g),0)),SA=window.IB_PLAN.SAT,its=p.meals.flatMap(m=>m.items),sat=its.length&&tot.kcal>0&&its.every(x=>SA[food(x.food).name]!=null)?Math.round(its.reduce((a,x)=>a+SA[food(x.food).name]*x.g/100,0)*900/tot.kcal):null,sug=sat!=null?Math.round(its.reduce((a,x)=>a+window.IB_PLAN.SUGAR[food(x.food).name]*x.g/100,0)*400/tot.kcal):null;
   return `<section class="card en" id="pl-${p.id}" data-key="pl-${p.id}" style="--n:${Math.min(7,i+4)}"><button class="ph0" data-a="openplan" data-v="${p.id}"><span class="grow"><b>${esc(p.name)}</b><span class="small mute">${trains(S.profile)?(p.type==='train'?'Training day':'Rest day'):'Every day'} · ${p.meals.length} meals</span>${macTags(tot)}${fib?`<span class="small mute">${trText('Fiber ≈ {0} g').replace('{0}',fib)}${sat!=null?' · '+trText('Saturated fat ≈ {0}% of calories').replace('{0}',sat)+' · '+trText('Added sugar ≈ {0}% of calories').replace('{0}',sug):''}</span>`:''}</span>${op?`<span class="mute up">${CHEV}</span>`:''}</button>${gen&&mpOff(p)?`<div class="mpn"><p class="note">Made for your earlier goals</p><button class="ghost" data-a="mpsee">See new plans</button></div>`:''}${op?'':`<div class="row nw"><button class="grow" data-a="openplan" data-v="${p.id}">Edit</button><button class="ghost" data-a="delplan" data-i="${i}">Delete</button></div>`}
   ${op?`<div class="opn" data-key="op-${p.id}"><div class="st12"><label class="f">Plan name<input data-c="pn" data-i="${i}" value="${esc(trText(p.name))}"></label>${trains(S.profile)?`<label class="f">Day type<select data-c="pt" data-i="${i}"><option value="train"${p.type==='train'?' selected':''}>Training day</option><option value="rest"${p.type==='rest'?' selected':''}>Rest day</option></select></label>`:''}</div>
-  ${gen?barsN(p.id,tot,g):''}
+  ${gen?barsN(p.id,tot,g)+vgnShort(p,tot,g):''}
   ${p.meals.map((m,j)=>{const mt=macros(m.items);return `<div class="meal" data-key="m-${p.id}-${j}"><div class="mhd"><input class="mname" data-c="pm" data-i="${i}" data-j="${j}" value="${esc(trText(m.name))}" aria-label="Meal name"><b class="mk">${r0(mt.kcal)}<small> kcal</small></b>${gen?`<button class="ib" data-a="swapmeal" data-i="${i}" data-j="${j}" aria-label="Swap this meal" title="Swap this meal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.6L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.6L20 16M20 20v-4h-4"/></svg></button>`:''}<button class="ib" data-a="delmeal" data-i="${i}" data-j="${j}" aria-label="Remove meal">×</button></div>${mbar(mt)}
     ${m.items.map((x,k)=>{const fn=food(x.food).name,pr=window.IB_PLAN.TAGS[fn]?((S.profile.like||[]).includes(fn)?' ✓':''):null;return `<div class="item"><div class="fnw"><button class="fnm" data-a="foodpref" data-i="${i}" data-j="${j}" data-k="${k}"><span>${esc(fn)}</span>${pr||''}</button>${eggs(x)}</div><label class="gw"><input type="text" inputmode="decimal" autocomplete="off" data-c="pig" data-i="${i}" data-j="${j}" data-k="${k}" value="${esc(x.g)}" aria-label="grams"><span>g</span></label><button class="x" data-a="delitem" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="Remove">×</button></div>`}).join('')}
     <button class="addf" data-a="additem" data-i="${i}" data-j="${j}">+ Food</button></div>`}).join('')}
@@ -2314,8 +2320,8 @@ const A={
   bgkeep:()=>{if(BGP){S.profile.bgKey=BGP.key;BGP=null;save()}closeModal();toast('Kept your current plan')},
   mpuse:()=>{const P=MPP,ok=P&&mpHere(P)&&P.R.filter(r=>{const x=S.plans.find(y=>y.id===r.id);return x&&SYNC.hash(x)===r.h})||[];MPP=null;closeModal();if(!ok.length){toast('Something went wrong');return}
     undoable('Meal plans updated',()=>{const by=new Map(ok.map(r=>[r.id,r]));S.planBak=S.plans.map((x,i)=>({i,p:x})).filter(b=>by.has(b.p.id));S.plans=S.plans.map(x=>by.has(x.id)?by.get(x.id).n:x).filter(Boolean);planOpen=null;const k=mpBads().map(mpSig);S.profile.mp=k.length?{k,off:[]}:null})},
-  mpkeep:()=>{const P=MPP;MPP=null;closeModal();if(P&&mpHere(P)){S.profile.mp={k:P.K,off:P.R.map(r=>r.id)};save();render()}toast('Kept your meal plans')},
-  mpsee:()=>{if(!genOk(S.profile))return;const L=mpBads();if(L.length)mpPrep(L);if(MPP)mpShow(true);else{S.profile.mp=null;save();render()}},
+  mpkeep:()=>{const P=MPP;MPP=null;closeModal();if(P&&mpHere(P)){S.profile.mp={k:P.K,off:P.R.map(r=>r.id).concat(mpNo)};save();render()}toast('Kept your meal plans')},
+  mpsee:()=>{if(!genOk(S.profile))return;const L=mpBads();if(L.length)mpPrep(L);if(MPP)mpShow(true);else if(L.length&&mpNo.length)noDish();else{S.profile.mp=null;save();render()}},
   /* the replaced plans return to their places; a new version that was edited by hand meanwhile stays beside them */
   mpback:()=>{const B=S.planBak;if(!B||!B.length||!genOk(S.profile))return;undoable('Restored',()=>{B.forEach(({i,p})=>{const j=S.plans.findIndex(x=>x.id===p.id);if(j<0)S.plans.splice(Math.min(i,S.plans.length),0,p);else if(S.plans[j].edited)S.plans.splice(j,0,Object.assign({},p,{id:uid()}));else S.plans[j]=p});
     S.planBak=null;planOpen=null;const L=mpBads();S.profile.mp=L.length?{k:L.map(mpSig),off:L.map(x=>x.id)}:null})},
@@ -2379,7 +2385,7 @@ const A={
     if(d.k==='diet'&&!L.length)L.push('all');
     wKeep();{const x=$('#werr');if(x)x.hidden=true}if(d.k==='train'){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);return}
     document.querySelectorAll(`[data-a=wtog][data-k="${d.k}"]`).forEach(x=>{const on=L.includes(x.dataset.v);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})},
-  wmeals:(d,b)=>{W.O.meals=+d.v;wKeep();document.querySelectorAll('[data-a=wmeals]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})},
+  wmeals:(d,b)=>{W.O.meals=+d.v;wKeep();document.querySelectorAll('[data-a=wmeals]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)})},
   calnav:d=>{calM=new Date(calM.getFullYear(),calM.getMonth()+ +d.v,1);const cb=$('#calbox');if(cb&&!$('#modal').hidden)cb.innerHTML=calendar();else render()},
   calsheet:()=>calSheet(),
   hardok:()=>{const f=hardFn;hardFn=null;closeModal();f&&f()},
@@ -2422,9 +2428,9 @@ const A={
     const pr=S.program;
     if(edit&&!up||up&&p.tgh)reEd(p,calc0);else reT(p);if(!S.weights.length)addW(today(),p.weight);
     /* sign-up makes no meal plans: the person generates them on the Diet screen. A profile change never touches the plans: mpCheck shows what would change and asks. */
-    if(up){/* old plans stay as they are */}else if(edit)mpCheck();else S.plans=[];
+    if(up){/* old plans stay as they are */}else if(edit){mpNo=[];mpCheck()}else S.plans=[];
     planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);
-    toast(up?'Plans and targets are on':edit?'Saved':'Your profile is ready');if(gym&&pr==='custom'&&!S.templates.length&&p.lvl!=='new')setTimeout(()=>edNew(),400)},
+    if(edit&&mpNo.length)noDish();else toast(up?'Plans and targets are on':edit?'Saved':'Your profile is ready');if(gym&&pr==='custom'&&!S.templates.length&&p.lvl!=='new')setTimeout(()=>edNew(),400)},
   dtype:d=>{dayLog(d.d).type=d.v;save();render()},
   start:d=>{const to=d.d&&d.d<today()?d.d:today();wkDay();if(S.active&&(S.active.date===to||(to===today()&&S.active.date<to))){go('train','workout');fmOpen();return}if(S.active)wkPark();S.active=newSession(S.templates.find(t=>t.id===d.v));const past=d.d&&d.d<today();if(past){S.active.date=d.d;S.active.past=true;RET=d.d}else RET=null;save();go('train','workout');if(S.active.ex.length&&!past)fmOpen()},
   fmopen:()=>fmOpen(),fmexit:()=>{fmOn=false;fmRender();render();if(tEnd>Date.now()||tDone){tBig=false;tick()}wkKeep()},
@@ -2516,25 +2522,25 @@ const A={
   /* same place in the meal; the new food gets the grams that give about the same calories */
   swapfood:d=>{const it=S.plans[d.i].meals[d.j].items,o=it[d.k];foodPicker(id=>{const a=food(o.food),b=food(id),g=a.kcal>0&&b.kcal>0?Math.max(5,Math.round(a.kcal*o.g/b.kcal/5)*5):o.g;closeModal();undoable('Food replaced',()=>{it[d.k]={food:id,g};S.plans[d.i].edited=true})},false);pickOne=true;$('#mtitle').textContent='Replace with another food'},
   likefood:d=>{const p=S.profile;p.like=p.like||[];p.dislike=(p.dislike||[]).filter(x=>x!==d.v);if(!p.like.includes(d.v))p.like.push(d.v);save();closeModal();render();toast(trText('{0} will come up more often').replace('{0}',trText(d.v)))},
-  dislikefood:d=>{const p=S.profile;p.dislike=p.dislike||[];p.like=(p.like||[]).filter(x=>x!==d.v);if(!p.dislike.includes(d.v))p.dislike.push(d.v);save();closeModal();S.plans.forEach((pl,i)=>pl.meals.forEach((m,j)=>{if(m.items.some(x=>food(x.food).name===d.v))A.swapmeal({i,j},null,true)}));toast(trText("{0} won't be suggested again").replace('{0}',trText(d.v)))},
+  dislikefood:d=>{const p=S.profile;p.dislike=p.dislike||[];p.like=(p.like||[]).filter(x=>x!==d.v);if(!p.dislike.includes(d.v))p.dislike.push(d.v);save();closeModal();let no=0;S.plans.forEach((pl,i)=>pl.meals.forEach((m,j)=>{if(m.items.some(x=>food(x.food).name===d.v)&&A.swapmeal({i,j},null,true)===false)no=1}));if(no)noDish();else toast(trText("{0} won't be suggested again").replace('{0}',trText(d.v)))},
   unpref:d=>{const p=S.profile;p[d.k]=(p[d.k]||[]).filter(x=>x!==d.v);save();render()},
   swapmeal:(d,b,quiet)=>{if(!genOk(S.profile))return;const pl=S.plans[d.i],m=pl.meals[d.j],p=S.profile;let T=macros(m.items);
     if(!T.kcal){const g=S.targets[pl.type];T={kcal:g.kcal/pl.meals.length,p:g.p/pl.meals.length,c:g.c/pl.meals.length,f:g.f/pl.meals.length}}
     const adj=window.IB_PLAN.goalAdj(p.goals||[]),mode=adj<=-.05?'cut':adj>=.04?'bulk':'keep';
     const items=window.IB_PLAN.swapMeal({kcal:T.kcal,p:T.p,c:T.c,f:T.f},m.name,Object.assign({age:p.age,u18:p.u18,diet:p.diet||['all'],mode,ttype:ttypeOf(p),weight:+p.weight||75,dayKcal:(S.targets[pl.type]||{}).kcal},prefsOf(p)),m.items.map(x=>food(x.food).name));
-    if(!items){toast('Something went wrong');return}m.items=items.map(x=>({food:ID(x.name),g:x.g}));save();render();if(!quiet)toast('Meal swapped ✓')},
+    if(!items){if(!quiet)noDish();return false}m.items=items.map(x=>({food:ID(x.name),g:x.g}));save();render();if(!quiet)toast('Meal swapped ✓')},
   shop:d=>{shopPlan=d.i;shopModal()},shopdays:d=>{shopDays=+d.v;shopModal()},
   shopcopy:async()=>{const t=shopText();try{await navigator.clipboard.writeText(t);toast('List copied ✓')}catch(e){openModal('Shopping list',`<textarea style="width:100%;min-height:50vh">${esc(t)}</textarea>`)}},
   gmeals:d=>{S.profile.meals=+d.v;save();render()},
   gdiet:d=>{const L=S.profile.diet=(S.profile.diet||['all']).slice(),v=d.v,i=L.indexOf(v);if(i>=0)L.splice(i,1);else if(v==='all')L.splice(0,L.length,'all');else{L.push(v);const a=L.indexOf('all');if(a>=0)L.splice(a,1);if(['veg','vgn','pes'].includes(v))['veg','vgn','pes'].filter(x=>x!==v).forEach(x=>{const j=L.indexOf(x);if(j>=0)L.splice(j,1)})}
     if(!L.length)L.push('all');S.profile.diet=L;save();render()},
-  gen:()=>{if(!genOk(S.profile))return;const p=S.profile,ty=!trains(p)?['rest']:genType==='both'?['train','rest']:[genType],N=ty.map(t=>genPlan(t,p.meals,p.diet)),old=N.map(q=>S.plans.find(x=>x.auto&&!x.edited&&x.type===q.type)).filter(Boolean);
+  gen:()=>{if(!genOk(S.profile))return;const p=S.profile,ty=!trains(p)?['rest']:genType==='both'?['train','rest']:[genType],N=ty.map(t=>genPlan(t,p.meals,p.diet));if(N.includes(null))return noDish();const old=N.map(q=>S.plans.find(x=>x.auto&&!x.edited&&x.type===q.type)).filter(Boolean);
     const run=()=>{S.planBak=null;S.plans=N.concat(S.plans.filter(x=>!old.includes(x)));planOpen=N.length===1?N[0].id:null},msg=N.length>1?'Plans built':'Plan built';
     if(old.length||S.planBak)undoable(msg,run);else{run();save();render();toast(msg)}
     const el=document.getElementById('pl-'+N[0].id);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},
   delplans:()=>undoable('Meal plans deleted',()=>{S.plans=[];S.planBak=null;planOpen=null}),
   toplans:()=>go('diet','plans'),
-  regen:d=>{if(!genOk(S.profile))return;const o=S.plans[d.i];undoable('Plan built',()=>{const c=mpOff(o),p=genPlan(o.type,c?0:o.auto.meals,c?null:o.auto.diet);p.id=o.id;p.name=o.name;S.plans[d.i]=p})},
+  regen:d=>{if(!genOk(S.profile))return;const o=S.plans[d.i],c=mpOff(o),p=genPlan(o.type,c?0:o.auto.meals,c?null:o.auto.diet);if(!p)return noDish();undoable('Plan built',()=>{p.id=o.id;p.name=o.name;S.plans[d.i]=p})},
   openplan:d=>{planOpen=planOpen===d.v?null:d.v;render()},
   addplan:()=>{const p={id:uid(),name:'My plan',type:trains(S.profile)?(genType==='rest'?'rest':'train'):'rest',meals:['Breakfast','Lunch','Snack','Dinner'].map(m=>({name:m,items:[]}))};S.plans.unshift(p);planOpen=p.id;save();render();const el=document.getElementById('pl-'+p.id);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},
   dupplan:d=>{const p=JSON.parse(JSON.stringify(S.plans[d.i]));p.id=uid();p.name=p.name+' (copy)';delete p.auto;S.plans.splice(d.i+1,0,p);planOpen=p.id;save();render()},

@@ -206,4 +206,5 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Vegans have their own dishes in `planner.js` (`VEG_POOL`; `poolsOf(o)` picks the lists, `VGN_OK` = foods only their plans may use). A new vegan dish goes there, never into `B`/`M`/`SN`, otherwise everybody else's plans change. Lists marked `first` (`SOYM`) are strictly in order. No condiments; oil and hummus are counted.
 - `generate()` and `swapMeal()` return `null` and set `IB_PLAN.why`: 'age' or 'food' (no main dish is left). On `null` nothing changes and `noDish()` says it once.
 - A generated vegan plan under 95 % of the protein target says so in one sentence (`vgnShort`).
+- "Never suggest this" (`dislikefood`) rebuilds the tapped meal and generated, not edited plans only, with Undo.
 - Test: `python3 tools/meals_test.py <folder of the version before>` (numbers alone: `node tools/meals_check.js`).

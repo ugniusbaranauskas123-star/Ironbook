@@ -2522,7 +2522,9 @@ const A={
   /* same place in the meal; the new food gets the grams that give about the same calories */
   swapfood:d=>{const it=S.plans[d.i].meals[d.j].items,o=it[d.k];foodPicker(id=>{const a=food(o.food),b=food(id),g=a.kcal>0&&b.kcal>0?Math.max(5,Math.round(a.kcal*o.g/b.kcal/5)*5):o.g;closeModal();undoable('Food replaced',()=>{it[d.k]={food:id,g};S.plans[d.i].edited=true})},false);pickOne=true;$('#mtitle').textContent='Replace with another food'},
   likefood:d=>{const p=S.profile;p.like=p.like||[];p.dislike=(p.dislike||[]).filter(x=>x!==d.v);if(!p.like.includes(d.v))p.like.push(d.v);save();closeModal();render();toast(trText('{0} will come up more often').replace('{0}',trText(d.v)))},
-  dislikefood:d=>{const p=S.profile;p.dislike=p.dislike||[];p.like=(p.like||[]).filter(x=>x!==d.v);if(!p.dislike.includes(d.v))p.dislike.push(d.v);save();closeModal();let no=0;S.plans.forEach((pl,i)=>pl.meals.forEach((m,j)=>{if(m.items.some(x=>food(x.food).name===d.v)&&A.swapmeal({i,j},null,true)===false)no=1}));if(no)noDish();else toast(trText("{0} won't be suggested again").replace('{0}',trText(d.v)))},
+  /* only the tapped meal and generated plans nobody edited are rebuilt; own and edited plans keep their dishes. Undo gives back everything */
+  dislikefood:d=>{let no=0,yes=0;closeModal();undoable(trText("{0} won't be suggested again").replace('{0}',trText(d.v)),()=>{const p=S.profile;p.dislike=p.dislike||[];p.like=(p.like||[]).filter(x=>x!==d.v);if(!p.dislike.includes(d.v))p.dislike.push(d.v);
+      S.plans.forEach((pl,i)=>pl.meals.forEach((m,j)=>{if((mpMine(pl)||d.i!=null&&+d.i===i&&+d.j===j)&&m.items.some(x=>food(x.food).name===d.v)){if(A.swapmeal({i,j},null,true)===false)no=1;else yes=1}}))});if(no&&!yes)noDish()},
   unpref:d=>{const p=S.profile;p[d.k]=(p[d.k]||[]).filter(x=>x!==d.v);save();render()},
   swapmeal:(d,b,quiet)=>{if(!genOk(S.profile))return;const pl=S.plans[d.i],m=pl.meals[d.j],p=S.profile;let T=macros(m.items);
     if(!T.kcal){const g=S.targets[pl.type];T={kcal:g.kcal/pl.meals.length,p:g.p/pl.meals.length,c:g.c/pl.meals.length,f:g.f/pl.meals.length}}

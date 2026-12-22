@@ -1096,10 +1096,10 @@ function wkPark(){const s=S.active;if(!s)return;S.active=null;fmOn=false;fmRende
 /* a workout that was finished once and opened again (s.fin, see wkReopen) goes back to the history by itself: untouched = exactly the finished record,
    changed = with the changes. Every set that was in the finished record carries its place there (fk "exercise-set"), so a set that is not ticked any more
    gets its finished numbers back, and only what the person removed stays removed */
-function wkTag(s,F){s.ex.forEach(e=>{delete e.fk;e.sets.forEach(x=>delete x.fk)});const q=SYNC.canon,did1=x=>!!(x.r||x.done),used=new Set();
+function wkTag(s,F){s.ex.forEach(e=>{delete e.fk;e.sets.forEach(x=>delete x.fk)});const q=SYNC.canon,did1=x=>!!(x.r||x.done)&&!x.off,on=e=>e.sets.filter(x=>!x.off),used=new Set();
   F.ex.forEach((f,i)=>{const L=s.ex.map((e,k)=>[e,k]).filter(([e,k])=>!used.has(k)&&e.name===f.name),kept=e=>e.sets.filter(did1),
-      m=L.find(([e])=>q(kept(e).map(x=>[x.w,x.r]))===q(f.sets.map(x=>[x.w,x.r])))||L.find(([e])=>e.sets.length===f.sets.length)||L[0];if(!m)return;
-    used.add(m[1]);m[0].fk=i;(m[0].sets.length===f.sets.length?m[0].sets:kept(m[0])).forEach((x,j)=>{if(f.sets[j])x.fk=i+'-'+j})})}
+      m=L.find(([e])=>q(kept(e).map(x=>[x.w,x.r]))===q(f.sets.map(x=>[x.w,x.r])))||L.find(([e])=>on(e).length===f.sets.length)||L[0];if(!m)return;
+    used.add(m[1]);m[0].fk=i;(on(m[0]).length===f.sets.length?on(m[0]):kept(m[0])).forEach((x,j)=>{if(f.sets[j])x.fk=i+'-'+j})})}
 function wkFinal(s){const F=JSON.parse(s.fin),c=JSON.parse(JSON.stringify(s)),q=SYNC.canon,o=Object.assign(JSON.parse(s.fin).s,{name:c.name,date:c.date,notes:c.notes,rest:c.rest});if(q(c.ex)===q(JSON.parse(F.b)))return o;
   c.ex.forEach(e=>{const f=F.s.ex[e.fk];if(!f||f.name!==e.name)return;e.sets=e.sets.map(x=>{if(!x.fk||(x.r||x.done)&&!x.off)return x;const [i,j]=x.fk.split('-');return +i===e.fk&&f.sets[j]||x})});
   wkClean(c);return c.ex.length?c:o}

@@ -46,6 +46,8 @@ function merge(L,R,B,rNew,now,old){const l=parts(L),r=parts(R),out=new Map(),con
     /* a day of food with everything removed is an empty day, not a missing one */
     if(B&&!old&&k.startsWith('log:')&&ha!==B[k]&&hb!==B[k]&&B['#'+k]!==undefined){a=a||{items:[],type:null};b=b||{items:[],type:null}}
     if(ha===hb)v=a;
+    /* the under-18 mark: a missing one was only lost by an older version (whoever may take it off writes 0), and the limits win over a question */
+    else if(k==='profile:u18'&&(a||b)&&(nil(a)||nil(b)||ha!==(B&&B[k])&&hb!==(B&&B[k])))v=a||b;
     else if(old&&b===undefined)v=a;
     else if(B&&ha===B[k])v=b;
     else if(B&&hb===B[k])v=a;

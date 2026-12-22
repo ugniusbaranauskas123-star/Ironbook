@@ -5,6 +5,12 @@ import sys,os,re,json,shutil,subprocess,time,socket
 from playwright.sync_api import sync_playwright
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));old=sys.argv[1] if len(sys.argv)>1 else None
 HOOK="window.__d={get S(){return S},get ALL(){return ALL},get W(){return W},A,C,V,render,go,today,save,setLang,trText,genPlan,calcTargets,dayTarget,progTemplates,bgMake,BG,get BG0(){return BG},wInit,textScale,hGet,hSet,keepOf,withS,clientSummary,restore,uid};\n"
+REP=int(os.environ.get('AGE_REPEAT','5')) # how many times the way from 17 to 18 is walked
+# a made-up sign-in service: remembers what was asked, makes no account
+FAKE="""window.supabase={createClient:()=>{let cb;window.__calls=[];const c=(n,r)=>x=>{__calls.push([n,x]);return Promise.resolve(r?r(x):{data:{},error:null})};
+ const u=e=>({id:'u-'+e,email:e});const inn=e=>setTimeout(()=>{window.__ses={user:u(e),access_token:'x'};cb('SIGNED_IN',__ses)},0);window.__in=inn;
+ return {auth:{onAuthStateChange(f){cb=f;setTimeout(()=>f('INITIAL_SESSION',null),0)},getSession:async()=>({data:{session:window.__ses||null}}),signUp:c('signUp',x=>{if(window.__now)inn(x.email);return {data:{session:window.__now?{}:null},error:null}}),signInWithPassword:c('signIn',x=>{inn(x.email);return {data:{},error:null}}),signInWithOAuth:c('oauth'),admin:{signOut:async()=>({})}},
+  rpc:async()=>({data:null}),from:()=>{const q={select:()=>q,eq:()=>q,is:()=>q,update:()=>q,order:()=>q,maybeSingle:async()=>({data:{id:__ses.user.id,name:'',email:__ses.user.email,role:'client',updated_at:null,data:window.__row||null},error:null}),then:(a,b)=>Promise.resolve({data:[{updated_at:'2026-12-22T10:00:00Z'}],error:null}).then(a,b)};return q}}}}"""
 MARK="document.addEventListener('click',e=>{if(e.target.id==='modal')"
 def serve(src,name):
   d='/tmp/agetest_'+str(os.getpid())+name;shutil.rmtree(d,ignore_errors=True);shutil.copytree(src,d,ignore=shutil.ignore_patterns('.git'));os.system('chmod -R u+w '+d)
@@ -20,6 +26,15 @@ def page(b,url,w=390,h=844):
   c=b.new_context(viewport={'width':w,'height':h},service_workers='block');g=c.new_page();g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)))
   for r in('**/supabase.js*','**/fonts.g*/**','**/openfoodfacts.org/**'):g.route(r,lambda r:r.abort())
   g.goto(url);g.wait_for_function('window.__d');g.wait_for_timeout(150);return g
+def gate(b,url,w=390,h=844,scale=None,lang=None,known=False):
+  c=b.new_context(viewport={'width':w,'height':h},service_workers='block');g=c.new_page();g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)))
+  g.route('**/supabase.js*',lambda r:r.fulfill(body=FAKE,content_type='text/javascript'));g.route('**/fonts.g*/**',lambda r:r.abort())
+  if known:g.add_init_script("localStorage.setItem('ironbook.known','1')")
+  g.goto(url);g.wait_for_function('window.__d');g.wait_for_selector('#app>.gate:not(.sk)');g.wait_for_timeout(600)
+  if lang:g.evaluate("async l=>{await __d.setLang(l)}",lang);g.wait_for_timeout(400)
+  if scale:g.evaluate("s=>__d.textScale(s)",scale);g.wait_for_timeout(100)
+  return g
+HELD="()=>localStorage.getItem('ironbook.signupage')"
 def setup(g,age,h='180',w='75'):
   g.evaluate("()=>{const d=__d;d.S.onb=false;d.wInit();d.W.step=1;d.render()}");g.wait_for_timeout(80)
   for i,v in(('o_age',age),('o_h',h),('o_w',w)):g.fill('#'+i,v)
@@ -65,8 +80,42 @@ try:
     g.evaluate("()=>{const d=__d;d.go('diet','plans');d.A.addplan();d.S.plans[0].meals[0].items.push({food:'banana',g:120});d.save();d.render()}");T(f'{v} own meal plan',g.evaluate("()=>__d.S.plans.length===1&&!!document.querySelector('.meal')"))
     g.evaluate("()=>{const d=__d;d.A.mclose();d.A.useplan({v:d.S.plans[0].id});d.go('today')}");T(f'{v} log from own plan',g.evaluate("()=>__d.S.log[__d.today()].items.length===1"));T(f'{v} own numbers stay as typed',g.evaluate("()=>__d.S.log[__d.today()].items[0].g===120"))
   g=page(b,url);r=setup(g,'18');T('setup 18 as before',r=={'st':2,'err':''},r)
+  # sign-up asks the age before an account exists
+  E="()=>{const e=document.querySelector('#gagee');return e.hidden?'':e.textContent}";CALLS="()=>__calls.filter(x=>/signUp|oauth/.test(x[0])).length"
+  g=gate(b,url);T('sign-up: age has its name above it, first in the form',g.evaluate("()=>{const i=document.querySelector('#gage'),l=document.querySelector('label[for=gage]'),o=document.querySelector('.oauth');return i.inputMode==='numeric'&&i.type==='text'&&l.textContent==='Age'&&l.getBoundingClientRect().bottom<=i.getBoundingClientRect().top&&i.getBoundingClientRect().bottom<o.getBoundingClientRect().top}"))
+  g.fill('#ge','new@t.lt');g.fill('#gp','secret12')
+  for v,e in(('','from 16 to 100'),('0','from 16 to 100'),('300','from 16 to 100'),('15','16 and older'),('1','16 and older')):
+    for how in('[data-v=google]','[data-v=apple]','#ggo'):
+      g.fill('#gage',v);g.click('.gate '+how);g.wait_for_timeout(60);T(f'sign-up {v!r} {how}: nothing starts',g.evaluate(CALLS)==0 and e in g.evaluate(E) and g.evaluate(HELD) is None,(g.evaluate(E),g.evaluate("()=>__calls")))
+  T('sign-up: the message goes when typing',(g.type('#gage','7'),g.evaluate(E)=='')[1])
+  g.fill('#gage','17');g.click('.gate .gsw[data-a=gmode]');g.wait_for_timeout(600);T('sign-in: no age field, words of sign-in',not g.is_visible('#gage') and 'Welcome back' in g.inner_text('#app'))
+  g.click('.gate .gsw[data-a=gmode]');g.wait_for_timeout(600);T('back to sign-up: the typed age stays',g.is_visible('#gage') and g.input_value('#gage')=='17' and g.input_value('#ge')=='new@t.lt')
+  g.evaluate("async()=>{await __d.setLang('lt')}");g.wait_for_timeout(300);T('another language: the typed age stays',g.input_value('#gage')=='17' and g.inner_text('label[for=gage]')=='Amžius',g.inner_text('label[for=gage]'));g.evaluate("async()=>{await __d.setLang('en')}");g.wait_for_timeout(300)
+  g.click('#ggo');g.wait_for_timeout(700);T('sign-up 17: account asked for, age waits on the phone only',g.evaluate(CALLS)==1 and json.loads(g.evaluate(HELD))=={'a':17,'e':'new@t.lt'} and '17' not in json.dumps(g.evaluate("()=>__calls")),g.evaluate("()=>__calls"));T('sign-up: check your email','Check your email' in g.inner_text('#app'))
+  g.click('.gate [data-a=gto]');g.wait_for_timeout(600);g.fill('#ge','new@t.lt');g.fill('#gp','secret12');g.click('#ggo');g.wait_for_selector('.wz:not(.sk)');g.click('#wgo');g.wait_for_timeout(400);T('confirmed later: the setup has the age',g.input_value('#o_age')=='17');T('… and it waits nowhere else',g.evaluate(HELD) is None);T('sign-up: no errors',not g.errs,g.errs)
+  for v in('google','apple'):
+    g=gate(b,url);g.fill('#gage','16');g.click(f'.gate [data-v={v}]');g.wait_for_timeout(60);T(f'{v} with 16 starts',g.evaluate("()=>__calls.map(x=>x[0]+x[1].provider)")==['oauth'+v]);g.reload();g.wait_for_function('window.__d');g.wait_for_timeout(300);g.evaluate("()=>__in('g@t.lt')");g.wait_for_selector('.wz:not(.sk)');g.click('#wgo');g.wait_for_timeout(400);T(f'{v}: back with an account, the setup has the age',g.input_value('#o_age')=='16' and g.evaluate(HELD) is None)
+  g=gate(b,url);g.evaluate("()=>{window.__now=1}");g.fill('#gage','30');g.fill('#ge','a@t.lt');g.fill('#gp','secret12');g.click('#ggo');g.wait_for_selector('.wz:not(.sk)');g.click('#wgo');g.wait_for_timeout(400);T('account at once: age filled in',g.input_value('#o_age')=='30')
+  g=gate(b,url);g.evaluate("()=>localStorage.setItem('ironbook.signupage',JSON.stringify({a:17,e:'one@t.lt'}))");g.evaluate("()=>__in('two@t.lt')");g.wait_for_selector('.wz:not(.sk)');g.click('#wgo');g.wait_for_timeout(400);T('the age of another e-mail is not used',g.input_value('#o_age')=='' and g.evaluate(HELD) is None)
+  g=gate(b,url);g.evaluate("()=>{localStorage.setItem('ironbook.signupage',JSON.stringify({a:17,e:''}));window.__row={v:3,name:'x',onb:true,profile:{age:30,weight:70,height:170},sessions:[],templates:[],plans:[],weights:[],log:{},custom:[],targets:{train:{},rest:{}},_t:5}}");g.evaluate("()=>__in('old@t.lt')");g.wait_for_function("()=>__d.S.name==='x'");g.wait_for_timeout(200);T('an existing account keeps its own age',g.evaluate("()=>__d.S.profile.age===30&&!__d.S.profile.u18") and g.evaluate(HELD) is None)
+  # in sign-in mode nobody knows the age yet: Google opens, the setup stops under 16
+  g=gate(b,url,known=True);T('sign-in: no age field',not g.is_visible('#gage'));g.click('.gate [data-v=google]');g.wait_for_timeout(60);T('sign-in: Google opens without an age',g.evaluate(CALLS)==1);g.evaluate("()=>__in('kid@t.lt')");g.wait_for_selector('.wz:not(.sk)');g.click('#wgo');g.wait_for_timeout(400)
+  for i,v in(('o_age','15'),('o_h','170'),('o_w','60')):g.fill('#'+i,v)
+  g.click('#wgo');g.wait_for_timeout(300);T('… the setup stops at 15','16 and older' in g.inner_text('#werr') and not g.evaluate("()=>__d.S.onb"))
+  # layout: small phones, larger text, long languages, keyboard
+  for w,h in((320,568),(375,667),(430,932)):
+    for sc in(1,1.3):
+      for l in('en','de','hu','ru','lt','el','ar'):
+        g=gate(b,url,w,h,sc,l);g.click('#ggo');g.wait_for_timeout(80);x=g.evaluate("""()=>{const s=document.querySelector('#scr'),o=[];if(s.scrollWidth>s.clientWidth+1)o.push('wide');for(const e of document.querySelectorAll('.gate *')){if(!e.getClientRects().length)continue;const r=e.getBoundingClientRect();if(r.left<-1||r.right>innerWidth+1)o.push(e.className||e.tagName);if(e.matches('label,button,p,h1')&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline')o.push('cut '+e.textContent.slice(0,20))}return o}""")
+        T(f'layout {w} {sc} {l}',not x,x);T(f'layout {w} {sc} {l}: end can be reached',g.evaluate("()=>{const s=document.querySelector('#scr');s.scrollTo({top:1e5,behavior:'instant'});const r=document.querySelector('.glaw').getBoundingClientRect();return r.bottom<=innerHeight+1}"))
+        if l=='de':
+          for k in(260,330):
+            for i in('gage','ge','gp'):
+              g.focus('#'+i);g.evaluate("k=>gateFit(k)",k);g.wait_for_timeout(60);x=g.evaluate("i=>{const r=document.querySelector('#'+i).getBoundingClientRect(),s=document.querySelector('#scr').getBoundingClientRect(),b=document.querySelector('#ggo').getBoundingClientRect();return [r.top,r.bottom,s.top,s.bottom,b.top,b.bottom,document.querySelector('.gate').className]}",i)
+              T(f'keyboard {w}x{h} {sc} {k} {i}: the field is free',x[0]>=x[2]-1 and x[1]<=x[3]+1 and (x[1]<=x[4]+1 or x[0]>=x[5]-1),x)
+        g.context.close()
   # an old draft of someone under 18, left at the last step
-  g.evaluate("()=>{const d=__d;d.S.onb=false;d.wInit();Object.assign(d.W.O,{age:'17',height:'170',weight:'60',train:['gym'],goals:['lose']});d.W.step=5;localStorage.setItem('ironbook.setup',JSON.stringify({['p:'+d.ALL.cur]:{step:5,O:d.W.O}}))}");g.reload();g.wait_for_function('window.__d');T('old draft 17 → training step',g.evaluate("()=>{__d.wInit();return __d.W.step}")==4)
+  g=page(b,url);g.evaluate("()=>{const d=__d;d.S.onb=false;d.wInit();Object.assign(d.W.O,{age:'17',height:'170',weight:'60',train:['gym'],goals:['lose']});d.W.step=5;localStorage.setItem('ironbook.setup',JSON.stringify({['p:'+d.ALL.cur]:{step:5,O:d.W.O}}))}");g.reload();g.wait_for_function('window.__d');T('old draft 17 → training step',g.evaluate("()=>{__d.wInit();return __d.W.step}")==4)
   # an adult lowers the age in Me, offline
   g=page(b,url);g.evaluate(ADULT);k=g.evaluate(KEEP);T('adult can generate',g.evaluate("()=>IB_PLAN.genOk(__d.S.profile)"));g.evaluate("()=>__d.go('more')");g.wait_for_timeout(900);g.context.set_offline(True)
   i='#app input[data-k=age]';g.click(i);g.fill(i,'');g.type(i,'1');T('half-typed age does not count',g.evaluate("()=>__d.S.profile.age")==30);g.type(i,'7');T('17 while typing does not count yet',g.evaluate("()=>__d.S.profile.age")==30);g.evaluate("()=>document.activeElement.blur()");g.wait_for_timeout(150)
@@ -81,8 +130,9 @@ try:
   g2=page(b,url);g2.evaluate(ADULT);setage(g2,'15');T('Me 15: limits',g2.evaluate("()=>!IB_PLAN.genOk(__d.S.profile)"));T('Me 15: says why','16 and older' in g2.inner_text('#agen'));gated(g2,'15')
   g2=page(b,url);g2.evaluate(ADULT);g2.evaluate("()=>{__d.S.profile.age=null;__d.save()}");gated(g2,'empty age')
   # 17 → 18
-  for y in('n','y'):
-    g3=page(b,url);g3.evaluate(ADULT);setage(g3,'17');k=g3.evaluate(KEEP);setage(g3,'18');T('18: still off',g3.evaluate("()=>!IB_PLAN.genOk(__d.S.profile)"));gated(g3,'18 before the check')
+  for y in('n','y')*REP:
+    g3=page(b,url);g3.evaluate(ADULT);g3.evaluate("()=>__d.hSet({hc:{v:1,d:'2025-01-02',yes:true,ok:false}})"); # an old "yes" without a doctor
+    setage(g3,'17');k=g3.evaluate(KEEP);setage(g3,'18');T('18: still off',g3.evaluate("()=>!IB_PLAN.genOk(__d.S.profile)"));gated(g3,'18 before the check')
     g3.evaluate("()=>__d.A.editgoals()");g3.wait_for_timeout(100);T('18: starts with activity',g3.evaluate("()=>__d.W.step")==2,g3.evaluate("()=>[__d.S.profile,__d.W.step,__d.W.edit]"));g3.evaluate("()=>{__d.W.step=4;__d.render()}");g3.click('#wgo');g3.wait_for_timeout(100);T('18: health questions first','Answer the health' in g3.inner_text('#werr'))
     g3.evaluate("()=>{__d.A.onbsave()}");T('18: cannot be skipped',g3.evaluate("()=>!__d.S.onb||!!__d.S.profile.u18"))
     for q in range(4):g3.click(f'[data-k=h{q}][data-v={y if q==0 else "n"}]');g3.wait_for_timeout(40)
@@ -90,7 +140,15 @@ try:
       g3.click('#wgo');g3.wait_for_timeout(100);T('18 with a yes: doctor first','doctor' in g3.inner_text('#werr') and g3.evaluate("()=>__d.W.step")==4);g3.click('[data-k=hok]');g3.wait_for_timeout(60)
     g3.click('#wgo');g3.wait_for_timeout(300);T('18: last step asks to confirm','Turn on plans and targets' in g3.inner_text('#wgo'));g3.click('#wgo');g3.wait_for_timeout(450)
     a,c=json.loads(k),json.loads(g3.evaluate(KEEP));T('18: on after the confirmation',g3.evaluate("()=>IB_PLAN.genOk(__d.S.profile)"));T('18: log, workouts, days and plans untouched',a[:5]==c[:5] and a[6]==c[6]);T('18: targets made',c[5]['rest']['kcal']>1200)
+    T('18: the new answers replace the old check',g3.evaluate("()=>{const h=__d.hGet().hc;return [h.d===__d.today(),h.yes,h.ok]}")==[True,y=='y',y=='y'],g3.evaluate("()=>__d.hGet().hc"))
     T('18: health answers not in the synced data',g3.evaluate("()=>__d.S.profile.hc===undefined&&!!__d.hGet().hc"));T('18: no errors',not g3.errs,g3.errs)
+  # a reset does not switch the limits off: the new setup at 18 asks the health questions too
+  g4=page(b,url);g4.evaluate(ADULT);setage(g4,'17');g4.evaluate("()=>{const d=__d;const n=d.uid;d.A.reset({},null)}");g4.wait_for_timeout(200)
+  if g4.locator('.kill').count():g4.click('.kill');g4.wait_for_timeout(300)
+  T('reset at 17: the setup starts',not g4.evaluate("()=>__d.S.onb") and g4.evaluate("()=>__d.S.profile.u18")==1,g4.evaluate("()=>[__d.S.onb,__d.S.profile.u18]"));r=setup(g4,'18');T('reset at 17, then 18: goes on',r['st']==2,r)
+  g4.evaluate("()=>{Object.assign(__d.W.O,{goals:['keep'],train:['gym'],lvl:'exp'});__d.W.step=4;__d.render()}");g4.click('#wgo');g4.wait_for_timeout(100);T('… health questions first','Answer the health' in g4.inner_text('#werr'));g4.evaluate("()=>__d.A.onbsave()");T('… cannot be skipped',g4.evaluate("()=>!__d.S.onb&&!!__d.S.profile.u18"))
+  for q in range(4):g4.click(f'[data-k=h{q}][data-v=n]');g4.wait_for_timeout(40)
+  g4.click('#wgo');g4.wait_for_timeout(400);g4.click('#wgo');g4.wait_for_timeout(500);T('… on after the answers',g4.evaluate("()=>__d.S.onb&&IB_PLAN.genOk(__d.S.profile)&&__d.hGet().hc.yes===false"),g4.errs)
   # what a coach sees of a client of 17
   T('coach: no targets for 17',g3.evaluate("()=>{const d=__d,c=JSON.parse(JSON.stringify(d.S));c.profile.age=17;return d.clientSummary({data:c}).tg===null}"))
   # 18+ exactly as before

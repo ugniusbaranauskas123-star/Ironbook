@@ -211,3 +211,11 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 
 ## No allergies (v94, owner's decision)
 - The app has no allergy feature: no table, question, storage or text. Do not propose or add one unless he asks. `AVOID` is taste only.
+
+## Every screen fits (screens test)
+- `python3 tools/screens_test.py` opens every screen, tab and common sheet with full data (320–430 px, 100/130 % text, 8 languages + the 40 % longer pseudo language `zz`) and must end with 0 kinds of problems. While working: `lt zz --only=diet --shots=/tmp/x`; `--all` = 30 languages; `--fast` = texts only, no browser. **A new screen or sheet needs a line in `SC`.**
+- Sheets: `#mbody` scrolls when a sheet is higher than the screen; `sheetFit()` puts the sheet on the keyboard (`#modal.kb`), like `gateFit()` and `fmFit()`. Heights inside a sheet in % or flex, never `vh`.
+- Tap areas under 44 px are made larger with `::before` and a negative `inset` (menu line, number of meals, calendar days), not by moving things.
+- Every field has a name (`label` or `aria-label`), a placeholder is not one. Letters in fields are never under 16 px.
+- Right-to-left: `rtlNum()` in `trTextNode` keeps "+30 s", "60×8", "8–10" in order; names and e-mails of people go in `<bdi>`; charts are drawn left to right (`.fig svg`); arrows that mean a direction turn round in the last lines of `<style id="fine">`.
+- `maximum-scale=1` stays until zooming was tried on a real iPhone.

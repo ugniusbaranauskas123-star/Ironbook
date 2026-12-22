@@ -786,7 +786,7 @@ html[data-scr] #scr{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom
 #timer{flex-wrap:wrap}#timer b{flex:0 0 auto}#timer span{flex:1 1 auto;min-width:min-content}#timer button{flex:0 1 auto;min-width:min-content}
 html:lang(ko) body{word-break:keep-all;overflow-wrap:break-word}.item *,.pick b{overflow-wrap:anywhere}.gw span{flex:none}.sets .h{hyphens:auto;overflow-wrap:anywhere}
 .fmtop b{white-space:normal;overflow:visible;line-height:1.2;overflow-wrap:break-word}.gtop{flex-wrap:wrap}.gbr{flex:none}
-@media(max-width:374px){.hm .row.between.nw{flex-wrap:wrap}.hm .row.between.nw>.grow{flex:1 1 auto}.hm .top .row.between.nw{flex-wrap:nowrap}.dt .bigk{flex-wrap:wrap}}
+@media(max-width:374px){.hm .row.between.nw{flex-wrap:wrap}.hm .row.between.nw>.grow{flex:1 1 auto}.hm .top .row.between.nw{flex-wrap:nowrap}.hm .top .row.between.nw:has(>.dnav){flex-wrap:wrap}.dt .bigk{flex-wrap:wrap}}
 @media(max-width:340px){#mq::placeholder,#fq::placeholder,.grid4 input::placeholder{font-size:calc(12px*var(--fs))}#modal .row:not(:has(#mtitle)){flex-wrap:wrap}.hm .top h1{font-size:calc(24px*var(--fb))}}
 .pf :is(.f,.mr),.mr,.stat{hyphens:auto;overflow-wrap:break-word}.pf input::placeholder{font-size:calc(14px*var(--fs))}
 /* larger text (from 110 %): what stood side by side gets its own row */
@@ -1093,24 +1093,29 @@ function wkLive(){return !!S&&[S.active].concat(S.open||[]).some(wkNow)}
 const wkOld=a=>!!a&&a.date<today()&&!(wkNow(a)&&new Date().getHours()<4);
 function wkPark(){const s=S.active;if(!s)return;S.active=null;fmOn=false;fmRender();tOff();
   if(s.orig){/* an edited finished workout is simply saved; emptied completely, it goes back as it was */const o=JSON.parse(s.orig);wkClean(s);S.sessions.push(s.ex.length?s:o)}else if(!wkBack(s))(S.open=S.open||[]).push(s);save();wkKeep()}
-/* a workout that was finished once and opened again (s.fin, see wkReopen) goes back to the history by itself: with what was changed since,
-   and with the finished numbers where nothing was touched. Nothing that was in the history gets lost, and it is never there twice */
-function wkFinal(s){const F=JSON.parse(s.fin),b=JSON.parse(F.b),c=JSON.parse(JSON.stringify(s)),q=SYNC.canon,o=Object.assign(F.s,{name:c.name,date:c.date,notes:c.notes,rest:c.rest});if(q(c.ex)===q(b))return o;
-  /* "I did every set" ticked sets that are still open in the copy from before it */
-  const used=new Set();c.ex.forEach(e=>{const i=b.findIndex((x,k)=>!used.has(k)&&x.name===e.name);if(i<0)return;used.add(i);const B=b[i],same=b.slice(0,i).filter(x=>x.name===e.name).length,f=o.ex.filter(x=>x.name===e.name)[same];
-    if(f&&f.sets.length===B.sets.length&&e.sets.length===B.sets.length)e.sets=e.sets.map((x,j)=>!x.r&&!x.done&&q(x)===q(B.sets[j])?f.sets[j]:x)});
+/* a workout that was finished once and opened again (s.fin, see wkReopen) goes back to the history by itself: untouched = exactly the finished record,
+   changed = with the changes. Every set that was in the finished record carries its place there (fk "exercise-set"), so a set that is not ticked any more
+   gets its finished numbers back, and only what the person removed stays removed */
+function wkTag(s,F){s.ex.forEach(e=>{delete e.fk;e.sets.forEach(x=>delete x.fk)});const q=SYNC.canon,did1=x=>!!(x.r||x.done),used=new Set();
+  F.ex.forEach((f,i)=>{const L=s.ex.map((e,k)=>[e,k]).filter(([e,k])=>!used.has(k)&&e.name===f.name),kept=e=>e.sets.filter(did1),
+      m=L.find(([e])=>q(kept(e).map(x=>[x.w,x.r]))===q(f.sets.map(x=>[x.w,x.r])))||L.find(([e])=>e.sets.length===f.sets.length)||L[0];if(!m)return;
+    used.add(m[1]);m[0].fk=i;(m[0].sets.length===f.sets.length?m[0].sets:kept(m[0])).forEach((x,j)=>{if(f.sets[j])x.fk=i+'-'+j})})}
+function wkFinal(s){const F=JSON.parse(s.fin),c=JSON.parse(JSON.stringify(s)),q=SYNC.canon,o=Object.assign(JSON.parse(s.fin).s,{name:c.name,date:c.date,notes:c.notes,rest:c.rest});if(q(c.ex)===q(JSON.parse(F.b)))return o;
+  c.ex.forEach(e=>{const f=F.s.ex[e.fk];if(!f||f.name!==e.name)return;e.sets=e.sets.map(x=>{if(!x.fk||(x.r||x.done)&&!x.off)return x;const [i,j]=x.fk.split('-');return +i===e.fk&&f.sets[j]||x})});
   wkClean(c);return c.ex.length?c:o}
-function wkBack(s){if(!s.fin||S.sessions.some(x=>x.id===s.id))return false;let o;try{o=wkFinal(s)}catch(e){return false}if(!S.last){const w=Object.assign({},s);delete w.fin;S.last={id:s.id,w:JSON.stringify(w)}}S.sessions.push(o);return true}
+/* an earlier day's workout that was finished and undone today stays open until tomorrow */
+const finDay=s=>{try{return JSON.parse(s.fin).d||''}catch(e){return ''}};
+function wkBack(s){if(!s.fin||s.date<today()&&today()<=finDay(s)||S.sessions.some(x=>x.id===s.id))return false;let o;try{o=wkFinal(s)}catch(e){return false}if(!S.last){const w=Object.assign({},s);delete w.fin;S.last={id:s.id,w:JSON.stringify(w)}}S.sessions.push(o);return true}
 function wkTake(id){if(S.active&&S.active.id===id)return;const i=(S.open||[]).findIndex(x=>x.id===id);if(i<0)return;wkPark();const s=S.open.splice(S.open.findIndex(x=>x.id===id),1)[0];if(s.date<today())s.past=true;S.active=s;save()}
 /* finished by mistake: the workout opens again as it was before "Finish" (S.last). Without that copy it is put together from the saved sets and the workout day */
 let finCopy='';
-function wkReopen(id){const i=S.sessions.findIndex(x=>x.id===id);if(i<0)return;const s=S.sessions.splice(i,1)[0],l=S.last,was=JSON.stringify(s);wkPark();let a;
+function wkReopen(id){const i=S.sessions.findIndex(x=>x.id===id);if(i<0)return;const s=S.sessions.splice(i,1)[0],l=S.last;delete s.fin;const was=JSON.stringify(s);wkPark();let a;
   if(l&&l.id===id)a=JSON.parse(l.w);else{const tp=S.templates.find(x=>x.id===s.tpl),left=s.ex.slice();a=tp?newSession(tp):Object.assign({},s);s.ex.forEach(e=>e.sets.forEach(x=>x.done=true));
     if(tp){a.ex=a.ex.map(e=>{const k=left.findIndex(x=>x.name===e.name);if(k<0)return e;const h=left.splice(k,1)[0];h.sets=h.sets.concat(e.sets.slice(h.sets.length));if(e.ss)h.ss=true;else delete h.ss;return h}).concat(left);Object.assign(a,{id:s.id,date:s.date,name:s.name,rest:s.rest||a.rest,notes:s.notes||''})}
     a.t0=Date.now()}
-  a.fin=JSON.stringify({s:JSON.parse(was),b:JSON.stringify(a.ex)});S.last=null;S.active=a;save();wkKeep()}
+  delete a.fin;const F=JSON.parse(was);wkTag(a,F);a.fin=JSON.stringify({s:F,b:JSON.stringify(a.ex),d:today()});S.last=null;S.active=a;save();wkKeep()}
 /* what is left of a workout when it is finished: only sets that were done */
-function wkClean(s){delete s.orig;delete s.past;delete s.fin;s.ex.forEach(e=>e.sets=e.sets.filter(x=>!x.off&&(x.r||x.done)));for(let i=s.ex.length-1;i>=0;i--)if(!s.ex[i].sets.length)exDrop(s.ex,i);s.ex.forEach(e=>e.sets.forEach(x=>{delete x.dw;delete x.dr;delete x.dq}));delete s.t0}
+function wkClean(s){delete s.orig;delete s.past;delete s.fin;s.ex.forEach(e=>e.sets=e.sets.filter(x=>!x.off&&(x.r||x.done)));for(let i=s.ex.length-1;i>=0;i--)if(!s.ex[i].sets.length)exDrop(s.ex,i);s.ex.forEach(e=>{delete e.fk;e.sets.forEach(x=>{delete x.dw;delete x.dr;delete x.dq;delete x.fk})});delete s.t0}
 /* today: yesterday's unfinished workout goes to yesterday, today's own comes back. True when something changed */
 function wkDay(){if(sb&&!(USER&&ME_READY))return false;let c=false;if(wkOld(S.active)){wkPark();c=true}
   /* put aside by an older version of the app on another phone */(S.open||[]).filter(x=>x.fin&&wkOld(x)).forEach(x=>{if(wkBack(x)){S.open=S.open.filter(y=>y!==x);c=true}});if(c)save();

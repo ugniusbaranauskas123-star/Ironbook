@@ -3,13 +3,13 @@ import shutil,os,subprocess,time,sys,json
 from playwright.sync_api import sync_playwright
 import os
 src=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-tc='/tmp/i18c';shutil.rmtree(tc,ignore_errors=True);shutil.copytree(src,tc,ignore=shutil.ignore_patterns('.git'))
+PORT=os.environ.get('I18N_PORT','8780');OUT=os.environ.get('I18N_OUT','/tmp/ironbook_i18n_seen.json');tc='/tmp/i18c'+PORT;shutil.rmtree(tc,ignore_errors=True);shutil.copytree(src,tc,ignore=shutil.ignore_patterns('.git'))
 s=open(tc+'/index.html').read()
 s=s.replace("let undoFn=null;function toast(t,undo){","let undoFn=null;function toast(t,undo){(window.__toasts=window.__toasts||[]).push(t);")
 i=s.index("document.addEventListener('click',e=>{if(e.target.id==='modal')")
 s=s[:i]+"window.__d={gm:m=>{gateMode=m;gateMail='a@b.lt'},get S(){return S},get W(){return W},A,V,render,go,wInit,today,uid,save,setLang,get TR(){return TR},trText,edNew,edOpen,ownSheet,exPicker,foodPicker,calSheet,stepSheet,dayModal,cardioModal,fmOpen,startTimer,lazyAll,net:m=>{USER=m?{id:'x',email:'a@b.lt'}:null;S.cloud=m?'x':undefined;ME_READY=true;SY.x={ok:Date.now()};NOCON=m==='off';NOTOK=m==='in';const w=S.weights[0],k=today();S.log[k]=S.log[k]||{items:[]};S.conf=m==='conf'?[{id:'1',k:'weights:'+w.date,v:{...w,kg:99}},{id:'2',k:'profile:age',v:40},{id:'3',k:'log:'+k,v:S.log[k],both:1},{id:'4',k:'steps:'+k,v:5}]:[];netDraw();if(m)netSheet();else closeModal()},whole:()=>{$('#app').innerHTML=noteScreen('Could not load your data','Check your connection and try again. Nothing was deleted.','<button data-a=loadagain>Try again</button>')},dead:()=>deadScreen()};\n"+s[i:]
 open(tc+'/index.html','w').write(s)
-srv=subprocess.Popen(['python3','-m','http.server','8780','-d',tc],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+srv=subprocess.Popen(['python3','-m','http.server',PORT,'-d',tc],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 COLLECT="""()=>{const out=new Set();const vis=e=>{if(!e)return false;const r=e.getClientRects();return r.length>0};
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('[data-noi18n],script,style,[hidden]'))continue;const t=n.nodeValue.trim();if(t&&/[A-Za-z]{2}/.test(t))out.add(t)}
  document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(e=>{if(e.closest('[data-noi18n],[hidden]'))return;['placeholder','aria-label','title'].forEach(a=>{const v=e.getAttribute(a);if(v&&/[A-Za-z]{2}/.test(v))out.add(v)})});
@@ -19,7 +19,7 @@ def run(lang,pg):
   def grab(tag):
     pg.evaluate("()=>window.__d&&__d.lazyAll&&__d.lazyAll()")
     for t in pg.evaluate(COLLECT): seen.setdefault(t,tag)
-  pg.goto('http://localhost:8780/index.html');pg.wait_for_timeout(600)
+  pg.goto(f'http://localhost:{PORT}/index.html');pg.wait_for_timeout(600)
   pg.evaluate(f"()=>new Promise(r=>__d.setLang('{lang}',r))");pg.wait_for_timeout(600)
   grab('welcome')
   for st in range(1,6):
@@ -61,4 +61,4 @@ try:
     pg.route('**/supabase.js*',lambda r:r.abort());pg.route('**/fonts.googleapis.com/**',lambda r:r.abort());pg.route('**/openfoodfacts.org/**',lambda r:r.abort())
     res[lang]={'seen':run(lang,pg),'errs':errs};ctx.close()
 finally: srv.kill()
-json.dump(res,open('/tmp/ironbook_i18n_seen.json','w'),ensure_ascii=False,indent=0)
+json.dump(res,open(OUT,'w'),ensure_ascii=False,indent=0)

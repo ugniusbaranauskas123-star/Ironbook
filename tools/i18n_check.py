@@ -11,8 +11,15 @@ import json,re,subprocess,sys,os,glob
 first=lambda t:json.JSONDecoder().raw_decode(t.lstrip())[0]
 here=os.path.dirname(os.path.abspath(__file__));root=os.path.dirname(here)
 langs=sys.argv[1:] or sorted(re.search(r"\['([^']+)'\]",open(f).read()).group(1) for f in glob.glob(root+'/lang/*.js') if not f.endswith(('master.js','rev.js')))
-subprocess.run([sys.executable,here+'/i18n_detect.py','en']+langs,check=True)
-r=json.load(open('/tmp/ironbook_i18n_seen.json'));en=r['en']['seen']
+# four browsers at once, each with its own port and result file
+P=[];every=['en']+[l for l in langs if l!='en']
+for k in range(4):
+  if every[k::4]:o=f'/tmp/ironbook_i18n_seen_{k}.json';P.append((o,subprocess.Popen([sys.executable,here+'/i18n_detect.py']+every[k::4],env={**os.environ,'I18N_PORT':str(8780+k),'I18N_OUT':o})))
+r={}
+for o,x in P:
+  if x.wait():sys.exit('i18n_detect failed')
+  r.update(json.load(open(o)))
+en=r['en']['seen']
 src=open(root+'/index.html').read();a=src.index('const EXLIB={');b=src.index('};',a)
 ex=set(x or y for x,y in re.findall(r"'([^']+)'|\"([^\"]+)\"",src[a:b]))
 M=first((lambda t:t[t.index('['):t.rindex(']')+1])(open(root+'/lang/master.js').read()))

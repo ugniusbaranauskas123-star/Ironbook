@@ -1124,8 +1124,8 @@ function wkPark(){const s=S.active;if(!s)return;S.active=null;fmOn=false;fmRende
    gets its finished numbers back, and only what the person removed stays removed */
 function wkTag(s,F){s.ex.forEach(e=>{delete e.fk;e.sets.forEach(x=>delete x.fk)});const q=SYNC.canon,did1=x=>!!(x.r||x.done)&&!x.off,on=e=>e.sets.filter(x=>!x.off),used=new Set();
   /* which sets of the open workout are the finished ones: the list with exactly the same numbers ("Save only the ticked sets" leaves out sets that have reps), otherwise the one with as many sets */
-  const lists=e=>[e.sets.filter(x=>did1(x)||wkTyped(e,x)),e.sets.filter(x=>x.done&&!x.off),e.sets.filter(x=>x.done&&!x.off||wkTyped(e,x)),on(e)],
-    same=(e,f)=>lists(e).find(l=>q(l.map(x=>[wkTyped(e,x)&&x.dw||x.w||'',x.r||'']))===q(f.sets.map(x=>[x.w||'',x.r||'']))),many=(e,f)=>[on(e),...lists(e)].find(l=>l.length===f.sets.length);
+  const lists=e=>[e.sets.filter(x=>did1(x)||wkTyped(e,x)),e.sets.filter(x=>x.done&&!x.off),e.sets.filter(x=>x.done&&!x.off||wkTyped(e,x)),e.sets.filter(x=>x.done&&!x.off||!x.done&&wkTyped(e,{...x,r:''})),on(e)],row=(e,x,r)=>[wkTyped(e,{...x,r})&&x.dw||x.w||'',r||''],
+    same=(e,f)=>{const F=q(f.sets.map(x=>[x.w||'',x.r||'']));return lists(e).find(l=>q(l.map(x=>row(e,x,x.r)))===F||q(l.map(x=>row(e,x,x.done?x.r:'')))===F)},many=(e,f)=>[on(e),...lists(e)].find(l=>l.length===f.sets.length);
   F.ex.forEach((f,i)=>{const L=s.ex.map((e,k)=>[e,k]).filter(([e,k])=>!used.has(k)&&e.name===f.name),m=L.find(([e])=>same(e,f))||L.find(([e])=>many(e,f))||L[0];if(!m)return;
     used.add(m[1]);m[0].fk=i;(same(m[0],f)||many(m[0],f)||lists(m[0])[0]).forEach((x,j)=>{if(f.sets[j])x.fk=i+'-'+j})})}
 function wkFinal(s){const F=JSON.parse(s.fin),c=JSON.parse(JSON.stringify(s)),q=SYNC.canon,o=Object.assign(JSON.parse(s.fin).s,{name:c.name,date:c.date,notes:c.notes,rest:c.rest});if(q(c.ex)===q(JSON.parse(F.b)))return o;
@@ -2522,7 +2522,7 @@ const A={
     if(!L.length)L.push('all');const lc=S.profile.diet.includes('lc')!==L.includes('lc');S.profile.diet=L;if(lc)reT(S.profile);save();render()},
   gen:()=>{if(!genOk(S.profile))return;const p=S.profile,ty=!trains(p)?['rest']:genType==='both'?['train','rest']:[genType],N=ty.map(t=>genPlan(t,p.meals,p.diet)),old=N.map(q=>S.plans.find(x=>x.auto&&!x.edited&&x.type===q.type)).filter(Boolean);
     const run=()=>{S.planBak=null;S.plans=N.concat(S.plans.filter(x=>!old.includes(x)));planOpen=N.length===1?N[0].id:null},msg=N.length>1?'Plans built':'Plan built';
-    if(old.length)undoable(msg,run);else{run();save();render();toast(msg)}
+    if(old.length||S.planBak)undoable(msg,run);else{run();save();render();toast(msg)}
     const el=document.getElementById('pl-'+N[0].id);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},
   delplans:()=>undoable('Meal plans deleted',()=>{S.plans=[];S.planBak=null;planOpen=null}),
   toplans:()=>go('diet','plans'),

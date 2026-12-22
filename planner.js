@@ -63,6 +63,9 @@ function setPrefs(o){LIKE=new Set((o.like||[]).filter(n=>!(o.dislike||[]).includ
 const genBlocked=diet=>{const s=blocked(diet);s.add('rare');if(!(diet||[]).some(d=>['veg','vgn','df'].includes(d)))s.add('plant');return s};
 const okFood=(n,bl)=>!!BY[n]&&!bl.has('name:'+n)&&![...TAGS[n]].some(t=>bl.has(t));
 
+/* foods in a plan that the person does not eat now (diet, "what I don't eat", never again, no powder); what is merely never suggested does not count */
+function notEaten(L,o){const s=prefBlocked(o);s.delete('rare');s.delete('plant');return [...new Set(L)].filter(n=>BY[n]&&!okFood(n,s))}
+
 /* ---------- favourite food groups ---------- */
 const FAV={
  chicken:['Chicken','Chicken breast, raw','Chicken thigh, skinless, raw','Turkey breast, raw','Turkey ham, deli'],
@@ -425,5 +428,5 @@ function targets(p){if(!genOk(p))return null;const w=+p.weight||75,h=+p.height||
     return {kcal:k,p:pr,c,f}};
   return {train:mk(train,!none),rest:mk(rest,false),meta:{avg:Math.round((rest*(7-td)+train*td)/7),target:Math.round(avg),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf}}}
 
-window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,blocked,templates:{B,M,SN}};
+window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN}};
 })();

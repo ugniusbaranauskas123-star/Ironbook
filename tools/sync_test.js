@@ -13,6 +13,9 @@ L=c(S0);R=c(S0);L.log['2026-12-10'].items.push({food:'b',g:50,meal:'L'});R.log['
 L=c(S0);R=c(S0);L.log['2026-12-10'].items.push({food:'a',g:100,meal:'L'});m=X.merge(L,R,B);T('same food twice on purpose stays twice',m.S.log['2026-12-10'].items.length===2&&!m.conf);
 L=c(S0);R=c(S0);L.profile.age=26;R.profile.pk=2;R.targets.train.kcal=2800;m=X.merge(L,R,B);T('settings one by one',m.S.profile.age===26&&m.S.profile.pk===2&&m.S.targets.train.kcal===2800&&!m.conf);
 L=c(S0);R=c(S0);L.profile.weight=79;L.weights.push({date:'2026-12-14',kg:79});R.profile.weight=82;R.weights.push({date:'2026-12-15',kg:82});m=X.merge(L,R,B);T('weight in profile = latest',m.S.profile.weight===82&&!m.conf);
+// v90: replaced meal plans = one value; the answer about them never asks
+L=c(S0);R=c(S0);L.planBak=[{i:0,p:{id:'p1'}}];L.profile.mp={k:[],off:['p1']};R.profile.mp={k:[1],off:[]};m=X.merge(L,R,B);T('replaced plans kept, answer joined quietly',m.S.planBak.length===1&&m.S.profile.mp.off[0]==='p1'&&!m.conf);
+const BP=X.base(L);R=c(L);R.planBak=null;m=X.merge(c(L),R,BP);T('brought back elsewhere: gone here',!m.S.planBak&&!m.conf);
 // workouts in progress
 const A={id:'w1',date:'2026-12-16',t0:5,ex:[{name:'B',sets:[{w:'60',r:'8',done:true}]}]};
 let Z=c(S0);Z.active=c(A);let BZ=X.base(Z);

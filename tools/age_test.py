@@ -159,7 +159,7 @@ try:
       g=page(b,u);g.evaluate("()=>{const f=Date.now;}");g.evaluate(ADULT);o=[g.evaluate(KEEP)]
       for tab,sub in(('today',''),('diet','plans'),('diet','log'),('diet','foods'),('train','program'),('train','workout'),('body',''),('more','')):
         g.evaluate("([a,b])=>__d.go(a,b||undefined)",[tab,sub]);g.wait_for_timeout(1000 if tab=='more' else 80);o.append(g.inner_text('#app'))
-      for js in("__d.A.calc()","__d.A.gen()","__d.A.swapmeal({i:0,j:1})","__d.A.regen({i:0})","__d.A.tdeeon({v:'2600'})","(__d.A.editgoals(),__d.W.O.goals=['gain'],__d.A.onbsave())","(__d.A.editgoals(),Object.assign(__d.W.O,{lvl:'new',h0:'n',h1:'n',h2:'n',h3:'n'}),__d.A.onbsave())"):
+      for js in("__d.A.calc()","__d.A.gen()","__d.A.swapmeal({i:0,j:1})","__d.A.regen({i:0})","__d.A.tdeeon({v:'2600'})","(__d.A.editgoals(),__d.W.O.goals=['gain'],__d.A.onbsave(),__d.A.mpuse&&__d.A.mpuse())","(__d.A.editgoals(),Object.assign(__d.W.O,{lvl:'new',h0:'n',h1:'n',h2:'n',h3:'n'}),__d.A.onbsave())"):
         g.evaluate("()=>{let k=11;Math.random=()=>(k=(k*16807)%2147483647)/2147483647;"+js+"}");k=KEEP
         if "lvl:'new'" in js:# since v89 another program asks first; after "yes" the days and targets are the same (the meal plans are made with other random numbers)
           g.wait_for_timeout(700);g.evaluate("()=>{const b=document.querySelector('#modal:not([hidden]) [data-a=pguse]');b&&b.click()}");k=KEEP.replace('S.plans,','')

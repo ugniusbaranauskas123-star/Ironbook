@@ -55,6 +55,7 @@ function merge(L,R,B,rNew,now,old){const l=parts(L),r=parts(R),out=new Map(),con
     else if(k.startsWith('log:')){const f=foods(a.items,b.items,B?B['#'+k]:undefined);v={...b,...a,type:a.type==null?b.type:a.type,items:f.items};if(f.both)lost(k,b,1)}
     else if(k==='profile:weight'){v=a;late.push(k)}
     else if(k==='top:onb')v=a||b;
+    else if(k==='profile:mp')v=a; /* only remembers an answer about meal plans: nothing to choose */
     else if(k==='top:active'&&a.id!==b.id){v=a;late.push(['open',b])}
     else if(B){v=a;lost(k,b)}
     else if(rNew){v=b;lost(k,a)}else v=a; /* no base and this phone is newer: the server only has an older copy */

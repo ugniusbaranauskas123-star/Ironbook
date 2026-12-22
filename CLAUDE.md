@@ -185,3 +185,11 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Another program goes through `pgAsk()` (Edit goals and Train): what goes away, what comes, `pguse` with Undo, `pgkeep`. `onbsave` saves the other goals first and asks only when the person changed level, gym or split. First setup never asks.
 - Long sheets: the list scrolls (`flex:1 1 auto;min-height:0;overflow-y:auto`), the buttons stay below it.
 - Test: `python3 tools/finish_test.py <folder of the version before>`.
+
+## "Edit goals" and generated meal plans (v90, owner's decision: never silently)
+- `onbsave` recalculates the targets and leaves `S.plans` alone. `mpCheck()` looks at generated plans that were not edited (`mpMine`); `mpWhy(x)` = why one does not fit (`day` no training, `t` calories/macros, `diet`, `no` foods not eaten, `n` number of meals). `mpShow()` shows old -> new; `mpuse` / `mpkeep` answer. A new food rule (allergens) belongs in `prefBlocked` + `prefsOf`: `notEaten()` and the sheet then follow.
+- One sheet at a time: `closeModal()` calls `mpNext()`, so this sheet follows the beginner one (`bgPropose`). Proposal sheets: changes in `.prp` (scrolls), answers in `.prb` (always in view).
+- `S.profile.mp` = `{k: answered, off: ids made for earlier goals}`; `off` shows the note in `planView`. Same reasons and targets within 5 % = not asked again. In `sync.js` this answer never makes a conflict.
+- `S.planBak` = the last replaced plans, one value (not a list in `LISTS`), replaced by the next set, gone after "Generate plan", "Delete all" or "Bring back earlier plans" (`mpback`). Keep it free of dates and new ids, so two phones that replaced the same plans hold the same value.
+- The generator cannot reach every target (one meal a day, low-carb, vegan): a plan that is only off target and cannot be built clearly closer is not offered.
+- Test: `python3 tools/goals_test.py [folder of the version before]`.

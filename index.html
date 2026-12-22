@@ -2564,7 +2564,7 @@ const A={
   pickplan:(d,b)=>{const L=plansOf(d.v);if(!L.length)return;if(L.length===1){A[d.m]({v:L[0].id,d:d.d},b);return}
     const seen={};openModal(planLabel(d.v),`<div style="padding-top:8px;overflow-y:auto"><p class="note">Pick a plan to log</p>${L.map(p=>{seen[p.name]=(seen[p.name]||0)+1;const n=L.filter(x=>x.name===p.name).length>1?p.name+' '+seen[p.name]:p.name;
       return `<button style="width:100%;text-align:left;margin-top:8px" data-a="${d.m}" data-v="${p.id}" data-d="${d.d||day()}"><b>${esc(n)}</b>${macTags(macros(p.meals.flatMap(m=>m.items)))}</button>`}).join('')}</div>`)},
-  useplan:(d,b)=>{const p=S.plans.find(p=>p.id===d.v);if(!p)return;const dt=d.d||day(),run=()=>{const u=snap(dt);fill(dt,p);closeModal();render();toast(dt>today()?'Planned':p.name+' logged',u,1)};(S.log[dt]||{items:[]}).items.length?arm(b,run):run()},
+  useplan:(d,b)=>{const p=S.plans.find(p=>p.id===d.v);if(!p)return;const dt=d.d||today(),run=()=>{const u=snap(dt);fill(dt,p);closeModal();render();toast(dt>today()?'Planned':p.name+' logged',u,1)};(S.log[dt]||{items:[]}).items.length?arm(b,run):run()},
   gtype:d=>{genType=d.v;render()},
   foodpref:d=>{const x=S.plans[d.i].meals[d.j].items[d.k],n=food(x.food).name,p=S.profile,liked=(p.like||[]).includes(n);
     openModal(n,`<div class="pick" style="padding-top:10px"><button data-a="swapfood" data-i="${d.i}" data-j="${d.j}" data-k="${d.k}"><b>Replace with another food</b></button>${window.IB_PLAN.TAGS[n]&&genOk(S.profile)?`<button data-a="likefood" data-v="${esc(n)}"><b>${liked?'✓ Liked':'Suggest more often'}</b></button><button data-a="dislikefood" data-v="${esc(n)}" data-i="${d.i}" data-j="${d.j}"><b>Never suggest this</b><span>The meal is rebuilt without it.</span></button>`:''}</div>`)},

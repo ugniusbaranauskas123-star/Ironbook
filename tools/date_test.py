@@ -72,6 +72,10 @@ def main(b,new,oldu):
   tab(p,'today');at(p,'2027-01-04T23:59',False);J("A.stepsheet({d:d.day()})");W(p,650);at(p,'2027-01-05T00:01',False);p.p.fill('#qs','7000');p.p.click('#modal [data-a=qs]');W(p);T('steps opened before midnight: their own day',J("return [S.steps['2027-01-04'],S.steps['2027-01-05']||0]")==[7000,0])
   J("d.newDay()");W(p);p.p.fill('#qw','81');at(p,'2027-01-06T00:01',False);J("d.newDay()");p.p.click('[data-a=qw]');W(p);T('weight typed before midnight: its own day',J("return S.weights.some(w=>w.date==='2027-01-05'&&w.kg===81)&&!S.weights.some(w=>w.date==='2027-01-06')"))
   T('no errors',not p.errs,p.errs)
+  # "Use today" on a meal plan is always the real today, whichever day is open
+  for v,nm in(('-1','yesterday'),('1','tomorrow')):
+    p=fresh(b,new);J=p.js;at(p,'2026-12-23T12:00');J("const y={id:'y1',food:'oats',g:77,meal:'Lunch'};S.log={'2026-12-22':{items:[y]}};S.plans=[{id:'p1',name:'P',type:'rest',meals:[{name:'Lunch',items:[{food:'oats',g:200}]}]}];d.save();A.daygo({v:a})",v);W(p);J("d.go('diet','plans')");W(p);J("A.useplan({v:'p1'})");W(p)
+    T('Use today with '+nm+' open: only today changes',J("return JSON.stringify([S.log['2026-12-22'].items.map(x=>x.g),((S.log['2026-12-23']||{}).items||[]).map(x=>[x.g,!!x.pl]),((S.log['2026-12-24']||{}).items||[]).length])")=='[[77],[[200,false]],0]',J("return S.log"))
   # days when the clock changes: the arrows and the coach's week have every day once
   for iso in('2027-03-29T00:30','2026-10-26T00:30'):
     p=fresh(b,new);at(p,iso);t=p.js("const e=document.createElement('div');e.innerHTML=d.coachDetail({id:'c',data:S,name:'c'});return [...e.querySelectorAll('tbody tr')].map(r=>r.cells[0].textContent)");T('clock change '+iso[:10]+': 7 different days',len(set(t))==7,t)

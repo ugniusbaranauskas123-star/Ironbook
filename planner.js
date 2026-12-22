@@ -54,12 +54,7 @@ const AVOID={
  avocado:{name:'Avocado',test:n=>n==='Avocado'}};
 const BREAKFAST={porridge:'Porridge / oatmeal',eggs:'Eggs',yogurt:'Yogurt or curd',sandwich:'Sandwiches'};
 let LIKE=new Set(),BSTYLE=[];
-/* Allergies (allergens.js), strict: a food that contains it, may contain it, has an unknown recipe or is not in the list is never used.
-   An unknown code blocks everything. NOT connected to a profile yet: nobody can enter allergies in the app, and no text may call a plan safe. */
-const algOf=o=>[].concat((o||{}).allergies||[]);
-const algBlocked=(n,L)=>{if(!L.length)return false;const x=(window.FOOD_ALG||{})[n];return !x||!!x.u||L.some(a=>!(window.ALG_CODES||[]).includes(a)||x.h.includes(a)||x.m.includes(a))};
-function prefBlocked(o){const s=genBlocked(o.diet),al=algOf(o);s.vgn=isVgn(o);
-  if(al.length)FOODS.forEach(f=>{if(algBlocked(f.name,al))s.add('name:'+f.name)});
+function prefBlocked(o){const s=genBlocked(o.diet);s.vgn=isVgn(o);
   (o.avoid||[]).forEach(k=>{const a=AVOID[k];if(a)FOODS.forEach(f=>{if(a.test(f.name,f.cat))s.add('name:'+f.name)})});
   (o.dislike||[]).forEach(n=>s.add('name:'+n));
   if(o.powder==='no')FOODS.forEach(f=>{if(f.cat==='Supplements')s.add('name:'+f.name)});
@@ -478,8 +473,6 @@ function generate(T,o){o=o||{};if(!genOk(o))return whyNot('age');window.IB_PLAN.
     if(items.some(it=>it.lo===0&&it.x<MINU[it.role])){meals.forEach(m=>{m.items=m.items.filter(it=>!(it.lo===0&&it.x<MINU[it.role]))});items=solve(meals,T)}
     const t=totals(items),s=score(t,T)+quality(meals,Object.assign({dayP:T.p},o));if(!best||s<best.s)best={s,meals,t}}
   const meals=best.meals.map(m=>({name:m.name,items:m.items.filter(it=>it.x>=5).map(it=>({name:it.name,g:it.x}))})).filter(m=>m.items.length);
-  // with an allergy: never a day with a meal missing, and one last look at every food
-  if(algOf(o).length&&(meals.length<best.meals.length||meals.some(m=>m.items.some(x=>!okFood(x.name,bl)))))return whyNot('food');
   return {meals,totals:best.t,score:best.s,fiberTarget:T.fib}}
 
 /* ---------- swap one meal: new dish, same calories and macros ---------- */
@@ -493,7 +486,6 @@ function swapMeal(T,mealName,o,avoid){o=o||{};if(!genOk(o))return whyNot('age');
     const meal={name:mealName,share:1,items,kind:k==='M'||k==='B'?k:'S',pw:k==='P',post:k==='Q',cardio};let it=solve([meal],t);
     const MINU={p:40,c:20,v:40,f:10};if(it.some(x=>x.lo===0&&x.x<MINU[x.role])){meal.items=meal.items.filter(x=>!(x.lo===0&&x.x<MINU[x.role]));it=solve([meal],t)}
     const tt=totals(it),sc=score(tt,t)+(it.filter(x=>avoidS.has(x.name)).length*.08);if(!best||sc<best.sc)best={sc,items:it.filter(x=>x.x>=5).map(x=>({name:x.name,g:x.x}))}}
-  if(best&&algOf(o).length&&best.items.some(x=>!okFood(x.name,bl)))best=null;
   return best&&best.items.length?best.items:whyNot('food')}
 
 /* ---------- daily targets ----------
@@ -547,5 +539,5 @@ function targets(p){if(!genOk(p))return null;const w=+p.weight||75,h=+p.height||
   const day=()=>({kcal:k,p:pr,c,f});
   return {train:day(),rest:day(),meta:{target:Math.round(tdee+delta),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf}}}
 
-window.IB_PLAN={algBlocked,ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,kcalFloor,PMAX,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN},vegan:VEG_POOL,why:''};
+window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,kcalFloor,PMAX,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN},vegan:VEG_POOL,why:''};
 })();

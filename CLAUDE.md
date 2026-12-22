@@ -187,7 +187,7 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Test: `python3 tools/finish_test.py <folder of the version before>`.
 
 ## "Edit goals" and generated meal plans (v90, owner's decision: never silently)
-- `onbsave` recalculates the targets and leaves `S.plans` alone. `mpCheck()` looks at generated plans that were not edited (`mpMine`); `mpWhy(x)` = why one does not fit (`day` no training, `t` calories/macros, `diet`, `no` foods not eaten, `n` number of meals). `mpShow()` shows old -> new; `mpuse` / `mpkeep` answer. A new food rule (allergens) belongs in `prefBlocked` + `prefsOf`: `notEaten()` and the sheet then follow.
+- `onbsave` recalculates the targets and leaves `S.plans` alone. `mpCheck()` looks at generated plans that were not edited (`mpMine`); `mpWhy(x)` = why one does not fit (`day` no training, `t` calories/macros, `diet`, `no` foods not eaten, `n` number of meals). `mpShow()` shows old -> new; `mpuse` / `mpkeep` answer. A new food rule belongs in `prefBlocked` + `prefsOf`: `notEaten()` and the sheet then follow.
 - One sheet at a time: `closeModal()` calls `mpNext()`, so this sheet follows the beginner one (`bgPropose`). Proposal sheets: changes in `.prp` (scrolls), answers in `.prb` (always in view).
 - `S.profile.mp` = `{k: answered, off: ids made for earlier goals}`; `off` shows the note in `planView`. Same reasons and targets within 5 % = not asked again. In `sync.js` this answer never makes a conflict.
 - `S.planBak` = the last replaced plans, one value (not a list in `LISTS`), replaced by the next set, gone after "Generate plan", "Delete all" or "Bring back earlier plans" (`mpback`). Keep it free of dates and new ids, so two phones that replaced the same plans hold the same value.
@@ -209,9 +209,5 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - "Never suggest this" (`dislikefood`) rebuilds the tapped meal and generated, not edited plans only, with Undo.
 - Test: `python3 tools/meals_test.py <folder of the version before>` (numbers alone: `node tools/meals_check.js`).
 
-## Allergies in the generator (v93, data and generator only)
-- `allergens.js` = `FOOD_ALG` (h contains, m may contain, u unknown recipe) for the 14 EU groups (`ALG_CODES`; oats and oat milk count as gluten). It is general data, not label data. **A new food in `foods.js` needs a row there**, otherwise it is blocked for everyone with an allergy.
-- `generate()` / `swapMeal()` take `o.allergies=[codes]`. Strict (owner's rule): h, m, u and foods without a row are all blocked, through `algBlocked()` in `prefBlocked()`; an unknown code or a list that did not load blocks everything. They return `null` when nothing is left: `IB_PLAN.why` = 'food' (or 'age'). Never loosen a rule to get a plan.
-- **Not connected on purpose:** no screen, nothing stored, nothing in `S`. Allergies are health data and need their own server table and consent first (see the specification the owner has). No text may say or suggest that a plan is safe for allergic people.
-- The food preferences (`AVOID`) are taste, not allergies: "Milk" does not cover yogurt or whey.
-- Test: `python3 tools/allergen_test.py <folder of the version before>`.
+## No allergies (v94, owner's decision)
+- The app has no allergy feature: no table, question, storage or text. Do not propose or add one unless he asks. `AVOID` is taste only.

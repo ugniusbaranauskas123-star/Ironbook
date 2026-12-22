@@ -1,6 +1,6 @@
 """Finished, reopened and unfinished workouts: nothing disappears, nothing is there twice.
 Runs the real page and the real supabase.js against a small server made up here (no real account, no real network).
-Usage: python3 tools/workout_test.py <folder of the version before>
+Usage: python3 tools/workout_test.py <folder with v86: git archive origin/backup-v86>
 Needs: pip install playwright && python3 -m playwright install chromium, openssl"""
 import sys,os,re,json,shutil,subprocess,time,threading,http.server,functools,ssl,base64,copy,datetime,urllib.parse as U
 from playwright.sync_api import sync_playwright

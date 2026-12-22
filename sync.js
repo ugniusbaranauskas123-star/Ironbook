@@ -34,8 +34,10 @@ const base=S=>{const B={};for(const [k,v] of parts(S))add(B,k,v);return B};
 async function baseSlow(S){const B={};let t=performance.now();for(const [k,v] of parts(S)){add(B,k,v);if(performance.now()-t>6){await new Promise(r=>setTimeout(r));t=performance.now()}}return B}
 /* both sides changed the same day of food: what each side added is added, what either removed is removed.
    both = the same item was changed on both sides, so both versions of it are there and the person should look */
-function foods(a,b,old){const n=L=>{const M=new Map();L.forEach(h=>M.set(h,(M.get(h)||0)+1));return M},ha=(a||[]).map(hash),hb=(b||[]).map(hash),A=n(ha),C=n(hb),O=old===undefined?null:n(old.split(' ').filter(Boolean)),left=new Map(),out=[];let gone=false,na=false,nb=false;
-  for(const h of new Set([...A.keys(),...C.keys(),...(O?O.keys():[])])){const x=A.get(h)||0,y=C.get(h)||0,o=O?O.get(h)||0:0;left.set(h,O?Math.max(0,x+y-o):Math.max(x,y));if(O){if(x<o&&y<o)gone=true;if(x>o)na=true;if(y>o)nb=true}}
+function foods(a,b,old){const n=L=>{const M=new Map();L.forEach(h=>M.set(h,(M.get(h)||0)+1));return M},ha=(a||[]).map(hash),hb=(b||[]).map(hash),A=n(ha),C=n(hb),O=old===undefined?null:n(old.split(' ').filter(Boolean)),D=new Map(),left=new Map(),out=[];let gone=false,na=false,nb=false;
+  /* the same planned item (pl) was marked as eaten on both sides: that is one item, not two */
+  if(O)(a||[]).forEach((x,i)=>{const h=ha[i];if(x.pl||O.has(h)||!C.has(h)||D.has(h))return;const p=hash({...x,pl:1}),d=Math.min(A.get(h),C.get(h),(O.get(p)||0)-Math.max(A.get(p)||0,C.get(p)||0));if(d>0){D.set(h,d);D.set(p,-d)}});
+  for(const h of new Set([...A.keys(),...C.keys(),...(O?O.keys():[])])){const d=D.get(h)||0,q=Math.max(0,d),x=(A.get(h)||0)-q,y=(C.get(h)||0)-q,o=(O?O.get(h)||0:0)+Math.min(0,d);left.set(h,O?Math.max(0,x+y-o)+q:Math.max(x,y));if(O){if(x<o&&y<o)gone=true;if(x>o)na=true;if(y>o)nb=true}}
   const take=(L,H)=>L.forEach((x,i)=>{if(left.get(H[i])>0){left.set(H[i],left.get(H[i])-1);out.push(x)}});take(a||[],ha);take(b||[],hb);return {items:out,both:gone&&na&&nb}}
 /* L = this phone, R = server, B = base or null (never joined before), rNew = without a base: is the server's copy newer.
    old = the server's copy was written by an app version that overwrites everything: a record missing there is not a deletion.

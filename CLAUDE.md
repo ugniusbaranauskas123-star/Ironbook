@@ -19,7 +19,7 @@ The owner wants new features to follow the current design and animations, never 
 - **Patterns to reuse:** bottom sheet `openModal(title, html)`; full-screen step view like `#fm`; pickers collect several items (tray + "Add N" button) instead of closing after one; ring progress like the calorie ring; the rest timer is big numbers with a shrinking line (v78).
 - **Supersets:** `ex.ss === true` = done together with the exercise above it (templates and sessions). Remove exercises with `exDrop()`, never a bare `splice`, so links stay right. The guide works in rounds (`fmSteps()`).
 - **Workout editor:** `edOpen(id)` / `edNew()` is the only place where workout days are edited. Meal plans changed by hand get `edited=true` so a profile change does not delete them.
-- **Day screen:** the Today screen shows any day. Everything on it must read and write `day()`, never `today()` (`VD` = open earlier day). Workouts for an earlier day get `past=true` (no rest timer).
+- **Day screen:** the Today screen shows any day. Everything on it must read and write `day()`, never `today()` (`VD` = the open day, see "The open day and planned food"). Workouts for an earlier day get `past=true` (no rest timer).
 - **Number fields:** `type="text"` + `inputmode`, never `type="number"` (iPhone cannot select inside it); the first tap selects the whole number.
 - Translate every new string (see above) and test with `tools/i18n_check.py`; render the new screen in a headless browser and look at it before pushing.
 
@@ -211,6 +211,15 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 
 ## No allergies (v94, owner's decision)
 - The app has no allergy feature: no table, question, storage or text. Do not propose or add one unless he asks. `AVOID` is taste only.
+
+## The open day and planned food (diet date)
+- `day()` = the open day, one for Today and the food log (`VD`, null = today and follows the clock). Only `dayShow(d)` changes it; `dayNav(d)` is the header, `calSheet(cb, selected, title)` the calendar (with `cb` it picks a day for something). Changing tabs keeps the day, a new start and another account begin at today.
+- A day ahead is only for looking and planning: no workout, steps, cardio or weight there. Whatever saves "done" must refuse `d > today()` (`NOTYET`).
+- `pl:1` on an item of `S.log[d]` = planned. **Every total reads `eaten(d)` / `eatSum(d)`, never `S.log[d].items`**; `planned(d)` = the rest. It stays planned when the day comes, until "I ate this" (`ateit`). An item without `pl` on a day ahead (older versions) counts only when that day is here.
+- `fill()` on a day ahead adds planned items beside what is there; planned items are never replaced.
+- Forms and buttons that save to a day carry it in `data-d` and show the date, because midnight may pass while they are open.
+- In `sync.js` the same planned item marked as eaten on two phones is one item (`foods`).
+- Test: `python3 tools/date_test.py <folder of v94>`.
 
 ## Every screen fits (screens test)
 - `python3 tools/screens_test.py` opens every screen, tab and common sheet with full data (320–430 px, 100/130 % text, 8 languages + the 40 % longer pseudo language `zz`) and must end with 0 kinds of problems. While working: `lt zz --only=diet --shots=/tmp/x`; `--all` = 30 languages; `--fast` = texts only, no browser. **A new screen or sheet needs a line in `SC`.**

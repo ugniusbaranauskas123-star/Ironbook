@@ -7,7 +7,7 @@ root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));old=sys.argv[1]
 HOOK="window.__d={get S(){return S},get ALL(){return ALL},get W(){return W},A,C,V,render,go,today,save,setLang,trText,genPlan,calcTargets,dayTarget,progTemplates,bgMake,BG,get BG0(){return BG},wInit,textScale,hGet,hSet,keepOf,withS,clientSummary,restore,uid};\n"
 MARK="document.addEventListener('click',e=>{if(e.target.id==='modal')"
 def serve(src,name):
-  d='/tmp/agetest_'+name;shutil.rmtree(d,ignore_errors=True);shutil.copytree(src,d,ignore=shutil.ignore_patterns('.git'));os.system('chmod -R u+w '+d)
+  d='/tmp/agetest_'+str(os.getpid())+name;shutil.rmtree(d,ignore_errors=True);shutil.copytree(src,d,ignore=shutil.ignore_patterns('.git'));os.system('chmod -R u+w '+d)
   t=open(d+'/index.html').read();assert t.count(MARK)==1;open(d+'/index.html','w').write(t.replace(MARK,HOOK+MARK))
   s=socket.socket();s.bind(('127.0.0.1',0));port=s.getsockname()[1];s.close()
   p=subprocess.Popen([sys.executable,'-m','http.server',str(port),'--bind','127.0.0.1','-d',d],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8);return p,f'http://127.0.0.1:{port}/index.html'
@@ -105,4 +105,4 @@ try:
       o.append(g.evaluate("()=>{const o=[];for(const sex of ['m','f'])for(const age of [18,25,40,70,100])for(const goals of [['lose'],['tone'],['keep'],['gain']])for(const train of [['none'],['gym'],['cardio'],['gym','cardio']])o.push(IB_PLAN.targets({sex,age,goals,train,height:175,weight:72,act:1.465,diet:['all']}));return JSON.stringify(o)}"));R.append(o)
     for n,(x,y) in enumerate(zip(*R)):T(f'18+ same as before #{n}',x==y or n==len(R[0]) ,[z for z in zip(x.split('\n'),y.split('\n')) if z[0]!=z[1]][:2])
 finally:[x.kill() for x in srv]
-print(f'passed {ok}, failed {bad}');sys.exit(bad>0)
+print(f'passed {ok}, failed {bad}');os.system('rm -rf /tmp/wktest_%d* /tmp/agetest_%d*'%(os.getpid(),os.getpid()));sys.exit(bad>0)

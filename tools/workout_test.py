@@ -8,7 +8,7 @@ root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));old=sys.argv[1]
 HOOK="window.__d={get S(){return S},get ALL(){return ALL},A,render,go,today,save,progTemplates,lastInfo,lastSets,newSession,wkDay,wkPark,sync,restoreText:t=>restore(t),myAll,leaveNow,uiBusy,setLang,textScale,get NOCON(){return NOCON},synced:()=>USER&&!unsynced(USER.id)};\n"
 MARK="document.addEventListener('click',e=>{if(e.target.id==='modal'"
 def copyapp(src,name,ver=None):
-  d='/tmp/wktest_'+name;shutil.rmtree(d,ignore_errors=True);shutil.copytree(src,d,ignore=shutil.ignore_patterns('.git'));os.system('chmod -R u+w '+d)
+  d='/tmp/wktest_'+str(os.getpid())+name;shutil.rmtree(d,ignore_errors=True);shutil.copytree(src,d,ignore=shutil.ignore_patterns('.git'));os.system('chmod -R u+w '+d)
   t=open(d+'/index.html').read();assert t.count(MARK)==1;t=t.replace(MARK,HOOK+MARK)
   if ver:t=re.sub(r'Ironbook v\d+',f'Ironbook v{ver}',t);t=re.sub(r'\?v=\d+',f'?v={ver}',t);s=open(d+'/sw.js').read();open(d+'/sw.js','w').write(re.sub(r"V='\d+'",f"V='{ver}'",s))
   open(d+'/index.html','w').write(t);return d
@@ -182,4 +182,4 @@ try:
   # ---- a backup made meanwhile
   p=fresh(b,new);i=p.js(DO);p.js("A.reopen({v:a})",i);bk=p.p.evaluate("()=>JSON.stringify(__d.myAll())");p.day(1);p.reload();p.p.evaluate("t=>__d.restoreText(t)",bk);p.p.wait_for_timeout(200);p.p.click('[data-a=bkok]');p.p.wait_for_timeout(300);p.js("A.tab({v:'today'})");T('backup with a reopened workout: once in the history',p.ids()['ses']==[i] and once(p,i)==1,p.ids())
 finally:pass
-print(f'passed {ok}, failed {bad}');sys.exit(bad>0)
+print(f'passed {ok}, failed {bad}');os.system('rm -rf /tmp/wktest_%d* /tmp/agetest_%d*'%(os.getpid(),os.getpid()));sys.exit(bad>0)

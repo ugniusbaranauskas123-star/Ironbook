@@ -13,7 +13,7 @@ L('Beef jerky','','soy gluten milk celery mustard sesame sulph fish');
 // fish: processing lines are shared with shellfish
 L('Salmon, raw|Salmon, smoked|Tuna steak, raw|Cod, raw|Pollock, raw|Hake, raw|Tilapia, raw|Trout, raw|Mackerel, raw|Herring, raw|Salmon, cooked|Cod, cooked','fish','crust mollusc');
 L('Tuna, canned in water|Tuna, canned in oil, drained|Sardines, canned in oil','fish','crust mollusc soy');
-L('Pickled herring','fish','crust mollusc mustard sulph celery milk egg');
+L('Pickled herring','fish','gluten crust mollusc mustard sulph celery milk egg');
 L('Shrimp, raw|Shrimp, cooked','crust','sulph fish mollusc');L('Squid, raw','mollusc','crust fish sulph');L('Mussels, raw','mollusc','crust fish');
 L('Crab sticks','fish egg gluten','crust mollusc soy milk sulph',1);L('Fish fingers','fish gluten','crust mollusc milk egg mustard soy celery',1);
 L('Eggs, whole|Egg whites|Egg yolk','egg','');

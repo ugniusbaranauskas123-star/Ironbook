@@ -2621,7 +2621,7 @@ function typed(el){if(!el.matches||!isTxt(el))return;if(/^fm[wr]\d+$/.test(el.id
    Text fields with a number keypad, because iPhone cannot select inside type="number". */
 const isNumF=el=>el&&el.matches&&el.matches('input[inputmode=decimal],input[inputmode=numeric],input[data-k=reps],#breps');
 let numTap=null;const selAll=el=>{if(document.activeElement===el&&el.value)try{el.setSelectionRange(0,el.value.length)}catch(_){}};
-document.addEventListener('focusin',e=>{const el=e.target;numTap=null;if(!isNumF(el))return;numTap=el;setTimeout(()=>selAll(el),0)});
+document.addEventListener('focusin',e=>{const el=e.target;numTap=null;if(!isNumF(el))return;numTap=el;const v0=el.value;/* late on a busy phone: what is already typed must not be selected and replaced */setTimeout(()=>{if(el.value===v0)selAll(el)},0)});
 document.addEventListener('click',e=>{const el=e.target;if(el!==numTap)return;numTap=null;selAll(el);const v=el.value;
   /* iPhone can move the cursor just after the tap: select once more if nothing was typed yet */
   setTimeout(()=>{if(el.value===v&&el.selectionStart===el.selectionEnd)selAll(el)},60)});

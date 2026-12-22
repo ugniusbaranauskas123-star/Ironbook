@@ -355,7 +355,7 @@ function buildDay(T,o,bl){const n=Math.max(1,Math.min(8,Math.round(+o.meals||4))
     meals.push({name:nm[i]||('Meal '+(i+1)),share:SH[i],items,kind:k,pw:isPw,post:isPo,cardio,style})}
   return meals}
 
-function generate(T,o){o=o||{};const bl=prefBlocked(o);setPrefs(o);let best=null;PLO=Math.max(.6,Math.min(1,(T.p||100)/(T.kcal*.22/4)));
+function generate(T,o){o=o||{};if(!genOk(o))return null;const bl=prefBlocked(o);setPrefs(o);let best=null;PLO=Math.max(.6,Math.min(1,(T.p||100)/(T.kcal*.22/4)));
   T=Object.assign({},T);if(T.fib==null)T.fib=fibGoal(T.kcal);
   const MINU={p:40,c:20,v:40,f:10};o.meaty=!o.diet||!o.diet.some(d=>['veg','vgn','pes'].includes(d));
   for(let a=0;a<(o.tries||32);a++){const meals=buildDay(T,o,bl);let items=solve(meals,T);
@@ -366,7 +366,7 @@ function generate(T,o){o=o||{};const bl=prefBlocked(o);setPrefs(o);let best=null
 
 /* ---------- swap one meal: new dish, same calories and macros ---------- */
 function kindOf(name){return name==='Breakfast'?'B':name==='Pre-workout'?'P':name==='Post-workout'?'Q':name==='Evening snack'?'E':/^Snack/.test(name)?'S':'M'}
-function swapMeal(T,mealName,o,avoid){o=o||{};PLO=1;setPrefs(o);const bl=prefBlocked(o),lc=(o.diet||[]).includes('lc'),k=kindOf(mealName),avoidS=new Set(avoid||[]);
+function swapMeal(T,mealName,o,avoid){o=o||{};if(!genOk(o))return null;PLO=1;setPrefs(o);const bl=prefBlocked(o),lc=(o.diet||[]).includes('lc'),k=kindOf(mealName),avoidS=new Set(avoid||[]);
   const cardio=o.ttype==='cardio',pools={B,M,S:SN,P:cardio?PWC:PW,Q:cardio?POSTC:POSTG,E:EV},base=(pools[k]||M).filter(t=>realise(t,bl,lc,1,false)),pool=base.length?base:M.filter(t=>realise(t,bl,lc,1,false));
   const ref=k==='M'||k==='B'?600:300,scale=Math.max(.4,Math.min(2.6,T.kcal/ref));let best=null;
   const t=Object.assign({fib:Math.round((+o.dayKcal?fibGoal(+o.dayKcal)/o.dayKcal:.015)*T.kcal)},T);
@@ -390,6 +390,10 @@ function swapMeal(T,mealName,o,avoid){o=o||{};PLO=1;setPrefs(o);const bl=prefBlo
       20 % (min 0.5 g/kg) to make room: lifters ≥ 3 g/kg carbs on training days (2 on rest days);
       cardio ≥ 5 g/kg on training days, 3 on rest days (ACSM/AND 2016: 5–7 g/kg for ~1 h a day); both ≥ 4/2.5.
    5. Carbs fill the rest (low-carb: 20 % of calories). */
+/* ONE age rule for the whole app (accounts from 16, everything that is generated from 18).
+   none = empty, 0 or not an age (over 100) · low = under 16 · teen = 16–17: only the person's own log · ok = 18–100.
+   u18 = the person was under 18 here: it stays until they answer the health questions and confirm (see A.onbsave) */
+const ageState=a=>{const s=String(a==null?'':a).trim(),n=Number(s);return !s||!Number.isFinite(n)||n<=0||n>100?'none':n<16?'low':n<18?'teen':'ok'},ageOk=a=>ageState(a)==='ok',genOk=p=>!!p&&ageOk(p.age)&&!p.u18;
 const GOALS={
  lose:{name:'Lose fat',desc:'Drop body fat at a steady pace (about 0.5–1% of body weight a week)',kcal:-1,loss:.0075},
  lose_s:{name:'Lose a little fat',desc:'Slowly lean out while keeping your strength',kcal:-1,loss:.004},
@@ -404,7 +408,7 @@ const wGoals=goals=>(goals||[]).map(g=>GOALS[g]).filter(g=>g&&g.kcal!=null);
 function goalAdj(goals){const L=wGoals(goals);if(!L.length)return 0;const v=L.reduce((a,g)=>a+(g.loss?-g.loss*20:g.recomp?-.05:g.gain?g.gain[0]/40:0),0)/L.length;return Math.round(v*100)/100} // rough sign/size, used for food choices
 function goalDelta(goals,w,tdee){const L=wGoals(goals);if(!L.length)return 0;
   return L.reduce((a,g)=>a+(g.loss?-g.loss*w*7700/7:g.recomp?-Math.min(200,.05*tdee):g.gain?Math.max(g.gain[1],Math.min(g.gain[2],g.gain[0]*w)):0),0)/L.length}
-function targets(p){const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.goals||[],bf=+p.bf>3&&+p.bf<60?+p.bf:0,lbm=bf?w*(1-bf/100):0,
+function targets(p){if(!genOk(p))return null;const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.goals||[],bf=+p.bf>3&&+p.bf<60?+p.bf:0,lbm=bf?w*(1-bf/100):0,
   bmr=bf?370+21.6*lbm:10*w+6.25*h-5*a+(p.sex==='f'?-161:5),formula=bmr*(+p.act||1.465),measured=+p.tdee>800?+p.tdee:0,tdee=measured||formula,
   gym=(p.train||[]).includes('gym'),cardio=(p.train||[]).includes('cardio'),none=!gym&&!cardio&&p.train,lc=(p.diet||[]).includes('lc');
   let delta=p.goals?goalDelta(goals,w,tdee):tdee*(+p.goal||0);
@@ -421,5 +425,5 @@ function targets(p){const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.
     return {kcal:k,p:pr,c,f}};
   return {train:mk(train,!none),rest:mk(rest,false),meta:{avg:Math.round((rest*(7-td)+train*td)/7),target:Math.round(avg),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf}}}
 
-window.IB_PLAN={AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,blocked,templates:{B,M,SN}};
+window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,blocked,templates:{B,M,SN}};
 })();

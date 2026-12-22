@@ -211,3 +211,11 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 
 ## No allergies (v94, owner's decision)
 - The app has no allergy feature: no table, question, storage or text. Do not propose or add one unless he asks. `AVOID` is taste only.
+
+## Planned and eaten meals: data (`meals.js`)
+- Template `S.plans` -> meals of a date `S.eat` -> eaten `S.log`. Only `S.log` counts; status is calculated by `MEALS.list()`, never stored. The fields are described at the top of `meals.js`.
+- Change `S.eat` only through `MEALS`. After anything else changed `S.log`, call `MEALS.fix(S)`: it keeps one entry per `x` and turns missing ones into tombstones.
+- `u` and `x` in a meal are tombstones: never clear them. A missing meal is not a deletion (v94 loses `S.eat`), only `del` or a profile reset is.
+- `alt` = two phones disagree: one version is counted, nothing more can be marked until `MEALS.solve()`.
+- Look foods up with a function that returns null for a missing one, so the person sees an error and not 0 kcal.
+- Test: `node tools/meals_data_test.js [v94 sync.js] [random rounds] [seed]`, and `node tools/sync_test.js`.

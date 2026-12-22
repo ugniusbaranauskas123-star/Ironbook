@@ -208,3 +208,10 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - A generated vegan plan under 95 % of the protein target says so in one sentence (`vgnShort`).
 - "Never suggest this" (`dislikefood`) rebuilds the tapped meal and generated, not edited plans only, with Undo.
 - Test: `python3 tools/meals_test.py <folder of the version before>` (numbers alone: `node tools/meals_check.js`).
+
+## Allergies in the generator (v93, data and generator only)
+- `allergens.js` = `FOOD_ALG` (h contains, m may contain, u unknown recipe) for the 14 EU groups (`ALG_CODES`; oats and oat milk count as gluten). It is general data, not label data. **A new food in `foods.js` needs a row there**, otherwise it is blocked for everyone with an allergy.
+- `generate()` / `swapMeal()` take `o.allergies=[codes]`. Strict (owner's rule): h, m, u and foods without a row are all blocked, through `algBlocked()` in `prefBlocked()`; an unknown code or a list that did not load blocks everything. They return `null` when nothing is left: `IB_PLAN.why` = 'food' (or 'age'). Never loosen a rule to get a plan.
+- **Not connected on purpose:** no screen, nothing stored, nothing in `S`. Allergies are health data and need their own server table and consent first (see the specification the owner has). No text may say or suggest that a plan is safe for allergic people.
+- The food preferences (`AVOID`) are taste, not allergies: "Milk" does not cover yogurt or whey.
+- Test: `python3 tools/allergen_test.py <folder of the version before>`.

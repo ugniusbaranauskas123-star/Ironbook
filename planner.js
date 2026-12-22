@@ -13,7 +13,7 @@ const has=(n,...w)=>w.some(x=>n.includes(x));
 const PORK=n=>/^(Pork|Bacon|Ham, cooked|Salami|Pepperoni|Smoked sausage)/.test(n);
 const DAIRY_X=['Whey protein','Whey isolate','Casein protein','Mass gainer','Protein pudding','Protein drink, ready','Protein pancake mix','Butter','Ghee','Milk chocolate','Latte','Chocolate milk, low-fat','Ice cream','Frozen yogurt','Pesto','Garlic sauce','Croissant','Brioche bun','Rice pudding','Muffin','Pancakes','Waffles','Cookies','Protein bar','Protein cookie','Mashed potatoes','Microwave popcorn, butter','Glazed curd snack bar'];
 const EGG_X=['Eggs, whole','Egg whites','Egg yolk','Egg noodles, dry','Protein pancake mix','Pancakes','Waffles','Mayonnaise','Light mayonnaise','Brioche bun','Muffin','Cookies'];
-const GLUTEN_X=['Oats','Oat bran','Muesli','Granola','Cornflakes','Wheat flour','White bread','Whole wheat bread','Rye bread','Dark rye bread','Toast bread','Bagel','Tortilla wrap','Pita bread','Croissant','Crispbread','Instant oatmeal, flavoured','Chocolate breakfast cereal','Bran flakes','English muffin','Brioche bun','Burger bun','Naan bread','Couscous, dry','Bulgur, dry','Pearl barley, dry','Semolina','Pasta, dry','Pasta, cooked','Whole wheat pasta, dry','Egg noodles, dry','Instant noodles, dry','Seitan','Soy sauce','Gnocchi','Protein pancake mix','Protein bar','Granola bar','Pretzels','Cookies','Donut','Muffin','Pancakes','Waffles','Protein cookie','Beer, lager','Kvass','Fish fingers','Crab sticks','Falafel','Plant-based burger patty'];
+const GLUTEN_X=['Oats','Oat bran','Muesli','Granola','Cornflakes','Wheat flour','White bread','Whole wheat bread','Rye bread','Dark rye bread','Toast bread','Bagel','Tortilla wrap','Pita bread','Croissant','Crispbread','Instant oatmeal, flavoured','Chocolate breakfast cereal','Bran flakes','English muffin','Brioche bun','Burger bun','Naan bread','Couscous, dry','Bulgur, dry','Pearl barley, dry','Semolina','Pasta, dry','Pasta, cooked','Whole wheat pasta, dry','Egg noodles, dry','Instant noodles, dry','Seitan','Soy sauce','Gnocchi','Protein pancake mix','Protein bar','Granola bar','Pretzels','Cookies','Donut','Muffin','Pancakes','Waffles','Protein cookie','Beer, lager','Kvass','Oat milk','Fish fingers','Crab sticks','Falafel','Plant-based burger patty'];
 function tags(n){const f=BY[n]||{cat:''},t=new Set();
   if(f.cat==='Meat')t.add('meat');if(PORK(n))t.add('pork');if(f.cat==='Fish')t.add('fish');
   if((f.cat==='Eggs & dairy'&&!has(n,'Egg'))||DAIRY_X.includes(n))t.add('dairy');
@@ -46,7 +46,7 @@ const AVOID={
  pork:{name:'Pork',test:n=>PORK(n)},
  beef:{name:'Beef',test:n=>/^(Beef|Roast beef|Corned beef|Veal)/.test(n)},
  poultry:{name:'Chicken & turkey',test:(n,c)=>c==='Meat'&&/Chicken|Turkey|Duck/.test(n)},
- eggs:{name:'Eggs',test:n=>/^Egg|Omelette/.test(n)},
+ eggs:{name:'Eggs',test:n=>/^Eggs?\b|Omelette/.test(n)},
  milk:{name:'Milk',test:n=>/^(Milk|Lactose-free milk|Kefir|Buttermilk|Chocolate milk|Latte)/.test(n)},
  curd:{name:'Curd & cottage cheese',test:n=>/Quark|Cottage cheese/.test(n)},
  mushrooms:{name:'Mushrooms',test:n=>n==='Mushrooms'},
@@ -54,7 +54,12 @@ const AVOID={
  avocado:{name:'Avocado',test:n=>n==='Avocado'}};
 const BREAKFAST={porridge:'Porridge / oatmeal',eggs:'Eggs',yogurt:'Yogurt or curd',sandwich:'Sandwiches'};
 let LIKE=new Set(),BSTYLE=[];
-function prefBlocked(o){const s=genBlocked(o.diet);s.vgn=isVgn(o);
+/* Allergies (allergens.js), strict: a food that contains it, may contain it, has an unknown recipe or is not in the list is never used.
+   An unknown code blocks everything. NOT connected to a profile yet: nobody can enter allergies in the app, and no text may call a plan safe. */
+const algOf=o=>[].concat((o||{}).allergies||[]);
+const algBlocked=(n,L)=>{if(!L.length)return false;const x=(window.FOOD_ALG||{})[n];return !x||!!x.u||L.some(a=>!(window.ALG_CODES||[]).includes(a)||x.h.includes(a)||x.m.includes(a))};
+function prefBlocked(o){const s=genBlocked(o.diet),al=algOf(o);s.vgn=isVgn(o);
+  if(al.length)FOODS.forEach(f=>{if(algBlocked(f.name,al))s.add('name:'+f.name)});
   (o.avoid||[]).forEach(k=>{const a=AVOID[k];if(a)FOODS.forEach(f=>{if(a.test(f.name,f.cat))s.add('name:'+f.name)})});
   (o.dislike||[]).forEach(n=>s.add('name:'+n));
   if(o.powder==='no')FOODS.forEach(f=>{if(f.cat==='Supplements')s.add('name:'+f.name)});
@@ -473,6 +478,8 @@ function generate(T,o){o=o||{};if(!genOk(o))return whyNot('age');window.IB_PLAN.
     if(items.some(it=>it.lo===0&&it.x<MINU[it.role])){meals.forEach(m=>{m.items=m.items.filter(it=>!(it.lo===0&&it.x<MINU[it.role]))});items=solve(meals,T)}
     const t=totals(items),s=score(t,T)+quality(meals,Object.assign({dayP:T.p},o));if(!best||s<best.s)best={s,meals,t}}
   const meals=best.meals.map(m=>({name:m.name,items:m.items.filter(it=>it.x>=5).map(it=>({name:it.name,g:it.x}))})).filter(m=>m.items.length);
+  // with an allergy: never a day with a meal missing, and one last look at every food
+  if(algOf(o).length&&(meals.length<best.meals.length||meals.some(m=>m.items.some(x=>!okFood(x.name,bl)))))return whyNot('food');
   return {meals,totals:best.t,score:best.s,fiberTarget:T.fib}}
 
 /* ---------- swap one meal: new dish, same calories and macros ---------- */
@@ -486,6 +493,7 @@ function swapMeal(T,mealName,o,avoid){o=o||{};if(!genOk(o))return whyNot('age');
     const meal={name:mealName,share:1,items,kind:k==='M'||k==='B'?k:'S',pw:k==='P',post:k==='Q',cardio};let it=solve([meal],t);
     const MINU={p:40,c:20,v:40,f:10};if(it.some(x=>x.lo===0&&x.x<MINU[x.role])){meal.items=meal.items.filter(x=>!(x.lo===0&&x.x<MINU[x.role]));it=solve([meal],t)}
     const tt=totals(it),sc=score(tt,t)+(it.filter(x=>avoidS.has(x.name)).length*.08);if(!best||sc<best.sc)best={sc,items:it.filter(x=>x.x>=5).map(x=>({name:x.name,g:x.x}))}}
+  if(best&&algOf(o).length&&best.items.some(x=>!okFood(x.name,bl)))best=null;
   return best&&best.items.length?best.items:whyNot('food')}
 
 /* ---------- daily targets ----------
@@ -539,5 +547,5 @@ function targets(p){if(!genOk(p))return null;const w=+p.weight||75,h=+p.height||
   const day=()=>({kcal:k,p:pr,c,f});
   return {train:day(),rest:day(),meta:{target:Math.round(tdee+delta),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf}}}
 
-window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,kcalFloor,PMAX,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN},vegan:VEG_POOL,why:''};
+window.IB_PLAN={algBlocked,ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,kcalFloor,PMAX,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN},vegan:VEG_POOL,why:''};
 })();

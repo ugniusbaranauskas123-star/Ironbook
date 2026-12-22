@@ -559,6 +559,7 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 .tr .tpl,.tr .hb{display:flex;align-items:center;gap:12px;justify-content:space-between;width:100%;min-height:64px;margin:0;padding:12px 0;background:none;border-radius:0;text-align:start;font-size:calc(16px*var(--fs));font-weight:400;line-height:1.5}.tr .tpl b,.tr .hb b{display:block;font-weight:600}.tr .tpl .small,.tr .hb .small{display:block;font-size:calc(14px*var(--fs));color:var(--sec)}
 .tr .plus{width:44px;text-align:center;font-size:calc(20px*var(--fs));color:var(--act)}.tr .tplr .edb{width:44px;height:44px;padding:0;flex:none;background:none;color:var(--act);display:grid;place-items:center}
 .tr .hb .up{transform:rotate(180deg)}.tr .hb .mute{flex:none}.tr .hb .grow .mute{display:block}.tr .hx{display:grid;gap:8px;padding:0 0 16px}.tr .hx .small{font-size:calc(14px*var(--fs))}.tr .hx b{font-weight:500}.tr .hx .row{margin-top:8px}
+.tr .hb .unf{display:inline-block;margin-top:8px}.dgx{display:grid;gap:4px}
 .tr .hx.new,.tr .srow.new{animation:h-in var(--h-in) backwards}
 .tr .wname{font-size:calc(20px*var(--fs));font-weight:600;letter-spacing:-.01em}.tr select.grow{min-width:0;flex:1 1 0}.tr .tst{min-height:48px;flex:none;display:flex;align-items:center;gap:8px}.tr .tst .ico{color:var(--act)}
 .tr .card.sst{margin-bottom:0;border-radius:20px 20px 0 0}.tr .card.ssb{border-radius:0 0 20px 20px;border-top:1px solid var(--line)}.tr .card.sst.ssb{border-radius:0}.tr .card.sst,.tr .card.ssb{box-shadow:inset 3px 0 0 var(--rp)}[dir=rtl] .tr .card.sst,[dir=rtl] .tr .card.ssb{box-shadow:inset -3px 0 0 var(--rp)}
@@ -1091,19 +1092,29 @@ function wkLive(){return !!S&&[S.active].concat(S.open||[]).some(wkNow)}
    A workout that runs past midnight is still today's work until 4 in the morning */
 const wkOld=a=>!!a&&a.date<today()&&!(wkNow(a)&&new Date().getHours()<4);
 function wkPark(){const s=S.active;if(!s)return;S.active=null;fmOn=false;fmRender();tOff();
-  if(s.orig){/* an edited finished workout is simply saved; emptied completely, it goes back as it was */const o=JSON.parse(s.orig);wkClean(s);S.sessions.push(s.ex.length?s:o)}else(S.open=S.open||[]).push(s);save();wkKeep()}
+  if(s.orig){/* an edited finished workout is simply saved; emptied completely, it goes back as it was */const o=JSON.parse(s.orig);wkClean(s);S.sessions.push(s.ex.length?s:o)}else if(!wkBack(s))(S.open=S.open||[]).push(s);save();wkKeep()}
+/* a workout that was finished once and opened again (s.fin, see wkReopen) goes back to the history by itself: with what was changed since,
+   and with the finished numbers where nothing was touched. Nothing that was in the history gets lost, and it is never there twice */
+function wkFinal(s){const F=JSON.parse(s.fin),b=JSON.parse(F.b),c=JSON.parse(JSON.stringify(s)),q=SYNC.canon,o=Object.assign(F.s,{name:c.name,date:c.date,notes:c.notes,rest:c.rest});if(q(c.ex)===q(b))return o;
+  /* "I did every set" ticked sets that are still open in the copy from before it */
+  const used=new Set();c.ex.forEach(e=>{const i=b.findIndex((x,k)=>!used.has(k)&&x.name===e.name);if(i<0)return;used.add(i);const B=b[i],same=b.slice(0,i).filter(x=>x.name===e.name).length,f=o.ex.filter(x=>x.name===e.name)[same];
+    if(f&&f.sets.length===B.sets.length&&e.sets.length===B.sets.length)e.sets=e.sets.map((x,j)=>!x.r&&!x.done&&q(x)===q(B.sets[j])?f.sets[j]:x)});
+  wkClean(c);return c.ex.length?c:o}
+function wkBack(s){if(!s.fin||S.sessions.some(x=>x.id===s.id))return false;let o;try{o=wkFinal(s)}catch(e){return false}if(!S.last){const w=Object.assign({},s);delete w.fin;S.last={id:s.id,w:JSON.stringify(w)}}S.sessions.push(o);return true}
 function wkTake(id){if(S.active&&S.active.id===id)return;const i=(S.open||[]).findIndex(x=>x.id===id);if(i<0)return;wkPark();const s=S.open.splice(S.open.findIndex(x=>x.id===id),1)[0];if(s.date<today())s.past=true;S.active=s;save()}
 /* finished by mistake: the workout opens again as it was before "Finish" (S.last). Without that copy it is put together from the saved sets and the workout day */
 let finCopy='';
-function wkReopen(id){const i=S.sessions.findIndex(x=>x.id===id);if(i<0)return;const s=S.sessions.splice(i,1)[0],l=S.last;wkPark();let a;
+function wkReopen(id){const i=S.sessions.findIndex(x=>x.id===id);if(i<0)return;const s=S.sessions.splice(i,1)[0],l=S.last,was=JSON.stringify(s);wkPark();let a;
   if(l&&l.id===id)a=JSON.parse(l.w);else{const tp=S.templates.find(x=>x.id===s.tpl),left=s.ex.slice();a=tp?newSession(tp):Object.assign({},s);s.ex.forEach(e=>e.sets.forEach(x=>x.done=true));
     if(tp){a.ex=a.ex.map(e=>{const k=left.findIndex(x=>x.name===e.name);if(k<0)return e;const h=left.splice(k,1)[0];h.sets=h.sets.concat(e.sets.slice(h.sets.length));if(e.ss)h.ss=true;else delete h.ss;return h}).concat(left);Object.assign(a,{id:s.id,date:s.date,name:s.name,rest:s.rest||a.rest,notes:s.notes||''})}
     a.t0=Date.now()}
-  S.last=null;S.active=a;save();wkKeep()}
+  a.fin=JSON.stringify({s:JSON.parse(was),b:JSON.stringify(a.ex)});S.last=null;S.active=a;save();wkKeep()}
 /* what is left of a workout when it is finished: only sets that were done */
-function wkClean(s){delete s.orig;delete s.past;s.ex.forEach(e=>e.sets=e.sets.filter(x=>!x.off&&(x.r||x.done)));for(let i=s.ex.length-1;i>=0;i--)if(!s.ex[i].sets.length)exDrop(s.ex,i);s.ex.forEach(e=>e.sets.forEach(x=>{delete x.dw;delete x.dr;delete x.dq}));delete s.t0}
+function wkClean(s){delete s.orig;delete s.past;delete s.fin;s.ex.forEach(e=>e.sets=e.sets.filter(x=>!x.off&&(x.r||x.done)));for(let i=s.ex.length-1;i>=0;i--)if(!s.ex[i].sets.length)exDrop(s.ex,i);s.ex.forEach(e=>e.sets.forEach(x=>{delete x.dw;delete x.dr;delete x.dq}));delete s.t0}
 /* today: yesterday's unfinished workout goes to yesterday, today's own comes back. True when something changed */
-function wkDay(){if(sb&&!(USER&&ME_READY))return false;let c=false;if(wkOld(S.active)){wkPark();c=true}if(!S.active){const a=(S.open||[]).find(x=>x.date===today());if(a){wkTake(a.id);c=true}}return c}
+function wkDay(){if(sb&&!(USER&&ME_READY))return false;let c=false;if(wkOld(S.active)){wkPark();c=true}
+  /* put aside by an older version of the app on another phone */(S.open||[]).filter(x=>x.fin&&wkOld(x)).forEach(x=>{if(wkBack(x)){S.open=S.open.filter(y=>y!==x);c=true}});if(c)save();
+  if(!S.active){const a=(S.open||[]).find(x=>x.date===today());if(a){wkTake(a.id);c=true}}return c}
 
 let genType='both',tab='today',hist=null,progEx=null,planOpen=null,logDate=today(),foodQ='',foodCat='',charts=[],ros=[],pickCb=null,pickQ='',pickCat='',pickSel=null,pickOne=false,pickG='';
 /* VD = the day open on the Today screen (null = today); RET = day to return to after finishing a workout opened from it */
@@ -1120,10 +1131,13 @@ const dayLog=d=>S.log[d]||(S.log[d]={type:null,items:[]});
 const dayType=d=>(S.log[d]&&S.log[d].type)||(S.sessions.some(s=>s.date===d)?'train':'rest');
 const byDateDesc=()=>S.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date));
 /* last time this exercise was done: its sets and date */
-const lastInfo=n=>{n=n.toLowerCase();for(const s of byDateDesc()){if(S.active&&s.id===S.active.id)continue;const e=s.ex.find(e=>e.name.toLowerCase()===n);if(e&&e.sets.some(x=>x.r))return {e,date:s.date}}return null};
+const did=x=>!!(x.r||x.done&&x.w);/* a set that says something: reps, or at least the weight of a ticked set */
+/* finished workouts and the ticked sets of unfinished ones (S.open), newest first */
+const wkDone=()=>S.sessions.concat((S.open||[]).filter(o=>!S.sessions.some(s=>s.id===o.id)).map(o=>({id:o.id,date:o.date,ex:o.ex.map(e=>Object.assign({},e,{sets:e.sets.filter(x=>x.done&&!x.off)}))}))).sort((a,b)=>b.date.localeCompare(a.date));
+const lastInfo=n=>{n=n.toLowerCase();for(const s of wkDone()){if(S.active&&s.id===S.active.id)continue;const e=s.ex.find(e=>e.name.toLowerCase()===n&&e.sets.some(did));if(e)return {e,date:s.date}}return null};
 /* double progression: when every set reached the top of the rep range at the same weight, go up */
 /* last two times this exercise was done (newest first) */
-const lastInfo2=n=>{n=n.toLowerCase();const out=[];for(const s of byDateDesc()){if(S.active&&s.id===S.active.id)continue;const e=s.ex.find(e=>e.name.toLowerCase()===n);if(e&&e.sets.some(x=>x.r)){out.push({e,date:s.date});if(out.length>1)break}}return out};
+const lastInfo2=n=>{n=n.toLowerCase();const out=[];for(const s of wkDone()){if(S.active&&s.id===S.active.id)continue;const e=s.ex.find(e=>e.name.toLowerCase()===n);if(e&&e.sets.some(x=>x.r)){out.push({e,date:s.date});if(out.length>1)break}}return out};
 /* smallest weight step: dumbbells 1–2 kg, plates and machines 2.5 kg (1–2 kg for light weights) */
 /* the new rules (percent steps, RIR, two weak workouts, breaks, pain button) are only for the generated beginner plan */
 const BEG=()=>S.program==='beginner',
@@ -1149,8 +1163,8 @@ function progress(ex,last){const ls=last.e.sets.filter(x=>x.r&&x.w);if(!ls.lengt
   if(top.every(x=>+x.r>=hi)){const unk=x=>x.q==null||x.q===''||x.q==='?';if(top.some(x=>!unk(x)&&+x.q<RIRT(ex.name)))return {up:false,hard:true,w};if(top.some(unk))return {up:false,unk:true,hi,w};
     const nw=Math.round((w+Math.max(ms,wRound(ex.name,w,w*(LOWB(ex.name)?.05:.025))))*10)/10;return {up:true,w:nw,hi}}
   if(top.some(x=>+x.r<lo))return {up:false,lo};return {up:false}}
-const lastSets=n=>{n=n.toLowerCase();for(const s of byDateDesc()){const e=s.ex.find(e=>e.name.toLowerCase()===n);if(e&&e.sets.some(x=>x.r))return e}return null};
-const setsTxt=e=>e.sets.filter(x=>x.r).map(x=>(x.w?x.w+'×':'')+x.r).join(' · ');
+const lastSets=n=>(lastInfo(n)||{}).e||null;
+const setsTxt=e=>e.sets.map(x=>{const w=x.dw||x.w;return x.r?(x.w?x.w+'×':'')+x.r:w&&e.unit!=='min'?trText('{0} kg').replace('{0}',w):''}).filter(Boolean).join(' · ');
 const vol=s=>s.ex.reduce((a,e)=>e.unit==='min'?a:a+e.sets.reduce((b,x)=>b+(+x.w||0)*(+x.r||0),0),0);
 const seg=(a,cur,opts,extra='')=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="${a}" data-v="${v}" ${extra}class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
 function meters(t,g){const row=(l,v,tv,col,u)=>{const p=tv?Math.min(100,v/tv*100):0;return `<div class="mt${tv&&v>tv*1.05?' over':''}"><span>${l}</span><div class="bar"><i style="width:${p}%;background:${col};box-shadow:none"></i></div><b>${r0(v)} / ${r0(tv)}${u}</b></div>`};
@@ -1163,7 +1177,7 @@ function exDrop(L,i){if(L[i+1]&&!(i>0&&L[i].ss))L[i+1].ss=false;L.splice(i,1)}
 const exDef=n=>isCardio(n)?{sets:1,reps:'20'}:{sets:3,reps:'8-12'};
 const LCK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',PEN='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>',SWP='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>',LNK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>';
 function newSession(t){return {id:uid(),t0:Date.now(),date:today(),name:t?t.name:'Workout',tpl:t?t.id:null,rest:120,notes:'',ex:(t?t.ex:[]).map((e,i)=>Object.assign(mkEx(e.name,+e.sets||3,e.reps),i&&e.ss?{ss:true}:{}))}}
-function mkEx(name,n,reps){const l=lastSets(name),ls=l?l.sets.filter(x=>x.r):[];return {name,unit:isCardio(name)?'min':'kg',target:reps?`${n} × ${reps}`:'',sets:Array.from({length:n},(_,i)=>({w:(ls[i]||ls[ls.length-1]||{}).w||'',r:'',done:false}))}}
+function mkEx(name,n,reps){const l=lastSets(name),ls=l?l.sets.filter(did):[];return {name,unit:isCardio(name)?'min':'kg',target:reps?`${n} × ${reps}`:'',sets:Array.from({length:n},(_,i)=>({w:(ls[i]||ls[ls.length-1]||{}).w||'',r:'',done:false}))}}
 
 /* ---------- targets & diet generator (see planner.js) ---------- */
 const calcTargets=p=>{const t=window.IB_PLAN.targets(Object.assign({td:gymOn(p)?Math.max(2,Math.min(6,(S.templates||[]).length||4)):undefined},p));delete t.meta;return t};
@@ -1329,7 +1343,8 @@ function ringsRun(fresh,open){cancelAnimationFrame(ringRaf);const G=[...document
 const reBtn=s=>s.date===today()&&!s.cardio&&!S.active?`<button class="wide rebtn" data-a="reopen" data-v="${s.id}">Continue this workout</button>`:'';
 const sesCard=s=>`<div class="dses"><div class="row between nw"><b class="grow">${esc(s.name)}</b><button class="sm" data-a="histedit" data-v="${s.id}">Edit</button><button class="sm ghost" data-a="histdel" data-v="${s.id}">Delete</button></div>${s.ex.map(e=>`<div class="small" style="margin-top:4px">${s.cardio?'':`<span>${esc(e.name)}</span> `}<span class="mute">${esc(setsTxt(e))||'—'}</span></div>`).join('')}${s.notes?`<p class="note">${esc(s.notes)}</p>`:''}${reBtn(s)}</div>`;
 /* a workout that was started but never finished, with its own date */
-const openCard=a=>{return `<section class="card en" style="--n:1"><h2>Unfinished workout</h2><p class="note">${fmtD(a.date)} · <span>${esc(a.name)}</span> · <span>${a.ex.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0)} sets done</span></p><div class="row nw"><button class="pri grow" data-a="dayfin" data-v="${a.id}">Finish workout</button><button class="grow" data-a="dayresume" data-v="${a.id}">Continue</button></div></section>`};
+const exLines=a=>a.ex.map(e=>`<div class="small"><b>${esc(e.name)}</b> <span class="mute">${esc(setsTxt(e))||'—'}</span></div>`).join('');
+const openCard=a=>{return `<section class="card en" style="--n:1"><h2>Unfinished workout</h2><p class="note">${fmtD(a.date)} · <span>${esc(a.name)}</span> · <span>${a.ex.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0)} sets done</span></p><div class="dgx">${exLines(a)}</div><div class="row nw"><button class="pri grow" data-a="dayfin" data-v="${a.id}">Finish workout</button><button class="grow" data-a="dayresume" data-v="${a.id}">Continue</button></div></section>`};
 V.today=()=>{const d=day(),past=d<today(),dw=S.weights.find(w=>w.date===d),items=(S.log[d]||{items:[]}).items,p=S.profile,tr=trains(p),t=tr?dayType(d):'rest',g=dayTarget(d),st=stepsOf(d),tot=macros((S.log[d]||{items:[]}).items),nx=gymOn(p)?nextTpl():null,lw=S.weights.slice().sort((a,b)=>b.date.localeCompare(a.date))[0],done=S.sessions.filter(s=>s.date===d&&!s.cardio);
   const pt=S.plans.some(x=>x.type===t)?t:(S.plans[0]||{}).type,ic=(p,st='')=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"${st}>${p}</svg>`,arr=ic('<path d="M5 12h14M13 6l6 6-6 6"/>');
   const act=S.active,un=past?(S.open||[]).concat(act||[]).filter(x=>x.date===d):act&&act.date!==d?[act]:[],other=un.length>0,hero=!past&&(act?act.date===d:!!nx),hasW=done.length||(gymOn(p)&&!other);
@@ -1405,9 +1420,11 @@ function wkView(){const s=S.active;if(!s){const nx=nextTpl(),L=nx?[nx].concat(S.
   <div class="en fin" style="--n:7"><button class="wide${pri('add')}" data-a="exmodal" data-v="active">+ Add exercise</button>
   <section class="card"><textarea data-c="snotes" placeholder="Notes: how it felt, sleep, pain…">${esc(s.notes)}</textarea></section>
   <div class="row"><button class="grow${pri('finish')}" data-a="finish">Finish workout</button><button class="ghost" data-a="discard">Discard</button></div></div>`}
-function histView(){const L=byDateDesc();if(!L.length)return emptyN(DUMB,'Finished workouts show up here.');
-  return `<section class="card en" style="--n:2"><div class="rows">${lazyList('hrest','h',L.map(s=>()=>`<div class="hrow"><button class="hb" data-a="hist" data-v="${s.id}" aria-expanded="${hist===s.id}"><span class="grow"><b>${esc(s.name)}</b><span class="small mute">${fmtD(s.date)} · ${s.ex.reduce((a,e)=>a+e.sets.filter(x=>x.r).length,0)} sets · ${nf(r0(vol(s)))} kg volume</span></span><span class="mute${hist===s.id?' up':''}">${CHEV}</span></button>
-  ${hist===s.id?`<div class="hx" data-key="h-${s.id}">${s.ex.map(e=>`<div class="small"><b>${esc(e.name)}</b> <span class="mute">${esc(setsTxt(e))||'—'}</span></div>`).join('')}${s.notes?`<p class="note">${esc(s.notes)}</p>`:''}<div class="row"><button data-a="histedit" data-v="${s.id}">Edit</button><button class="ghost" data-a="histdel" data-v="${s.id}">Delete</button></div>${reBtn(s)}</div>`:''}</div>`))}</div></section>`}
+/* unfinished workouts are listed too (tag "Unfinished"), so nothing that was written down is out of sight */
+const wkUnf=()=>{const A=S.active,has=new Set(S.sessions.map(s=>s.id));return (S.open||[]).concat(A&&!A.orig&&(A.date<today()||A.fin||A.ex.some(e=>e.sets.some(x=>x.done)))?[A]:[]).filter(s=>!has.has(s.id)&&has.add(s.id))};
+function histView(){const U=new Set(wkUnf()),L=byDateDesc().concat([...U]).sort((a,b)=>b.date.localeCompare(a.date));if(!L.length)return emptyN(DUMB,'Finished workouts show up here.');
+  return `<section class="card en" style="--n:2"><div class="rows">${lazyList('hrest','h',L.map(s=>()=>`<div class="hrow"><button class="hb" data-a="hist" data-v="${s.id}" aria-expanded="${hist===s.id}"><span class="grow"><b>${esc(s.name)}</b><span class="small mute">${fmtD(s.date)} · ${U.has(s)?`<span>${s.ex.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0)} sets done</span>`:`${s.ex.reduce((a,e)=>a+e.sets.filter(x=>x.r||x.done).length,0)} sets · ${nf(r0(vol(s)))} kg volume`}</span>${U.has(s)?'<span class="tag unf">Unfinished</span>':''}</span><span class="mute${hist===s.id?' up':''}">${CHEV}</span></button>
+  ${hist===s.id?`<div class="hx" data-key="h-${s.id}">${exLines(s)}${s.notes?`<p class="note">${esc(s.notes)}</p>`:''}<div class="row">${U.has(s)?`<button data-a="dayfin" data-v="${s.id}">Finish workout</button><button class="ghost" data-a="dayresume" data-v="${s.id}">Continue</button></div>`:`<button data-a="histedit" data-v="${s.id}">Edit</button><button class="ghost" data-a="histdel" data-v="${s.id}">Delete</button></div>${reBtn(s)}`}</div>`:''}</div>`))}</div></section>`}
 function progView(){const names=[...new Set(S.sessions.flatMap(s=>s.ex.filter(e=>e.unit!=='min'&&e.sets.some(x=>e1(x.w,x.r))).map(e=>e.name)))].sort();
   if(!names.length)return emptyN(LINE,'Log a few workouts to see your strength going up.');
   if(!names.includes(progEx))progEx=names[0];
@@ -1978,7 +1995,7 @@ function fmPrev(R){if(!S.active)return null;const H=fmHid===S.active.id?fmHist:[
 /* fmRe = a finished set opened to correct its numbers. It stays finished the whole time, so nothing can get lost */
 let fmRe=null;
 const fmCur=R=>R.find(s=>s.key===fmAt&&(!stDone(s)||fmRe===s.key))||R.find(s=>!stDone(s)&&!fmSkip.has(s.key))||R.find(s=>!stDone(s));
-function fmGuess(t){const e=t.e,x=t.x,cd=e.unit==='min',prev=t.j>0?e.sets[t.j-1]:null,li=lastInfo(e.name),ls=li?li.e.sets.filter(z=>z.r):[],pg=li?progress(e,li):null;
+function fmGuess(t){const e=t.e,x=t.x,cd=e.unit==='min',prev=t.j>0?e.sets[t.j-1]:null,li=lastInfo(e.name),ls=li?li.e.sets.filter(did):[],pg=li?progress(e,li):null;
   const tr=(e.target||'').split('× ')[1]||'',hi=(tr.match(/(\d+)\s*$/)||[])[1]||'';
   const bk=pg&&!cd?brk():null;if(bk&&pg.up)pg.up=false;
   const lw=(ls[t.j]||ls[ls.length-1]||{}).w,base=pg&&(pg.up||pg.down)?pg.w:lw,sug=bk&&+base?Math.max(0,Math.min(wRound(e.name,+base,+base*(1-bk.pct/100)),+base-STEP(e.name,+base))):base;
@@ -2331,7 +2348,7 @@ const A={
   xadd:()=>{const L=pickSel.slice(),cb=pickCb;if(!L.length||!cb)return;L.forEach(n=>cb(n));if(ED){save();ED.y=1e6;edRender()}toast(trText(L.length===1?'Added 1 exercise':'Added {0} exercises').replace('{0}',L.length))},
   finish:()=>{const s=S.active;if(!s)return;if(!s.ex.some(e=>e.sets.some(x=>x.r||x.done))){finCopy='';toast('No sets are ticked yet');return}S.last=s.orig?null:{id:s.id,w:finCopy||JSON.stringify(s)};finCopy='';const back=RET||(tab==='today'?day():null);RET=null;wkClean(s);tOff();S.sessions.push(s);S.active=null;wkKeep();const l=dayLog(s.date);if(!l.type)l.type='train';save();hist=s.id;if(back){VD=s.date<today()?s.date:null;go('today')}else render();toast('Workout saved — see History',()=>A.reopen({v:s.id}))},
   reopen:d=>{RET=tab==='today'&&VD?day():null;wkReopen(d.v);go('train','workout')},
-  discard:(d,b)=>arm(b,()=>{/* an edited old workout goes back as it was */const o=S.active.orig;if(o)S.sessions.push(JSON.parse(o));RET=null;S.active=null;tOff();save();wkKeep();render()}),
+  discard:(d,b)=>arm(b,()=>{/* an edited old workout goes back as it was */const o=S.active.orig,f=S.active.fin;if(o)S.sessions.push(JSON.parse(o));else if(f&&!S.sessions.some(x=>x.id===S.active.id))S.sessions.push(JSON.parse(f).s);RET=null;S.active=null;tOff();save();wkKeep();render()}),
   hist:d=>{hist=hist===d.v?null:d.v;render()},
   histdel:(d,b)=>{const run=()=>arm(b,()=>{S.sessions=S.sessions.filter(s=>s.id!==d.v);save();render()}),c=b&&b.closest('.hm .dses');if(!c){goneThen(b,'.hrow',run);return}if(c.classList.contains('bye'))return;c.classList.add('bye');setTimeout(run,160)},
   histedit:d=>{if(S.active){toast('Finish or discard the current workout first');return}const s=S.sessions.find(s=>s.id===d.v);const orig=JSON.stringify(s);RET=tab==='today'?day():null;S.sessions=S.sessions.filter(x=>x!==s);if(S.last&&S.last.id===s.id)S.last=null;s.ex.forEach(e=>e.sets.forEach(x=>x.done=true));s.orig=orig;s.past=true;S.active=s;save();go('train','workout')},

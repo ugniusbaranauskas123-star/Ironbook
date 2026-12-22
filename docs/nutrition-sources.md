@@ -34,3 +34,16 @@ Check: `generate()` for 4 goals × 6 diets × 3/4/5 meals × training/rest day �
 
 Disagreements, decided by us: Yeo says not to count calories; the app still does, because Norton and Aragon both put energy balance first, but the card now also shows fiber, saturated fat and sugar. Aragon suggests ~10 % above maintenance for recomposition; the app keeps a small deficit for "Get toned", because that goal also includes losing fat.
 Sugar and saturated fat values per food are rough typical values, not label data.
+
+
+## v91 — one simple target (owner's decisions)
+| | Before | Now |
+|---|---|---|
+| Protein | 1.6 not training, 1.7–2.0 cardio, 1.8–2.2 lifters; by lean mass when body fat is known; at most 35 % of calories | 1.8 g/kg for everyone; losing weight 2.0 (a little fat, toned) or 2.2 (lose fat); vegans +10 %, at most 2.4; no percent limit |
+| BMI over 27 | at most 1 g per cm of height | unchanged |
+| Training and rest days | different calories, same weekly average | the same calories and macros every day |
+| Steps above the usual | added calories | never add calories; steps are only counted |
+| Fat | 25 % (20 % on training days when carbs were short), at least 0.5–0.6 g/kg | the same, with one carb goal for every day (lifters 3, cardio 5, both 4 g/kg) |
+| Lowest calories | 1200 women / 1500 men or resting energy | the same, now also for targets typed by hand |
+
+These are product decisions inside the ranges of the sources above (1.6–2.2 g/kg), not a new source. The +10 % for vegans makes up for plant protein that is digested a little less well; the exact 10 % is our number.

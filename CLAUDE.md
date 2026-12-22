@@ -193,3 +193,10 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - `S.planBak` = the last replaced plans, one value (not a list in `LISTS`), replaced by the next set, gone after "Generate plan", "Delete all" or "Bring back earlier plans" (`mpback`). Keep it free of dates and new ids, so two phones that replaced the same plans hold the same value.
 - The generator cannot reach every target (one meal a day, low-carb, vegan): a plan that is only off target and cannot be built clearly closer is not offered.
 - Test: `python3 tools/goals_test.py [folder of the version before]`.
+
+## Calories and macros (v91, owner's decisions)
+- `targets(p)` in planner.js: one number for every day, `targets.train` and `targets.rest` both stay and are equal. Protein 1.8 g/kg for everyone, 2.0 (`lose_s`, `tone`) or 2.2 (`lose`) when losing, vegans +10 %, never over 2.4 (`PMAX`); BMI over 27: at most 1 g per cm of height. A typed g/kg stays as typed, counts up to 2.4. No percent cap, no body-fat formula for protein. No room: carbs to 0 first, then fat to its minimum (20 %, 0.5 g/kg).
+- **Steps never add calories.** Counting steps and the step goal stay. `dayTarget()` = the saved targets, `fill()` = the grams of the plan. `p.extra` is old data: ignored, never deleted.
+- Saved targets change only through `reT()` (Recalculate, real maintenance on/off, Edit goals), never by an update. `tNew()` = the calculation differs clearly (50 kcal, 5 g protein, 20 g carbs, 10 g fat) and `tNewCard()` offers it in Me and Diet; `reU()` = Undo. `p.tgh` = typed by hand: Diet stays quiet.
+- Typed calories: never under `kcalFloor(p)`; while typing a smaller number is not saved, on leaving the lowest one is taken with a message.
+- Test: `python3 tools/nutrition_test.py [folder of the version before]`. The rules are written a second time inside it: change both.

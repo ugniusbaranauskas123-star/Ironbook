@@ -468,7 +468,7 @@ html[data-scr] nav,html[data-scr] .sbar,html[data-scr] main .top{-webkit-backdro
 .rr .hr i{left:-100%;transform-origin:100% 50%;border-right:0;border-radius:999px 0 0 999px}.rr .hl i{left:100%;transform-origin:0 50%;border-left:0;border-radius:0 999px 999px 0}
 .rr .arc::after{content:"";position:absolute;inset:calc(var(--w) + .3px);border-radius:50%;background:var(--card)}
 .rr .dot{top:0;left:50%;width:var(--w);height:var(--w);margin-left:calc(var(--w)/-2);border-radius:50%;background:var(--col)}
-.hm .rmac{gap:12px}#agen:empty{display:none}.agb{display:grid;gap:8px}.agb>*{margin:0!important}.hm .rmid.eat{position:static;flex:none;padding:0 12px}.hm .rrow{gap:8px}.hm .rrow>div{line-height:1.3}.hm .rrow .small{font-size:calc(12px*var(--fs));color:var(--sec)}.hm .rrow b{font-size:calc(16px*var(--fs));font-weight:600;white-space:nowrap}.hm .rrow b small{font-size:calc(12px*var(--fs))}
+.hm .rmac{gap:12px}#agen:empty,#pkn:empty,#tgn:empty{display:none}.tgw{display:grid}.agb{display:grid;gap:8px}.agb>*{margin:0!important}.hm .rmid.eat{position:static;flex:none;padding:0 12px}.hm .rrow{gap:8px}.hm .rrow>div{line-height:1.3}.hm .rrow .small{font-size:calc(12px*var(--fs));color:var(--sec)}.hm .rrow b{font-size:calc(16px*var(--fs));font-weight:600;white-space:nowrap}.hm .rrow b small{font-size:calc(12px*var(--fs))}
 .hm .meals{display:grid}.hm .ml{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}.hm .ml b{display:block;font-weight:600}.hm .ml p{font-size:calc(14px*var(--fs));color:var(--sec)}.hm .ml>span{white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums}
 .hm .mt0{display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid var(--line)}.hm .mt0 i{width:44px;height:44px;border-radius:12px;background:var(--card2);color:var(--act);display:grid;place-items:center;flex:none}.hm .mt0 b{display:block;font-weight:600}.hm .mt0 .sub{display:block}
 .hm button.steprow{margin:0 0 -8px;min-height:48px;padding:4px 0 0;border-radius:0;border-top:1px solid var(--line);background:none;font-size:calc(16px*var(--fs));gap:12px}.hm .steprow b{font-weight:600}.hm .steprow .mute{font-size:calc(14px*var(--fs))}
@@ -603,7 +603,7 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 .pf .pfs{display:grid;gap:8px}.pf .pfs button{display:block;min-height:64px;padding:12px 16px;text-align:start;font-size:calc(16px*var(--fs));font-weight:400}.pf .pfs b{display:block;font-weight:600}.pf .pfs button>span{font-size:calc(14px*var(--fs));color:var(--sec)}.pf .pfs button.on{box-shadow:inset 0 0 0 2px var(--act)}
 .pf .grid2{gap:12px 8px;align-items:end}.pf .w2{grid-column:1/-1}.pf label.f{min-width:0}.pf select{width:100%;min-width:0;text-overflow:ellipsis}.pf label.f input{font-weight:600;font-variant-numeric:tabular-nums}.pf input::placeholder{font-weight:400;color:var(--sec)}
 .pf .acts2{display:flex;flex-wrap:wrap;gap:8px}.pf .acts2>*{flex:1 1 auto}.pf .phup{display:flex;justify-content:center;margin:0}.pf .so{padding-top:16px;border-top:1px solid var(--line)}.pf .ghost.neg,.pfe .ghost.neg{margin:0}.pf .jb{flex:none;min-height:48px}.pf #cc{min-width:0}
-.pf .mrs{display:grid}.pf .mr{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs))}.pf .mr span{color:var(--sec)}.pf .mr b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.dt .mrs{display:grid}.dt .mr{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs))}.dt .mr span{color:var(--sec)}.tn .mr{flex-wrap:wrap;gap:4px 12px}.dt .tn .mr b{flex:0 1 auto;max-width:100%;overflow-wrap:break-word}.tn>div:first-child{display:grid;gap:8px}.dt .mr b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
 .pf .bigk{margin-top:8px}.pf .okl b{color:var(--pos)}.pf textarea{min-height:96px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);font-size:calc(16px*var(--fs))}.pf textarea::placeholder{color:var(--sec)}
 .pf .pfe .note{margin:16px 0 0!important}.pf .pfe .note button{min-height:44px;padding:4px 8px;color:var(--act);font-size:calc(14px*var(--fs))}.pf .mep{display:block;padding:0}.pf div.mep:not(.card){background:none}
 .sk.pf .phup,.sk.pf textarea{color:transparent}.sk.pf .tag:not(button),.sk.pf .pfs button.on{background:none;box-shadow:none}
@@ -1221,8 +1221,16 @@ function newSession(t){return {id:uid(),t0:Date.now(),date:today(),name:t?t.name
 function mkEx(name,n,reps){const l=lastSets(name),ls=l?l.sets.filter(did):[];return {name,unit:isCardio(name)?'min':'kg',target:reps?`${n} × ${reps}`:'',sets:Array.from({length:n},(_,i)=>({w:(ls[i]||ls[ls.length-1]||{}).w||'',r:'',done:false}))}}
 
 /* ---------- targets & diet generator (see planner.js) ---------- */
-const calcTargets=p=>{const t=window.IB_PLAN.targets(Object.assign({td:gymOn(p)?Math.max(2,Math.min(6,(S.templates||[]).length||4)):undefined},p));if(t)delete t.meta;return t},reT=p=>{const t=calcTargets(p);if(t)S.targets=t};
-const targetMeta=p=>(window.IB_PLAN.targets(Object.assign({td:gymOn(p)?Math.max(2,Math.min(6,(S.templates||[]).length||4)):undefined},p))||{}).meta;
+const calcTargets=p=>{const t=window.IB_PLAN.targets(p);if(t)delete t.meta;return t},reT=p=>{const t=calcTargets(p);if(t){S.targets=t;delete p.tgh}};
+const tSame=()=>['kcal','p','c','f'].every(k=>+S.targets.train[k]===+S.targets.rest[k]);
+/* saved targets never change by themselves: when the calculation gives something clearly different (not a few grams after a weigh-in), a card says so and offers it.
+   p.tgh = typed by hand: that is a choice, so Diet stays quiet and only Me shows the card */
+function tNew(){const p=S.profile,n=calcTargets(p),T=S.targets;if(!n||!T||!T.rest||!T.train)return null;const off=t=>[['kcal',50],['p',5],['c',20],['f',10]].some(([k,d])=>Math.abs((+t[k]||0)-n.rest[k])>=d);return off(T.rest)||trains(p)&&off(T.train)?n.rest:null}
+function tNewCard(n,cls='',st=''){const x=tNew();if(!x)return '';const T=S.targets,one=!trains(S.profile)||tSame(),r=(l,k,p)=>`<div class="mr"><span>${l}</span><b data-noi18n>${esc(trText('{0} kcal').replace('{0}',k))} · ${esc(trText('{0} g protein').replace('{0}',p))}</b></div>`,two=k=>one?r0(T.rest[k]):r0(T.train[k])+' / '+r0(T.rest[k]);
+  return `<section class="card tn${cls}" data-key="tnew"${st}><div><h2>New calculation available</h2><p class="note">Nothing changes until you tap. Your meal plans stay as they are.</p></div><div class="mrs">${r('Now',two('kcal'),one||r0(T.train.p)===r0(T.rest.p)?r0(T.rest.p):two('p'))}${r('New',x.kcal,x.p)}</div><button class="wide" data-a="calc">Recalculate targets</button></section>`}
+/* new targets with Undo: only the targets go back, not what was done since */
+function reU(msg,fn){const id=ALL.cur,p=S.profile,o=JSON.stringify([S.targets,p.tgh,p.tdee]),td='tdee' in p;fn();reT(S.profile);save();render();toast(msg,()=>{if(ALL.cur!==id)return;const [a,h,m]=JSON.parse(o),q=S.profile;S.targets=a;if(td)q.tdee=m;else delete q.tdee;if(h)q.tgh=h;else delete q.tgh;save();render();toast('Restored')})}
+const targetMeta=p=>(window.IB_PLAN.targets(p)||{}).meta;
 /* real maintenance from the last 3 weeks of food logs + weigh-ins: TDEE = average intake − (weight trend kg/day × 7700) */
 function measureTDEE(){const end=pd(today());end.setDate(end.getDate()-1);const days=[];for(let i=0;i<21;i++){const d=new Date(end);d.setDate(end.getDate()-i);days.push(ds(d))}
   const logged=days.map(d=>S.log[d]&&S.log[d].items.length?macros(S.log[d].items).kcal:0).filter(k=>k>=800);
@@ -1320,7 +1328,7 @@ V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,yng=wYoung()&&(st===4||ageState
     `<p class="wzl en" style="--n:3">Generated plans and calorie targets are for people 18 and older.</p><p class="wzl en" style="--n:3">Takes about one minute.</p><p class="wzl en" style="--n:4">© 2026 ${OWNER}. All rights reserved.<br><button data-a="legal" data-v="terms">Terms of use</button> · <button data-a="legal" data-v="privacy">Privacy policy</button></p>`+dock('Get started'),
   ()=>hd('About you','We use this to calculate your energy needs.')+card('you',`<div class="wzf"><div class="fld w2"><label for="o_name">Your name</label><input id="o_name" value="${esc(O.name)}"></div>
     <div class="fld"><label for="o_sex">Sex</label><select id="o_sex"><option value="m"${O.sex==='m'?' selected':''}>Male</option><option value="f"${O.sex==='f'?' selected':''}>Female</option></select></div>${num('o_age','Age',O.age)}${num('o_h','Height (cm)',O.height)}${num('o_w','Weight (kg)',O.weight)}</div><p class="note">Generated plans and calorie targets are for people 18 and older.</p>`)+dock('Continue'),
-  ()=>hd('Daily activity','How active are you outside the gym? Training is counted separately.')+card('act',wOpts('act',ACT.map(([v,t,d])=>[v,t,d+' · Counts as about '+stepBase(v).toLocaleString('en')+' steps a day']))+'<p class="note">Steps you type in above this number give you extra calories that day.</p>')+'<div class="wzx"></div>',
+  ()=>hd('Daily activity','How active are you outside the gym?')+card('act',wOpts('act',ACT.map(([v,t,d])=>[v,t,d+' · Counts as about '+stepBase(v).toLocaleString('en')+' steps a day'])))+'<div class="wzx"></div>',
   ()=>hd('Your goals','What do you want? Pick as many as you like.')+card('goals',wMulti('goals',WEIGHT_G.map(k=>[k,G[k].name,G[k].desc])))+card('goals2',`<h2>I also want to…</h2>${wMulti('goals',EXTRA_G.map(k=>[k,G[k].name,G[k].desc]))}`)+dock('Continue'),
   ()=>yng?hd('How do you train?','Pick all that fit you.')+card('u18',W.edit?ageBox():uBox())+card('train',wMulti('train',[['gym','Gym / weights'],['cardio','Cardio'],['none','No training']]))+(car?card('cardio',`<h2>What cardio do you do?</h2>${wChips('cardio',CARDIO_T.map(c=>[c,c]))}`):'')+dock(W.edit?'Save':'Finish setup','onbdone')
   :hd('How do you train?',"Pick all that fit you. No training is fine too — you'll just get a nutrition plan.")+
@@ -1372,10 +1380,9 @@ const didTrain=d=>S.sessions.some(s=>s.date===d);
 /* ---------- steps ---------- */
 const STEP_BASE=[[1.2,4000],[1.375,6000],[1.465,8500],[1.55,11000],[1.725,14000],[1.9,15000]];
 const stepBase=act=>{let b=STEP_BASE[0][1];for(const [a,n] of STEP_BASE)if(+act>=a-1e-6)b=n;return b};
-const stepKcal=(steps,p)=>{const st=(+p.height||175)/100*(p.sex==='f'?.413:.415);return steps*st/1000*(+p.weight||75)*.5};
 const stepsOf=d=>Math.max(0,Math.min(100000,+((S.steps||{})[d])||0));
-function stepBonus(d){const p=S.profile;return Math.round(stepKcal(Math.max(0,stepsOf(d)-stepBase(p.act)),p))}
-function dayTarget(d){if(!genOk(S.profile))return {kcal:0,p:0,c:0,f:0,bonus:0};const g=S.targets[trains(S.profile)?dayType(d):'rest']||{kcal:0,p:0,c:0,f:0},b=stepBonus(d);return {kcal:g.kcal+b,p:g.p,c:Math.round(g.c+b*.7/4),f:Math.round(g.f+b*.3/9),bonus:b}}
+/* steps never change the calories (owner's decision, v91): the targets are the saved ones */
+function dayTarget(d){const g=genOk(S.profile)&&S.targets[trains(S.profile)?dayType(d):'rest']||{};return {kcal:+g.kcal||0,p:+g.p||0,c:+g.c||0,f:+g.f||0}}
 function onTarget(d){const l=S.log[d];if(!l||!l.items.length)return false;const t=macros(l.items),g=dayTarget(d);return g.kcal>0&&t.kcal>=g.kcal*.9&&t.kcal<=g.kcal*1.1}
 function calendar(){const now=pd(today());if(!calM)calM=new Date(now.getFullYear(),now.getMonth(),1);const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),t=today();
   const wd=Array.from({length:7},(_,i)=>new Date(2024,0,1+i).toLocaleDateString(LANG!=='en'?LANG:undefined,{weekday:'narrow'}));let cells='',nw=0,nn=0;
@@ -1437,7 +1444,7 @@ V.today=()=>{const d=day(),past=d<today(),dw=S.weights.find(w=>w.date===d),items
   ${(past?other:act)?'':`<div class="st8">${past?`<p class="sub">${done.length?'Add a workout':'What did you train?'}</p>`:''}<div class="days">${S.templates.filter(x=>past||!nx||x.id!==nx.id).map(x=>`<button data-a="start" data-v="${x.id}" data-d="${d}">${esc(x.name)}</button>`).join('')}<button data-a="start" data-v="" data-d="${d}">Empty</button></div></div>`}</section>`:''}
   <section class="card en" style="--n:2"><div class="row between nw"><h2>${tr||past?'Food':'Today\'s food'}</h2>${tr?`<button class="dayt" data-a="dtype" data-d="${d}" data-v="${t==='train'?'rest':'train'}" aria-label="Switch day type"><span>${t==='train'?'Training day':'Rest day'}</span>${ic('<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>')}</button>`:''}</div>
   ${!genOk(p)?eatenBox(tot):`${rings(tot,g,past)}
-  <p class="sub" style="text-align:center;font-variant-numeric:tabular-nums">${trText('Target {0} kcal').replace('{0}',r0(g.kcal))}${g.bonus?' ('+trText('+{0} from steps').replace('{0}',g.bonus)+')':''} · ${trText('Eaten {0} kcal').replace('{0}',r0(tot.kcal))}</p>`}
+  <p class="sub" style="text-align:center;font-variant-numeric:tabular-nums">${trText('Target {0} kcal').replace('{0}',r0(g.kcal))} · ${trText('Eaten {0} kcal').replace('{0}',r0(tot.kcal))}</p>`}
   <div class="st8"><div class="row nw"><button class="grow${hero||other?'':' pri'}" data-a="addfood">+ Add food</button>${pt?`<button class="grow" data-a="pickplan" data-v="${pt}" data-m="useplan">Log ${esc(planLabel(pt))}</button>`:''}</div>${S.plans.length||past||!genOk(p)?'':'<button class="wide" data-a="toplans">Build a meal plan</button>'}</div>
   ${items.length?`<div class="meals">${[...new Set(items.map(x=>x.meal))].map(m=>{const its=items.filter(x=>x.meal===m);return `<div class="ml" data-meal="${esc(m)}" style="--n:3"><div class="grow"><b>${esc(m)}</b><p>${its.map(x=>esc(trText(food(x.food).name))).join(', ')}</p></div><span>${r0(macros(its).kcal)} kcal</span></div>`}).join('')}<button class="wide" data-a="calopen" data-v="${d}">Open food log</button></div>`
   :past?'':`<div class="mt0"><i>${ic('<path d="M7 3v5a3 3 0 0 0 6 0V3M10 3v18M18 21v-7h-2V8c0-3 1-5 2-5z"/>')}</i><p class="grow"><b>No food logged yet</b>${genOk(p)?'<span class="sub">Add your first meal and the ring starts to fill.</span>':''}</p></div>`}
@@ -1532,8 +1539,8 @@ function logView(){const l=S.log[logDate]||{items:[]},t=dayType(logDate),tot=mac
   ${meals.filter(m=>l.items.some(x=>x.meal===m)).map((m,q)=>{const its=l.items.map((x,i)=>[x,i]).filter(([x])=>x.meal===m),mt=macros(its.map(([x])=>x));return `<section class="card en" data-key="meal-${esc(m)}" style="--n:${Math.min(7,q+3)}"><div class="row between"><h2>${esc(m)}</h2><span class="sub num">${r0(mt.kcal)} kcal · ${r0(mt.p)} g protein</span></div><div class="rows">${its.map(([x,i])=>`<div class="item"><div><div>${esc(food(x.food).name)}</div>${macTags(macros([x]))}</div><input type="text" inputmode="decimal" autocomplete="off" data-c="lg" data-i="${i}" value="${esc(x.g)}" aria-label="grams"><button class="x" data-a="dellog" data-i="${i}" aria-label="Remove">×</button></div>`).join('')}</div><button data-a="addfood" data-m="${esc(m)}">+ Add to ${esc(m)}</button></section>`}).join('')||`<section class="card en" data-key="empty" style="--n:3"><div class="mt0"><i>${FORK}</i><p class="grow sub">Nothing logged for this day yet.</p></div></section>`}`}
 /* a meal's macros as one thin stacked bar (share of calories) with the grams underneath */
 function mbar(m){const P=m.p*4,C=m.c*4,F=m.f*9,T=P+C+F||1;return `<div class="mbar"><i style="width:${P/T*100}%;background:var(--rp)"></i><i style="width:${C/T*100}%;background:var(--rc)"></i><i style="width:${F/T*100}%;background:var(--rf)"></i></div><div class="mleg"><span class="p">P ${r1(m.p)}</span><span class="c">C ${r1(m.c)}</span><span class="fa">F ${r1(m.f)}</span></div>`}
-function planView(){const p=S.profile,D=DIETS(),gen=genOk(p);return (gen?`<section class="card en" style="--n:2"><h2>Build a meal plan</h2>${newbie()?'<p class="note">Builds real meals and sets the grams to hit your targets. Tap again for a different mix.</p>':''}
-  ${trains(p)?`<div class="gty" role="radiogroup" aria-label="Build a meal plan">${[['train','Training day plan',r0(S.targets.train.kcal)+' kcal'],['rest','Rest day plan',r0(S.targets.rest.kcal)+' kcal'],['both','Both plans',r0(S.targets.train.kcal)+' + '+r0(S.targets.rest.kcal)+' kcal']].map(([k,l,x])=>`<button role="radio" aria-checked="${genType===k}" class="${genType===k?'on':''}" data-a="gtype" data-v="${k}"><span>${l}</span><span class="small mute">${x}</span></button>`).join('')}</div>`:''}
+function planView(){const p=S.profile,D=DIETS(),gen=genOk(p),same=gen&&tSame();return (gen?(p.tgh?'':tNewCard(0,' en',' style="--n:2"'))+`<section class="card en" style="--n:2"><h2>Build a meal plan</h2>${newbie()?'<p class="note">Builds real meals and sets the grams to hit your targets. Tap again for a different mix.</p>':''}${same||!trains(p)?`<p class="sub">${trText('Target {0} kcal').replace('{0}',r0(S.targets.rest.kcal))}</p>`:''}
+  ${trains(p)?`<div class="gty" role="radiogroup" aria-label="Build a meal plan">${[['train','Training day plan',r0(S.targets.train.kcal)+' kcal'],['rest','Rest day plan',r0(S.targets.rest.kcal)+' kcal'],['both','Both plans',r0(S.targets.train.kcal)+' + '+r0(S.targets.rest.kcal)+' kcal']].map(([k,l,x])=>`<button role="radio" aria-checked="${genType===k}" class="${genType===k?'on':''}" data-a="gtype" data-v="${k}"><span>${l}</span>${same?'':`<span class="small mute">${x}</span>`}</button>`).join('')}</div>`:''}
   <button class="ddh" data-a="ddt" data-v="gpref" aria-expanded="false"><span><span class="small mute">Change preferences</span><b>${trText('{0} meals').replace('{0}',+p.meals||4)} · ${(p.diet||['all']).map(k=>esc((D[k]||{name:k}).name)).join(', ')}</b></span><i>${CHEV}</i></button><div id="gpref" hidden>
   <h3 class="wsec">Meals per day</h3><div class="mnum" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1,2,3,4,5,6].map(v=>`<button class="${+p.meals===v?'on':''}" data-a="gmeals" data-v="${v}">${v}</button>`).join('')}</div>
   <h3 class="wsec">How do you eat?</h3><div class="chipw">${Object.entries(D).map(([k,d])=>`<button data-a="gdiet" data-v="${k}" class="${(p.diet||[]).includes(k)?'on':''}">${esc(d.name)}</button>`).join('')}</div>
@@ -1583,10 +1590,11 @@ V.body=()=>{const W=S.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)),
   ${W.length?'<div class="fig"><svg id="wc"></svg></div>':`<div class="mt0"><i>${LINE}</i><p class="grow sub">Add weigh-ins to see your trend.</p></div>`}</section>
   ${photoCard()}${W.length?`<section class="card en" style="--n:4"><div class="rows">${lazyList('wrest','w|'+ALL.cur,W.slice().reverse().slice(0,60).map(w=>()=>`<div class="wrow" data-key="w-${w.date}"><span>${fmtD(w.date)}</span><b>${esc(w.kg)} kg</b><button class="x" data-a="delw" data-v="${w.date}" aria-label="Delete">×</button></div>`))}</div></section>`:''}</div>`};
 
-function macroWhy(){const p=S.profile,m=targetMeta(p),t=S.targets.rest,w=+p.weight||75,row=(a,b)=>`<div class="mr"><span>${a}</span><b data-noi18n>${b}</b></div>`;
-  return `<div class="mrs">${row(trText(m.measured?'Maintenance (measured from your logs)':'Maintenance (formula estimate)'),m.tdee+' kcal')}${row(trText('Goal change per day'),(m.delta>0?'+':'')+m.delta+' kcal')}${row(trText('Weekly average target'),m.avg+' kcal')}
+const pkNote=v=>+v>window.IB_PLAN.PMAX?'At most 2.4 g of protein per kg is counted.':'';/* a higher typed number stays as typed */
+function macroWhy(){const p=S.profile,m=targetMeta(p),t=calcTargets(p).rest,w=+p.weight||75,row=(a,b)=>`<div class="mr"><span>${a}</span><b data-noi18n>${b}</b></div>`;
+  return `<div class="mrs">${row(trText(m.measured?'Maintenance (measured from your logs)':'Maintenance (formula estimate)'),m.tdee+' kcal')}${row(trText('Goal change per day'),(m.delta>0?'+':'')+m.delta+' kcal')}${row(trText('Daily targets'),t.kcal+' kcal')}
   ${row(trText('Protein'),t.p+' g · '+(t.p/w).toFixed(1)+' g/kg')}${row(trText('Fat'),t.f+' g · '+Math.round(t.f*9/t.kcal*100)+'%')}${row(trText('Carbs'),t.c+' g · '+(t.c/w).toFixed(1)+' g/kg')}</div>
-  <p class="note">Calories: Mifflin–St Jeor (or Katch–McArdle with body fat %) × activity, or your real maintenance from your logs. Fat loss is set to 0.4–0.75% of body weight a week, muscle gain to +100–450 kcal. Protein 1.4–2.2 g/kg (1 g per cm of height if heavier), fat 25% of calories (at least 0.6 g/kg), carbs the rest. Training days get a bit more, rest days a bit less.</p>`}
+  <p class="note">Calories: Mifflin–St Jeor (or Katch–McArdle with body fat %) × activity, or your real maintenance from your logs. Fat loss is set to 0.4–0.75% of body weight a week, muscle gain to +100–450 kcal. Protein 1.8 g/kg, 2.0–2.2 when losing weight, up to 2.4 for vegans (1 g per cm of height if heavier), fat 20–25% of calories (at least 0.5 g/kg), carbs the rest. The same every day, training or not.</p>`}
 function realTdeeCard(){const r=measureTDEE(),p=S.profile;
   if(!r.ok)return `<section class="card"><div><h2>Real maintenance</h2><p class="note">${p.tdee?`<b>${trText('Using your real maintenance ✓')}</b> ${p.tdee} kcal<br>`:''}Log food and weigh in for 2 weeks — then the app learns your real maintenance calories.</p></div>${p.tdee?'<button class="wide" data-a="tdeeoff">Back to formula</button>':''}</section>`;
   return `<section class="card"><div><h2>Real maintenance</h2><div class="bigk"><b>${r.tdee}</b><small>kcal</small></div><p class="note">${trText('From your last {0} days of food logs and weigh-ins. The formula guessed {1} kcal.').replace('{0}',r.days).replace('{1}',r.formula)}</p></div>
@@ -1605,21 +1613,22 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
   <button class="${sb&&!USER?'':'pri '}wide" data-a="editgoals">Change goals, training & food</button></section>`}
 /* the long lower part of Me: built after the entrance, one card per frame. Until then each card has an empty place of the height it had last time.
    No value depends on these cards: everything lives in S and is saved on change. */
-const ME_LOW={calc:1090,tdee:127,targets:447,backup:411,install:127,end:129};
+const ME_LOW={calc:1090,tdee:127,targets:232,backup:411,install:127,end:129};
 const meLow=()=>Object.keys(ME_LOW).filter(k=>genOk(S.profile)||k!=='tdee'&&k!=='targets');
 let meFull=false,meT=0;const meKey=()=>'ironbook.meh.'+LANG+'.'+innerWidth+'.'+(document.documentElement.style.getPropertyValue('--fs')||1);
 const meH=()=>{try{return JSON.parse(localStorage.getItem(meKey())||'{}')}catch(e){return {}}};
 function meCard(k){const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o,c='')=>`<label class="f${c}">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
-  tg=t=>`<div class="grid4">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="text" inputmode="numeric" autocomplete="off" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t][k])}"></label>`).join('')}</div>`;
+  tg=t=>`<div class="grid4">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="text" inputmode="numeric" autocomplete="off" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t==='both'?'rest':t][k])}"></label>`).join('')}</div>`;
   /* the age message: what is wrong with the number just typed (C.prof) */
   const agen=`<p class="note err" id="agen" role="alert">${ageState(p.age)==='low'?'Ironbook is for people 16 and older.':''}</p>`;
   if(k==='calc'&&!genOk(p))return `<section class="card"><h2>About you</h2><div class="grid2">${sel('sex','Sex',[['m','Male'],['f','Female']])}${f('age','Age')}${f('height','Height (cm)')}${f('weight','Weight (kg)','step="0.1"')}${f('stepGoal','Daily step goal','step="500"')}</div>${agen}</section>`;
   if(k==='calc')return `<section class="card"><h2>Calorie calculator</h2><div class="grid2">${sel('sex','Sex',[['m','Male'],['f','Female']])}${f('age','Age')}${f('height','Height (cm)')}${f('weight','Weight (kg)','step="0.1"')}
   <div class="f w2"><span id="actl">Activity outside gym</span><button class="actb" data-a="actpick" aria-labelledby="actl actv" aria-haspopup="dialog"><span id="actv"><span>${(ACT.find(x=>x[0]===+p.act)||ACT[2])[1]}</span><small>Counts as about ${stepBase(+p.act).toLocaleString('en')} steps a day</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>${f('stepGoal','Daily step goal','step="500"')}
-  ${f('bf','Body fat % (optional)','step="0.5" placeholder="—"')}${f('pk','Protein (g per kg)','step="0.1" placeholder="auto"')}${f('extra','Extra kcal on training days','placeholder="auto"')}</div>
-  ${agen}<button class="wide" data-a="calc">Recalculate targets</button>${macroWhy()}</section>`;
+  ${f('bf','Body fat % (optional)','step="0.5" placeholder="—"')}${f('pk','Protein (g per kg)','step="0.1" placeholder="auto"')}</div>
+  ${agen}<p class="note" id="pkn">${pkNote(p.pk)}</p><button class="wide" data-a="calc">Recalculate targets</button>${macroWhy()}</section>`;
   if(k==='tdee')return realTdeeCard();
-  if(k==='targets')return `<section class="card"><h2>Daily targets</h2><div class="st8"><h3>Training day</h3>${tg('train')}</div><div class="st8"><h3>Rest day</h3>${tg('rest')}</div></section>`;
+  /* one set of numbers; two only while an older version's different training and rest days are still saved */
+  if(k==='targets')return `<div class="tgw">${tNewCard()}<section class="card"><h2>Daily targets</h2>${!trains(p)||tSame()?tg('both'):`<div class="st8"><h3>Training day</h3>${tg('train')}</div><div class="st8"><h3>Rest day</h3>${tg('rest')}</div>`}<p class="note err" id="tgn" role="alert"></p></section></div>`;
   if(k==='backup')return `<section class="card"><div><h2>Backup</h2><p class="note">Data is saved on this phone only. Back up now and then, or to move phones.</p></div><div class="acts2"><button data-a="export">Save backup file</button><button data-a="copyx">Copy backup</button></div>
   <textarea id="imp" placeholder="Paste a backup here to restore it"></textarea><div class="acts2"><button data-a="import">Restore pasted backup</button><label class="phup">Open file<input type="file" id="impf" accept=".json,application/json" hidden></label></div></section>`;
   if(k==='install')return `<section class="card"><div><h2>Install on your phone</h2><p class="note"><b>iPhone:</b> open in Safari → Share → Add to Home Screen.<br><b>Android:</b> Chrome ⋮ menu → Install app.</p></div></section>`;
@@ -2065,7 +2074,7 @@ function coachDetail(c){const html=withS(c.data,()=>{const W=S.weights.slice().s
   <section class="card en" style="--n:1"><h2>Body weight</h2>${W.length?'<div class="fig"><svg id="cwc"></svg></div>':`<div class="mt0"><i>${LINE}</i><p class="grow sub">No weigh-ins yet.</p></div>`}${p.age?`<p class="note">${esc(p.age)} y · ${esc(p.height)} cm${genOk(p)?` · goal: ${esc((p.goals||[]).map(g=>(GL()[g]||{}).name||g).join(', ')||'—')}`:''}</p>`:''}</section>
   <section class="card en" style="--n:2"><h2>Progress photos</h2><div id="cph">${coachPhotos(c)}</div></section>
   <section class="card en" style="--n:3"><h2>Nutrition — last 7 days</h2><table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Day</th><th role="columnheader">Type</th><th role="columnheader">kcal</th><th role="columnheader">Protein</th></tr></thead><tbody role="rowgroup">${days.join('')}</tbody></table>
-  ${genOk(p)?`<p class="note">Targets: training ${r0(S.targets.train.kcal)} kcal · rest ${r0(S.targets.rest.kcal)} kcal · protein ${r0(S.targets.train.p)} g</p>`:''}</section>
+  ${genOk(p)?tSame()||!trains(p)?`<p class="note">${esc(trText('Target {0} kcal').replace('{0}',r0(S.targets.rest.kcal)))} · ${esc(trText('{0} g protein').replace('{0}',r0(S.targets.rest.p)))}</p>`:`<p class="note">Targets: training ${r0(S.targets.train.kcal)} kcal · rest ${r0(S.targets.rest.kcal)} kcal · protein ${r0(S.targets.train.p)} g</p>`:''}</section>
   <section class="card en" style="--n:4"><h2>Recent workouts</h2>${ses.length?`<div class="rows">${lazyList('cwrest','w|'+c.id,ses.map(s=>()=>`<div class="cw"><b>${esc(s.name)}</b><span class="small mute">${fmtD(s.date)} · ${nf(r0(vol(s)))} kg volume</span>${s.ex.map(e=>`<div class="small"><span>${esc(e.name)}</span> <span class="mute">${esc(setsTxt(e))||'—'}</span></div>`).join('')}${s.notes?`<p class="note">${esc(s.notes)}</p>`:''}</div>`))}</div>`:`<div class="mt0"><i>${DUMB}</i><p class="grow sub">No workouts logged yet.</p></div>`}</section>
   <section class="card en" style="--n:5"><h2>Meal plans</h2>${S.plans.length?`<div class="rows">${S.plans.map((pl,i)=>`<details data-i="${i}"><summary><span class="grow"><b>${esc(pl.name)}</b>${macTags(macros(pl.meals.flatMap(m=>m.items)))}</span><span class="mute">${CHEV}</span></summary></details>`).join('')}</div>`:`<div class="mt0"><i>${FORK}</i><p class="grow sub">No plans.</p></div>`}</section>
   <button class="ghost wide rmc en" style="--n:6" data-a="rmclient" data-n="${esc(c.name||c.email||'')}" data-v="${c.id}">Remove from my clients</button>`});
@@ -2263,10 +2272,7 @@ function arm(b,fn){if(b&&HARD.includes(b.dataset.a)){hardFn=fn;const l=b.textCon
   const before=JSON.stringify(ALL);undoFn=null;fn();if(!undoFn)toast('Removed',()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')})}
 function undoable(msg,fn){const before=JSON.stringify(ALL);fn();save();render();toast(msg,()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')})}
 function snap(d){const l=dayLog(d),old={items:JSON.parse(JSON.stringify(l.items)),type:l.type};return ()=>{const x=dayLog(d);x.items=old.items;x.type=old.type;save();render();toast('Restored')}}
-/* step-bonus days: extra calories go to carb/fat foods, protein foods stay as planned */
-const protFood=id=>{const f=food(id);return f.kcal>0&&f.p*4/f.kcal>=.35};
-function fill(d,p){const l=dayLog(d),b=stepBonus(d),all=p.meals.flatMap(m=>m.items),K=all.filter(x=>!protFood(x.food)).reduce((a,x)=>a+food(x.food).kcal*x.g/100,0),r=K>0?(K+b)/K:1;
-  l.items=p.meals.flatMap(m=>m.items.map(x=>({food:x.food,g:protFood(x.food)?x.g:Math.round(x.g*r),meal:m.name})));l.type=p.type;save()}
+function fill(d,p){const l=dayLog(d);l.items=p.meals.flatMap(m=>m.items.map(x=>({food:x.food,g:x.g,meal:m.name})));l.type=p.type;save()}
 function addW(d,v){S.weights=S.weights.filter(w=>w.date!==d);S.weights.push({date:d,kg:v});S.profile.weight=S.weights.reduce((a,w)=>w.date>=a.date?w:a).kg;save()}
 /* a backup holds only the signed-in person's own profile, and says whose it is and when it was saved */
 const myAll=()=>({...ALL,acc:USER?{id:USER.id,email:USER.email||'',at:today()}:undefined,p:Object.fromEntries(Object.entries(ALL.p).filter(([k,p])=>USER?p.cloud===USER.id:k===ALL.cur||!p.cloud))});
@@ -2542,9 +2548,9 @@ const A={
   qw:()=>{const v=n($('#qw').value);if(!(v>=20&&v<=500)){badField('#qw','#qwn','Type your weight in kg, for example 78.5.');return}addW(day(),v);render();toast('Weight saved',null,1)},
   addw:()=>{const v=n($('#wk').value);if(!(v>=20&&v<=500)){badField('#wk','#wkn','Type your weight in kg, for example 78.5.');return}addW($('#wd').value||today(),v);render()},
   delw:(d,b)=>goneThen(b,'.wrow',()=>arm(b,()=>{S.weights=S.weights.filter(w=>w.date!==d.v);save();render()})),
-  calc:()=>{if(!genOk(S.profile))return;reT(S.profile);save();render();toast('Targets updated')},
-  tdeeon:d=>{if(!genOk(S.profile))return;S.profile.tdee=+d.v;reT(S.profile);save();render();toast('Using your real maintenance ✓')},
-  tdeeoff:()=>{if(!genOk(S.profile))return;S.profile.tdee=null;reT(S.profile);save();render();toast('Targets updated')},
+  calc:()=>{if(!genOk(S.profile))return;reU('Targets updated',()=>{})},
+  tdeeon:d=>{if(!genOk(S.profile))return;reU('Using your real maintenance ✓',()=>{S.profile.tdee=+d.v})},
+  tdeeoff:()=>{if(!genOk(S.profile))return;reU('Targets updated',()=>{S.profile.tdee=null})},
   swprof:d=>{ALL.cur=d.v;S=ALL.p[d.v];save();render()},
   newprof:()=>{const id=uid();ALL.p[id]=fresh('');ALL.cur=id;S=ALL.p[id];S.name='';W.O=null;save();go('today')},
   // a new person = a new account: sign out here and open the sign-up / sign-in screen
@@ -2583,7 +2589,10 @@ const C={
   pname:(d,v)=>{S.pname=v.trim()&&v.trim()!==trText(progName(Object.assign({},S,{pname:''})))?v.trim():'';return 1},
   pn:(d,v)=>{S.plans[d.i].edited=true;S.plans[d.i].name=v;return 1},pt:(d,v)=>{S.plans[d.i].edited=true;S.plans[d.i].type=v;return 1},pm:(d,v)=>{S.plans[d.i].edited=true;S.plans[d.i].meals[d.j].name=v},
   pig:(d,v)=>{S.plans[d.i].edited=true;S.plans[d.i].meals[d.j].items[d.k].g=+v;return 1},
-  tg:(d,v)=>{if(genOk(S.profile))S.targets[d.t][d.k]=+v},prof:(d,v,el)=>d.k==='age'?setAge(v,el):S.profile[d.k]=d.k==='sex'?v:v===''?null:+v,progex:(d,v)=>{progEx=v;return 1}
+  tg:(d,v,el)=>{const p=S.profile,T=S.targets,m=$('#tgn'),ts=d.t==='both'?['train','rest']:[d.t];if(!genOk(p)||ts.every(t=>+v===r0(T[t][d.k])))return;const lo=d.k==='kcal'?window.IB_PLAN.kcalFloor(p):0,x=Math.max(lo,+v||0);
+    /* under the lowest calories: the lowest is taken, with a message (typed() never saves a smaller number) */
+    if(m)m.textContent=x>+v?trText('The lowest target for you is {0} kcal a day.').replace('{0}',nf(lo)):'';if(el&&x!==+v)el.value=x;
+    ts.forEach(t=>{T[t][d.k]=x});p.tgh=1},prof:(d,v,el)=>{if(d.k==='age')return setAge(v,el);S.profile[d.k]=d.k==='sex'?v:v===''?null:+v;if(d.k==='pk'&&$('#pkn'))$('#pkn').textContent=pkNote(v)},progex:(d,v)=>{progEx=v;return 1}
 };
 document.addEventListener('click',e=>{if(e.target.id==='modal'){if(!e.target.classList.contains('prep'))edClose();return}const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;e.preventDefault();A[b.dataset.a](b.dataset,b)});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.files[0]){el.files[0].text().then(restore);el.value='';return}if(el.id==='phf'&&el.files[0]){uploadPhoto(el.files[0]);el.value='';return}const k=el.dataset&&el.dataset.c;if(!k||!C[k])return;
@@ -2592,11 +2601,11 @@ document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.f
   const re=C[k](el.dataset,el.value,el);save();if(edv.el===el)edv.v=el.value;if(re===1)render()});
 /* every text and number field is saved while typing, so nothing is lost if the app is closed with the keyboard open.
    Empty is never saved while typing: the value from before the typing is written back */
-let edv={el:null,v:''};const isTxt=el=>el.matches('input[type=text],input:not([type]),textarea'),mayClear=el=>el.dataset.c==='snotes'||el.dataset.c==='pname'||(el.dataset.c==='prof'&&['bf','pk','extra'].includes(el.dataset.k));
+let edv={el:null,v:''};const isTxt=el=>el.matches('input[type=text],input:not([type]),textarea'),mayClear=el=>el.dataset.c==='snotes'||el.dataset.c==='pname'||(el.dataset.c==='prof'&&['bf','pk'].includes(el.dataset.k));
 document.addEventListener('focusin',e=>{const el=e.target;if(el.dataset&&el.dataset.c&&isTxt(el))edv={el,v:el.value}});
 function typed(el){if(!el.matches||!isTxt(el))return;if(/^fm[wr]\d+$/.test(el.id)){fmDraft(el);return}if(el.dataset.ed){if(el.value.trim())edFlush();return}
   const k=el.dataset.c;if(!k||!C[k])return;let v=el.value;if(!v.trim()){if(edv.el!==el)return;v=edv.v}if(el.inputMode==='decimal')v=v.replace(/\.$/,'');if(['prof','tg','lg','pig'].includes(k)&&isNaN(+v))return;
-  /* "17" may be the start of something else: an age under 18 counts when the field is left */if(k==='prof'&&el.dataset.k==='age'){if(ageOk(v)){S.profile.age=+v;save()}return}C[k](el.dataset,v,el);save()}
+  /* "17" may be the start of something else: an age under 18 counts when the field is left */if(k==='prof'&&el.dataset.k==='age'){if(ageOk(v)){S.profile.age=+v;save()}return}if(k==='tg'&&el.dataset.k==='kcal'&&+v<window.IB_PLAN.kcalFloor(S.profile))return;C[k](el.dataset,v,el);save()}
 /* number fields: the first tap selects the whole number, so typing replaces it; a second tap places the cursor as usual.
    Text fields with a number keypad, because iPhone cannot select inside type="number". */
 const isNumF=el=>el&&el.matches&&el.matches('input[inputmode=decimal],input[inputmode=numeric],input[data-k=reps],#breps');
@@ -2618,7 +2627,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   /* the chosen language is kept for opening without a connection too */
   const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=90').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
-window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),stepBonus:d=>stepBonus(d),dayTarget:d=>dayTarget(d),fill:(d,p)=>fill(d,p),save:()=>save(),render:()=>render()};
+window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),dayTarget:d=>dayTarget(d),fill:(d,p)=>fill(d,p),save:()=>save(),render:()=>render()};
 }
 </script>
 </body>

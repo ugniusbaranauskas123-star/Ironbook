@@ -386,13 +386,13 @@ function swapMeal(T,mealName,o,avoid){o=o||{};if(!genOk(o))return null;PLO=1;set
    2. Goal sets the change by RATE: fat loss 0.4–0.75 % of body weight a week (7,700 kcal per kg),
       recomp a small deficit, lean gain +100–450 kcal (Helms: 100–300 for most lifters).
       Deficit never more than 25 % of maintenance, never below BMR or 1200/1500 kcal.
-   3. Protein: lifters 1.8–2.2 g/kg (more when cutting; Morton 2018: gains plateau ~1.6, ISSN 1.4–2.0,
-      2.3–3.1 g/kg lean mass in a deficit). Cardio only: 1.7 g/kg, 2.0 when cutting (Witard 2025: ~1.8).
-      Not training: 1.6 g/kg (Norton). Heavier people (BMI > 27) use 1 g per cm of height.
+   3. Protein (owner's decision, v91): 1.8 g/kg for everyone; losing weight 2.0 (a little fat, toned) or 2.2 (lose fat);
+      vegans +10 %, never over 2.4. BMI > 27: at most 1 g per cm of height. A typed g/kg (p.pk) counts up to 2.4.
+      No share-of-calories limit and no body-fat formula.
    4. Fat 25 % of calories, at least 0.6 g/kg, at most 35 %. When carbs would fall short, fat drops to
-      20 % (min 0.5 g/kg) to make room: lifters ≥ 3 g/kg carbs on training days (2 on rest days);
-      cardio ≥ 5 g/kg on training days, 3 on rest days (ACSM/AND 2016: 5–7 g/kg for ~1 h a day); both ≥ 4/2.5.
-   5. Carbs fill the rest (low-carb: 20 % of calories). */
+      20 % (min 0.5 g/kg) to make room: lifters 3 g/kg carbs, cardio 5 (ACSM/AND 2016: 5–7 g/kg for ~1 h a day), both 4.
+   5. Carbs fill the rest (low-carb: 20 % of calories). No room: carbs go down to 0 first, then fat to its minimum.
+   6. Training and rest days are the same: targets.train and targets.rest are equal. Steps never add calories. */
 /* ONE age rule for the whole app (accounts from 16, everything that is generated from 18).
    none = empty, 0 or not an age (over 100) · low = under 16 · teen = 16–17: only the person's own log · ok = 18–100.
    u18 = the person was under 18 here: it stays until they answer the health questions and confirm (see A.onbsave) */
@@ -411,22 +411,25 @@ const wGoals=goals=>(goals||[]).map(g=>GOALS[g]).filter(g=>g&&g.kcal!=null);
 function goalAdj(goals){const L=wGoals(goals);if(!L.length)return 0;const v=L.reduce((a,g)=>a+(g.loss?-g.loss*20:g.recomp?-.05:g.gain?g.gain[0]/40:0),0)/L.length;return Math.round(v*100)/100} // rough sign/size, used for food choices
 function goalDelta(goals,w,tdee){const L=wGoals(goals);if(!L.length)return 0;
   return L.reduce((a,g)=>a+(g.loss?-g.loss*w*7700/7:g.recomp?-Math.min(200,.05*tdee):g.gain?Math.max(g.gain[1],Math.min(g.gain[2],g.gain[0]*w)):0),0)/L.length}
-function targets(p){if(!genOk(p))return null;const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.goals||[],bf=+p.bf>3&&+p.bf<60?+p.bf:0,lbm=bf?w*(1-bf/100):0,
-  bmr=bf?370+21.6*lbm:10*w+6.25*h-5*a+(p.sex==='f'?-161:5),formula=bmr*(+p.act||1.465),measured=+p.tdee>800?+p.tdee:0,tdee=measured||formula,
+/* resting energy (Katch–McArdle when body fat is known, otherwise Mifflin–St Jeor) and the lowest daily calories the app ever sets or takes */
+const bmrOf=p=>{const w=+p.weight||75,bf=+p.bf>3&&+p.bf<60?+p.bf:0;return bf?370+21.6*w*(1-bf/100):10*w+6.25*(+p.height||175)-5*(+p.age||30)+(p.sex==='f'?-161:5)};
+const kcalFloor=p=>Math.ceil(Math.max(p.sex==='f'?1200:1500,Math.round(bmrOf(p)))/10)*10,PMAX=2.4;
+function targets(p){if(!genOk(p))return null;const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.goals||[],bf=+p.bf>3&&+p.bf<60,
+  bmr=bmrOf(p),formula=bmr*(+p.act||1.465),measured=+p.tdee>800?+p.tdee:0,tdee=measured||formula,
   gym=(p.train||[]).includes('gym'),cardio=(p.train||[]).includes('cardio'),none=!gym&&!cardio&&p.train,lc=(p.diet||[]).includes('lc');
   let delta=p.goals?goalDelta(goals,w,tdee):tdee*(+p.goal||0);
-  delta=Math.max(delta,-.25*tdee);const floor=Math.max(p.sex==='f'?1200:1500,Math.round(bmr));
-  // training days get a little more, rest days a little less, so the WEEKLY average matches the goal
-  const extra=none?0:(p.extra!=null&&p.extra!==''?+p.extra:(gym?250:cardio?200:0)),td=Math.max(0,Math.min(7,+p.td||(gym?4:cardio?3:0))),avg=tdee+delta,
-    r10=x=>Math.round(x/10)*10,rest=Math.max(r10(floor),r10(avg-extra*td/7)),train=none?rest:Math.max(rest,r10(rest+extra)),cut=delta<-50,bulk=delta>50;
-  const bmi=w/((h/100)*(h/100));
-  const cOnly=cardio&&!gym,prot=()=>{if(+p.pk)return +p.pk*w;if(bf)return lbm*(none?1.6:cOnly?(cut?2.3:2.0):cut?2.7:bulk?2.2:2.4);const pk=none?1.6:cOnly?(cut?2.0:1.7):cut?2.2:bulk?1.8:2.0;return bmi>27?Math.min(pk*w,h):pk*w};
-  const cmin=d=>none?0:(cOnly?(d?5:3):gym&&cardio?(d?4:2.5):(d?3:2))*w,mk=(k,day)=>{const pr=Math.round(Math.min(prot(),k*.35/4));let f,c;
-    if(lc){c=Math.round(k*.2/4);f=Math.round((k-pr*4-c*4)/9)}
-    else{f=Math.round(Math.min(k*.35/9,Math.max(.6*w,k*.25/9)));c=Math.round((k-pr*4-f*9)/4);
-      if(!none&&c<cmin(day)){f=Math.round(Math.max(k*.2/9,.5*w));c=Math.round((k-pr*4-f*9)/4)}c=Math.max(0,c)}
-    return {kcal:k,p:pr,c,f}};
-  return {train:mk(train,!none),rest:mk(rest,false),meta:{avg:Math.round((rest*(7-td)+train*td)/7),target:Math.round(avg),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf}}}
+  delta=Math.max(delta,-.25*tdee);
+  // the same day, training or not (p.extra from older versions is not used)
+  const k=Math.max(kcalFloor(p),Math.round((tdee+delta)/10)*10),bmi=w/((h/100)*(h/100)),lose=delta<0?(p.goals?goals.includes('lose'):+p.goal<=-.15)?2:1:0;
+  const pk=Math.min(PMAX,[1.8,2,2.2][lose]*((p.diet||[]).includes('vgn')?1.1:1)),prot=+p.pk>0?Math.min(PMAX,+p.pk)*w:bmi>27?Math.min(pk*w,h):pk*w;
+  const cmin=none?0:(cardio&&!gym?5:cardio?4:3)*w,fmin=Math.max(k*.2/9,.5*w);
+  let pr=Math.round(prot),c,f;
+  if(lc){c=k*.2/4;f=(k-pr*4-c*4)/9}
+  else{f=Math.max(fmin,Math.min(k*.35/9,Math.max(.6*w,k*.25/9)));c=(k-pr*4-f*9)/4;if(c<cmin){f=fmin;c=(k-pr*4-f*9)/4}}
+  if(f<fmin||c<0){f=fmin;c=Math.max(0,(k-pr*4-f*9)/4)} // too little room: carbs give way first, fat keeps its minimum
+  pr=Math.max(0,Math.min(pr,Math.floor((k-f*9)/4)));f=Math.round(f);c=Math.max(0,Math.round((k-pr*4-f*9)/4));
+  const day=()=>({kcal:k,p:pr,c,f});
+  return {train:day(),rest:day(),meta:{target:Math.round(tdee+delta),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf}}}
 
-window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN}};
+window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,kcalFloor,PMAX,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN}};
 })();

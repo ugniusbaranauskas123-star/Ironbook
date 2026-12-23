@@ -23,13 +23,16 @@ en=r['en']['seen']
 src=open(root+'/index.html').read();a=src.index('const EXLIB={');b=src.index('};',a)
 ex=set(x or y for x,y in re.findall(r"'([^']+)'|\"([^\"]+)\"",src[a:b]))
 M=first((lambda t:t[t.index('['):t.rindex(']')+1])(open(root+'/lang/master.js').read()))
-skip={'Ironbook','iPhone:','Android:','auto'}
+skip={'a@b.lt','Ironbook','iPhone:','Android:','auto'}
 PAT=[re.escape(m).replace(re.escape('{0}'),'.+?').replace(re.escape('{1}'),'.+?').replace(re.escape('{2}'),'.+?') for m in M if '{' in m]
 bad=0
 for l in langs:
+  T=first((lambda t:t[t.index('=[')+1:])(open(root+f'/lang/{l}.js').read()))
   L=[t for t in r[l]['seen'] if t in en and not t.startswith('TOAST:') and t not in skip and not re.fullmatch(r"[-+·\s\d.,:/×≈%]*(kcal|kg|g|min|s)?[\s\d.,%]*",t)]
   def known(t):
     if t in M: return True
+    m=re.fullmatch(r'(Protein|Carbs|Fat) [\d.,]+ g',t)       # a name with its amount: fine when this language really uses the same word
+    if m and T[M.index(m[1])]==m[1]: return True
     if any(re.fullmatch(rx,t) for rx in PAT): return True
     parts=[x.strip(' …') for x in re.split(r' · |, | \+ ',t)]
     return len(parts)>1 and all(known(x) or re.fullmatch(r"[-+·\s\d.,:/×≈%✓]*(kcal|kg|g|min|s)?[\s\d.,%✓]*",x) for x in parts)

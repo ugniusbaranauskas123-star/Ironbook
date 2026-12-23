@@ -78,7 +78,7 @@ def main(b,new,oldu):
     T('Use today with '+nm+' open: only today changes',J("return JSON.stringify([S.log['2026-12-22'].items.map(x=>x.g),((S.log['2026-12-23']||{}).items||[]).map(x=>[x.g,!!x.pl]),((S.log['2026-12-24']||{}).items||[]).length])")=='[[77],[],0]' and J("return JSON.stringify(Object.values(S.eat).filter(r=>!r.del).map(r=>[r.d,r.f[0][2]]))")=='[["2026-12-23",200]]',J("return S.eat"))
   # days when the clock changes: the arrows and the coach's week have every day once
   for iso in('2027-03-29T00:30','2026-10-26T00:30'):
-    p=fresh(b,new);at(p,iso);t=p.js("const e=document.createElement('div');e.innerHTML=d.coachDetail({id:'c',data:S,name:'c'});return [...e.querySelectorAll('tbody tr')].map(r=>r.cells[0].textContent)");T('clock change '+iso[:10]+': 7 different days',len(set(t))==7,t)
+    p=fresh(b,new);at(p,iso);t=p.js("const e=document.createElement('div');e.innerHTML=d.coachDetail({id:'c',data:{...S,log:{...S.log,[d.today()]:{items:[{meal:'Lunch',food:'banana',g:100}]}}},name:'c'});return [...e.querySelectorAll('tbody tr')].map(r=>r.cells[0].textContent)");T('clock change '+iso[:10]+': 7 different days',len(set(t))==7,t)
     s=[];[(tap(p,'[data-a=daygo][data-v="-1"]'),s.append(day(p))) for _ in range(3)];T('… arrows',s==[str(datetime.date.fromisoformat(iso[:10])-datetime.timedelta(days=i)) for i in(1,2,3)],s)
   # fast taps
   p=fresh(b,new);at(p,'2026-12-23T12:00');p.p.evaluate("()=>{for(let i=0;i<5;i++)document.querySelector('.dayn [data-v=\"-1\"]').click()}");W(p,500);T('five fast taps = five days',day(p)=='2026-12-18' and head(p)[0]=='Friday',head(p))

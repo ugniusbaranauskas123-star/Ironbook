@@ -506,12 +506,13 @@ function swapMeal(T,mealName,o,avoid){o=o||{};if(!genOk(o))return whyNot('age');
    none = empty, 0 or not an age (over 100) · low = under 16 · teen = 16–17: only the person's own log · ok = 18–100.
    u18 = the person was under 18 here: it stays until they answer the health questions and confirm (see A.onbsave) */
 const ageState=a=>{const s=String(a==null?'':a).trim(),n=Number(s);return !s||!Number.isFinite(n)||n<=0||n>100?'none':n<16?'low':n<18?'teen':'ok'},ageOk=a=>ageState(a)==='ok',genOk=p=>!!p&&ageOk(p.age)&&!p.u18;
+/* the only table of goal names. lose_s and gain_s = the same goal, slower: one name on every screen */
 const GOALS={
  lose:{name:'Lose fat',desc:'Drop body fat at a steady pace (about 0.5% of body weight a week)',kcal:-1,loss:.0075},
- lose_s:{name:'Lose a little fat',desc:'Slowly lean out while keeping your strength',kcal:-1,loss:.004},
+ lose_s:{name:'Lose fat',desc:'Slowly lean out while keeping your strength',kcal:-1,loss:.004},
  tone:{name:'Get toned (recomp)',desc:'Lose some fat and build some muscle at the same time',kcal:-1,recomp:true},
  keep:{name:'Stay the same weight',desc:'Keep your weight where it is now',kcal:0},
- gain_s:{name:'Gain a little',desc:'Add muscle slowly with very little fat (lean gains)',kcal:1,gain:[2,100,200]},
+ gain_s:{name:'Build muscle',desc:'Add muscle slowly with very little fat (lean gains)',kcal:1,gain:[2,100,200]},
  gain:{name:'Build muscle',desc:'Grow faster with a bigger surplus (lean bulk)',kcal:1,gain:[3.75,200,450]},
  strong:{name:'Get stronger',desc:'Lift heavier on the big lifts',kcal:null},
  fit:{name:'Get fitter',desc:'Better stamina, heart and lungs',kcal:null},

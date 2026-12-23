@@ -1,11 +1,11 @@
 """The first setup and "Edit goals", one question per screen (rules: flow.js, all combinations: node tools/flow_test.js). Real page, made-up server.
 Usage: python3 tools/wizard_test.py <folder of the version before (v97)> [folder for pictures]
-PART=walk,edit,phones,layout runs only some parts."""
+PART=walk,count,edit,phones,layout runs only some parts."""
 import sys,os,re,json
-here=os.path.dirname(os.path.abspath(__file__));old=OLDV=sys.argv[1];pics=sys.argv[2] if len(sys.argv)>2 else None;PART=os.environ.get('PART','walk edit phones layout')
+here=os.path.dirname(os.path.abspath(__file__));old=OLDV=sys.argv[1];pics=sys.argv[2] if len(sys.argv)>2 else None;PART=os.environ.get('PART','walk count edit phones layout')
 src=open(here+'/age_test.py').read();sys.argv=[sys.argv[0]];exec(compile(src[:src.index('srv=[]\ntry:')],here+'/age_test.py','exec'));old=OLDV
 FAKE=FAKE.replace("rpc:async()=>({data:null})","rpc:async n=>{(window.__rpc=window.__rpc||[]).push(n);return {data:null}},storage:{from:()=>({list:async()=>({data:[],error:null}),remove:async()=>({})})}");assert '__rpc' in FAKE
-HOOK0=HOOK;HOOK=HOOK.replace('uid};','uid,laterQ,tgOn,measureTDEE,wantFood,outNow};')
+HOOK0=HOOK;HOOK=HOOK.replace('uid};','uid,laterQ,tgOn,measureTDEE,wantFood,outNow,coachDetail:c=>coachDetail(c)};')
 _gate=gate
 def gate(b,*a,**k):# nothing may reach the real server
   n=b.new_context
@@ -54,7 +54,7 @@ try:
   b=pw.chromium.launch();s,url=serve(root,'new');srv.append(s)
   if 'walk' in PART:
     # 1. every branch to the end
-    g=new(b,url);T('first screen: a true length','21' in txt(g) and 'one minute' not in txt(g),txt(g));p=walk(g);T('all, beginner',p==['age','want','goal','rate','train','lvl','hc','days','min','place','pain']+FOOD,p)
+    g=new(b,url);T('first screen: no number that could be wrong',not re.search(r'\d+ (short )?question',txt(g)) and 'One short question at a time' in txt(g),txt(g));p=walk(g);T('all, beginner',p==['age','want','goal','rate','train','lvl','hc','days','min','place','pain']+FOOD,p)
     x=txt(g);t=g.evaluate("()=>[...document.querySelectorAll('.wzk')].map(x=>x.innerText).join()");s=fin(g);q=s['profile'];T('… the summary shows the target, rounded',f"{round(s['targets']['rest']['kcal']/50)*50:,}" in t,(t,s['targets']));T('… saved',[q[k] for k in('sex','age','height','weight','act','am','want','rate','goals','lvl','meals','avoid','sport')]==['f',30,165,60.5,1.38,2,'all',.5,['lose'],'new',5,['fish'],[]],q);T('… beginner plan',s['program']=='beginner' and len(s['templates'])==3,s['program']);T('… first weight and the dates',s['weights'][0]['kg']==60.5 and q['ageAt']==q['setAt']==s['weights'][0]['date'],q);T('… no health answers in the data',not re.search(r'"(hc|pain|h0|hok)"',json.dumps(s)) and g.evaluate("()=>__d.hGet().hc.yes")==False);T('… draft gone',g.evaluate("()=>localStorage.getItem('ironbook.setup')") is None);T('… no errors',not g.errs,g.errs)
     d=s['targets']['rest']['kcal'];tdee=g.evaluate("()=>IB_PLAN.upkeep(__d.S.profile)");T('losing at most 0.5 % a week',tdee-d<=60.5*5.5+.01,(tdee,d))
     g=new(b,url);p=walk(g,{'want':'train','train':['gym','cardio'],'days':[1],'lvl':'back'});T('only training, long break, 4 days with cardio',p==['age','want','train','cardio','lvl','hc','days','min','place','focus','pain'],p);s=fin(g);T('… plan of 4 days, strength first, no target',len(s['templates'])==4 and s['profile']['goals']==['keep','strong'] and off(s) and s['profile']['back']==1 and s['profile']['lvl']=='new',(s['profile'],len(s['templates'])))
@@ -97,6 +97,52 @@ try:
     # 7. scale: + − , drag, field, comma
     g=new(b,url);walk(g,{'want':'food'},'rate');R="()=>[__d.W.O.rate,document.querySelector('#wro').textContent,document.querySelector('[data-wr]').value]";T('speed: starts at 0.5 %',g.evaluate(R)[0]==.5);[g.click('[data-a=wstep][data-v="-1"]') for _ in range(9)];T('speed: not under 0.25',g.evaluate(R)==[.25,'0.25 % of body weight a week','0.25'],g.evaluate(R));[g.click('[data-a=wstep][data-v="1"]') for _ in range(9)];T('speed: not over 0.5',g.evaluate(R)[0]==.5);g.focus('[data-wr]');g.keyboard.press('ArrowLeft');T('speed: keyboard',g.evaluate(R)[0]==.45,g.evaluate(R))
     walk(g,{'rate':None},'height');T('height: nothing chosen yet',g.evaluate("()=>document.querySelector('[data-wr]').classList.contains('un')&&document.querySelector('#o_h').value===''"));g.click('#wgo');g.wait_for_timeout(60);T('height: empty is not taken','100 to 250' in g.inner_text('#werr'));act(g,'height','40');g.wait_for_timeout(60);T('height 40 is not taken',g.evaluate(W)=='height');bx=g.locator('[data-wr]').bounding_box();g.mouse.click(bx['x']+bx['width']*.6,bx['y']+bx['height']/2);T('height: the scale fills the field',170<float(g.input_value('#o_h'))<190,g.input_value('#o_h'));T('scale: no errors',not g.errs,g.errs)
+  if 'count' in PART:
+    # the number above the question, on the real screens: 1, 2, 3 … with no jump, the total only when it is true, also on the way back and after a reload
+    WN="()=>[(document.querySelector('.wzn')||{}).textContent||'',+(((document.querySelector('.wzs i')||{style:{}}).style.transform||'').match(/[\\d.]+/)||[0])[0]]"
+    def num(g):t,f=g.evaluate(WN);m=re.fullmatch(r'Question (\d+)|(\d+)/(\d+)',t);return (int(m[1] or m[2]),int(m[3] or 0),f) if m else (0,0,f)
+    def count(g,over):
+      a={**BASE,**over};L=[]
+      if g.evaluate(W)=='hi':g.click('#wgo');stepto(g,'hi')
+      for _ in range(30):
+        k=g.evaluate(W)
+        if k=='sum':return L
+        L.append(num(g));act(g,k,a[k])
+        if not stepto(g,k):return L+['STOP']
+    for nm,ov in{'all, beginner':{},'all, trains already':{'lvl':'exp'},'the longest':{'train':['gym','cardio'],'days':[1]},'training':{'want':'train'},'food':{'want':'food'},'log':{'want':'log','train':['gym','cardio']},'17':{'age':'17','train':['gym','cardio']},'health check refused':{'hc':'SKIP'},'keeping weight':{'goal':'keep'}}.items():
+      g=new(b,url);L=count(g,ov);q=len(L);T(f'number, {nm}: 1 to {q}','STOP' not in L and [x[0] for x in L]==list(range(1,q+1)),L);T(f'… the total is only shown when true ({q})',{x[1] for x in L}<={0,q} and L[-1][1]==q,L);T('… the line never goes back',all(x[2]<=y[2]+1e-9 for x,y in zip(L,L[1:])),L);T('… none on the summary',num(g)[0]==0 and num(g)[2]==0,num(g))
+      if nm=='all, trains already':# back to the experience, another answer: 6, 7, 8
+        g.click('[data-a=wback]');stepto(g,'sum');B=[]
+        while g.evaluate(W)!='lvl':B.append(num(g)[:2]);k=g.evaluate(W);g.click('[data-a=wback]');stepto(g,k)
+        T('Back: 15 … 7 of 15',B==[(i,15) for i in range(15,6,-1)],B);x=[num(g)[:2]];act(g,'lvl','new');stepto(g,'lvl');x.append(num(g)[:2]);act(g,'hc',NO);stepto(g,'hc');x.append(num(g)[:2]);T('… now a beginner: 6, 7, 8 of 19',x==[(6,0),(7,0),(8,19)],x)
+      if nm=='food':
+        g.click('[data-a=wropen][data-v=height]');stepto(g,'sum');T('opened from the summary: no number',num(g)[0]==0,num(g))
+      T('… no errors',not g.errs,g.errs);g.context.close()
+    g=new(b,url);walk(g,until='min');x=num(g);g.reload();g.wait_for_function('window.__d');g.wait_for_timeout(300);T('reload: the number belongs to the question that is open',num(g)[0]==7 and g.evaluate(W)=='hc' and x[0]==9,(x,num(g),g.evaluate(W)))
+    # height and weight: the field, the scale and what is saved are always the same number
+    ST="k=>{const f=document.querySelector({height:'#o_h',weight:'#o_w'}[k]),r=document.querySelector('[data-wr]'),o=r.classList.contains('un');return [f.value,o?'':String(+r.value),String(__d.W.O[k]).replace(',','.'),r.getAttribute('aria-valuetext')]}"
+    def at(k,v=''):g.evaluate("([k,v])=>{const d=__d;d.S.onb=false;d.W.edit=false;d.wInit();Object.assign(d.W.O,{age:'30',want:'food',goal:'keep',sex:'m',height:'180'});d.W.O[k]=v;d.W.step=k;d.render()}",[k,v]);g.wait_for_timeout(40)
+    def ty(k,v):f={'height':'#o_h','weight':'#o_w'}[k];g.click(f);g.wait_for_timeout(110);g.fill(f,'');g.type(f,v) if v else None
+    def same(name,k,v,shown=None):x=g.evaluate(ST,k);T(f'{name}: field, scale and answer = {v or "nothing"}',x[0].replace(',','.')==v and x[1]==v and x[2]==v and (x[3]=='—')==(v==''),x)
+    g=new(b,url);PM=lambda s:g.click(f'.wzg [data-v="{s}"]')
+    for k,mid,L in(('height','170',[('165,5','165.5','166','165'),('225','225','226','225'),('100','100','101','100'),('250','250','250','249')]),('weight','70',[('78,3','78.3','78.5','78'),('200','200','200.5','200'),('28.4','28.4','28.5','28'),('500','500','500','499.5'),('60.5','60.5','61','60.5')])):
+      at(k);same(k+' untouched',k,'');g.click('#wgo');g.wait_for_timeout(250);T(k+' untouched: not an answer',g.evaluate(W)==k)
+      PM(1);same(k+': first tap on +',k,mid)
+      for a,v,up,dn in L:ty(k,a);same(f'{k} typed {a}',k,v);PM(1);same(f'{k} {a} and +',k,up);PM(-1);same(f'{k} {a}, + and −',k,dn)
+      ty(k,'90' if k=='weight' else '190');ty(k,'');same(k+' emptied again',k,'')
+      ty(k,'5');x=g.evaluate(ST,k);T(k+' 5: not shown as an answer on the scale',x[1]=='' and x[3]=='—',x)
+      at(k);x=g.locator('[data-wr]').bounding_box();g.mouse.click(x['x']+x['width']/2,x['y']+x['height']/2);g.wait_for_timeout(40);z=g.evaluate(ST,k);T(k+': a tap on the scale is an answer',z[0]==z[1]==z[2]!='',z);g.mouse.click(x['x']+x['width']*.8,x['y']+x['height']/2);z=g.evaluate(ST,k);T(k+': moved',z[0]==z[1]==z[2] and float(z[0])>float(mid),z);g.focus('[data-wr]');g.keyboard.press('ArrowRight');z2=g.evaluate(ST,k);T(k+': arrow key',z2[0]==z2[1]==z2[2] and 0<float(z2[0])-float(z[0])<=1,(z,z2))
+      ty(k,L[0][0]);g.click('#wgo');stepto(g,k);g.click('[data-a=wback]');g.wait_for_timeout(300);same(k+' after Back',k,L[0][1]);g.reload();g.wait_for_function('window.__d');g.wait_for_timeout(300);T(k+' after a reload: here',g.evaluate(W)==k,g.evaluate(W));same(k+' after a reload',k,L[0][1])
+      ty(k,L[1][0]);g.reload();g.wait_for_function('window.__d');g.wait_for_timeout(300);same(k+' outside the scale after a reload',k,L[1][1])
+      # "I don't know", then something impossible: it is not passed and never saved
+      at(k);g.click('[data-a=wskip]');stepto(g,k);g.click('[data-a=wback]');g.wait_for_timeout(300);same(k+' skipped, Back',k,'');ty(k,'5');g.click('#wgo');g.wait_for_timeout(300);T(k+' skipped, then 5: says what is wrong',g.evaluate(W)==k and g.is_visible('#werr'),g.evaluate(W))
+      T(k+' 5: never saved',g.evaluate("k=>{const d=__d;d.W.O.act=1.38;d.W.O.nosp='y';d.A.onbsave();return d.S.profile[k]||null}",k) is None,g.evaluate("k=>__d.S.profile[k]",k))
+    # Edit goals with a missing weight
+    g=page(b,url);person(g);g.evaluate("()=>{const p=__d.S.profile;p.weight=null;__d.save();__d.A.editgoals()}");g.wait_for_timeout(150);g.click('[data-a=wropen][data-v=weight]');stepto(g,'sum');same('Edit goals',"weight",'');ty('weight','78,3');same('Edit goals typed','weight','78.3');g.click('#wgo');stepto(g,'weight');g.click('#wgo');g.wait_for_timeout(700);T('Edit goals: saved as shown',g.evaluate("()=>__d.S.profile.weight")==78.3,g.evaluate("()=>__d.S.profile.weight"));T('scales: no errors',not g.errs,g.errs)
+    # one name for a goal: Edit goals, Me, the coach
+    for q,nm in((['gain_s'],'Build muscle'),(['gain'],'Build muscle'),(['lose_s'],'Lose fat'),(['lose'],'Lose fat'),(['keep'],'Stay the same weight'),(['gain','gain_s','fit'],'Build muscle')):
+      g=page(b,url);person(g,goals=q);g.evaluate("()=>__d.go('more')");g.wait_for_timeout(1200);m=g.inner_text('.gls');c=g.evaluate("()=>{const d=__d;const e=document.createElement('div');e.innerHTML=d.coachDetail({id:'z',name:'x',email:'x',data:JSON.parse(JSON.stringify(d.S))});return e.textContent}");g.evaluate("()=>__d.A.editgoals()");g.wait_for_timeout(150);e=g.inner_text('[data-v=goal]')
+      T(f'{q}: {nm} in Me, for the coach and in Edit goals',m.count(nm)==1 and c.count(nm)==1 and e.count(nm)==1 and 'little' not in m+c+e,(m,e,c[:300]));T(f'{q}: what is saved stays',g.evaluate("()=>__d.S.profile.goals")==q);g.context.close()
   if 'edit' in PART:
     # 8. an older profile: same numbers, Edit goals opened and closed = not one byte different
     HK,HOOK=HOOK,HOOK0;s2,u2=serve(old,'old');HOOK=HK;srv.append(s2)

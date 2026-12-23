@@ -6,7 +6,7 @@ window.IB_FLOW=(()=>{
 const ageState=window.IB_PLAN.ageState,num=v=>{const s=String(v==null?'':v).trim().replace(',','.');return s===''?NaN:+s},within=(v,a,b)=>{const n=num(v);return n>=a&&n<=b};
 /* never written to the phone while the setup is unfinished */
 const HEALTH=/^h[0-3]$|^hok$|^hre$|^hno$|^pain$/;
-const LIM={lose:[.25,.5],build:[.2,.35]},LOSE=['lose','lose_s'],GAIN=['gain','gain_s'],WG=[...LOSE,'tone','keep',...GAIN];
+const LIM={lose:[.25,.5],build:[.2,.35]},SIZE={height:[100,250],weight:[20,500]},LOSE=['lose','lose_s'],GAIN=['gain','gain_s'],WG=[...LOSE,'tone','keep',...GAIN];
 /* % of body weight a week, in steps of 0.05 */
 const rateOk=(g,v)=>!!LIM[g]&&within(v,...LIM[g]);
 /* one sport: times a week, active minutes, how hard, already doing it or not */
@@ -30,7 +30,7 @@ const DONE={
  hc:(O,x)=>O.hno===1||[0,1,2,3].every(i=>O['h'+i]==='y'||O['h'+i]==='n')||!!x.hc&&!O.hre&&!x.up,
  days:O=>within(O.bgd,2,4),min:O=>['30','45'].includes(String(O.bgm)),place:O=>['gym','db','home'].includes(O.bge),
  focus:O=>['str','car'].includes(O.focus),prog:O=>!!O.prog,pain:O=>O.painOk===1||(O.pain||[]).length>0,
- sex:O=>O.sex==='m'||O.sex==='f',height:O=>within(O.height,100,250),weight:O=>within(O.weight,20,500),
+ sex:O=>O.sex==='m'||O.sex==='f',height:O=>within(O.height,...SIZE.height),weight:O=>within(O.weight,...SIZE.weight),
  move:O=>+O.act>0,sport:O=>O.nosp==='y'||(O.sport||[]).length>0&&O.sport.every(spOk),
  diet:O=>(O.diet||[]).length>0,meals:O=>within(O.meals,1,6),avoid:O=>(O.avoid||[]).length>0,sum:()=>true};
 /* the screens of this branch, in order. It ends early while the answer that decides the rest is missing */
@@ -50,13 +50,23 @@ function path(O,x){x=x||{};const P=[],a=ageState(O.age);if(!x.edit&&!x.held)P.pu
   return P.concat('sum')}
 /* questions outside the path (name, breakfast ...) are only opened from the summary and never needed */
 const ok=(id,O,x)=>!DONE[id]||DONE[id](O,x||{})||MAY.has(id)&&skipped(O,id);
+/* a height or weight that was typed but cannot be right: it is never passed as "I don't know" and never saved */
+const bad=(id,O)=>!!SIZE[id]&&String(O[id]==null?'':O[id]).trim()!==''&&!DONE[id](O);
 /* the first question of the branch without an answer; "sum" when nothing is left */
 const open=(O,x)=>path(O,x).find(id=>!ok(id,O,x))||'sum';
 /* after a question: the next one. In edit mode only what the change made necessary, then back to the summary. Not answered = the same question */
-function next(id,O,x){x=x||{};if(!ok(id,O,x))return id;const P=path(O,x),i=P.indexOf(id);if(!x.edit&&!x.one&&i>=0)return P[i+1]||open(O,x);const o=open(O,x);return o==='hc'&&!x.up&&!PLAN.has(id)?'sum':o}
+function next(id,O,x){x=x||{};if(!ok(id,O,x)||bad(id,O))return id;const P=path(O,x),i=P.indexOf(id);if(!x.edit&&!x.one&&i>=0)return P[i+1]||open(O,x);const o=open(O,x);return o==='hc'&&!x.up&&!PLAN.has(id)?'sum':o}
 function back(id,O,x){x=x||{};const P=path(O,x),i=P.indexOf(id);if(id==='sum'&&x.edit)return null;if(id!=='sum'&&(x.edit||x.one||i<0))return 'sum';return i>0?P[i-1]:null}
-/* n = 0 until the branch is known: then the screen shows no "3/12" */
-const place=(id,O,x)=>{const P=path(O,x);return {i:P.indexOf(id)+1,n:P[P.length-1]==='sum'?P.length:0}};
+/* THE ONLY SOURCE of "which question is this and of how many" (number, line, texts). The summary is not a question.
+   i = its number, always known. n = how many there are, 0 while an answer that is still open can change that: this question's own answer counts as open.
+   max = the longest way from here, only for the length of the line, so the line never goes back.
+   ASK = the answers that open or close other questions. Skipping "move" is not one: it takes one question away at that moment */
+const ASK={age:[{age:17},{age:30}],want:['all','train','food','log'].map(want=>({want})),goal:['lose','build','keep'].map(goal=>({goal})),train:[['gym'],['cardio'],['gym','cardio']].map(train=>({train})),
+  lvl:[{lvl:'new'},{lvl:'exp'}],hc:[{h0:'n',h1:'n',h2:'n',h3:'n',hno:0},{h0:'',h1:'',h2:'',h3:'',hno:1}],days:[{bgd:3},{bgd:4}]};
+/* past = already behind the person. A health check that waits for a doctor can still be answered until then */
+function span(O,x,now,past){const wait=x.hc==='wait'&&!past.includes('hc')&&!O.hno&&O.hok!=='y'&&![0,1,2,3].some(i=>O['h'+i]),P=path(O,x),q=P.find(k=>ASK[k]&&(k===now||!DONE[k](O,x)||k==='hc'&&wait));if(!q)return [P.length-1,P.length-1];
+  const R=ASK[q].map(a=>span({...O,...a},x,q===now?'':now,past));return [Math.min(...R.map(r=>r[0])),Math.max(...R.map(r=>r[1]))]}
+function place(id,O,x){x=x||{};if(x.edit||x.one)return {i:0,n:0,max:0};const P=path(O,x),i=P.indexOf(id),[a,b]=span(O,x,id,P.slice(0,Math.max(0,i)));return {i:id==='sum'?0:i+1,n:a===b?b:0,max:b}}
 /* what is missing for calories and protein (same rule as targets() in planner.js) */
 const gaps=O=>[ageState(O.age)==='ok'?'':'age',DONE.sex(O)?'':'sex',DONE.height(O)?'':'height',DONE.weight(O)?'':'weight',+O.act>0?'':'move'].filter(Boolean);
 /* what is made at the end */
@@ -86,4 +96,4 @@ function fromDraft(d){if(!d||!d.O)return {};if(d.v===2)return draft(d.O)||{};con
   if(s>=4){if((o.train||[]).length){R.train=o.train.filter(t=>t!=='none');if(R.train.length)R.want='all';else{R.want='food';delete R.train}}if((o.cardio||[]).length)R.cardio=o.cardio.slice();if(o.lvl==='new'||o.lvl==='exp')R.lvl=o.lvl}
   if(s>=5)for(const k of ['diet','avoid','bfast','fav'])if((o[k]||[]).length)R[k]=o[k].slice();
   return R}
-return {path,ok,open,next,back,place,gaps,result,goals,fromGoals,wantOf,draft,fromDraft,fromProfile,hcState,num,LIM,MAY,at,plans,eats}})();
+return {path,ok,bad,SIZE,open,next,back,place,gaps,result,goals,fromGoals,wantOf,draft,fromDraft,fromProfile,hcState,num,LIM,MAY,at,plans,eats}})();

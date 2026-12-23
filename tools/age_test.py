@@ -73,7 +73,7 @@ try:
   for v,e in(('','Enter your age'),('0','Enter your age'),('300','Enter your age')):r=setup(g,v);T(f'setup {v!r} stays',r['st']=='age' and e in r['err'],r)
   r=setup(g,'15');T('setup 15: stopped, nothing saved',r['st']=='low' and '16 and older' in g.inner_text('#app') and g.evaluate("()=>__d.S.profile.age") is None,r)
   for v in('16','17'):
-    g=page(b,url);r=setup(g,v);T(f'setup {v} goes on',r=={'st':'train','err':''},r);x=g.inner_text('#app');T(f'setup {v} explains','you keep your own log' in x and '2/3' in x and 'start at 18' in x,x)
+    g=page(b,url);r=setup(g,v);T(f'setup {v} goes on',r=={'st':'train','err':''},r);x=g.inner_text('#app');T(f'setup {v} explains','you keep your own log' in x and 'Question 2' in x and '2/3' not in x and 'start at 18' in x,x)
     a=g.evaluate("()=>[...document.querySelectorAll('[data-a=wtog],[data-a=wpick]')].map(x=>x.dataset.k)");T(f'setup {v} asks only what they train',set(a)=={'train'},a)
     g.click('[data-v=gym][data-k=train]');g.wait_for_timeout(100);g.click('#wgo');g.wait_for_timeout(330);g.click('#wgo');g.wait_for_timeout(500)
     T(f'setup {v} done',g.evaluate("()=>{const S=__d.S;return S.onb&&S.profile.u18===1&&!S.templates.length&&!S.plans.length&&S.targets.rest.kcal===0&&S.profile.goals.join()==='keep'}"));gated(g,'new '+v);T(f'{v} no errors',not g.errs,g.errs)

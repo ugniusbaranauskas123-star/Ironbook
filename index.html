@@ -556,7 +556,7 @@ html[data-scr] button.down:not(:disabled),html[data-scr] .hm .card.down,#modal.h
 .dt .x,.dt .meal .item .x{width:44px;min-height:44px;padding:0;background:none;color:var(--sec);font-size:calc(20px*var(--fs));opacity:1;margin-inline-end:-12px;justify-self:end}
 .dt .gw{height:48px;border-radius:12px;background:var(--card2);padding:0 12px}.dt .gw input{height:46px;padding:0;border:0;background:none;text-align:end}.dt .gw span{font-size:calc(14px*var(--fs));color:var(--sec)}
 .dt .fnm{min-height:44px;padding:0;background:none;border-radius:0;font-size:calc(16px*var(--fs));font-weight:400;text-align:start}.dt .fnw .small{font-size:calc(14px*var(--fs))}.dt .addf{width:100%;min-height:44px;margin-top:8px;padding:8px 16px;background:var(--card2);color:var(--ink);font-weight:500}
-.dt .acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:16px;border-top:1px solid var(--line)}.dt .acts button{flex:1 1 auto;padding:8px 12px}
+.dt .acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:16px;border-top:1px solid var(--line)}.dt .acts button{flex:1 1 auto;min-width:44px;padding:8px 12px}
 .dt .chips{gap:8px;padding:0 16px;margin:0 -16px;scrollbar-width:none}.dt .chips::-webkit-scrollbar{display:none}.dt .chips button{min-height:44px;font-size:calc(14px*var(--fs));padding:8px 12px;border-radius:12px;color:var(--sec)}
 .dt .flr button,.dt #offl button{display:block;width:100%;min-height:64px;padding:8px 0;background:none;border-top:1px solid var(--line);border-radius:0;text-align:start;font-size:calc(16px*var(--fs));font-weight:500}.dt #offl h3{font-size:calc(16px*var(--fs));font-weight:600;margin:16px 0 4px!important;color:var(--ink)!important}.dt #offl .note{margin:8px 0!important}.dt #offl:not(:empty){margin-bottom:16px}.dt .fls .sub{margin-bottom:8px}
 .dt #offl .tag{background:var(--card2);border:0;border-radius:8px;padding:4px 8px;color:var(--sec);font-size:calc(12px*var(--fs));font-weight:500;white-space:normal}.dt #offl .empty{display:flex;min-height:64px;align-items:center;padding:8px 16px;border-radius:12px;background:var(--card2);color:var(--ink);font-size:calc(14px*var(--fs));text-align:start}
@@ -865,6 +865,8 @@ html.txl .fmrb{flex-wrap:wrap}html.txl #fm .fmrb button{padding:8px;min-width:mi
 /* right-to-left: arrows of days turn round; numbers and names keep their own order */
 [dir=rtl] :is(.dnav [data-a=daygo],.go1) .ico{transform:scaleX(-1)}[dir=rtl] :is(.mrs b,.fmv,.mono){direction:ltr;unicode-bidi:isolate}[dir=rtl] .fig svg{direction:ltr}[dir=rtl] .fig text{unicode-bidi:plaintext}
 /* @endfit */
+/* v100: a long choice (Mężczyzna) gets its own row with larger text; short words keep the full touch width */
+html.txl .hm .grid2>label.f:has(select){grid-column:1/-1}
 </style>
 <div class="sbar"></div><div id="scr"><main id="app"><p class="empty">Loading…</p></main></div>
 <div id="fm" hidden></div>

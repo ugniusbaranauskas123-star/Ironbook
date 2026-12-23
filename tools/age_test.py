@@ -167,6 +167,8 @@ try:
           g.wait_for_timeout(700);g.evaluate("()=>{const b=document.querySelector('#modal:not([hidden]) [data-a=pguse]');b&&b.click()}");k=KEEP.replace('S.plans,','')
         o.append(re.sub(r'"id":"[^"]*"','',g.evaluate(k)))
       o.append(g.evaluate("()=>{const o=[];for(const sex of ['m','f'])for(const age of [18,25,40,70,100])for(const goals of [['tone'],['keep'],['gain']])/* 'lose' is slower since v99, see activity_test */for(const train of [['none'],['gym'],['cardio'],['gym','cardio']])o.push(IB_PLAN.targets({sex,age,goals,train,height:175,weight:72,act:1.465,diet:['all']}));return JSON.stringify(o)}"));R.append(o)
-    for n,(x,y) in enumerate(zip(*R)):T(f'18+ same as before #{n}',x==y,[z for z in zip(x.split('\n'),y.split('\n')) if z[0]!=z[1]][:2])
+    # v102: no steps and no weigh-ins of the week before are not shown as 0 and — any more
+    v102=lambda s:re.sub(r'\n+—\s*vs the week before','',re.sub(r'(Steps(?: today)?)(\s+Goal: [\d,]+)?(\s+[\d,]+)?\s+(Edit|Add)\b',r'\1',s))
+    for n,(x,y) in enumerate([[v102(z) for z in q] for q in zip(*R)]):T(f'18+ same as before #{n}',x==y,[z for z in zip(x.split('\n'),y.split('\n')) if z[0]!=z[1]][:2])
 finally:[x.kill() for x in srv]
 print(f'passed {ok}, failed {bad}');os.system('rm -rf /tmp/wktest_%d* /tmp/agetest_%d*'%(os.getpid(),os.getpid()));sys.exit(bad>0)

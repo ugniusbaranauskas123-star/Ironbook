@@ -5,7 +5,7 @@ Needs: pip install playwright && python3 -m playwright install chromium, openssl
 import sys,os,re,json,shutil,subprocess,time,threading,http.server,functools,ssl,base64,copy,datetime,urllib.parse as U
 from playwright.sync_api import sync_playwright
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));old=sys.argv[1]
-HOOK="window.__d={edOpen,edClose,hSet,get S(){return S},get ALL(){return ALL},A,render,go,today,save,progTemplates,lastInfo,lastSets,newSession,wkDay,wkPark,sync,restoreText:t=>restore(t),myAll,leaveNow,uiBusy,setLang,textScale,get NOCON(){return NOCON},synced:()=>USER&&!unsynced(USER.id)};\n"
+HOOK="window.__d={get S(){return S},edOpen,edClose,hSet,get ALL(){return ALL},A,render,go,today,save,progTemplates,lastInfo,lastSets,newSession,wkDay,wkPark,sync,restoreText:t=>restore(t),myAll,leaveNow,uiBusy,setLang,textScale,get NOCON(){return NOCON},synced:()=>USER&&!unsynced(USER.id)};\n"
 MARK="document.addEventListener('click',e=>{if(e.target.id==='modal'"
 def copyapp(src,name,ver=None):
   d='/tmp/wktest_'+str(os.getpid())+name;shutil.rmtree(d,ignore_errors=True);shutil.copytree(src,d,ignore=shutil.ignore_patterns('.git'));os.system('chmod -R u+w '+d)

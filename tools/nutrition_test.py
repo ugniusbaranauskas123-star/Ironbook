@@ -48,7 +48,7 @@ CASES=[P('m',30,180,80,1.465,'keep','gym'),P('m',30,180,80,1.465,'keep','none'),
  P('m',30,180,80,1.465,'lose_s','cardio',('vgn',)),P('m',30,180,85,1.465,'lose','gym',('lc',)),P('m',33,184,88,1.465,'lose','gym',bf=18),P('f',33,168,64,1.465,'keep','gym',bf=27),P('m',30,180,80,1.465,'keep','gym',pk=1.5),
  P('m',30,180,80,1.465,'keep','gym',pk=3),P('m',30,180,80,1.465,'lose','gym',tdee=2300),P('f',95,150,42,1.2,'lose','none'),P('m',18,190,72,1.9,'gain strong','gym cardio'),P('f',100,150,150,1.2,'lose','none',pk=2.4),P('m',60,170,72,1.2,'lose gain','gym'),
  P('m',30,180,80,1.465,'keep','gym',extra=600),P('f',70,155,58,1.2,'health','none',('vgn','gf'))]
-USER_="""q=>{const d=__d,S=d.S,p=S.profile;let k=7;Math.random=()=>(k=(k*16807)%2147483647)/2147483647;Object.assign(p,{sex:'m',age:30,height:182,weight:84,act:1.2,goals:['lose'],goal:-.15,train:['gym'],cardio:[],diet:['all'],meals:4,lvl:'exp',amNo:2},q||{});
+USER_="""q=>{const d=__d,S=d.S,p=S.profile;let k=7;Math.random=()=>(k=(k*16807)%2147483647)/2147483647;Object.assign(p,{sex:'m',age:30,height:182,weight:84,act:1.2,goals:['lose'],goal:-.15,train:['gym'],cardio:[],diet:['all'],meals:4,lvl:'exp',amNo:2,hcon:{v:1,at:'2026-12-01T10:00:00.000Z',on:true}},q||{});
  S.name='T';S.onb=true;S.program='ul';S.templates=d.progTemplates('ul');S.templates.forEach((t,i)=>t.id='t'+i);S.weights=[{date:d.today(),kg:p.weight}];S.targets=d.calcTargets(p);S.plans=[d.genPlan('train',4,['all']),d.genPlan('rest',4,['all'])];S.plans.forEach((x,i)=>x.id='p'+i);
  S.log={};S.sessions=[];d.save();d.go('today')}"""
 OLDT={'train':{'kcal':2310,'p':185,'c':268,'f':55},'rest':{'kcal':2060,'p':180,'c':206,'f':57}}

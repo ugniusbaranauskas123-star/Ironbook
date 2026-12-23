@@ -260,3 +260,10 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 
 ## Start = the day plus last time's exercises (v101, owner's wish)
 - `start` builds the workout with `withLast(t, newSession(t))`: exercises really done in this day the last time (`lastEx`: same day id, or same name when the old day is gone) that are not in the day are added after the one they followed, with last weights. The workout day itself never changes. Removed during a workout = not back next time. After another program nothing old comes along (`near`: at least half the same).
+
+## One answer in every place (question count, scales, goal names, sync state)
+- `IB_FLOW.place()` is the only source of "question i of n". n = 0 while an open answer can still change it ("Question 5"), then "8/19"; the summary is not a question. A new question that opens or closes others belongs in `ASK` in flow.js. Never write a number of questions in a text.
+- Scales: `wrAt(k)` decides what the scale shows. It grows for a typed value outside it (limits `IB_FLOW.SIZE`); no or an impossible answer = hollow and in the middle. Change values only through `wrSet`. An impossible number (`IB_FLOW.bad`) is never saved, also after "I don't know".
+- Goal names come only from `GOALS` in planner.js through `gNames()`; `lose_s` / `gain_s` are the same goals, slower, with the same name.
+- Sync state: `syState()` / `syLine()` / `syNote()` for Me, the menu line, the sheet and the backup card. "Synced" only when the server confirmed the newest data; `ask` (before the first answer) says "Last synced". Never write another sentence about where the data is without asking `syState()`; `syDraw()` updates Me without a redraw.
+- Tests: `node tools/flow_test.js`, `PART=count python3 tools/wizard_test.py <folder of v97>`, `python3 tools/state_test.py [folder of v101]`.

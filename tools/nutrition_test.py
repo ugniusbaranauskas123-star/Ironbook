@@ -29,7 +29,7 @@ def bmr(p):
 def floor(p):return math.ceil(max(1500 if p['sex']=='m' else 1200,math.floor(bmr(p)+.5))/10)*10
 def calc(p):
   w,h=p['weight'],p['height'];keep=p.get('tdee') or bmr(p)*p['act'];per={'lose':-.005*w*1100,'lose_s':-.004*w*1100,'tone':-min(200,.05*keep),'keep':0,'gain_s':min(200,max(100,2*w)),'gain':min(450,max(200,3.75*w))}
-  g=[per[x] for x in p['goals'] if x in per];d=max(sum(g)/len(g) if g else 0,-.25*keep);k=max(floor(p),math.floor((keep+d)/10+.5)*10)
+  g=[per[x] for x in p['goals'] if x in per];d=max(sum(g)/len(g) if g else 0,-.25*keep);k=math.floor((keep+d)/10+.5)*10;k=max(floor(p),k+(10 if k<keep-5.5*w else 0)) # rounding never makes it faster than 0.5 % a week
   r=1.8 if d>=0 else 2.2 if 'lose' in p['goals'] else 2.0
   if 'vgn' in p['diet']:r=min(2.4,r*1.1)
   P=min(p['pk'],2.4)*w if p.get('pk') else min(r*w,h) if w/(h/100)**2>27 else r*w

@@ -66,9 +66,9 @@ try:
   g=page(b,url)
   want={'':'none','0':'none','-5':'none','300':'none','101':'none','abc':'none',' ':'none','1':'low','15':'low','15.9':'low','16':'teen','17':'teen','17.9':'teen','18':'ok','100':'ok'}
   for v,r in want.items():T(f'ageState {v!r}',g.evaluate("v=>IB_PLAN.ageState(v)",v)==r)
-  for v in(None,0,15,16,17,300):T(f'planner {v}',g.evaluate("v=>IB_PLAN.targets({age:v,weight:70,height:175})===null",v))
+  for v in(None,0,15,16,17,300):T(f'planner {v}',g.evaluate("v=>IB_PLAN.targets({age:v,sex:'m',act:1.38,weight:70,height:175})===null",v))
   T('planner without an age',g.evaluate("()=>IB_PLAN.targets({weight:70})===null&&IB_PLAN.generate({kcal:2000,p:100,c:250,f:60},{meals:4,diet:['all']})===null"))
-  for v in(18,30,100):T(f'planner {v}',g.evaluate("v=>IB_PLAN.targets({age:v,weight:70,height:175,goals:['keep']}).rest.kcal>1000",v))
+  for v in(18,30,100):T(f'planner {v}',g.evaluate("v=>IB_PLAN.targets({age:v,sex:'m',act:1.38,weight:70,height:175,goals:['keep']}).rest.kcal>1000",v))
   # first setup
   for v,e in(('','Enter your age'),('0','Enter your age'),('300','Enter your age')):r=setup(g,v);T(f'setup {v!r} stays',r['st']=='age' and e in r['err'],r)
   r=setup(g,'15');T('setup 15: stopped, nothing saved',r['st']=='low' and '16 and older' in g.inner_text('#app') and g.evaluate("()=>__d.S.profile.age") is None,r)

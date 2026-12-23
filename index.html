@@ -1109,7 +1109,7 @@ function bgDiff(out){const old=S.templates.filter(t=>t.rot),L=[];
     if(!rows.length&&o&&JSON.stringify(o.ex.map(e=>[e.name,+e.sets,e.reps,!!e.ss]))!==JSON.stringify(t.ex.map(x=>[x[0],x[1],x[2],!!x[3]])))rows.push(['','',trText('Sets and reps change')]);
     if(rows.length)L.push([t.name,rows])});
   old.filter(o=>!out.some(t=>t.name===o.name)).forEach(o=>L.push([o.name,o.ex.map(e=>['−',e.name,trText('Days or time changed')])]));return L}
-function bgPropose(out,key,gen){const D=bgDiff(out);if(!D.length){S.profile.bgKey=key;save();return}BGP={out,key,gen};
+function bgPropose(out,key,gen){const D=bgDiff(out);if(!D.length){bgSet(S.profile,key);save();return}BGP={out,key,gen};
   openModal('Your plan would change',`<div class="prp"><p class="note">Main exercises stay the same for 4 weeks unless something stops them from fitting.</p>
   ${D.map(([d,rows])=>`<section class="card" style="margin:0;padding:14px"><h3>${esc(trText(d))}</h3>${rows.map(([m,n,w])=>`<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:6px"><span style="flex:1 1 auto;min-width:min-content">${m?`<b aria-hidden="true">${m}</b> `:''}${n?esc(trText(n)):''}</span><span class="small mute" style="margin-inline-start:auto;text-align:end">${esc(w)}</span></div>`).join('')}</section>`).join('')}
   </div><div class="prb"><button class="pri wide" data-a="bgnew">Use new plan</button><button class="wide" data-a="bgkeep">Keep current plan</button></div>`)}
@@ -1171,7 +1171,10 @@ let S=ALL.p[ALL.cur];
 let saveBad=false;
 function store(){if(DEAD)return false;let ok=true;try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){ok=false}if(ok===saveBad)saveWarn(!ok);return ok}
 function saveWarn(bad){saveBad=bad;const o=document.getElementById('savew');if(o)o.remove();if(!bad)return;const d=document.createElement('div');d.id='savew';d.setAttribute('role','alert');d.innerHTML='<span>Your latest changes are not saved on this phone. Free up some space, then try again.</span><button data-a="saveagain">Try again</button>';document.body.appendChild(d)}
-function save(){uMark(S.profile);S._t=Math.max(Date.now(),(S._t||0)+1);ALL.p[ALL.cur]=S;store();if(typeof authMove==='function')authMove();if(typeof schedulePush==='function')schedulePush()}
+/* the answers a beginner plan was made for. Painful areas are health: they stay on this phone (ironbook.health, pk), never in the synced key. Keys of v98 and earlier had them: cleaned at the first save */
+const painSig=()=>JSON.stringify(hGet().pain||[]),bgSet=(p,key)=>{p.bgKey=key;hSet({pk:painSig()})},
+  bgClean=p=>{const k=p&&p.bgKey,i=typeof k==='string'?k.indexOf(']['):-1;if(i<0)return;let d=[];try{d=JSON.parse(k.slice(i+1))[1]||[]}catch(e){}p.bgKey=k.slice(0,i+1)+(d.length?JSON.stringify({d}):'')};
+function save(){uMark(S.profile);bgClean(S.profile);S._t=Math.max(Date.now(),(S._t||0)+1);ALL.p[ALL.cur]=S;store();if(typeof authMove==='function')authMove();if(typeof schedulePush==='function')schedulePush()}
 /* a workout that is going on right now: started less than 6 hours ago and not an earlier day */
 const WK_MS=6*3600*1000;
 const wkNow=a=>{const d=a&&a.t0?Date.now()-a.t0:-1;return !!a&&!a.past&&d>=0&&d<WK_MS};
@@ -1411,7 +1414,8 @@ let W={step:'hi',dir:1,O:null,edit:false};
 /* Which questions, in which order and what is still open: flow.js. Here are the screens. W.step = 'hi' (first screen), a question id, 'low' (under 16) or 'sum' (summary).
    W.edit = "Edit goals": opens on the summary and saves only what differs from W.o0 (wCh). W.one = one question opened from the summary of the first setup */
 const FL=window.IB_FLOW,wBlank=()=>({name:'',age:'',sex:'',height:'',weight:'',act:'',nosp:'',sport:[],want:'',goal:'',rate:'',train:[],cardio:[],lvl:'',h0:'',h1:'',h2:'',h3:'',hok:'',hre:'',hno:0,pain:[],dis:[],bgd:'',bgm:'',bge:'',focus:'',prog:'',diet:['all'],meals:4,avoid:[],bfast:[],powder:'',fav:[],skip:[]}),
-  wAge=()=>W.edit?S.profile.age:W.O.age,wUp=()=>!!S.profile.u18&&ageOk(wAge()),/* turning plans on at 18, also in a new setup after a reset */
+  wAge=()=>W.edit?S.profile.age:W.O.age,/* Edit goals: the program is asked only when something about training was changed; own days without a ready-made program are an answer too */wTR=['want','train','cardio','lvl','hc','days','min','place','focus','prog','pain','dis'],wFull=O=>W.edit&&!wUp()&&!O.prog&&!wTR.some(wCh)?Object.assign({},O,{prog:'custom'}):O,
+  wUp=()=>!!S.profile.u18&&ageOk(wAge()),/* turning plans on at 18, also in a new setup after a reset */
   wCtx=()=>{const h=hGet().hc;return {edit:W.edit,one:!!W.one,held:!W.edit&&W.O.held===1,up:wUp(),hc:h?h.yes&&!h.ok?'wait':true:false,own:W.edit&&S.templates.length>0}};
 function wInit(edit){const p=S.profile;W={step:'hi',dir:1,edit:!!edit,one:false,O:wBlank()};
   if(edit){Object.assign(W.O,FL.fromProfile(p,{program:PROGS[S.program]||['custom','beginner'].includes(S.program)?S.program:'',pain:hGet().pain,up:wUp()}),{dis:(p.dislike||[]).slice()});W.o0=JSON.parse(JSON.stringify(W.O));W.step=wUp()?FL.open(W.O,wCtx()):'sum';return}
@@ -2590,13 +2594,13 @@ const A={
   bgopt:d=>{const y=($('#bgs')||{}).scrollTop||0;BG[d.k]=d.k==='eq'?d.v:+d.v;if(BG.gym||BG.cardio.length)BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g)g.scrollTop=y},
   bggen:()=>{const first=!BG.out;if(!BG.gym&&!BG.cardio.length)return;BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g&&!first)g.scrollTop=0},
   bgnew:()=>{if(!BGP||!genOk(S.profile))return;const before=JSON.stringify(ALL),old=S.templates.filter(t=>t.rot),locked=new Set(old.flatMap(t=>t.ex.filter(e=>e.lock).map(e=>e.name))),T=bgTpl(BGP.out,BGP.gen);
-    T.forEach(t=>{const o=old.find(x=>x.name===t.name);if(o)t.id=o.id;t.ex.forEach(e=>{if(locked.has(e.name))e.lock=true})});S.templates=S.templates.filter(t=>!t.rot).concat(T);S.profile.bgKey=BGP.key;BGP=null;save();closeModal();render();
+    T.forEach(t=>{const o=old.find(x=>x.name===t.name);if(o)t.id=o.id;t.ex.forEach(e=>{if(locked.has(e.name))e.lock=true})});S.templates=S.templates.filter(t=>!t.rot).concat(T);bgSet(S.profile,BGP.key);BGP=null;save();closeModal();render();
     toast('New plan set',()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')})},
   pguse:()=>{if(!PGP||!genOk(S.profile))return;const {pr,T,key}=PGP,p=S.profile;PGP=null;/* an empty plan opens the editor; left empty, or with Undo, the old days are back */if(pr==='custom'){A.ownzero();return}
-    const before=JSON.stringify(ALL);S.program=pr;S.pname='';S.templates=T;if(key)p.bgKey=key;save();closeModal();render();
+    const before=JSON.stringify(ALL);S.program=pr;S.pname='';S.templates=T;if(key)bgSet(p,key);save();closeModal();render();
     toast('New plan set',()=>{ALL=JSON.parse(before);S=ALL.p[ALL.cur];save();render();toast('Restored')})},
-  pgkeep:()=>{if(PGP&&PGP.key){S.profile.bgKey=PGP.key;save()}PGP=null;closeModal();toast('Kept your current plan')},
-  bgkeep:()=>{if(BGP){S.profile.bgKey=BGP.key;BGP=null;save()}closeModal();toast('Kept your current plan')},
+  pgkeep:()=>{if(PGP&&PGP.key){bgSet(S.profile,PGP.key);save()}PGP=null;closeModal();toast('Kept your current plan')},
+  bgkeep:()=>{if(BGP){bgSet(S.profile,BGP.key);BGP=null;save()}closeModal();toast('Kept your current plan')},
   mpuse:()=>{const P=MPP,ok=P&&mpHere(P)&&P.R.filter(r=>{const x=S.plans.find(y=>y.id===r.id);return x&&SYNC.hash(x)===r.h})||[];MPP=null;closeModal();if(!ok.length){toast('Something went wrong');return}
     undoable('Meal plans updated',()=>{const by=new Map(ok.map(r=>[r.id,r]));S.planBak=S.plans.map((x,i)=>({i,p:x})).filter(b=>by.has(b.p.id));S.plans=S.plans.map(x=>by.has(x.id)?by.get(x.id).n:x).filter(Boolean);planOpen=null;const k=mpBads().map(mpSig);S.profile.mp=k.length?{k,off:[]}:null})},
   mpkeep:()=>{const P=MPP;MPP=null;closeModal();if(P&&mpHere(P)){S.profile.mp={k:P.K,off:P.R.map(r=>r.id).concat(mpNo)};save();render()}toast('Kept your meal plans')},
@@ -2653,9 +2657,9 @@ const A={
   wnext:()=>{if(wBusy||!W.O)return;wSave();const O=W.O,id=W.step;if(id==='hi'){wTo(FL.path(O,wCtx())[0],1);return}if(id==='low'){wTo('age',-1);return}if(id==='sum'){A.onbdone();return}
     O.skip=O.skip.filter(i=>i!==id);if(id==='age'&&ageState(O.age)==='low'){wDrop(wKey());jdel(AGE_K);wTo('low',1);return}
     if(['cardio','pain','avoid'].includes(id)&&!FL.ok(id,O,wCtx()))O.skip.push(id);/* nothing picked = none */
-    const e=wBad(id);if(e){wBadShow(e);return}wTo(FL.next(id,O,wCtx()),1)},
+    const e=wBad(id);if(e){wBadShow(e);return}wTo(FL.next(id,wFull(O),wCtx()),1)},
   wback:()=>{if(wBusy)return;wSave();if(W.step==='low'){wTo('age',-1);return}const b=FL.back(W.step,W.O,wCtx());if(b)wTo(b,-1);else if(W.edit)wLeave(()=>{W.edit=false;W.O=null;render();scrTop(0)});else wTo('hi',-1)},
-  wskip:()=>{if(wBusy)return;const O=W.O,id=W.step,k={move:'act'}[id]||id;if(id==='hc'){O.hno=1;['h0','h1','h2','h3','hok'].forEach(q=>O[q]='')}else{O[k]='';if(!O.skip.includes(id))O.skip.push(id)}wTo(FL.next(id,O,wCtx()),1)},
+  wskip:()=>{if(wBusy)return;const O=W.O,id=W.step,k={move:'act'}[id]||id;if(id==='hc'){O.hno=1;['h0','h1','h2','h3','hok'].forEach(q=>O[q]='')}else{O[k]='';if(!O.skip.includes(id))O.skip.push(id)}wTo(FL.next(id,wFull(O),wCtx()),1)},
   wropen:d=>{if(wBusy)return;W.one=!W.edit;wTo(d.v,1)},
   wstep:d=>{if(wBusy)return;const r=WR[d.k](),v=n(W.O[d.k]);wrSet(d.k,v>0?v+d.v*r.s:r.m||r.a)},
   wpick:(d,b)=>{if(wBusy)return;const O=W.O,id=W.step,g0=O.goal;O[d.k]=d.v;if(d.k==='goal'){O.gt=1;if(g0!==d.v)O.rate=''}
@@ -2700,10 +2704,11 @@ const A={
     const l=dayLog(d.d);if(!l.type)l.type='train';save();closeModal();render();toast(trText(type)+' · '+m+' min ✓')},
   editgoals:()=>{if(ageState(S.profile.age)==='none'){go('more');return}closeModal();VD=null;wInit(true);render();scrTop(0)},
   onbdone:()=>{if(wBusy)return;if($('#app>.wz')){wLeave(()=>A.onbsave());return}A.onbsave()},
-  onbsave:()=>{if(!W.O)return;wSave();const O=W.O,p=S.profile,edit=W.edit,up=wUp(),x=wCtx(),stop=(id,t,ids)=>{W.step=id;W.one=!edit;render();scrTop(0);wErr(t,ids)};
+  onbsave:()=>{if(!W.O)return;wSave();const O=W.O,p=S.profile,edit=W.edit;/* an impossible age in the profile was corrected here */if(edit&&!ageOk(p.age)&&ageState(p.age)!=='teen'&&['teen','ok'].includes(ageState(O.age))){uMark(p);p.age=+O.age;p.ageAt=today();save()}
+    const up=wUp(),x=wCtx(),stop=(id,t,ids)=>{W.step=id;W.one=!edit;render();scrTop(0);wErr(t,ids)};
     if(!edit&&!['teen','ok'].includes(ageState(O.age))){stop('age',ageState(O.age)==='low'?'Ironbook is for people 16 and older.':'Enter your age, from 16 to 100.',['o_age']);return}
     /* a branch that got new questions is answered first. The health questions alone never stop somebody who only changes something else */
-    const op=FL.open(O,x);if(op!=='sum'&&!(edit&&!up&&op==='hc')){const e=wBad(op)||['Answer every question first'];W.step=op;W.one=!edit;render();scrTop(0);wBadShow(e);return}
+    const TR=wTR,op=FL.open(wFull(O),x);if(op!=='sum'&&!(edit&&!up&&op==='hc')){const e=wBad(op)||['Answer every question first'];W.step=op;W.one=!edit;render();scrTop(0);wBadShow(e);return}
     if(edit&&!wAny()){/* opened and closed: nothing is written; meal plans that do not fit may be offered again */mpNo=[];const mp=p.mp;if(tgOn(p)&&mpBads().length)mpCheck();if(mp===undefined)delete p.mp;else p.mp=mp;W.O=null;W.edit=false;tab='today';render();scrTop(0);mpNo.length?noDish():toast('Saved');return}
     const lv0=p.lvl||(S.program==='beginner'?'new':''),gym0=gymOn(p),calc0=JSON.stringify(calcTargets(p)),ask=edit&&S.templates.length>0,lim=FL.result(O,x).limits,zero=()=>({kcal:0,p:0,c:0,f:0}),
       done=t=>{planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);toast(t)};
@@ -2713,15 +2718,15 @@ const A={
     if(lim){if(O.train.length){p.train=O.train.slice();p.cardio=O.cardio.slice()}else if(!edit)p.train=['none'];if(!edit){p.goals=['keep'];p.goal=0;p.lvl='';S.program=gymOn(p)?'custom':'none';S.pname='';S.templates=[];S.plans=[];S.targets={train:zero(),rest:zero()}}
       done(edit?'Saved':'Your profile is ready');return}
     wPut(p,!edit);const plan=FL.plans(O),gym=plan&&gymOn(p),H=hGet().hc;if(!edit||wCh('lvl')){p.lvl=plan?O.lvl==='back'?'new':O.lvl:'';if(O.lvl==='back')p.back=1;else p.back=null}else if(lv0==='new'&&!p.lvl)p.lvl='new';
-    const beg=plan&&p.lvl==='new'&&trains(p);if(beg&&(!edit||wCh('pain')))hSet({pain:O.pain.slice()});
+    const beg=plan&&p.lvl==='new'&&trains(p);if(beg&&(!edit||wCh('pain'))){if(edit&&hGet().pk===undefined)hSet({pk:painSig()});hSet({pain:O.pain.slice()})}
     if(beg||up){if(up||hcAsk(O)){if(hcDone(O)){const y=hcYes(O);hSet({hc:{v:1,d:today(),yes:y,ok:y&&O.hok==='y'}})}}else if(H&&H.yes&&!H.ok&&O.hok==='y')hSet({hc:Object.assign({},H,{ok:true,d:today()})})}
     if(!edit&&O.want==='log'){S.program=gymOn(p)?'custom':'none';S.pname='';S.templates=[]}
-    else if(edit&&(O.want==='log'||up&&S.templates.length||!['want','train','cardio','lvl','hc','days','min','place','focus','prog','pain','dis'].some(wCh))){/* own workout days stay; programs are chosen in Train */}
+    else if(edit&&(O.want==='log'||up&&S.templates.length||!TR.some(wCh))){/* own workout days stay; programs are chosen in Train */}
     else if(beg&&!bgAllowed(p)){wBg(p);if(!edit){S.program='custom';S.pname='';S.templates=[]}}
-    else if(beg){const st4=(p.goals||[]).includes('strong')&&gym&&cardioOn(p)&&+O.bgd===4,key=JSON.stringify([p.train,p.cardio,+O.bgd,+O.bgm,O.bge||'gym'].concat(st4?['strong']:[]))+((hGet().pain||[]).length||(p.dislike||[]).length?JSON.stringify([hGet().pain,p.dislike]):''),was=p.bgKey;wBg(p);p.bgKey=key;
-      if(ask&&S.program!=='beginner'){/* own days: ask, but not again after the same answers */p.bgKey=was;if(lv0!=='new'||was!==key){bgFromProfile(p);const T=bgTpl(bgMake(BG));setTimeout(()=>pgAsk('beginner',T,1,key),450)}}
-      else if(!edit||S.program!=='beginner'){bgFromProfile(p);S.program='beginner';S.pname='';S.templates=bgTpl(bgMake(BG));p.bgKey=key}
-      else if(was!==key){p.bgKey=was;bgFromProfile(p);const K=bgKeep(S.templates);BG.keep=K.keep;BG.lock=K.lock;const out=bgMake(BG);BG.keep=null;BG.lock=null;setTimeout(()=>bgPropose(out,key,K.gen),450)}}
+    else if(beg){const st4=(p.goals||[]).includes('strong')&&gym&&cardioOn(p)&&+O.bgd===4,key=JSON.stringify([p.train,p.cardio,+O.bgd,+O.bgm,O.bge||'gym'].concat(st4?['strong']:[]))+((p.dislike||[]).length?JSON.stringify({d:p.dislike}):''),was=(bgClean(p),p.bgKey),diff=was!==key||hGet().pk!==undefined&&hGet().pk!==painSig();wBg(p);p.bgKey=key;
+      if(ask&&S.program!=='beginner'){/* own days: ask, but not again after the same answers */p.bgKey=was;if(lv0!=='new'||diff){bgFromProfile(p);const T=bgTpl(bgMake(BG));setTimeout(()=>pgAsk('beginner',T,1,key),450)}}
+      else if(!edit||S.program!=='beginner'){bgFromProfile(p);S.program='beginner';S.pname='';S.templates=bgTpl(bgMake(BG));bgSet(p,key)}
+      else if(diff){p.bgKey=was;bgFromProfile(p);const K=bgKeep(S.templates);BG.keep=K.keep;BG.lock=K.lock;const out=bgMake(BG);BG.keep=null;BG.lock=null;setTimeout(()=>bgPropose(out,key,K.gen),450)}}
     else{const pr=gym?O.prog||S.program:'none';if(ask&&S.program!==pr){/* only when the person chose something else now */if(wCh('lvl')||gym0!==gym||gym&&wCh('prog')){const T=PROGS[pr]?progTemplates(pr):[];setTimeout(()=>pgAsk(pr,T,1),450)}}
       else if(!edit||S.program!==pr){S.program=pr;S.pname='';S.templates=PROGS[pr]?progTemplates(pr):[]}}
     const pr=S.program;

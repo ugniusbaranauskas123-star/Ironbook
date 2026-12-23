@@ -5,7 +5,7 @@ Needs: pip install playwright && python3 -m playwright install chromium, openssl
 import sys,os,re,json,shutil,subprocess,time,threading,http.server,functools,ssl,base64,copy,datetime,urllib.parse as U
 from playwright.sync_api import sync_playwright
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));old=sys.argv[1]
-HOOK="window.__d={get S(){return S},get ALL(){return ALL},A,render,go,today,save,progTemplates,lastInfo,lastSets,newSession,wkDay,wkPark,sync,restoreText:t=>restore(t),myAll,leaveNow,uiBusy,setLang,textScale,get NOCON(){return NOCON},synced:()=>USER&&!unsynced(USER.id)};\n"
+HOOK="window.__d={edOpen,edClose,hSet,get S(){return S},get ALL(){return ALL},A,render,go,today,save,progTemplates,lastInfo,lastSets,newSession,wkDay,wkPark,sync,restoreText:t=>restore(t),myAll,leaveNow,uiBusy,setLang,textScale,get NOCON(){return NOCON},synced:()=>USER&&!unsynced(USER.id)};\n"
 MARK="document.addEventListener('click',e=>{if(e.target.id==='modal'"
 def copyapp(src,name,ver=None):
   d='/tmp/wktest_'+str(os.getpid())+name;shutil.rmtree(d,ignore_errors=True);shutil.copytree(src,d,ignore=shutil.ignore_patterns('.git'));os.system('chmod -R u+w '+d)
@@ -146,6 +146,13 @@ try:
   p.js("S.active.ex=[];d.save()");p.reload();T('… only once',p.js("return S.active.ex.length")==0)
   # another program with a day of the same name: nothing from the old one
   p=fresh(b,new);p.js(DO);p.js("S.templates=[{id:'zz',name:S.templates[0].name,rot:1,ex:[{name:'Leg press',sets:3,reps:'10'},{name:'Leg curl',sets:3,reps:'10'}]}];d.save()");p.day(7);p.reload();p.js("A.start({v:'zz'})");x=p.js(NM);T('another program: old exercises stay away',len(x)==2 and x[0].startswith('Leg press'),x)
+  # taken out on purpose = stays out (review of v101): the editor, a swap in the plan, a new beginner plan because of pain; workouts with b and older ones without it
+  for ob in(False,True):
+    nb="S.sessions.forEach(s=>delete s.b);" if ob else ''
+    p=fresh(b,new);p.js(DO);k=p.js("return S.templates[0].ex.map(e=>e.name)");p.js(nb+"d.save();");p.js("d.edOpen(S.templates[0].id);A.eddel({j:'0'});d.edClose()");p.day(7);p.reload();p.js("A.start({v:S.templates[0].id})");x=p.js("return S.active.ex.map(e=>e.name)");T('deleted from the day: does not come back'+(' (old record)' if ob else ''),x==k[1:],x)
+    p=fresh(b,new);p.js(DO);p.js(nb+"S.program='beginner';S.templates[0].ex[0].name='Glute bridge';d.save()");p.day(7);p.reload();p.js("A.start({v:S.templates[0].id})");x=p.js("return S.active.ex.map(e=>e.name)");T('beginner plan changed: the old exercise stays away'+(' (old record)' if ob else ''),x==['Glute bridge']+k[1:],x)
+  p=fresh(b,new);p.js("A.start({v:S.templates[0].id});const E=(n,ss)=>({name:n,unit:'kg',target:'',ss,sets:[{w:'20',r:'10',done:true}]});S.active.ex.forEach(x=>x.sets.forEach(y=>{y.w='60';y.r='8';y.done=true}));S.active.ex.push(E('Cable fly'),E('Dips',true),E('Cable fly'));A.fmexit();A.finish()");p.day(7);p.reload();p.js("A.start({v:S.templates[0].id})");x=p.js(NM)[-3:];T('added pair stays a pair, the same exercise twice stays twice',x==['Cable fly 1x20','Dips 1x20 ss','Cable fly 1x20'],x)
+  p=fresh(b,new);p.js("A.start({v:S.templates[0].id});S.active.ex.push({name:'Goblet squat',unit:'kg',target:'',sets:[{w:'20',r:'10',done:true}]});S.active.ex[0].sets.forEach(y=>{y.w='60';y.r='8';y.done=true});A.fmexit();A.dayfinsome()");p.day(7);p.reload();p.js("d.hSet({pain:['k']});A.start({v:S.templates[0].id})");x=p.js("return S.active.ex.map(e=>e.name)");T('an added exercise that loads a painful place stays away','Goblet squat' not in x,x)
   T('… no errors',not p.errs if hasattr(p,'errs') else True)
   # what the person wrote stays letter for letter in every language: notes, the backup shown in a field, the exercise choice
   for l in('ar','fa','lt'):

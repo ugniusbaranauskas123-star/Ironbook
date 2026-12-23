@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=101">
-<link rel="apple-touch-icon" href="icon-180.png?v=101">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=102">
+<link rel="apple-touch-icon" href="icon-180.png?v=102">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -877,15 +877,15 @@ html.txl .hm .grid2>label.f:has(select){grid-column:1/-1}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=101"></script>
-<script src="planner.js?v=101"></script>
-<script src="flow.js?v=101"></script>
-<script src="lang/master.js?v=101"></script>
-<script src="lang/rev.js?v=101"></script>
-<script src="supabase.js?v=101"></script>
-<script src="sync.js?v=101"></script>
-<script src="meals.js?v=101"></script>
-<script src="motion.js?v=101" defer></script>
+<script src="foods.js?v=102"></script>
+<script src="planner.js?v=102"></script>
+<script src="flow.js?v=102"></script>
+<script src="lang/master.js?v=102"></script>
+<script src="lang/rev.js?v=102"></script>
+<script src="supabase.js?v=102"></script>
+<script src="sync.js?v=102"></script>
+<script src="meals.js?v=102"></script>
+<script src="motion.js?v=102" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1289,9 +1289,11 @@ function lastEx(t){if(!t)return null;const L=S.sessions.concat((S.open||[]).filt
   if(id)return !BEG()||near(id)?id:null;const by=nw(L.filter(s=>(s.name||'').trim().toLowerCase()===(t.name||'').trim().toLowerCase()));return by&&near(by)?by:null}
 /* a workout that was started empty before v101: filled once */
 function wkFill(){const a=S.active;if(!a||a.lx||a.ex.length||!a.tpl)return false;const t=S.templates.find(x=>x.id===a.tpl);if(!t)return false;withLast(t,a);if(!a.ex.length)return false;save();return true}
-function withLast(t,s){s.lx=1;const l=lastEx(t);if(!l)return s;const k=e=>e.name.toLowerCase();let at=-1;l.ex.forEach(e=>{const i=s.ex.findIndex(x=>k(x)===k(e));if(i>=0){at=i;return}const n=e.sets.filter(x=>exUsed(l,x)).length;if(!n)return;
-    at++;while(s.ex[at]&&at&&s.ex[at].ss)at++;/* never between two exercises done together */const x=mkEx(e.name,n,'');if(e.target)x.target=e.target;s.ex.splice(at,0,x)});return s}
-function newSession(t){return {id:uid(),t0:Date.now(),date:today(),name:t?t.name:'Workout',tpl:t?t.id:null,rest:120,notes:'',ex:(t?t.ex:[]).map((e,i)=>Object.assign(mkEx(e.name,+e.sets||3,e.reps),i&&e.ss?{ss:true}:{}))}}
+/* b = the day's exercises when that workout was started: one of them that is not in the day any more was taken out on purpose (editor, swap because of pain, a new plan) and stays out. Workouts before v102 have no b: then t.no (taken out in the editor) counts, and a beginner plan keeps its own exercises. Never one the person does not want or that loads a painful place */
+function withLast(t,s){s.lx=1;const l=lastEx(t);if(!l||!l.b&&BEG()&&t.ex.length)return s;const k=e=>e.name.toLowerCase(),out=new Set(t.ex.length?l.b||t.no||[]:[])/* an empty day: everything from last time */,no=(S.profile.dislike||[]).map(x=>String(x).toLowerCase()),pain=hGet().pain||[],used=new Set();let at=-1,pv=null;
+  l.ex.forEach(e=>{const i=s.ex.findIndex(x=>!used.has(x)&&k(x)===k(e));if(i>=0){at=i;pv=e;used.add(s.ex[i]);return}const n=e.sets.filter(x=>exUsed(l,x)).length;if(!n||out.has(k(e))||no.includes(k(e))||bgM(e.name).k&&no.includes(bgM(e.name).k)||pain.some(p=>bgM(e.name).j.includes(p))){pv=null;return}
+    const link=e.ss&&pv&&s.ex[at]&&k(s.ex[at])===k(pv);at++;while(s.ex[at]&&at&&s.ex[at].ss)at++;/* never between two exercises done together */const x=mkEx(e.name,n,'');if(e.target)x.target=e.target;if(link&&at&&s.ex[at-1]&&k(s.ex[at-1])===k(pv))x.ss=true;s.ex.splice(at,0,x);used.add(x);pv=e});return s}
+function newSession(t){return {b:(t?t.ex:[]).map(e=>e.name.toLowerCase()),id:uid(),t0:Date.now(),date:today(),name:t?t.name:'Workout',tpl:t?t.id:null,rest:120,notes:'',ex:(t?t.ex:[]).map((e,i)=>Object.assign(mkEx(e.name,+e.sets||3,e.reps),i&&e.ss?{ss:true}:{}))}}
 function mkEx(name,n,reps){const l=lastSets(name),ls=l?l.sets.filter(did):[];return {name,unit:isCardio(name)?'min':'kg',target:reps?`${n} × ${reps}`:'',sets:Array.from({length:n},(_,i)=>({w:(ls[i]||ls[ls.length-1]||{}).w||'',r:'',done:false}))}}
 
 /* ---------- targets & diet generator (see planner.js) ---------- */
@@ -1934,7 +1936,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v101</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v102</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span>${genOk(x.profile)?` · ${r0(x.targets.rest.kcal)} kcal`:''}</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -1998,10 +2000,11 @@ function edRender(){const t=edT();if(!t){ED=null;return}const L=t.ex,y=$('#edl')
   <div id="edl">${L.length?'':'<p class="empty">Add exercises, then set the sets and reps.</p>'}${L.map((e,j)=>`${j?`<button class="edlk${e.ss?' on':''}" data-a="edlink" data-j="${j}" aria-pressed="${!!e.ss}">${LNK}<span>${e.ss?'Superset':'Make a superset'}</span></button>`:''}<div class="edx${ssCls(L,j)}"><div class="row nw"><button class="edn grow" data-a="edswap" data-j="${j}" aria-label="Replace exercise"><span>${esc(e.name)}</span>${SWP}</button>${S.program==='beginner'&&t.rot&&!isCardio(e.name)?`<button class="ib lk${e.lock?' on':''}" data-a="edlock" data-j="${j}" aria-pressed="${!!e.lock}" aria-label="${e.lock?'Unlock exercise':'Lock exercise'}">${LCK}</button>`:''}<button class="ib" data-a="eddel" data-j="${j}" aria-label="Remove exercise">×</button></div>
    <div class="row nw"><label class="small mute"><span>Sets</span> <input data-ed="sets" data-j="${j}" type="text" inputmode="numeric" autocomplete="off" value="${esc(e.sets)}"></label><label class="small mute"><span>${isCardio(e.name)?'Minutes':'Reps'}</span> <input data-ed="reps" data-k="reps" data-j="${j}" autocomplete="off" value="${esc(e.reps)}"></label><span class="grow"></span><button class="ib" data-a="edmove" data-j="${j}" data-v="-1" aria-label="Move up"${j?'':' disabled'}>↑</button><button class="ib" data-a="edmove" data-j="${j}" data-v="1" aria-label="Move down"${j<L.length-1?'':' disabled'}>↓</button></div></div>`).join('')}${L.some(e=>e.ss)?'<p class="note" style="margin:12px 2px 0">Superset: do the exercises one after another, then rest.</p>':''}</div>
   <div class="pfoot row nw"><button class="grow${L.length?'':' pri'}" data-a="edadd">+ Add exercise</button>${L.length?'<button class="pri grow" data-a="mclose">Save</button>':''}</div>`,true);const l=$('#edl');if(l)l.scrollTop=y}
-function edOpen(id,fresh){ED={id,fresh:!!fresh};edRender()}
+const edNames=t=>t?t.ex.map(e=>e.name.toLowerCase()):[],edNo=(t,was)=>{const now=edNames(t),L=[...new Set((t.no||[]).concat(was))].filter(x=>!now.includes(x));if(L.length)t.no=L;else delete t.no};
+function edOpen(id,fresh){ED={id,fresh:!!fresh,was:edNames(S.templates.find(t=>t.id===id))};edRender()}
 function edNew(){const t={id:uid(),name:'My workout',rot:true,ex:[]};S.templates.push(t);save();edOpen(t.id,true)}
 /* leave a picker back to the editor; leaving the editor drops a new day that stayed empty */
-function edClose(){if(CH&&pickCb){chDraw();return}if(ED&&pickCb){edRender();return}if(ED){edFlush();const t=edT(),empty=t&&ED.fresh&&!t.ex.length,old=ED.before,back=()=>{ALL=JSON.parse(old);S=ALL.p[ALL.cur]};if(empty)S.templates=S.templates.filter(x=>x!==t);if(empty&&old)back();ED=null;save();closeModal();render();
+function edClose(){if(CH&&pickCb){chDraw();return}if(ED&&pickCb){edRender();return}if(ED){edFlush();if(edT())edNo(edT(),ED.was);const t=edT(),empty=t&&ED.fresh&&!t.ex.length,old=ED.before,back=()=>{ALL=JSON.parse(old);S=ALL.p[ALL.cur]};if(empty)S.templates=S.templates.filter(x=>x!==t);if(empty&&old)back();ED=null;save();closeModal();render();
     if(old&&!empty)toast('New plan started',()=>{back();save();render();toast('Restored')});return}closeModal()}
 function ownSheet(){if(!S.templates.length){A.ownzero();return}openModal('Create my own plan',`<div class="pick" style="padding-top:10px"><button data-a="ednew"><b>Add a workout day</b><span>Your current days stay.</span></button><button data-a="ownzero"><b>Start from an empty plan</b><span>Replaces your current workout days. Your history stays.</span></button></div>`)}
 
@@ -2038,7 +2041,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=101';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=102';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 /* the chosen language first, then the phone's own languages, then the rest */
 function langModal(){const own=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase()),rank=c=>{const l=c.toLowerCase(),i=own.findIndex(x=>x===l||x.split('-')[0]===l);return c===LANG?-1:i<0?99:i};
   openModal('Language',`<div id="mlist" class="lgs">${LANGS.slice().sort((a,b)=>rank(a[0])-rank(b[0])).map(([c,n])=>`<button data-a="setlang" data-v="${c}" lang="${c}" data-noi18n${c===LANG?' class="on" aria-current="true"':''}>${c===LANG?`<span>${esc(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:esc(n)}</button>`).join('')}</div>`);const l=$('#mlist');if(l)l.scrollTop=0}
@@ -2779,7 +2782,7 @@ const A={
     setTimeout(()=>openModal('Stopped this exercise',`<div style="padding-top:8px;display:grid;gap:12px">${alt?`<p>${esc(trText('Try {0} instead next time.').replace('{0}',trText(alt)))}</p>`:'<p>No safe replacement found. You can pick another exercise in the workout editor.</p>'}
       <p class="note">See a doctor or physiotherapist if the pain lasts 2–3 days, wakes you at night or changes how you move.</p>
       ${alt&&tp?`<button class="pri wide" data-a="pnswap" data-v="${esc(alt)}" data-k="${esc(n)}">Swap in your plan</button><button class="wide" data-a="closem">Keep as it is</button>`:`<button class="pri wide" data-a="closem">Close</button>`}</div>`),320)},
-  pnswap:d=>{const tp=S.active&&S.templates.find(t=>t.id===S.active.tpl);if(!tp)return;const before=JSON.stringify(tp.ex);tp.ex.forEach(e=>{if(e.name===d.k)e.name=d.v});save();closeModal();toast('Swapped in your plan',()=>{tp.ex=JSON.parse(before);save();render();toast('Restored')})},
+  pnswap:d=>{const tp=S.active&&S.templates.find(t=>t.id===S.active.tpl);if(!tp)return;const before=JSON.stringify(tp.ex);tp.ex.forEach(e=>{if(e.name===d.k)e.name=d.v});edNo(tp,[d.k.toLowerCase()]);save();closeModal();toast('Swapped in your plan',()=>{tp.ex=JSON.parse(before);save();render();toast('Restored')})},
   fmq:(d,b)=>{const c=fmCur(fmSteps());if(!c||$('#fmcur.ok'))return;const t=c.it[+d.k||0];if(!t||t.e.unit==='min')return;if(t.x.done&&fmRe===c.key)t.x.q=d.v;else if(!t.x.done)t.x.dq=d.v;save();
     b.closest('.fmq').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})},
   fmsets:d=>{if(!$('#fmcur.ok'))fmSets(d.v)},
@@ -2978,7 +2981,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
   SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
   /* the chosen language is kept for opening without a connection too */
-  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=101').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=102').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),dayTarget:d=>dayTarget(d),save:()=>save(),render:()=>render()};
 }

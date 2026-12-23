@@ -755,7 +755,7 @@ body:has(#app>.wz) main{padding-bottom:0}
 .wzo{display:block;min-height:1.3em;text-align:center;font-size:calc(20px*var(--fs));font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
 .wzg{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:12px;align-items:center}.wz .wzg button{min-width:0;padding:0;background:var(--card2);font-size:calc(20px*var(--fs));font-weight:500}
 .wzg input{-webkit-appearance:none;appearance:none;width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;touch-action:pan-y}.wzg input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--raise)}.wzg input::-moz-range-track{height:6px;border-radius:3px;background:var(--raise)}
-.wzg input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border:0;border-radius:50%;background:var(--ac)}.wzg input::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--ac)}.wzg input.un::-webkit-slider-thumb{background:#6b748a}.wzg input.un::-moz-range-thumb{background:#6b748a}.wzg input:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:12px}
+.wzg input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border:0;border-radius:50%;background:var(--ac)}.wzg input::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--ac)}.wzg input.un::-webkit-slider-thumb{background:var(--card);box-shadow:inset 0 0 0 2px #6b748a}.wzg input.un::-moz-range-thumb{background:var(--card);box-shadow:inset 0 0 0 2px #6b748a}.wzg input:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:12px}
 /* summary: one line for each answer */
 .wzrs{display:grid}.wz .wzr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;min-height:56px;padding:8px 0;border-radius:0;background:none;text-align:start;line-height:1.35}.wzr+.wzr{border-top:1px solid var(--line)!important}.wzr span{font-size:calc(14px*var(--fs));color:var(--sec);overflow-wrap:break-word}.wzr b{grid-column:1;font-weight:500;overflow-wrap:anywhere}.wzr i{grid-area:1/2/3/3;display:grid;color:var(--sec)}.wzr i svg{width:20px;height:20px;transform:rotate(-90deg)}[dir=rtl] .wzr i svg{transform:rotate(90deg)}
 .wzk{display:grid;gap:4px}.wzk b{font-size:calc(30px*var(--fb));line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}.wz .wzskip{width:100%;margin-top:8px;background:none;color:var(--sec)}.wz .neg{background:var(--card2);color:var(--neg)}.wz.kb .wzskip{display:none}
@@ -978,7 +978,7 @@ const ACT=[[1.2,'Sedentary','Desk job, under 5,000 steps a day'],[1.375,'Lightly
 const MV=[[1.25,'Mostly sitting','At a desk or driving, under 5,000 steps a day'],[1.38,'Sitting and walking','On your feet part of the day, 5,000–8,000 steps'],[1.52,'Walking a lot','On your feet most of the day, 8,000–12,000 steps'],[1.65,'Physical work','12,000+ steps, or lifting and carrying']],
   SPT=[['strength','Strength training'],['walk','Planned brisk walks','Walking to work is daily movement, not sport.'],['run','Running'],['bike','Cycling'],['swim','Swimming'],['other','Other sport']],
   TALK=['you can talk easily','short sentences only','a few words only'],SPD={walk:['4–5','5–6','6–7'],run:['7–8','9–10','11+'],bike:['13–16','16–19','20+']};
-const GL=()=>window.IB_PLAN.GOALS,DIETS=()=>window.IB_PLAN.DIETS,FAVS=()=>window.IB_PLAN.FAV;
+const GL=()=>window.IB_PLAN.GOALS,/* the name of a goal, everywhere: from the table in planner.js, each name once */gNames=L=>[...new Set((L||[]).map(g=>(GL()[g]||{}).name||g))],DIETS=()=>window.IB_PLAN.DIETS,FAVS=()=>window.IB_PLAN.FAV;
 const CARDIO_T=['Running','Walking','Cycling','Swimming','Rowing machine','Elliptical','Stair climber','Jump rope','HIIT workout','Home workout','Team sports','Hiking','Dancing'];
 const trains=p=>(p.train||[]).some(x=>x==='gym'||x==='cardio'),gymOn=p=>(p.train||[]).includes('gym'),cardioOn=p=>(p.train||[]).includes('cardio');
 const AVOIDS=()=>window.IB_PLAN.AVOID,BFASTS=()=>window.IB_PLAN.BREAKFAST;
@@ -1172,7 +1172,7 @@ let S=ALL.p[ALL.cur];
 /* everything is written to the phone here. If that fails (no free space), a warning stays on screen until saving works again */
 let saveBad=false;
 function store(){if(DEAD)return false;let ok=true;try{localStorage.setItem(KEY,JSON.stringify(ALL))}catch(e){ok=false}if(ok===saveBad)saveWarn(!ok);return ok}
-function saveWarn(bad){saveBad=bad;const o=document.getElementById('savew');if(o)o.remove();if(!bad)return;const d=document.createElement('div');d.id='savew';d.setAttribute('role','alert');d.innerHTML='<span>Your latest changes are not saved on this phone. Free up some space, then try again.</span><button data-a="saveagain">Try again</button>';document.body.appendChild(d)}
+function saveWarn(bad){saveBad=bad;setTimeout(syDraw,0);const o=document.getElementById('savew');if(o)o.remove();if(!bad)return;const d=document.createElement('div');d.id='savew';d.setAttribute('role','alert');d.innerHTML='<span>'+SAVEBAD+'</span><button data-a="saveagain">Try again</button>';document.body.appendChild(d)}
 /* the answers a beginner plan was made for. Painful areas are health: they stay on this phone (ironbook.health, pk), never in the synced key. Keys of v98 and earlier had them: cleaned at the first save */
 const painSig=()=>JSON.stringify(hGet().pain||[]),bgSet=(p,key)=>{p.bgKey=key;hSet({pk:painSig()})},
   bgClean=p=>{if((S.conf||[]).some(c=>c.k==='profile:bgKey'))S.conf=S.conf.filter(c=>c.k!=='profile:bgKey');const k=p&&p.bgKey,i=typeof k==='string'?k.indexOf(']['):-1;if(i<0)return;let d=[];try{d=JSON.parse(k.slice(i+1))[1]||[]}catch(e){}p.bgKey=k.slice(0,i+1)+(d.length?JSON.stringify({d}):'')};
@@ -1444,13 +1444,19 @@ const wChips=(k,opts)=>`<div class="chipw">${opts.map(([v,t])=>`<button data-a="
 /* a scale for ordered answers: drag it, tap − and +, or type the number (height, weight). Empty = nothing chosen yet: the scale is pale */
 const WR={rate:()=>({a:FL.LIM[W.O.goal][0],b:FL.LIM[W.O.goal][1],s:.05,t:v=>trText('{0} % of body weight a week').replace('{0}',nf(v))}),bgd:()=>({a:2,b:4,s:1,t:v=>trText('{0} days a week').replace('{0}',v)}),
   height:()=>({a:130,b:210,s:1,m:170,f:'o_h',t:v=>trText('{0} cm').replace('{0}',nf(v))}),weight:()=>({a:35,b:180,s:.5,m:70,f:'o_w',t:v=>trText('{0} kg').replace('{0}',nf(v))})};
-function wRng(k,l){const r=WR[k](),v=n(W.O[k]),on=v>0,x=on?v:r.m||r.a,b=(d,t,i)=>`<button data-a="wstep" data-k="${k}" data-v="${d}" aria-label="${t}">${i}</button>`;
-  return `${r.f?'':`<output class="wzo" id="wro" data-noi18n>${esc(on?r.t(v):'')}</output>`}<div class="wzg">${b(-1,'Less','−')}<input type="range" data-wr="${k}" min="${r.a}" max="${r.b}" step="${r.s}" value="${x}" aria-label="${l}" aria-valuetext="${esc(on?r.t(v):'—')}"${on?'':' class="un"'}>${b(1,'More','+')}</div>`}
-function wrSet(k,v){const r=WR[k](),e=$(`#app [data-wr="${k}"]`);v=Math.round(Math.max(r.a,Math.min(r.b,v))/r.s)*r.s;v=Math.round(v*100)/100;W.O[k]=v;e.value=v;wrSay(k);if(r.f)$('#'+r.f).value=v;const w=$('#werr');if(w)w.hidden=true;wKeep()}
-function wrSay(k){const r=WR[k](),e=$(`#app [data-wr="${k}"]`),v=n(W.O[k]),o=$('#wro');e.classList.toggle('un',!(v>0));e.setAttribute('aria-valuetext',v>0?r.t(v):'—');if(o)o.textContent=r.t(v);const q=$('#wrkg');if(q)q.textContent=wKg()}
+/* how the scale stands for the answer: it grows for a typed value outside it and has no steps for one between two steps, so the scale, the buttons and the field always show the same number.
+   on = there is an answer that can be right; without one the scale is pale and stands in the middle */
+function wrAt(k){const r=WR[k](),v=n(W.O[k]),L=FL.SIZE[k],on=v>0&&(!L||v>=L[0]&&v<=L[1]),x=on?v:r.m||r.a;return {r,on,x,a:Math.min(r.a,x),b:Math.max(r.b,x),s:Math.abs(x/r.s-Math.round(x/r.s))>1e-6?'any':r.s}}
+function wRng(k,l){const {r,on,x,a,b:z,s}=wrAt(k),v=x,b=(d,t,i)=>`<button data-a="wstep" data-k="${k}" data-v="${d}" aria-label="${t}">${i}</button>`;
+  return `${r.f?'':`<output class="wzo" id="wro" data-noi18n>${esc(on?r.t(v):'')}</output>`}<div class="wzg">${b(-1,'Less','−')}<input type="range" data-wr="${k}" min="${a}" max="${z}" step="${s}" value="${x}" aria-label="${l}" aria-valuetext="${esc(on?r.t(v):'—')}"${on?'':' class="un"'}>${b(1,'More','+')}</div>`}
+/* keep = the finger is still on the scale: its ends stay where they are until it is let go */
+function wrSet(k,v,keep){const r=WR[k](),e=$(`#app [data-wr="${k}"]`),L=keep?[+e.min,+e.max]:FL.SIZE[k]||[r.a,r.b];v=Math.round(Math.max(L[0],Math.min(L[1],Math.round(v/r.s)*r.s))*100)/100;W.O[k]=v;if(r.f)$('#'+r.f).value=v;wrSay(k,keep);const w=$('#werr');if(w)w.hidden=true;wKeep()}
+function wrSay(k,keep){const {r,on,x,a,b,s}=wrAt(k),e=$(`#app [data-wr="${k}"]`),o=$('#wro');if(!keep){e.min=a;e.max=b;e.step=s}e.value=x;e.classList.toggle('un',!on);e.setAttribute('aria-valuetext',on?r.t(x):'—');if(o)o.textContent=r.t(x);const q=$('#wrkg');if(q)q.textContent=wKg()}
 /* the speed in kg, when the weight is known */
 const wKg=()=>{const w=n(W.O.weight);return w>0?trText('About {0} kg a week for you').replace('{0}',nf(Math.round(w*W.O.rate)/100)):''};
-document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.wr;if(k&&W.O){wrSet(k,+e.target.value);return}const q={o_h:'height',o_w:'weight'}[e.target.id];if(q&&W.O){W.O[q]=e.target.value.trim();const v=n(W.O[q]),r=$(`#app [data-wr="${q}"]`);if(v>0)r.value=v;wrSay(q)}});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.wr;if(k&&W.O){wrSet(k,+e.target.value,1);return}const q={o_h:'height',o_w:'weight'}[e.target.id];if(q&&W.O){W.O[q]=e.target.value.trim();wrSay(q)}});
+/* let go: the ends of the scale fit again. A tap on a pale scale without moving it is an answer too */
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.wr;if(k&&W.O)wrSay(k)});document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.wr;if(k&&W.O&&e.target.matches('.un'))wrSet(k,+e.target.value)});
 /* health check before a generated plan (PAR-Q+, shortened). Only the result is saved, not the answers */
 const BG_DIS=[['sq','Squats'],['lu','Lunges'],['pu','Push-ups'],['pl','Planks'],['ju','Jumping']],
   HQ=['Has a doctor said you have a heart condition or high blood pressure?','Do you get chest pain, dizziness or fainting, at rest or when active?','Do you have another long-term illness, or take medicine for one?','Do you have a bone or joint problem that exercise makes worse, or has a doctor said to exercise only with supervision?'],
@@ -1459,11 +1465,12 @@ function hcHtml(O){const h=hGet().hc,doc=`<p class="note hcw">Please talk to a d
   ${h.yes&&!h.ok?doc:''}<button class="wide" data-a="wpick" data-k="hre" data-v="y">Check again</button>`;
   return `${HQ.map((q,i)=>`<div class="hq"><p id="hq${i}">${esc(q)}</p><div class="seg" role="group" aria-labelledby="hq${i}">${[['y','Yes'],['n','No']].map(([v,l])=>`<button data-a="wpick" data-k="h${i}" data-v="${v}" class="${O['h'+i]===v?'on':''}" aria-pressed="${O['h'+i]===v}">${l}</button>`).join('')}</div></div>`).join('')}${hcYes(O)?doc:''}`}
 /* one screen for each question: [title, why it is asked, answers, the button that goes on without an answer] */
-const wFld=(id,l,v,m='decimal')=>`<div class="fld"><label for="${id}">${l}</label><input id="${id}" type="text"${m?` inputmode="${m}"`:''} autocomplete="off" value="${esc(v)}"></div>`,wTag=L=>`<p>${L.map(g=>`<span class="tag">${esc((GL()[g]||{}).name||g)}</span>`).join(' ')}</p>`;
+const wFld=(id,l,v,m='decimal')=>`<div class="fld"><label for="${id}">${l}</label><input id="${id}" type="text"${m?` inputmode="${m}"`:''} autocomplete="off" value="${esc(v)}"></div>`,wTag=L=>`<p>${gNames(L).map(g=>`<span class="tag">${esc(g)}</span>`).join(' ')}</p>`;
+/* the three answers of the setup and their names in the table of goals */const wGoal=k=>gNames([{lose:'lose',build:'gain',keep:'keep'}[k]])[0];
 const WQ={
   age:O=>['How old are you?','Generated plans and calorie targets are for people 18 and older.',wFld('o_age','Age',O.age,'numeric')],
   want:()=>['What do you want to use Ironbook for?','We only ask what this needs.',wOpts('want',[['all','Training and food','A training plan and a calorie target'],['train','Only training','A training plan, no calorie target'],['food','Only food','A calorie target, no training plan'],['log','Only a log','You write things down. No plans, no targets']])],
-  goal:O=>['What is your main goal?','It decides if you eat less, more or the same.',(O.goal==='old'?`${wTag(S.profile.goals)}<p class="note">These goals stay until you pick another one.</p>`:'')+wOpts('goal',[['lose','Lose fat','You eat less than you use'],['build','Build muscle','You eat a little more than you use'],['keep','Stay the same weight','Keep your weight where it is now']])],
+  goal:O=>['What is your main goal?','It decides if you eat less, more or the same.',(O.goal==='old'?`${wTag(S.profile.goals)}<p class="note">These goals stay until you pick another one.</p>`:'')+wOpts('goal',[['lose','You eat less than you use'],['build','You eat a little more than you use'],['keep','Keep your weight where it is now']].map(([k,d])=>[k,wGoal(k),d]))],
   rate:O=>['How fast?',O.goal==='lose'?'Slower is easier to keep up. If your calories would get too low, it goes slower by itself.':'Slower means less fat along the way.',wRng('rate','How fast?')+`<div class="wzb2"><span>Slower</span><span>Faster</span></div><p class="note" id="wrkg" data-noi18n>${esc(wKg())}</p>`],
   train:O=>{const log=O.want==='log'||!ageOk(wAge());return [log?'What do you want to log?':'How do you train?','Pick all that fit you.',(ageOk(wAge())?'':uBox())+wMulti('train',[['gym','Gym / weights','Lifting with a training program'],['cardio','Cardio','Running, cycling, swimming, walking and more']].map(x=>log?x.slice(0,2):x).concat(log?[['none','No training']]:[]))]},
   cardio:()=>['What cardio do you do?','You get a button for each one.',wChips('cardio',CARDIO_T.map(c=>[c,c]))],
@@ -1493,8 +1500,8 @@ const WS=[['About you',[['name','Your name'],['age','Age'],['want','Used for'],[
   ['Training',[['train','Training'],['cardio','Cardio'],['lvl','Your experience'],['hc','Health questions'],['days','Days a week'],['min','Time per workout'],['place','Where you train'],['focus','What matters more to you?'],['prog','Program'],['pain','Pain'],['dis',"Exercises you don't want"]]],
   ['Food',[['diet','How do you eat?'],['meals','Meals per day'],['avoid',"Don't eat"],['bfast','Breakfast'],['powder','Protein powder'],['fav','Foods you like']]]];
 function wVal(id){const O=W.O,x=wCtx(),t=(k,L)=>{const m=L.find(q=>String(q[0])===String(O[k]));return m?trText(m[1]):''},l=(k,f)=>(O[k]||[]).map(f).filter(Boolean).map(v=>trText(v)).join(', '),
-    pick={want:[['all','Training and food'],['train','Only training'],['food','Only food'],['log','Only a log']],goal:[['lose','Lose fat'],['build','Build muscle'],['keep','Stay the same weight']],lvl:[['new','New to training'],['back','I had a long break'],['exp','I already train']],focus:[['str','Strength'],['car','Both the same']],sex:[['m','Male'],['f','Female']],powder:[['yes','Yes, I use it'],['no','No, only regular food']]};
-  if(pick[id]){if(id==='goal'&&O.goal==='old')return (S.profile.goals||[]).map(g=>trText((GL()[g]||{}).name||g)).join(', ');return t(id,pick[id])}
+    pick={want:[['all','Training and food'],['train','Only training'],['food','Only food'],['log','Only a log']],goal:['lose','build','keep'].map(k=>[k,wGoal(k)]),lvl:[['new','New to training'],['back','I had a long break'],['exp','I already train']],focus:[['str','Strength'],['car','Both the same']],sex:[['m','Male'],['f','Female']],powder:[['yes','Yes, I use it'],['no','No, only regular food']]};
+  if(pick[id]){if(id==='goal'&&O.goal==='old')return gNames(S.profile.goals).map(g=>trText(g)).join(', ');return t(id,pick[id])}
   switch(id){case 'name':return O.name;case 'age':return String(O.age);case 'rate':return WR.rate().t(O.rate);case 'train':return l('train',v=>({gym:'Gym / weights',cardio:'Cardio',none:'No training'})[v]);case 'cardio':return l('cardio',v=>v);
     case 'hc':{const s=FL.hcState(O,x);return s==='yes'?'✓':s==='no'&&!O.hno?trText('Please talk to a doctor before you start. We build your plan once they say you may train.'):''}
     case 'days':return String(O.bgd);case 'min':return trText('{0} min').replace('{0}',O.bgm);case 'place':return t('bge',[['gym','Gym'],['db','Dumbbells'],['home','Home']]);case 'prog':return O.prog==='custom'?trText('Custom program'):PROGS[O.prog]?trText(PROGS[O.prog].name):'';
@@ -1519,13 +1526,13 @@ V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,x=wCtx(),up=x.up,up1=up&&!FL.re
     hd=(t,p)=>`<div class="wzh en" style="--n:1"><h1>${t}</h1><p>${p}</p></div>`,
     dock=(t,skip='')=>`<div class="wzd"><div class="gerr" id="werr" role="alert" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg><span></span></div><button class="pri" id="wgo" data-a="wnext">${t}</button>${skip}</div>`,
     ic=d=>`<i><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></i>`;
-  const pl=st==='low'||W.edit||W.one?{n:0}:FL.place(st,O,x),head=st!=='hi'?`<div class="wzt"><button class="wzb" data-a="wback">${W.edit&&st==='sum'?'‹ <span>Cancel</span>':'‹ Back'}</button>${pl.n&&pl.i?`<div class="wzs one" role="progressbar" aria-valuemin="1" aria-valuemax="${pl.n}" aria-valuenow="${pl.i}"><span><i style="transform:scaleX(${pl.i/pl.n})"></i></span></div><span class="wzn">${pl.i}/${pl.n}</span>`:''}</div>`
+  const pl=st==='low'||st==='hi'?{max:0}:FL.place(st,O,x),head=st!=='hi'?`<div class="wzt"><button class="wzb" data-a="wback">${W.edit&&st==='sum'?'‹ <span>Cancel</span>':'‹ Back'}</button>${pl.i?`<div class="wzs one" aria-hidden="true"><span><i style="transform:scaleX(${pl.i/pl.max})"></i></span></div><span class="wzn">${pl.n?`${pl.i}/${pl.n}`:`Question ${pl.i}`}</span>`:pl.max?'<div class="wzs one" aria-hidden="true"><span><i></i></span></div>':''}</div>`
     :`<div class="gtop en"><span class="gbr" data-noi18n><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#4d82ff" fill-rule="evenodd" d="M39 24H79V126.6A73 73 0 1 1 79 193.4V232H39Z M143 130a30 30 0 1 1 0 60a30 30 0 1 1 0-60Z"/></svg>Ironbook</span><button class="langb" data-a="langm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg> <span data-noi18n>${esc(langName())}</span> ▾</button></div>`;
   let body;
   if(st==='hi')body=hd('Hello','Welcome to <b>Ironbook</b> — your training log and nutrition coach in one app.')+card('feat',`<div class="wzi"><div>${ic('<path d="M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8"/>')}<span><b>Train smarter</b><span>Science-based programs or your own workouts. Log every set, beat last time, watch your strength climb.</span></span></div>
     <div>${ic('<circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="4"/><path d="M12 2v3"/>')}<span><b>Eat with a plan</b><span>Calorie and macro targets made for your body, full meal plans built for you, and one-tap logging.</span></span></div>
     <div>${ic('<path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/>')}<span><b>See your progress</b><span>Body-weight trend, weekly averages and personal records — all in one place.</span></span></div></div>`)+
-    `<p class="wzl en" style="--n:3">Generated plans and calorie targets are for people 18 and older.</p><p class="wzl en" style="--n:3">Up to 21 short questions, fewer if you only want a part. You can stop and go on later.</p><p class="wzl en" style="--n:4">© 2026 ${OWNER}. All rights reserved.<br><button data-a="legal" data-v="terms">Terms of use</button> · <button data-a="legal" data-v="privacy">Privacy policy</button></p>`+dock('Get started');
+    `<p class="wzl en" style="--n:3">Generated plans and calorie targets are for people 18 and older.</p><p class="wzl en" style="--n:3">One short question at a time, and only the ones your choices need. You can stop and go on later.</p><p class="wzl en" style="--n:4">© 2026 ${OWNER}. All rights reserved.<br><button data-a="legal" data-v="terms">Terms of use</button> · <button data-a="legal" data-v="privacy">Privacy policy</button></p>`+dock('Get started');
   /* under 16: nothing is saved. Google and Apple may already have made an account: it is deleted only by the person's own tap */
   else if(st==='low')body=hd('Ironbook is for people 16 and older.','Nothing you typed was saved.')+(sb&&USER?card('low','<button class="wide neg" data-a="delacct">Delete account</button>'):'')+dock('Correct my age');
   else if(st==='sum')body=hd(W.edit&&!up?'Goals, training & food':'Check your answers','Tap a line to change it.')+wSum(card)+dock(up1?'Turn on plans and targets':W.edit?'Save':'Finish setup');
@@ -1544,7 +1551,7 @@ document.addEventListener('input',e=>{if(e.target.closest('.wz')){const x=$('#we
 addEventListener('pagehide',()=>{if($('#app>.wz'))wKeep()});
 /* writes the answers about the person and the food into a profile: all = first setup, otherwise only what was changed */
 function wPut(p,all){const O=W.O,g0=all?'':JSON.stringify(p.goals),ch=id=>all||wCh(id),eat=FL.eats(O),P=FL.path(O,wCtx()),val=v=>n(v)>0?n(v):null;
-  if(ch('want'))p.want=O.want;if(ch('sex'))p.sex=O.sex||null;if(ch('height'))p.height=val(O.height);if(ch('weight'))p.weight=val(O.weight);
+  if(ch('want'))p.want=O.want;if(ch('sex'))p.sex=O.sex||null;for(const k of ['height','weight'])if(ch(k)&&(all||!FL.bad(k,O)))p[k]=FL.bad(k,O)?null:val(O[k]);
   if(eat&&(all||wCh('move')||wCh('sport'))){if(aqMvOk(O)){p.act=+O.act;p.am=2;p.sport=aqVal(O);delete p.amNo}else p.act=null}
   if(eat?ch('goal')||ch('rate'):all){O.gt=1;p.goals=eat?FL.goals(O,all?[]:p.goals):['keep'];if(eat&&FL.LIM[O.goal])p.rate=+O.rate;else p.rate=null}
   if(P.includes('focus')&&ch('focus'))p.goals=(p.goals||[]).filter(g=>g!=='strong').concat(O.focus==='str'?['strong']:[]);if(JSON.stringify(p.goals)!==g0)p.goal=window.IB_PLAN.goalAdj(p.goals);
@@ -1553,7 +1560,7 @@ function wPut(p,all){const O=W.O,g0=all?'':JSON.stringify(p.goals),ch=id=>all||w
 const wBg=p=>{const O=W.O;p.bg={days:+O.bgd||3,min:+O.bgm||30,eq:O.bge||'gym',wk:(p.bg||{}).wk||1}};
 /* what is wrong with the answer on this screen: [message, field ids, card] or null */
 function wBad(id){const O=W.O;if(id==='sport')return (e=>e&&e[2]!=='act'?e:null)(aqErr({...O,act:1.25}));const f={age:['Enter your age, from 16 to 100.','o_age'],height:['Enter your height in cm, from 100 to 250.','o_h'],weight:['Type your weight in kg, for example 78.5.','o_w']}[id];
-  return FL.ok(id,O,wCtx())?null:f?[f[0],[f[1]]]:id==='hc'?['Answer the health questions']:['Answer every question first']}
+  return FL.ok(id,O,wCtx())&&!FL.bad(id,O)?null:f?[f[0],[f[1]]]:id==='hc'?['Answer the health questions']:['Answer every question first']}
 function wBadShow(e){wErr(e[0],e[1]);if(!(e[1]||[]).length&&e[2]){const c=$(`#app [data-key="${e[2]}"]`);if(c)c.scrollIntoView({block:'nearest',behavior:'instant'})}}
 function wSave(){const O=W.O;for(const [id,k] of [['o_name','name'],['o_age','age'],['o_h','height'],['o_w','weight']]){const e=$('#'+id);if(e&&O&&(W.step===k))O[k]=e.value.trim()}aqRead()}
 let wBusy=false;function wLeave(fn){const g=$('#app>.wz');if(!g){fn();return}if(wBusy)return;wBusy=true;if(document.activeElement)document.activeElement.blur();gLeave([...g.children].filter(x=>!x.matches('.wzt,.wzd')));setTimeout(()=>{wBusy=false;fn()},160)}
@@ -1897,10 +1904,10 @@ function realTdeeCard(){const r=measureTDEE(),p=S.profile;
   if(!r.ok)return `<section class="card"><div><h2>Real maintenance</h2><p class="note">${p.tdee?`<b>${trText('Using your real maintenance ✓')}</b> ${p.tdee} kcal<br>`:''}Log food and weigh in for 2 weeks — then the app learns your real maintenance calories.</p></div>${p.tdee?'<button class="wide" data-a="tdeeoff">Back to formula</button>':''}</section>`;
   return `<section class="card"><div><h2>Real maintenance</h2><div class="bigk"><b>${r.tdee}</b><small>kcal</small></div><p class="note">${trText('From your last {0} days of food logs and weigh-ins. The formula guessed {1} kcal.').replace('{0}',r.days).replace('{1}',r.formula)}</p></div>
   ${+p.tdee===r.tdee?`<p class="okl"><b>Using your real maintenance ✓</b></p><button class="wide" data-a="tdeeoff">Back to formula</button>`:`<button class="wide" data-a="tdeeon" data-v="${r.tdee}">Use my real maintenance</button>`}</section>`}
-function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / weights',cardio:'Cardio',none:'No training'};
+function goalsCard(){const p=S.profile,D=DIETS(),F=FAVS(),tl={gym:'Gym / weights',cardio:'Cardio',none:'No training'};
   const row=(l,v)=>`<div class="gl"><span class="sub">${l}</span><span>${v}</span></div>`;
   if(!genOk(p))return `<section class="card en" style="--n:4">${ageBox()}<div class="gls">${row('Training',(p.train||[]).concat(cardioOn(p)?p.cardio:[]).map(x=>`<span>${esc(tl[x]||x)}</span>`).join(', '))}</div>${ageOk(p.age)?'':'<button class="wide" data-a="editgoals">Edit</button>'}</section>`;
-  return `<section class="card en" style="--n:4"><h2>Goals, training & food</h2><div class="gls">${row('Used for',{all:'Training and food',train:'Only training',food:'Only food',log:'Only a log'}[FL.wantOf(p)])}${wantFood(p)?row('Goals',`<span class="tgs">${(p.goals||[]).map(g=>`<span class="tag">${esc((G[g]||{}).name||g)}</span>`).join('')}</span>`):''}
+  return `<section class="card en" style="--n:4"><h2>Goals, training & food</h2><div class="gls">${row('Used for',{all:'Training and food',train:'Only training',food:'Only food',log:'Only a log'}[FL.wantOf(p)])}${wantFood(p)?row('Goals',`<span class="tgs">${gNames(p.goals).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</span>`):''}
   ${row('Training',(p.train||[]).map(x=>`<span>${esc(tl[x]||x)}</span>`).join(', ')+(gymOn(p)?' · <span>'+esc(progName(S))+'</span>':'')+(cardioOn(p)&&p.cardio.length?' · '+p.cardio.map(x=>'<span>'+esc(x)+'</span>').join(', '):''))}
   ${row('Food',(p.diet||[]).map(x=>`<span>${esc((D[x]||{}).name||x)}</span>`).join(', ')+' · '+(+p.meals||4)+' '+'meals'+((p.fav||[]).length?' · '+p.fav.map(k=>esc((F[k]||[k])[0])).join(', '):''))}
   ${(p.avoid||[]).length?row("Don't eat",p.avoid.map(k=>`<span>${esc((AVOIDS()[k]||{}).name||k)}</span>`).join(', ')):''}
@@ -1927,7 +1934,7 @@ function meCard(k){const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input 
   if(k==='tdee')return realTdeeCard();
   /* one set of numbers; two only while an older version's different training and rest days are still saved */
   if(k==='targets')return `<div class="tgw">${tNewCard()}<section class="card"><h2>Daily targets</h2>${!trains(p)||tSame()?tg('both'):`<div class="st8"><h3>Training day</h3>${tg('train')}</div><div class="st8"><h3>Rest day</h3>${tg('rest')}</div>`}<p class="note err" id="tgn" role="alert"></p></section></div>`;
-  if(k==='backup')return `<section class="card"><div><h2>Backup</h2><p class="note">Data is saved on this phone only. Back up now and then, or to move phones.</p></div><div class="acts2"><button data-a="export">Save backup file</button><button data-a="copyx">Copy backup</button></div>
+  if(k==='backup')return `<section class="card"><div><h2>Backup</h2><p class="note" id="bkn" data-t="${esc(syNote(syState()))}">${esc(syNote(syState()))}</p></div><div class="acts2"><button data-a="export">Save backup file</button><button data-a="copyx">Copy backup</button></div>
   <textarea id="imp" aria-label="Paste a backup here to restore it" placeholder="Paste a backup here to restore it"></textarea><div class="acts2"><button data-a="import">Restore pasted backup</button><label class="phup">Open file<input type="file" id="impf" accept=".json,application/json" hidden></label></div></section>`;
   if(k==='install')return `<section class="card"><div><h2>Install on your phone</h2><p class="note"><b>iPhone:</b> open in Safari → Share → Add to Home Screen.<br><b>Android:</b> Chrome ⋮ menu → Install app.</p></div></section>`;
   return `<div class="pfe"><button class="ghost wide neg" data-a="reset">Reset this profile</button>${legalFoot()}</div>`}
@@ -2061,7 +2068,7 @@ const legalFoot=()=>`<p class="note" style="text-align:center;margin:18px 0 0">�
 
 /* ---------- cloud: accounts, sync, photos, coach ---------- */
 const SB_URL='https://fssdhinrdbdwuhlrpnmw.supabase.co',SB_KEY='sb_publishable_Cifr6rboJPIBdjyjoj02dQ_QzfCRJ4H';
-let sb=null,USER=null,ME=null,syncMsg='',pushT=null,PH=null,CL=null,coachSel=null,coachPH={},myCoach=null;
+let sb=null,USER=null,ME=null,pushT=null,PH=null,CL=null,coachSel=null,coachPH={},myCoach=null;
 const REM_K='ironbook.remember',remember=()=>{try{return localStorage.getItem(REM_K)==='1'}catch(e){return false}};
 /* the sign-in survives closing the app with "Remember me", and also while a workout is going on (6 hours at most) */
 const keepIn=()=>remember()||wkLive(),AK='sb-'+new URL(SB_URL).hostname.split('.')[0]+'-auth-token';
@@ -2100,8 +2107,17 @@ const late=(p,ms=12000)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Err
 async function authed(){const u=USER&&USER.id;if(noNet())throw new Error('offline');const r=await late(sb.auth.getSession()),x=r.data&&r.data.session;
   if(!x){if(USER&&USER.id===u&&!hasSession())needIn(true);throw new Error('no sign-in')}if(!USER||x.user.id!==u)throw new Error('other account')}
 function needIn(v){if(NOTOK===v)return;NOTOK=v;netDraw();if(tab==='more'&&ME_READY&&!uiBusy())render()}
-function syncTxt(t){syncMsg=t;const el=$('#syncm');if(el){el.textContent=t;el.classList.toggle('err',syncErr())}}
-function schedulePush(){if(!sb||!USER||S.cloud!==USER.id)return;clearTimeout(pushT);if(!NOCON&&!NOTOK)syncMsg='Saving…';pushT=setTimeout(sync,1500)}
+/* THE ONLY SOURCE of "is it synced": Me, the line above the menu, the sheet and the note about backups all ask here.
+   bad = not even saved on this phone · phone / free = no account, or this profile is not tied to it · off = no connection · retry = the server does not answer · in = the sign-in has ended ·
+   conf = something to choose · send = changes the server does not have yet · ask = nothing to send, but the server has not answered since the start · ok = the server has confirmed the newest data */
+const syState=net=>saveBad&&!net?'bad':!sb||!USER?'phone':S.cloud!==USER.id?'free':NOCON?noNet()?'off':'retry':NOTOK?'in':(S.conf||[]).length?'conf':unsynced(USER.id)?'send':syFirst||!syGet(USER.id).ok?'ask':'ok';
+const SAVEBAD='Your latest changes are not saved on this phone. Free up some space, then try again.';
+function syLine(k){const w=syWhen(),l=w?`Last synced: ${w}`:'';return {bad:SAVEBAD,free:'This profile is not linked',off:w?`Offline · synced ${w}`:'Offline',retry:unsynced(USER&&USER.id)||!w?'Not synced — will retry':l,in:'Sign in to sync',conf:`Changes to check: ${(S.conf||[]).length}`,send:'Saving…',ask:l,ok:'Synced'}[k]||''}
+const syNote=k=>k==='bad'?SAVEBAD:k==='phone'||k==='free'?'Data is saved on this phone only. Back up now and then, or to move phones.':k==='off'||k==='retry'?'Everything you do is saved on this phone and syncs by itself when the connection is back.':k==='in'?'Your sign-in has ended. Your changes are safe on this phone. Sign in to the same account and they will sync.':'Your data syncs with your account. A backup file is an extra copy.';
+const syHtml=k=>{const t=syLine(k);return t?`${k==='ok'?CK:''}<span>${esc(t)}</span>`:''},syErr=k=>['bad','off','retry','in'].includes(k);
+/* Me shows the state as it changes, without drawing the screen again */
+function syDraw(){const e=$('#syncm'),b=$('#bkn');if(!e&&!b)return;const k=syState(),put=(x,t,h)=>{if(x&&x.dataset.t!==t){x.dataset.t=t;x.innerHTML=h}};put(e,k+syLine(k),syHtml(k));if(e){e.classList.toggle('err',syErr(k));const i=$('#syin');if(i)i.hidden=syState(1)!=='in'}put(b,syNote(k),esc(syNote(k)))}
+function schedulePush(){if(!sb||!USER||S.cloud!==USER.id)return;clearTimeout(pushT);syDraw();pushT=setTimeout(sync,1500)}
 const push=()=>sync();
 /* places and positions on screen must not change under the finger */
 const uiBusy=()=>!$('#modal').hidden||!!document.querySelector('.toast button')||goneOn||!!W.edit||!!(document.activeElement&&document.activeElement.matches('input,textarea,select'));
@@ -2109,8 +2125,8 @@ function sync(){clearTimeout(pushT);if(!sb||!USER||DEAD||!ME_READY||LOADERR||S.c
   if(NOTOK&&!hasSession()){NOCON=noNet();netDraw();return Promise.resolve()}
   if(syRun){syMore=true;return syRun}clearTimeout(syT);const u=USER.id,slow=setTimeout(()=>{NOCON=true;netDraw()},4000);
   return syRun=sync1(u).then(r=>{if(!USER||USER.id!==u)return;NOCON=false;syN=0;syAt=Date.now();if(r==='wait'){syT=setTimeout(sync,2000);return}
-      syGet(u).ok=syAt;syPut(u);syncTxt('Synced ✓')},
-    e=>{if(!USER||USER.id!==u)return;NOCON=!NOTOK||noNet();syncTxt(noNet()?'Offline — will sync when online':'Not synced — will retry');syT=setTimeout(sync,[5,15,30,60][Math.min(syN++,3)]*1000)})
+      syGet(u).ok=syAt;syPut(u)},
+    e=>{if(!USER||USER.id!==u)return;NOCON=!NOTOK||noNet();syT=setTimeout(sync,[5,15,30,60][Math.min(syN++,3)]*1000)})
     .finally(()=>{clearTimeout(slow);syRun=null;netDraw();if(syMore){syMore=false;setTimeout(sync,0)}})}
 async function sync1(u){await authed();
   for(let n=0;n<6;n++){const st=S,m=syGet(u),mine=()=>USER&&USER.id===u&&S===st;if(!mine())return;
@@ -2144,7 +2160,7 @@ async function loadMe(){if(!sb||!USER)return;const u=USER.id;let row=null;try{aw
     if(USER&&USER.id===u&&!ME_READY){if(wDraft(u)&&unused(S)){S.cloud=u;save();NOCON=true;ME_READY=true;render();return}LOADERR=true;ME_READY=true;render()}return}
   if(!USER||USER.id!==u)return;if(profOf(u)){LOADERR=false;ME_READY=true;render();sync();return}
   const R=migrateR(row.data),free=unused(S),m=SY[u]={at:row.updated_at||null};
-  if(R&&inUse(R)){delete R.sy;const k=free?ALL.cur:uid();ALL.p[k]=Object.assign(R,{cloud:u});ALL.cur=k;S=ALL.p[k];m.b=SYNC.base(S);m.t=S._t;const w=S.profile.u18;uMark(S.profile);if(S.profile.u18!==w)S._t=(S._t||0)+1;store();jdel(AGE_K);m.ok=Date.now();m.s=[];syPut(u);authMove();syncMsg='Synced ✓'}
+  if(R&&inUse(R)){delete R.sy;const k=free?ALL.cur:uid();ALL.p[k]=Object.assign(R,{cloud:u});ALL.cur=k;S=ALL.p[k];m.b=SYNC.base(S);m.t=S._t;const w=S.profile.u18;uMark(S.profile);if(S.profile.u18!==w)S._t=(S._t||0)+1;store();jdel(AGE_K);m.ok=Date.now();m.s=[];syPut(u);authMove()}
   else{if(!free&&!(S.pre&&!S.cloud)){const k=uid();ALL.p[k]=migrate(fresh(''));ALL.cur=k;S=ALL.p[k];W.O=null}delete S.pre;S.cloud=u;save()}
   LOADERR=false;NOCON=false;syFirst=false;ME_READY=true;setMe(row);render();netDraw();afterFirst();sync()}
 addEventListener('online',()=>{syN=0;if(LOADERR)A.loadagain();else if(USER)sync();netDraw()});
@@ -2178,7 +2194,7 @@ let dayNow=today();function newDay(){if(today()===dayNow||document.hidden||(sb&&
   /* the open day: "today" follows the clock, an earlier day stays */if(VD===today())VD=null;dayNow=today();calM=null;wkDay();render()}
 addEventListener('pagehide',markSeen);setInterval(()=>{if(!document.hidden){markSeen();authMove();newDay()}},30000);
 /* closes everything that belongs to the person who was here */
-function clearView(){if(undoFn){undoFn=null;document.querySelectorAll('.toast').forEach(x=>x.remove())}fmOn=false;fmRender();tOff();resumed=false;ME=null;PH=null;PHERR=false;signed.clear();CL=null;CLERR=false;coachSel=null;coachPH={};myCoach=null;tab='today';VD=null;W.O=null;W.edit=false;syFirst=true;syncMsg='';clearTimeout(syT);clearTimeout(pushT)}
+function clearView(){if(undoFn){undoFn=null;document.querySelectorAll('.toast').forEach(x=>x.remove())}fmOn=false;fmRender();tOff();resumed=false;ME=null;PH=null;PHERR=false;signed.clear();CL=null;CLERR=false;coachSel=null;coachPH={};myCoach=null;tab='today';VD=null;W.O=null;W.edit=false;syFirst=true;clearTimeout(syT);clearTimeout(pushT)}
 function signedOut(){clearView();USER=null;NOTOK=false;LOADERR=false;gateMode='in';gateMail=gateAge='';gateRem=null;render()}
 function enter(user){if(USER){const was=USER.id;clearView();if(!unsynced(was))dropAcc(was)}USER=user;NOTOK=false;LOADERR=false;syFirst=true;if(!jget(KN_K)&&!S.cloud&&S.onb){S.pre=1;store()}jset(KN_K,1);
   const c=jget(ME_K),k=profOf(user.id);ME=c&&c.id===user.id?c:null;myCoach=ME&&ME.myCoach||null;if(!ME)jset(ME_K,{id:user.id,email:user.email});
@@ -2195,7 +2211,7 @@ function onAuth(ev,session){if(DEAD||authDead&&session)return;const first=!AUTH_
 /* opening from the phone's copy, before anything is asked from the network */
 const mayOpen=()=>{const c=jget(ME_K),k=c&&c.id&&profOf(c.id);return k&&(inUse(ALL.p[k])||wDraft(c.id))?c:null};
 function openLocal(u,tok){const c=jget(ME_K);ALL.cur=profOf(u.id);S=ALL.p[ALL.cur];USER=u;NOTOK=!tok;NOCON=noNet();ME=c&&c.id===u.id?c:null;myCoach=ME&&ME.myCoach||null;if(!ME)jset(ME_K,{id:u.id,email:u.email});jset(KN_K,1);
-  if(!syGet(u.id).at)bootT[u.id]=S._t||1;syncMsg=NOCON?'Offline — will sync when online':'';AUTH_READY=ME_READY=true;SPLASH=false}
+  if(!syGet(u.id).at)bootT[u.id]=S._t||1;AUTH_READY=ME_READY=true;SPLASH=false}
 function bootOpen(){if(!sb||DEAD)return;const s=tokenNow().user,c=mayOpen();let f=null;try{f=sessionStorage.getItem(OPEN_K)}catch(e){}
   if(s&&s.id){const k=profOf(s.id);if(k&&inUse(ALL.p[k]))openLocal(s,true)}
   else if(c&&(keepIn()||noNet()||f===c.id))openLocal({id:c.id,email:c.email},false);
@@ -2283,12 +2299,11 @@ const NONET='No connection. Try again when you are online.',isNet=e=>noNet()||/f
 const authErr=e=>{const m=(e&&e.message)||'Something went wrong';return isNet(e)?NONET:/Invalid login/i.test(m)?'Wrong email or password':/already registered/i.test(m)?'That email already has an account — sign in instead':/not confirmed/i.test(m)?'Confirm your email first (check your inbox)':m};
 
 /* account card in Me */
-const syncErr=()=>/^(Not synced|Offline)/.test(syncMsg);
 function accountCard(){const c=h=>`<section class="card en" style="--n:2">${h}</section>`;if(!sb)return c(`<div><h2>Account</h2><p class="note">Accounts need an internet connection</p></div>`);
   if(!USER)return c(`<div><h2>Account</h2><p class="note">Create a free account to back up your data, use it on any device, add private progress photos and join a coach.</p></div><div class="row"><button class="pri grow" data-a="auth" data-v="up">Create account</button><button class="grow" data-a="auth" data-v="in">Sign in</button></div>`);
-  const linked=S.cloud===USER.id;
-  return c(`<div><div class="row between nw"><h2>Account</h2>${isCoach()?'<span class="tag">Coach</span>':''}</div><p class="note"><bdi>${esc(USER.email)}</bdi> · <span id="syncm" role="status"${linked&&(NOTOK||syncErr())?' class="err"':''}>${linked?esc(NOTOK?'Sign in to sync':syncMsg||'Synced ✓'):'This profile is not linked'}</span></p></div>
-  ${NOTOK?'<button class="wide" data-a="net">Sign in</button>':''}${linked?'':`<button class="wide" data-a="linkme">Use this profile for my account</button>`}
+  const k=syState();
+  return c(`<div><div class="row between nw"><h2>Account</h2>${isCoach()?'<span class="tag">Coach</span>':''}</div><p class="note"><bdi>${esc(USER.email)}</bdi> · <span id="syncm" role="status" data-t="${esc(k+syLine(k))}"${syErr(k)?' class="err"':''}>${syHtml(k)}</span></p></div>
+  <button class="wide" id="syin" data-a="net"${syState(1)==='in'?'':' hidden'}>Sign in</button>${S.cloud===USER.id?'':`<button class="wide" data-a="linkme">Use this profile for my account</button>`}
   ${isCoach()?`<div class="stat"><span>Your coach code — give it to your clients</span><b>${esc(ME.coach_code||'—')}</b></div><div class="acts2"><button data-a="copycode">Copy code</button><button data-a="tab" data-v="coach">Open coach dashboard</button></div>`
    :ME&&ME.coach_id?`<div><p>Coached by <b><bdi>${esc(myCoach||'your coach')}</bdi></b></p><p class="note">Your coach can see your workouts, food logs, weight, plans and progress photos.</p></div><button class="ghost wide" data-a="leavecoach">Leave coach</button>`
    :`<div class="jn"><h3>Join a coach</h3><p class="note">Your coach will be able to see your workouts, food logs, weight, plans and progress photos. You can leave any time.</p></div><div class="row nw"><input id="cc" placeholder="Coach code, e.g. IRON-AB12C" class="grow" autocapitalize="characters" aria-label="Coach code, e.g. IRON-AB12C"><button class="jb" data-a="joincoach">Join</button></div>`}
@@ -2376,7 +2391,7 @@ function coachDetail(c){const html=withS(c.data,()=>{const W=S.weights.slice().s
   const days=[],plD=[];for(let i=0;i<7;i++){const d=shiftD(today(),-i),t=eatSum(d),pk=hasPlan(d)?r0(planSum(d).kcal):0;if(pk)plD.push(`<li><span>${fmtD(d)}</span><span class="num">${pk} kcal</span></li>`);const g=dayTarget(d);days.push(`<tr role="row"><td role="cell">${fmtD(d)}</td><td role="cell">${dayType(d)==='train'?'Training':'Rest'}</td><td role="cell"><span class="lb" aria-hidden="true">kcal</span>${t?r0(t.kcal)+(g.kcal?'\u00a0/ '+r0(g.kcal):''):'—'}</td><td role="cell"><span class="lb" aria-hidden="true">Protein</span>${t?r0(t.p)+(g.kcal?'\u00a0/ '+r0(g.p):'')+'\u00a0g':'—'}</td></tr>`)}
   const ses=byDateDesc().slice(0,8),p=S.profile||{};
   return `<header class="top en" style="--n:0"><button class="ghost bk" data-a="csel" data-v="">‹ All clients</button><h1>${esc(c.name||c.email)}</h1></header><p class="sub cp en" style="--n:0"><bdi>${esc(c.email||'')}</bdi> · <span>${esc(progName(S))}</span></p>
-  <section class="card en" style="--n:1"><h2>Body weight</h2>${W.length?'<div class="fig"><svg id="cwc"></svg></div>':`<div class="mt0"><i>${LINE}</i><p class="grow sub">No weigh-ins yet.</p></div>`}${p.age?`<p class="note">${esc(p.age)} y${+p.height>0?` · ${esc(p.height)} cm`:''}${tgOn(p)?` · goal: ${esc((p.goals||[]).map(g=>trText((GL()[g]||{}).name||g)).join(', ')||'—')}`:''}</p>`:''}</section>
+  <section class="card en" style="--n:1"><h2>Body weight</h2>${W.length?'<div class="fig"><svg id="cwc"></svg></div>':`<div class="mt0"><i>${LINE}</i><p class="grow sub">No weigh-ins yet.</p></div>`}${p.age?`<p class="note">${esc(p.age)} y${+p.height>0?` · ${esc(p.height)} cm`:''}${tgOn(p)?` · goal: ${esc(gNames(p.goals).map(g=>trText(g)).join(', ')||'—')}`:''}</p>`:''}</section>
   <section class="card en" style="--n:2"><h2>Progress photos</h2><div id="cph">${coachPhotos(c)}</div></section>
   <section class="card en" style="--n:3"><h2>Nutrition — last 7 days</h2><table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Day</th><th role="columnheader">Type</th><th role="columnheader">kcal</th><th role="columnheader">Protein</th></tr></thead><tbody role="rowgroup">${days.join('')}</tbody></table>${plD.length?`<div class="st8"><p class="sub">Still planned</p><ul class="mfs plc">${plD.join('')}</ul></div>`:''}
   ${tgOn(p)?tSame()||!trains(p)?`<p class="note">${esc(trText('Target {0} kcal').replace('{0}',r0(S.targets.rest.kcal)))} · ${esc(trText('{0} g protein').replace('{0}',r0(S.targets.rest.p)))}</p>`:`<p class="note">Targets: training ${r0(S.targets.train.kcal)} kcal · rest ${r0(S.targets.rest.kcal)} kcal · protein ${r0(S.targets.train.p)} g</p>`:''}</section>
@@ -2511,18 +2526,18 @@ let navKey='';function fitNav(){const N=$('#nav');if(!N||N.hidden)return;const B
   const c=fitNav.c||(fitNav.c=document.createElement('canvas').getContext('2d')),W=B.map(b=>{c.font='500 100px '+getComputedStyle(b).fontFamily;return c.measureText(b.textContent.trim()).width/100}),room=Math.min(innerWidth,document.documentElement.clientWidth)-12;let f=11*fs;while(f>8&&W.reduce((a,w)=>a+Math.max(44,w*f+8),0)>room)f-=.25;N.style.setProperty('--nf',f+'px')}
 /* the person changed the text size in the phone's settings while the app was open */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&textScale()){fitNav();fmFit()}});addEventListener('resize',()=>fitNav());if(document.fonts)document.fonts.ready.then(()=>fitNav());
-function netDraw(){fitNav();requestAnimationFrame(fitNav);const b=$('#netb');if(!b)return;const on=!DEAD&&USER&&ME_READY&&!LOADERR&&S.onb&&!W.edit&&S.cloud===USER.id&&!$('#nav').hidden,n=(S.conf||[]).length,w=syWhen(),t=!on?'':NOCON?(w?`Offline · synced ${w}`:'Offline'):NOTOK?'Sign in to sync':n?`Changes to check: ${n}`:'';
-  if(b.dataset.t===t)return;b.dataset.t=t;b.hidden=!t;document.documentElement.classList.toggle('net',!!t);b.innerHTML=t?(NOCON?CLOUD:CLOUD2)+`<span>${esc(t)}</span>`:''}
-function cfRow(c){const i=c.k.indexOf(':'),t=c.k.slice(0,i),id=c.k.slice(i+1),v=c.v,dt=d=>fmtD(d,{day:'numeric',month:'short'}),mine=SYNC.parts(S).get(c.k),val=x=>x==null?'':c.k==='profile:act'?trText(mvName(x)):c.k==='profile:sport'?(Array.isArray(x)&&x.length?x.map(spText).join(', '):trText('No training')):typeof x!=='object'?String(x):t==='weights'?x.kg+' kg':t==='log'?r0(macros(x.items||[]).kcal)+' kcal':t==='sessions'?nf(r0(vol(x)))+' kg':'',a=val(mine),b=val(v);
-  const name=t==='log'?'Food':t==='weights'?'Body weight':t==='steps'?'Steps':v&&v.name||(/^profile:(act|sport)$/.test(c.k)?'Daily activity':'Settings'),day=t==='log'||t==='steps'?id:v&&v.date;
+function netDraw(){fitNav();requestAnimationFrame(fitNav);syDraw();const b=$('#netb');if(!b)return;const on=!DEAD&&USER&&ME_READY&&!LOADERR&&S.onb&&!W.edit&&!$('#nav').hidden,k=on?syState():'',t=['off','retry','in','conf'].includes(k)?syLine(k):'';
+  if(b.dataset.t===t)return;b.dataset.t=t;b.hidden=!t;document.documentElement.classList.toggle('net',!!t);b.innerHTML=t?(k==='off'||k==='retry'?CLOUD:CLOUD2)+`<span>${esc(t)}</span>`:''}
+function cfRow(c){const i=c.k.indexOf(':'),t=c.k.slice(0,i),id=c.k.slice(i+1),v=c.v,dt=d=>fmtD(d,{day:'numeric',month:'short'}),mine=SYNC.parts(S).get(c.k),val=x=>x==null?'':c.k==='profile:act'?trText(mvName(x)):c.k==='profile:sport'?(Array.isArray(x)&&x.length?x.map(spText).join(', '):trText('No training')):c.k==='profile:goals'?gNames(x).map(g=>trText(g)).join(', '):c.k==='profile:goal'?'':typeof x!=='object'?String(x):t==='weights'?x.kg+' kg':t==='log'?r0(macros(x.items||[]).kcal)+' kcal':t==='sessions'?nf(r0(vol(x)))+' kg':'',a=val(mine),b=val(v);
+  const name=t==='log'?'Food':t==='weights'?'Body weight':t==='steps'?'Steps':v&&v.name||(/^profile:(act|sport)$/.test(c.k)?'Daily activity':/^profile:goals?$/.test(c.k)?'Goal':'Settings'),day=t==='log'||t==='steps'?id:v&&v.date;
   return `<div class="cfr"><div><b>${esc(name)}</b>${day?` <span class="sub">${dt(day)}</span>`:''}</div><p class="sub">${c.both===2?'The same food was changed on two phones. One version is counted, so check the amount.':c.both?'The food from both versions was kept.':'The version from this phone is used.'}</p>${a&&b&&a!==b&&!c.both?`<p class="sub"><span>This phone: ${esc(a)}</span> · <span>Other version: ${esc(b)}</span></p>`:''}
     <div class="acts2">${c.both?'':`<button data-a="cfuse" data-v="${c.id}">Use the other version</button>`}<button data-a="cfkeep" data-v="${c.id}">Keep as it is</button></div></div>`}
-function netSheet(){const w=syWhen(),C=(S.conf||[]).slice().reverse(),last=w?`<p class="sub">Last synced: ${w}</p>`:'',list=C.length?`<h3>Changed in two places</h3>${C.map(cfRow).join('')}`:'',gap='<div style="height:10px"></div>';
-  if(NOCON){openModal('Offline',`<div class="nets"><p>Everything you do is saved on this phone and syncs by itself when the connection is back.</p>${last}<button class="pri wide" data-a="netgo">Try again</button>${list}</div>${gap}`);return}
-  if(NOTOK){openModal('Sign in',`<div class="nets"><p>Your sign-in has ended. Your changes are safe on this phone. Sign in to the same account and they will sync.</p>${last}
+function netSheet(){const k=syState(1),t=k==='off'?'Offline':k==='conf'?'Changes to check':syLine(k),w=syWhen(),C=(S.conf||[]).slice().reverse(),last=w&&!t.startsWith('Last')?`<p class="sub">Last synced: ${w}</p>`:'',list=C.length?`<h3>Changed in two places</h3>${C.map(cfRow).join('')}`:'',gap='<div style="height:10px"></div>';
+  if(k==='off'||k==='retry'){openModal(t,`<div class="nets"><p>Everything you do is saved on this phone and syncs by itself when the connection is back.</p>${last}<button class="pri wide" data-a="netgo">Try again</button>${list}</div>${gap}`);return}
+  if(k==='in'){openModal('Sign in',`<div class="nets"><p>Your sign-in has ended. Your changes are safe on this phone. Sign in to the same account and they will sync.</p>${last}
     <button class="oauth g" data-a="oauth" data-v="google">${G_ICON}<span>Continue with Google</span></button><button class="oauth ap" data-a="oauth" data-v="apple">${A_ICON}<span>Continue with Apple</span></button><div class="ordiv"><span>or</span></div>
     ${fld('ae','Email',EMA+` value="${esc(USER&&USER.email||'')}"`)}${pwf('ap','Password','current-password')}<button class="pri wide" data-a="signin">Sign in</button><button class="sm ghost lnk" data-a="forgot">Forgot password?</button>${list}</div>${gap}`);return}
-  openModal('Changes to check',`<div class="nets">${C.length?list:'<p>Synced ✓</p>'+last}</div>${gap}`)}
+  openModal(t,`<div class="nets">${C.length?list:last}</div>${gap}`)}
 const scrTop=y=>{const e=document.getElementById('scr');if(e)e.scrollTo({top:y,behavior:'instant'})};
 /* opening a screen: heavy extras (more foods, photos) wait until the cards have settled */
 const SETTLE=450;let navT=-1e9;const settleIn=()=>Math.max(0,SETTLE-(performance.now()-navT));
@@ -2674,7 +2689,7 @@ const A={
   wback:()=>{if(wBusy)return;wSave();if(W.step==='low'){wTo('age',-1);return}const b=FL.back(W.step,W.O,wCtx());if(b)wTo(b,-1);else if(W.edit)wLeave(()=>{W.edit=false;W.O=null;render();scrTop(0)});else wTo('hi',-1)},
   wskip:()=>{if(wBusy)return;const O=W.O,id=W.step,k={move:'act'}[id]||id;if(id==='hc'){O.hno=1;['h0','h1','h2','h3','hok'].forEach(q=>O[q]='')}else{O[k]='';if(!O.skip.includes(id))O.skip.push(id)}wTo(FL.next(id,wFull(O),wCtx()),1)},
   wropen:d=>{if(wBusy)return;W.one=!W.edit;wTo(d.v,1)},
-  wstep:d=>{if(wBusy)return;const r=WR[d.k](),v=n(W.O[d.k]);wrSet(d.k,v>0?v+d.v*r.s:r.m||r.a)},
+  wstep:d=>{if(wBusy)return;const {r,on,x}=wrAt(d.k);/* to the next step of the scale, also from a value between two */wrSet(d.k,on?(d.v>0?Math.floor(x/r.s+1e-6)+1:Math.ceil(x/r.s-1e-6)-1)*r.s:x)},
   wpick:(d,b)=>{if(wBusy)return;const O=W.O,id=W.step,g0=O.goal;O[d.k]=d.v;if(d.k==='goal'){O.gt=1;if(g0!==d.v)O.rate=''}
     /* someone who only kept a log chooses the program now */if(d.k==='want'&&W.edit&&W.o0.want==='log'&&!wCh('lvl'))O.lvl=O.prog='';
     if(/^h[0-3]$/.test(d.k))O.hno=0;wKeep();if(/^h[0-3]$|^hok$|^hre$/.test(d.k)){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);const e=$(`#app [data-a=wpick][data-k="${d.k}"]`+(d.k==='hok'?'':`[data-v="${d.v}"]`));if(e)e.focus({preventScroll:true});return}

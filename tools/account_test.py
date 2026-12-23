@@ -106,7 +106,7 @@ def deletion(b,new):
 with sync_playwright() as pw:
   BR=b=pw.chromium.launch(args=['--proxy-server=direct://','--host-resolver-rules=MAP *.supabase.co 127.0.0.1:9']);s1=serve(copyapp(APP));new=f'http://127.0.0.1:{s1.server_port}/index.html'
   deletion(b,new)
-  if '--only=delete' in ARG:print(f'passed {ok}, failed {bad}');sys.exit(bad>0)
+  if '--only=delete' in ARG:alone();print(f'passed {ok}, failed {bad}');sys.exit(bad>0)
   # ---------- 1. sign-in rule
   p=norem(b,new);k=saved(p);T('no tick: in after a reload of the same tab',isin(p));away(p,1.5);T('no tick: 1.5 min away stays in',isin(p));away(p,2.5);T('no tick: 2.5 min away signs out',out(p) and notok(p));T('… data stays on the phone',json.loads(saved(p))['p']['ka']['cloud']==UA_ and json.loads(saved(p))['p']['ka']['templates']==json.loads(k)['p']['ka']['templates']);signin(p,UA_);T('… and is there after signing in',isin(p) and p.js("return S.templates.length")==2);T('sign-in rule: no errors',not p.errs,p.errs)
   p=norem(b,new);closeopen(p);T('no tick: closing signs out',out(p) and notok(p))

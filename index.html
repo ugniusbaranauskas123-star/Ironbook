@@ -2994,7 +2994,7 @@ const A={
   qw:()=>{const v=n($('#qw').value);if(!(v>=20&&v<=500)){badField('#qw','#qwn','Type your weight in kg, for example 78.5.');return}const d=$('#qw').dataset.d||day();if(d>today()){toast(NOTYET);return}hNeed(()=>{addW(d,v);render();toast('Weight saved',null,1)})},
   addw:()=>{const v=n($('#wk').value);if(!(v>=20&&v<=500)){badField('#wk','#wkn','Type your weight in kg, for example 78.5.');return}const d=$('#wd').value||today();if(d>today()){toast(NOTYET);return}hNeed(()=>{addW(d,v);render()})},
   delw:(d,b)=>goneThen(b,'.wrow',()=>arm(b,()=>{S.weights=S.weights.filter(w=>w.date!==d.v);save();render()})),
-  calc:()=>hNeed(()=>{if(!calcTargets(S.profile))return;reU('Targets updated',()=>{})}),
+  calc:()=>{if(window.IB_PLAN.tMiss(S.profile).length)return;hNeed(()=>{if(!calcTargets(S.profile))return;reU('Targets updated',()=>{})})},
   tdeeon:d=>{if(!tgOn(S.profile))return;hNeed(()=>reU('Using your real maintenance ✓',()=>{S.profile.tdee=+d.v}))},
   tdeeoff:()=>{if(!genOk(S.profile))return;reU('Targets updated',()=>{S.profile.tdee=null})},
   swprof:d=>{VD=null;ALL.cur=d.v;S=ALL.p[d.v];save();render()},

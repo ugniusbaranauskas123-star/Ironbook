@@ -69,11 +69,11 @@ function fromGoals(G,rate){const w=(G||[]).filter(g=>WG.includes(g));if(w.length
   const go=LOSE.includes(g)?'lose':GAIN.includes(g)?'build':'keep';return go==='keep'?{goal:go}:{goal:go,rate:rateOk(go,rate)?+rate:{lose:.5,lose_s:.4,gain_s:.2,gain:.35}[g]}}
 const wantOf=p=>{const t=(p.train||[]).some(x=>x==='gym'||x==='cardio');return p.want==='log'?'log':p.want==='train'?(t?'train':'log'):t?'all':'food'};
 /* Edit goals: the saved answers. What was never asked counts as passed, so a small change does not start the whole setup again */
-function fromProfile(p,x){x=x||{};const b=p.bg||{},O=Object.assign({want:wantOf(p),train:(p.train||[]).filter(t=>t!=='none'),cardio:(p.cardio||[]).slice(),age:p.age,sex:p.sex||'',height:p.height||'',weight:p.weight||'',act:p.act||0,
-    lvl:p.lvl==='new'?(p.back?'back':'new'):p.lvl||(x.program==='beginner'?'new':'exp'),prog:x.program&&x.program!=='beginner'?x.program:'',bgd:+b.days||3,bgm:String(b.min||30),bge:b.eq||'gym',
+function fromProfile(p,x){x=x||{};const b=p.bg||{},nb=p.lvl==='new'||x.program==='beginner',O=Object.assign({want:wantOf(p),train:(p.train||[]).filter(t=>t!=='none'),cardio:(p.cardio||[]).slice(),age:p.age,sex:p.sex||'',height:p.height||'',weight:p.weight||'',act:p.act||0,
+    lvl:p.lvl==='new'?(p.back?'back':'new'):p.lvl||(x.program==='beginner'?'new':'exp'),prog:x.program&&x.program!=='beginner'?x.program:'',bgd:+b.days||(nb?3:''),bgm:String(b.min||(nb?30:'')),bge:b.eq||(nb?'gym':''),
     diet:(p.diet||['all']).slice(),meals:+p.meals||4,avoid:(p.avoid||[]).slice(),bfast:(p.bfast||[]).slice(),fav:(p.fav||[]).slice(),powder:p.powder||'',pain:(x.pain||[]).slice(),skip:[]},fromGoals(p.goals,p.rate));
   if(window.IB_PLAN.amOn(p)){O.sport=(p.sport||[]).map(q=>({...q}));O.nosp=O.sport.length?'':'y'}else{O.sport=[];O.nosp=''}
-  if(!O.goal)O.goal='old';/* under 18 these were filled in without asking */if(x.up){O.want=O.goal=O.sex='';if(p.am!==2)O.act=0}if((p.goals||[]).includes('strong'))O.focus='str';if((p.train||[]).includes('none')&&O.want==='log')O.train=['none'];for(const id of MAY)if(!DONE[id](O,x))O.skip.push(id);return O}
+  if(!O.goal)O.goal='old';/* under 18 these were filled in without asking */if(x.up){O.want=O.goal=O.sex='';if(p.am!==2)O.act=0}if((p.goals||[]).includes('strong'))O.focus='str';if((p.train||[]).includes('none')&&(O.want==='log'||ageState(p.age)!=='ok'))O.train=['none'];for(const id of MAY)if(!DONE[id](O,x))O.skip.push(id);return O}
 /* an unfinished setup: health answers stay out, and nothing at all is kept for someone under 16 */
 const draft=O=>ageState(O.age)==='low'?null:Object.fromEntries(Object.entries(O).filter(([k])=>!HEALTH.test(k)&&k!=='painOk').map(([k,v])=>[k,k==='skip'?v.filter(i=>i!=='pain'):v]));
 /* where an unfinished setup goes on: the place it was left, but never past a question without an answer */

@@ -4,6 +4,7 @@ Needs: pip install playwright && python3 -m playwright install chromium"""
 import sys,os,re,json,math,shutil,subprocess,time,socket
 from playwright.sync_api import sync_playwright
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));old=sys.argv[1] if len(sys.argv)>1 else None
+sys.path.insert(0,root+'/tools');from answers import ANS,FULL
 HOOK="window.__d={get S(){return S},get ALL(){return ALL},set ALL(v){ALL=v;S=ALL.p[ALL.cur]},get W(){return W},A,C,V,render,go,today,save,setLang,trText,genPlan,calcTargets,dayTarget,progTemplates,wInit,textScale,withS,clientSummary,coachDetail,fill,macros};\n"
 MARK="document.addEventListener('click',e=>{if(e.target.id==='modal')"
 def serve(src,name):
@@ -27,7 +28,7 @@ def bmr(p):
   return 10*p['weight']+6.25*p['height']-5*p['age']+(5 if p['sex']=='m' else -161)
 def floor(p):return math.ceil(max(1500 if p['sex']=='m' else 1200,math.floor(bmr(p)+.5))/10)*10
 def calc(p):
-  w,h=p['weight'],p['height'];keep=p.get('tdee') or bmr(p)*p['act'];per={'lose':-.0075*w*1100,'lose_s':-.004*w*1100,'tone':-min(200,.05*keep),'keep':0,'gain_s':min(200,max(100,2*w)),'gain':min(450,max(200,3.75*w))}
+  w,h=p['weight'],p['height'];keep=p.get('tdee') or bmr(p)*p['act'];per={'lose':-.005*w*1100,'lose_s':-.004*w*1100,'tone':-min(200,.05*keep),'keep':0,'gain_s':min(200,max(100,2*w)),'gain':min(450,max(200,3.75*w))}
   g=[per[x] for x in p['goals'] if x in per];d=max(sum(g)/len(g) if g else 0,-.25*keep);k=max(floor(p),math.floor((keep+d)/10+.5)*10)
   r=1.8 if d>=0 else 2.2 if 'lose' in p['goals'] else 2.0
   if 'vgn' in p['diet']:r=min(2.4,r*1.1)
@@ -79,7 +80,7 @@ try:
     k.append([g.evaluate("()=>JSON.stringify([__d.dayTarget(__d.today()),__d.S.log[__d.today()].items.map(x=>x.g)])"),re.search(r'Target.*',x).group(0)]);T(f'steps {st}: nothing about calories from steps','from steps' not in x and 'extra' not in x.lower(),x);T(f'steps {st}: shown','Steps today' in x and (st==0 or '20,000' in x),x)
   T('0 and 20,000 steps: same target, same grams',k[0]==k[1],k);T('grams as in the plan',g.evaluate("()=>JSON.stringify(__d.S.log[__d.today()].items.map(x=>x.g))===JSON.stringify(__d.S.plans[0].meals.flatMap(m=>m.items).map(x=>x.g))"))
   tab(g,'more');x=txt(g);T('Me: no extra calories field',g.query_selector('[data-k=extra]') is None and 'Extra kcal' not in x);T('Me: step goal stays',g.query_selector('[data-k=stepGoal]') is not None)
-  g.evaluate("()=>{const d=__d;d.wInit(true);d.W.step=2;d.render()}");x=txt(g);T('setup: no step or training calories','extra calories' not in x and 'Counts as about' not in x and 'Daily activity' in x,x);g.evaluate("()=>{const d=__d;d.W.O=null;d.W.edit=false;d.render()}")
+  g.evaluate("()=>{const d=__d;d.wInit(true);d.W.step='move';d.render()}");x=txt(g);T('setup: no step or training calories','extra calories' not in x and 'Counts as about' not in x and 'Daily activity' in x,x);g.evaluate("()=>{const d=__d;d.W.O=null;d.W.edit=false;d.render()}")
   # 3. one number a day; both keys stay
   tab(g,'diet','plans');x=txt(g);T('Diet: one target, no second kcal',len(re.findall(r'\d+ \+ \d+ kcal',x))==0 and re.search(r'Target \d+ kcal',x) and 'New calculation' not in x,x)
   tab(g,'more');T('Me: one set of fields',len(g.query_selector_all('[data-c=tg]'))==4)
@@ -105,7 +106,7 @@ try:
   g.evaluate("()=>__d.A.tdeeon({v:'2400'})");T('real maintenance is used',g.evaluate("()=>__d.S.profile.tdee===2400&&__d.S.targets.rest.kcal<2400"));g.click('.toast [data-a=undo]');g.wait_for_timeout(100);T('real maintenance: Undo',json.loads(g.evaluate(SN))[0]==OLDT and not g.evaluate("()=>__d.S.profile.tdee"))
   g.evaluate("()=>{const d=__d;d.S.targets=d.calcTargets(d.S.profile);d.S.profile.weight+=1;d.save();d.go('diet','plans')}");T('one kilo more: no note yet','New calculation' not in txt(g));g.evaluate("()=>{__d.S.profile.weight+=5;__d.render()}");T('six kilos more: note','New calculation' in txt(g))
   # typed and old targets are never replaced on the way (Diet choices, Edit goals)
-  E="c=>{const d=__d;d.A.editgoals();d.render();Object.assign(d.W.O,c);d.A.onbsave()}"
+  E="c=>{"+ANS+"const d=__d;d.A.editgoals();ANS(d,c);d.A.onbsave()}"
   for nm,ty in(('typed',1),('old',0)):
     g=page(b,url);g.evaluate(USER_,{});g.evaluate("([t,h])=>{const d=__d;d.S.targets=t;if(h)d.S.profile.tgh=1;d.save();d.go('diet','plans')}",[OLDT,ty]);TG="()=>__d.S.targets"
     g.evaluate("()=>{__d.A.gdiet({v:'lc'});__d.A.gdiet({v:'lc'});__d.A.gdiet({v:'vgn'})}");T(nm+' targets: diet choices leave them',g.evaluate(TG)==OLDT)

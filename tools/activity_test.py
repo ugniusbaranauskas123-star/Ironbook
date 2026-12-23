@@ -8,6 +8,7 @@ here=os.path.dirname(os.path.abspath(__file__));old=sys.argv[1];pics=sys.argv[2]
 src=open(here+'/workout_test.py').read();i=src.index('srv=[]\ntry:');src=src[:i];assert src.count('window.__d={')==1
 src=src.replace('window.__d={','window.__d={get W(){return W},V,wInit,calcTargets,measureTDEE,trText,wDraft,')
 exec(compile(src,here+'/workout_test.py','exec'))
+sys.path.insert(0,here);from answers import ANS,FULL
 P=lambda **k:dict(dict(sex='m',age=31,height=184,weight=80,act=1.25,am=2,sport=[],goals=['keep'],train=['gym'],cardio=[],diet=['all']),**k)
 S_=lambda k,n,m,i,on=True:dict(k=k,n=n,min=m,i=i,on=on)
 META="p=>{const t=IB_PLAN.targets(p);return t&&[t.meta.bmr,t.meta.formula,t.meta.tdee,t.rest.kcal,JSON.stringify(t.train)===JSON.stringify(t.rest)]}"
@@ -22,6 +23,7 @@ def tap(p,a,k=None,v=None,box='#modal'):
   p.p.click(f'{box} [data-a={a}]'+(f'[data-k="{k}"]' if k else '')+(f'[data-v="{v}"]' if v else ''));p.p.wait_for_timeout(60)
 def answer(p,act,sport,box='#modal'):
   tap(p,'aqact',None,act,box)
+  if box=='#app':p.p.wait_for_function("()=>__d.W.step==='sport'");p.p.wait_for_timeout(250)# one question per screen: it goes on by itself
   if not sport:tap(p,'aqsp',None,'none',box)
   for s in sport:
     if not p.p.query_selector(f"{box} [data-a=aqsp][data-v={s['k']}].on"):tap(p,'aqsp',None,s['k'],box)
@@ -81,9 +83,9 @@ with sync_playwright() as pw:
     A.js("Object.assign(S.profile,{act:1.55,am:null,amNo:null,sport:null,tgh:null,tdee:null},a);S.targets={train:{kcal:2222,p:150,c:250,f:70},rest:{kcal:2222,p:150,c:250,f:70}};d.save()",q);tab(A,'more');T(nm+': no card',not A.js(CARD));tap(A,'actpick',box='#app');A.p.wait_for_timeout(500);answer(A,1.65,[S_('swim',3,60,3)]);tap(A,'aqnext');T(nm+': says the targets stay','stay as they are' in A.p.inner_text('#mbody'));tap(A,'amuse');A.p.wait_for_timeout(300);T(nm+': targets untouched, answers saved',A.js("return S.targets.rest.kcal")==2222 and A.js(PR)[:2]==[1.65,2]);T(nm+': the mark stays',A.js("return [S.profile.tgh||0,S.profile.tdee||0]")==[q.get('tgh',0),q.get('tdee',0)])
   T('measured 2600 stays 2600',A.js("return IB_PLAN.targets(S.profile).meta.tdee")==2600)
   # Edit goals: an older profile changes only in the sheet
-  A.js("Object.assign(S.profile,{act:1.55,am:null,amNo:null,sport:null,tgh:null,tdee:null});S.targets=d.calcTargets(S.profile);d.save();A.editgoals()");A.p.wait_for_timeout(200);t0=A.js(TG);T('Edit goals: the offer, no old question',A.p.query_selector('#app .wz [data-a=actpick]') is not None and A.p.query_selector('#app [data-a=aqact]') is None);A.p.click('#wgo');A.p.wait_for_timeout(400);T('Edit goals: goes on without answering',A.js("return d.W.step")==3);A.js("d.W.step=5;d.render();A.onbsave()");A.p.wait_for_timeout(300);T('Edit goals: old level and targets stay',A.js(PR)==[1.55,0,0,None] and A.js(TG)==t0,A.js(PR))
-  A.js("A.closem();A.editgoals()");A.p.wait_for_timeout(200);tap(A,'actpick',box='#app');A.p.wait_for_timeout(500);answer(A,1.25,[S_('strength',4,60,2)]);tap(A,'aqnext');tap(A,'amuse');A.p.wait_for_timeout(300);T('from Edit goals: used, the step shows it',A.js("return S.targets.rest.kcal")==2410 and A.p.query_selector('#app [data-a=aqact][data-v="1.25"].on') is not None);A.p.wait_for_timeout(200)
-  tap(A,'aqact',None,1.38,'#app');A.js("d.W.step=5;d.render();A.onbsave()");A.p.wait_for_timeout(300);T('Edit goals: new answers are saved',A.js(PR)[:2]==[1.38,2] and A.js("return S.targets.rest.kcal")==round((1800*1.38+160)/10)*10,A.js(PR));T('one phone: no errors',not A.errs,A.errs)
+  A.js("Object.assign(S.profile,{act:1.55,am:null,amNo:null,sport:null,tgh:null,tdee:null});S.targets=d.calcTargets(S.profile);d.save();A.editgoals()");A.p.wait_for_timeout(200);t0=A.js(TG);T('Edit goals: the line opens the offer, no old question',A.p.query_selector('#app .wz [data-a=actpick]') is not None and A.p.query_selector('#app [data-v=sport]') is None);A.js("d.W.O.meals=5;A.onbsave()");A.p.wait_for_timeout(600);A.js("A.mclose()");A.p.wait_for_timeout(300);T('Edit goals: old level and targets stay',A.js(PR)==[1.55,0,0,None] and A.js(TG)==t0,A.js(PR))
+  A.js("A.closem();A.editgoals()");A.p.wait_for_timeout(200);tap(A,'actpick',box='#app');A.p.wait_for_timeout(500);answer(A,1.25,[S_('strength',4,60,2)]);tap(A,'aqnext');tap(A,'amuse');A.p.wait_for_timeout(300);T('from Edit goals: used, the step shows it',A.js("return S.targets.rest.kcal")==2410 and 'Mostly sitting' in A.p.inner_text('#app') and A.p.query_selector('#app [data-a=wropen][data-v=sport]') is not None,A.p.inner_text('#app'));A.p.wait_for_timeout(200)
+  tap(A,'wropen',None,'move','#app');A.p.wait_for_timeout(300);tap(A,'aqact',None,1.38,'#app');A.p.wait_for_timeout(700);T('Edit goals: back on the summary',A.js("return d.W.step")=='sum');A.js("A.onbsave()");A.p.wait_for_timeout(300);T('Edit goals: new answers are saved',A.js(PR)[:2]==[1.38,2] and A.js("return S.targets.rest.kcal")==round((1800*1.38+160)/10)*10,A.js(PR));T('one phone: no errors',not A.errs,A.errs)
   # 17
   A.js("Object.assign(S.profile,{act:1.55,am:null,amNo:null,sport:null,age:17});d.save()")
   for z in(('today',),('diet','plans'),('more',)):tab(A,*z);T(f'17: {z[0]} shows nothing about it',not A.js(CARD) and A.p.query_selector('#app [data-a=actpick]') is None and 'Daily movement' not in A.p.inner_text('#app'))
@@ -98,10 +100,10 @@ with sync_playwright() as pw:
   B.js("A.actset({v:'1.725'})");B.synced();A.synced();tab(A,'diet','plans');T('an old level chosen there: the old rule and the card again, targets stay',A.js(CARD) and A.js(TG)==t1 and A.js("return IB_PLAN.targets(S.profile).meta.formula")==3105,A.js(PR));T('phones: no errors',not A.errs and not B.errs,(A.errs,B.errs))
   # 5. the first setup
   alone();p=Phone(b,N_,UA_) if 0 else None
-  A=Phone(b,N_,UA_,data(UA_));SET="S.onb=false;d.wInit();Object.assign(d.W.O,{age:'31',height:'184',weight:'80',sex:'m',goals:['keep'],train:['none']});d.W.step=2;d.render()"
-  A.js(SET);A.p.wait_for_timeout(400);T('setup: nothing chosen',A.js("return document.querySelectorAll('#app .pick .on').length")==0);A.p.click('#wgo');T('setup: asks for the answer','Answer every question first' in A.p.inner_text('#werr') and A.js("return d.W.step")==2);answer(A,1.25,[S_('strength',4,60,2)],'#app');T('setup: a rough number','2,400 kcal' in A.p.inner_text('#aqsum') and '2–3 weeks' in A.p.inner_text('#aqsum'),A.p.inner_text('#aqsum'))
-  O=A.js("return Object.values(JSON.parse(localStorage.getItem('ironbook.setup')))[0]");T('setup: the draft has the answers',O['O']['act']==1.25 and O['O']['sport'][0]['min']=='60',O);A.p.click('#wgo');A.p.wait_for_timeout(400);T('setup: goes on',A.js("return d.W.step")==3);A.js("d.W.step=5;d.render();A.onbsave()");A.p.wait_for_timeout(300);T('setup: saved with the new model',A.js(PR)==[1.25,2,0,[S_('strength',4,60,2)]] and A.js("return S.targets.rest.kcal")==2410,A.js(PR));tab(A,'diet','plans');T('setup: no card after it',not A.js(CARD))
-  A.js("S.onb=false;d.wInit();d.W.O.age='31';const k=Object.keys(JSON.parse(localStorage.getItem('ironbook.setup')||'{}'))[0]||S.cloud;localStorage.setItem('ironbook.setup',JSON.stringify({[k]:{step:4,O:Object.assign({},d.W.O,{act:1.465,sport:undefined,nosp:undefined,height:'184',weight:'80'})}}));d.W.O=null;d.wInit()");T('a draft of the version before goes back to the question',A.js("return d.W.step")==2 and A.js("return d.W.O.height")=='184',A.js("return [d.W.step,d.W.O]"))
+  A=Phone(b,N_,UA_,data(UA_));SET="S.onb=false;d.wInit();ANS(d,"+FULL+");ANS(d,{age:'31',height:'184',want:'food',act:'',nosp:''},'move')";SET=ANS+SET
+  A.js(SET);A.p.wait_for_timeout(400);T('setup: nothing chosen',A.js("return document.querySelectorAll('#app .pick .on').length")==0);A.p.click('#wgo');T('setup: asks for the answer','Answer every question first' in A.p.inner_text('#werr') and A.js("return d.W.step")=='move');answer(A,1.25,[S_('strength',4,60,2)],'#app');T('setup: a rough number','2,400 kcal' in A.p.inner_text('#aqsum') and '2–3 weeks' in A.p.inner_text('#aqsum'),A.p.inner_text('#aqsum'))
+  O=A.js("return Object.values(JSON.parse(localStorage.getItem('ironbook.setup')))[0]");T('setup: the draft has the answers',O['O']['act']==1.25 and O['O']['sport'][0]['min']=='60',O);A.p.click('#wgo');A.p.wait_for_timeout(400);T('setup: goes on',A.js("return d.W.step")=='diet');A.js("d.W.step='sum';d.render();A.onbsave()");A.p.wait_for_timeout(300);T('setup: saved with the new model',A.js(PR)==[1.25,2,0,[S_('strength',4,60,2)]] and A.js("return S.targets.rest.kcal")==2410,A.js(PR));tab(A,'diet','plans');T('setup: no card after it',not A.js(CARD))
+  A.js("S.onb=false;d.wInit();d.W.O.age='31';const k=Object.keys(JSON.parse(localStorage.getItem('ironbook.setup')||'{}'))[0]||S.cloud;localStorage.setItem('ironbook.setup',JSON.stringify({[k]:{step:4,O:{name:'',sex:'m',age:'31',height:'184',weight:'80',act:1.465,goals:['keep'],train:['none'],cardio:[],diet:['all']}}}));d.W.O=null;d.wInit()");T('a draft of the version before goes back to the question',A.js("return d.W.step+d.W.O.act")=='sex' and A.js("return d.W.O.height")=='184',A.js("return [d.W.step,d.W.O]"))
   T('setup: no errors',not A.errs,A.errs)
   # 6. layout
   FULL=[S_('strength',4,60,2),S_('walk',3,45,1),S_('run',2,30,3,False),S_('swim',1,40,2)]
@@ -112,7 +114,7 @@ with sync_playwright() as pw:
     for sc in(1,1.3):
       for l in(('en','de','hu','ru','lt','el','ar') if has else ('en',)):
         A.p.evaluate("([l,s])=>new Promise(r=>__d.setLang(l,()=>{__d.textScale(s);r()}))",[l,sc]);nm=f'{w} {sc} {l}'
-        A.js("S.onb=false;d.wInit();Object.assign(d.W.O,{age:'31',height:'184',weight:'80',act:1.52,sport:a});d.W.step=2;d.render()",FULL);A.p.wait_for_timeout(120);x=A.p.evaluate(OVER);T(nm+' setup',not x,x)
+        A.js("S.onb=false;d.wInit();Object.assign(d.W.O,{age:'31',height:'184',weight:'80',act:1.52,sport:a});d.W.step='sport';d.render()",FULL);A.p.wait_for_timeout(120);x=A.p.evaluate(OVER);T(nm+' setup',not x,x)
         if w==320 and l in('en','ar','de'):
           for k in range(4):A.js("document.querySelector('#scr').scrollTo({top:a,behavior:'instant'})",k*470);A.p.wait_for_timeout(350 if not k else 60);shot(A,f'setup-{l}-{sc}-{k}')
         A.js("d.W.O=null;S.onb=true;Object.assign(S.profile,{act:1.55,am:null,sport:null});d.go('diet','plans')");A.p.wait_for_timeout(120);x=A.p.evaluate(OVER.replace("document.querySelector('#scr');","document.querySelector('[data-key=amnew]');"));T(nm+' card',not x,x)

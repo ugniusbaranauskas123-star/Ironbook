@@ -1393,7 +1393,7 @@ const V={};
 let W={step:'hi',dir:1,O:null,edit:false};
 /* Which questions, in which order and what is still open: flow.js. Here are the screens. W.step = 'hi' (first screen), a question id, 'low' (under 16) or 'sum' (summary).
    W.edit = "Edit goals": opens on the summary and saves only what differs from W.o0 (wCh). W.one = one question opened from the summary of the first setup */
-const FL=window.IB_FLOW,wBlank=()=>({name:'',age:'',sex:'',height:'',weight:'',act:'',nosp:'',sport:[],want:'',goal:'',rate:'',train:[],cardio:[],lvl:'',h0:'',h1:'',h2:'',h3:'',hok:'',hre:'',hno:0,pain:[],dis:[],bgd:3,bgm:'30',bge:'',focus:'',prog:'',diet:['all'],meals:4,avoid:[],bfast:[],powder:'',fav:[],skip:[]}),
+const FL=window.IB_FLOW,wBlank=()=>({name:'',age:'',sex:'',height:'',weight:'',act:'',nosp:'',sport:[],want:'',goal:'',rate:'',train:[],cardio:[],lvl:'',h0:'',h1:'',h2:'',h3:'',hok:'',hre:'',hno:0,pain:[],dis:[],bgd:'',bgm:'',bge:'',focus:'',prog:'',diet:['all'],meals:4,avoid:[],bfast:[],powder:'',fav:[],skip:[]}),
   wAge=()=>W.edit?S.profile.age:W.O.age,wUp=()=>!!S.profile.u18&&ageOk(wAge()),/* turning plans on at 18, also in a new setup after a reset */
   wCtx=()=>{const h=hGet().hc;return {edit:W.edit,one:!!W.one,held:!W.edit&&W.O.held===1,up:wUp(),hc:h?h.yes&&!h.ok?'wait':true:false,own:W.edit&&S.templates.length>0}};
 function wInit(edit){const p=S.profile;W={step:'hi',dir:1,edit:!!edit,one:false,O:wBlank()};
@@ -1526,6 +1526,7 @@ let wBusy=false;function wLeave(fn){const g=$('#app>.wz');if(!g){fn();return}if(
 function wTo(id,dir){if(wBusy)return;wLeave(()=>{const O=W.O;if(!O)return;W.dir=dir;W.step=id;if(id==='sum')W.one=false;
   /* the new beginner plan is offered as planned sport once: it is not counted until the person has started */
   if(id==='sport'&&!O.spf&&!O.sport.length&&!O.nosp&&FL.result(O,wCtx()).plan==='beginner'&&O.train.includes('gym')){O.spf=1;O.sport=[{k:'strength',n:String(O.bgd),min:String(O.bgm),i:2,on:false}]}
+  if(id==='days'&&!O.bgd)O.bgd=3;
   wKeep();scrTop(0);render();scrTop(0);const h=$('.wzh h1');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}})}
 /* ---------- later questions ----------
    One small card at the end of Today, at most one a day, never during a workout. p.later = {id: {d: day, a: 'done'|'skip'|'no'}}; "Skip" asks again after 14 days.
@@ -2635,7 +2636,7 @@ const A={
     if(!edit&&!['teen','ok'].includes(ageState(O.age))){stop('age',ageState(O.age)==='low'?'Ironbook is for people 16 and older.':'Enter your age, from 16 to 100.',['o_age']);return}
     /* a branch that got new questions is answered first. The health questions alone never stop somebody who only changes something else */
     const op=FL.open(O,x);if(op!=='sum'&&!(edit&&!up&&op==='hc')){const e=wBad(op)||['Answer every question first'];W.step=op;W.one=!edit;render();scrTop(0);wBadShow(e);return}
-    if(edit&&!wAny()){W.O=null;W.edit=false;tab='today';render();scrTop(0);return}/* opened and closed: nothing is written */
+    if(edit&&!wAny()){/* opened and closed: nothing is written; meal plans that do not fit may be offered again */mpNo=[];if(tgOn(p)&&mpBads().length)mpCheck();W.O=null;W.edit=false;tab='today';render();scrTop(0);mpNo.length?noDish():toast('Saved');return}
     const lv0=p.lvl||(S.program==='beginner'?'new':''),gym0=gymOn(p),calc0=JSON.stringify(calcTargets(p)),ask=edit&&S.templates.length>0,lim=FL.result(O,x).limits,zero=()=>({kcal:0,p:0,c:0,f:0}),
       done=t=>{planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);toast(t)};
     if(!edit){S.name=(O.name||'').trim()||'Me';p.age=+O.age;p.ageAt=p.setAt=today();if(!up)p.u18=0;/* nothing of the empty profile may stay as if it was an answer */['sex','height','weight','act','am','sport','rate','want','back'].forEach(k=>{p[k]=null})}

@@ -5,12 +5,13 @@ import sys,os
 HERE=os.path.dirname(os.path.abspath(__file__));OLD=sys.argv[1] if len(sys.argv)>1 else None;sys.argv=[sys.argv[0],OLD or '']
 __file__=HERE+'/workout_test.py';exec(open(__file__).read().split('\nsrv=[]')[0])
 HOOK="window.__d={food,get S(){return S},get ALL(){return ALL},get W(){return W},A,C,render,go,today,save,genPlan,mpWhy:x=>mpWhy(x),calcTargets,progTemplates,sync,leaveNow,uiBusy,setLang,textScale,hSet,uid,synced:()=>USER&&!unsynced(USER.id)};\n"
+sys.path.insert(0,HERE);from answers import ANS,FULL
 # seeded plans: two generated ones, an edited one, an own one
 SEED="""S.targets=d.calcTargets(S.profile);const P=[d.genPlan('train',4,['all']),d.genPlan('rest',4,['all']),d.genPlan('rest',4,['all'])];P.forEach((x,i)=>x.id='p'+i);P[0].name='My heavy day';P[2].edited=true;P[2].name='Edited';
  S.plans=[P[0],P[2],P[1],{id:'own',name:'Own',type:'train',meals:[{name:'Lunch',items:[{food:'banana',g:120}]}]}];S.templates.push({id:'x1',name:'C',rot:true,ex:[]},{id:'x2',name:'D',rot:true,ex:[]});S.targets=d.calcTargets(S.profile);d.save();d.render()"""
 PL="return JSON.stringify(S.plans)"
 def goals(p,ch,close=None,pg='pgkeep'):# the real way: Edit goals, the answers, the last button
-  p.js("A.mclose();A.editgoals()");p.p.wait_for_timeout(60);p.js("Object.assign(d.W.O,a);d.W.step=5;d.render()",ch);p.p.wait_for_timeout(60);p.txt=p.p.inner_text('#wgo');p.p.click('#wgo')
+  p.js("A.mclose();A.editgoals()");p.p.wait_for_timeout(60);p.js(ANS+"ANS(d,a)",ch);p.p.wait_for_timeout(60);p.txt=p.p.inner_text('#wgo');p.p.click('#wgo')
   p.p.wait_for_function("()=>!document.querySelector('#app>.wz')");p.toast=p.p.evaluate("()=>[...document.querySelectorAll('.toast')].map(x=>x.innerText).join()");p.p.wait_for_timeout(1100)
   p.asked=bool(p.p.query_selector('#modal:not([hidden]) [data-a='+pg+']'))# since v89 the workout days are asked about first
   if p.asked:p.p.click('[data-a='+pg+']');p.p.wait_for_timeout(1100)

@@ -2,10 +2,17 @@
 Usage: python3 tools/wizard_test.py <folder of the version before (v97)> [folder for pictures]
 PART=walk,edit,phones,layout runs only some parts."""
 import sys,os,re,json
-here=os.path.dirname(os.path.abspath(__file__));old=sys.argv[1];pics=sys.argv[2] if len(sys.argv)>2 else None;PART=os.environ.get('PART','walk edit phones layout')
-src=open(here+'/age_test.py').read();sys.argv=[sys.argv[0]];exec(compile(src[:src.index('srv=[]\ntry:')],here+'/age_test.py','exec'))
+here=os.path.dirname(os.path.abspath(__file__));old=OLDV=sys.argv[1];pics=sys.argv[2] if len(sys.argv)>2 else None;PART=os.environ.get('PART','walk edit phones layout')
+src=open(here+'/age_test.py').read();sys.argv=[sys.argv[0]];exec(compile(src[:src.index('srv=[]\ntry:')],here+'/age_test.py','exec'));old=OLDV
 FAKE=FAKE.replace("rpc:async()=>({data:null})","rpc:async n=>{(window.__rpc=window.__rpc||[]).push(n);return {data:null}},storage:{from:()=>({list:async()=>({data:[],error:null}),remove:async()=>({})})}");assert '__rpc' in FAKE
-HOOK=HOOK.replace('uid};','uid,laterQ,tgOn,measureTDEE,wantFood};')
+HOOK=HOOK.replace('uid};','uid,laterQ,tgOn,measureTDEE,wantFood,outNow};')
+_gate=gate
+def gate(b,*a,**k):# nothing may reach the real server
+  n=b.new_context
+  def ctx(**q):c=n(**q);c.route('**/*.supabase.co/**',lambda r:r.fulfill(status=200,body='{}'));return c
+  b.new_context=ctx
+  try:return _gate(b,*a,**k)
+  finally:b.new_context=n
 W="()=>__d.W.step";S_="()=>JSON.parse(JSON.stringify(__d.S))";NO={'h0':'n','h1':'n','h2':'n','h3':'n'}
 BASE={'age':'30','want':'all','goal':'lose','rate':None,'train':['gym'],'cardio':['Running'],'lvl':'new','hc':NO,'days':None,'min':'30','place':'gym','focus':'str','prog':'ul','pain':[],'sex':'f','height':'165','weight':'60,5','move':'1.38','sport':'none','diet':None,'meals':'5','avoid':['fish']}
 def act(g,k,v):
@@ -14,7 +21,7 @@ def act(g,k,v):
   if k in('want','goal','lvl','min','place','focus','prog','sex','powder'):g.click(f'#app [data-a=wpick][data-v="{v}"]');return
   if k=='move':g.click(f'#app [data-a=aqact][data-v="{v}"]');return
   if k in('age','height','weight','name'):i={'age':'#o_age','height':'#o_h','weight':'#o_w','name':'#o_name'}[k];g.click(i);g.wait_for_timeout(110);g.fill(i,'');g.type(i,v)
-  elif k in('train','cardio','pain','avoid','diet','bfast','fav','dis'):[g.click(f'#app [data-a=wtog][data-v="{x}"]') for x in v or []]
+  elif k in('train','cardio','pain','avoid','diet','bfast','fav','dis'):[g.click(f'#app [data-a=wtog][data-v="{x}"]') for x in v or [] if not g.query_selector(f'#app [data-a=wtog][data-v="{x}"].on')]
   elif k=='hc':[(g.click(f'#app [data-k={q}][data-v="{x}"]' if q!='hok' else '#app [data-k=hok]'),g.wait_for_timeout(30)) for q,x in v.items()]
   elif k=='meals':g.click(f'#app [data-a=wmeals][data-v="{v}"]')
   elif k=='sport' and v:
@@ -34,6 +41,8 @@ def walk(g,over={},until='sum'):
     seen.append(k);act(g,k,a[k])
     if not stepto(g,k):seen.append('STOP');return seen
   return seen
+def other(g,mail):# the sign-in screen, then another person
+  g.wait_for_selector('#app>.gate');g.wait_for_timeout(500);g.click('.gate [data-v=google]');g.wait_for_timeout(100);g.evaluate("m=>__in(m)",mail);g.wait_for_timeout(300)
 def new(b,url,w=390,h=844):g=page(b,url,w,h);g.evaluate("()=>{const d=__d;d.S.onb=false;d.W.O=null;d.render()}");g.wait_for_timeout(100);return g
 def fin(g):g.click('#wgo');g.wait_for_function("()=>__d.S.onb&&!__d.W.O",timeout=3000);g.wait_for_timeout(500);return g.evaluate(S_)
 FOOD=['sex','height','weight','move','sport','diet','meals','avoid'];txt=lambda g:g.inner_text('#app');off=lambda s:s['targets']['rest']['kcal']==0
@@ -77,9 +86,9 @@ try:
     g=gate(b,url);g.evaluate("()=>localStorage.setItem('ironbook.signupage',JSON.stringify({a:30,e:''}))");g.evaluate("()=>__in('a@t.lt')");g.wait_for_selector('.wz:not(.sk)');g.click('#wgo');stepto(g,'hi');T('age from sign-up is not asked again',g.evaluate(W)=='want' and g.evaluate("()=>__d.W.O.age")==30,g.evaluate(W));T('… and Back leads to the start',(g.click('[data-a=wback]'),stepto(g,'want'),g.evaluate(W))[2]=='hi')
     # 5. draft: a reload in the middle, Back, another account, no connection
     g.click('#wgo');stepto(g,'hi');walk(g,{},'min');g.evaluate("()=>{__d.W.O.pain=['k'];dispatchEvent(new Event('pagehide'))}");D=g.evaluate("()=>localStorage.getItem('ironbook.setup')");T('draft: no health answers',not re.search(r'"(h[0-3]|hok|hre|hno|pain)"',D) and '"train":["gym"]' in D,D)
-    g.evaluate("()=>{__d.leaveNow?0:0}");g.context.set_offline(True);g.context.set_offline(False);ses=g.evaluate("()=>JSON.stringify(__ses)");g.add_init_script("window.__ses="+ses);g.reload();g.wait_for_function('window.__d');g.evaluate("()=>__in('a@t.lt')");g.wait_for_selector('.wz:not(.sk)');g.wait_for_timeout(300)
+    ses=g.evaluate("()=>JSON.stringify(__ses)");g.add_init_script("window.__ses="+ses);g.reload();g.wait_for_function('window.__d');g.evaluate("()=>__in('a@t.lt')");g.wait_for_selector('.wz:not(.sk)');g.wait_for_timeout(300)
     T('reload: goes on at the health questions',g.evaluate(W)=='hc' and g.evaluate("()=>[__d.W.O.age,__d.W.O.want,__d.W.O.goal,__d.W.O.train.join()].join()")=='30,all,lose,gym',(g.evaluate(W),g.evaluate("()=>__d.W.O")))
-    g.evaluate("()=>__in('b@t.lt')");g.wait_for_timeout(900);T('another account does not get the draft',g.evaluate("()=>!__d.W.O||__d.W.O.want===''"),g.evaluate("()=>__d.W"));T('… it still waits',"a@t.lt" in g.evaluate("()=>localStorage.getItem('ironbook.setup')"))
+    g.evaluate("()=>__d.outNow('local')");other(g,'b@t.lt');g.wait_for_selector('.wz:not(.sk)');g.wait_for_timeout(600);T('another account does not get the draft',g.evaluate("()=>__d.W.step+'|'+__d.W.O.want")=='hi|',g.evaluate("()=>__d.W"));g.evaluate("()=>__d.outNow('local')");other(g,'a@t.lt');g.wait_for_selector('.wz:not(.sk)');g.wait_for_timeout(300);T('… the first one goes on where it was',g.evaluate("()=>__d.W.step+'|'+__d.W.O.want")=='hc|all',g.evaluate("()=>__d.W"))
     g=new(b,url);p=walk(g,{},'height');B=[]
     while g.evaluate(W)!='hi':k=g.evaluate(W);B.append(k);g.click('[data-a=wback]');stepto(g,k)
     T('Back through every question',B==['height']+p[::-1],B);T('… the answers are still there',g.evaluate("()=>[__d.W.O.goal,__d.W.O.lvl,__d.W.O.sex].join()")=='lose,new,f');g.context.set_offline(True);p=walk(g);s=fin(g);T('without a connection to the end',s['onb'] and s['program']=='beginner' and not off(s))
@@ -132,15 +141,15 @@ try:
   b.close()
   if 'phones' in PART:
     # 10. two phones, one with the version before
-    N={'__name__':'x'};w=open(here+'/workout_test.py').read();sys.argv=['x',old];w=w[:w.index('srv=[]\ntry:')].replace('window.__d={','window.__d={get W(){return W},laterQ,calcTargets,dayTarget,');exec(compile(w,here+'/workout_test.py','exec'),N);print('two phones …')
-    b=pw.chromium.launch();Ph,data,UA=N['Phone'],N['data'],N['UA_'];sn=N['serve'](root);so=N['serve'](old);nu,ou=[f'http://127.0.0.1:{z.server_address[1]}/index.html' for z in(sn,so)]
+    N={'__name__':'x','__file__':here+'/workout_test.py'};w=open(here+'/workout_test.py').read();sys.argv=['x',old];w=w[:w.index('srv=[]\ntry:')].replace('window.__d={','window.__d={get W(){return W},laterQ,calcTargets,dayTarget,');exec(compile(w,here+'/workout_test.py','exec'),N);print('two phones …')
+    b=pw.chromium.launch();Ph,data,UA=N['Phone'],N['data'],N['UA_'];sn=N['serve'](root);so=N['serve'](old);nu,ou=[f'http://127.0.0.1:{z.server_port}/index.html' for z in(sn,so)]
     PR="return JSON.parse(JSON.stringify(S.profile))"
     A,B=Ph(b,nu,UA,data(UA)),Ph(b,nu,UA,data(UA));A.synced();B.synced();A.synced()
     A.js("Object.assign(S.profile,{want:'train',rate:.3,later:{pain:{d:'2026-12-20',a:'done'}},setAt:'2026-12-10',ageAt:'2026-12-10'});d.save()");B.js("Object.assign(S.profile,{later:{len:{d:'2026-12-21',a:'no'},pain:{d:'2026-12-19',a:'skip'}},setAt:'2026-12-12',ageAt:'2026-12-12'});d.save()")
     for _ in range(3):A.synced();B.synced()
     p,q=A.js(PR),B.js(PR);T('two phones: the same',p==q,(p,q));T('… later answers joined, the newer one counts',p['later']=={'pain':{'d':'2026-12-20','a':'done'},'len':{'d':'2026-12-21','a':'no'}},p['later']);T('… dates: first setup, last age',p['setAt']=='2026-12-10' and p['ageAt']=='2026-12-12',p);T('… nothing to choose',A.ids()['conf']==0 and B.ids()['conf']==0)
     k=len(N['SENT']);[(A.synced(),B.synced()) for _ in range(3)];T('… and it is quiet',len(N['SENT'])==k)
-    N['DB' if 'DB' in N else '__name__'] ;C=Ph(b,ou,UA,data(UA))
+    C=Ph(b,ou,UA,data(UA))
     for _ in range(3):C.synced();A.synced()
     C.js("S.weights.push({date:'2026-12-02',kg:81});d.save()")
     for _ in range(3):C.synced();A.synced()

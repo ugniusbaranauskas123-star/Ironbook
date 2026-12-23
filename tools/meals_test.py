@@ -5,6 +5,7 @@ import sys,os,re,json,shutil,subprocess,time,socket
 from playwright.sync_api import sync_playwright
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));old=sys.argv[1] if len(sys.argv)>1 else None;shots=sys.argv[2] if len(sys.argv)>2 else None
 HOOK="window.__d={get S(){return S},get W(){return W},A,V,render,go,today,save,setLang,genPlan,wInit,textScale,uid,macros,food};\n"
+sys.path.insert(0,root+'/tools');from answers import ANS,FULL
 MARK="document.addEventListener('click',e=>{if(e.target.id==='modal')"
 ok=bad=0
 def T(name,x,info=''):
@@ -43,7 +44,7 @@ try:
  with sync_playwright() as pw:
   b=pw.chromium.launch();g=page(b,url)
   # setup
-  g.evaluate("()=>{const d=__d;d.S.onb=false;d.wInit();Object.assign(d.W.O,{act:1.38,nosp:'y',age:'30',height:'180',weight:'80',goals:['keep'],train:['none']});d.W.step=5;d.render()}");g.wait_for_timeout(500)
+  g.evaluate("()=>{"+ANS+"const d=__d;d.S.onb=false;d.wInit();ANS(d,"+FULL+");ANS(d,{want:'food'},'meals')}");g.wait_for_timeout(500)
   A="()=>[...document.querySelectorAll('.mrec button')].map(x=>[x.textContent,x.getAttribute('aria-checked'),x.classList.contains('on'),x.classList.contains('rc')])"
   a=g.evaluate(A);T('setup: 1–6, 4 is chosen',[x[0] for x in a]==list('123456') and [x[0] for x in a if x[2]]==['4']==[x[0] for x in a if x[1]=='true'],a);T('setup: 4 and 5 are marked',[x[0] for x in a if x[3]]==['4','5'],a)
   T('setup: said in words',g.evaluate("()=>document.getElementById(document.querySelector('.mrec').getAttribute('aria-describedby')).textContent").startswith('4–5 meals a day'));T('setup: group has a name',g.get_by_role('radiogroup',name='Meals per day').count()==1)
@@ -59,7 +60,7 @@ try:
     g.evaluate("()=>document.querySelectorAll('.toast').forEach(x=>x.remove())");g.evaluate(f);t=g.evaluate(TOAST);T(n+': one clear message',t.count(MSG)==1 and '|' not in t,t);T(n+': nothing changes',g.evaluate(PL)==k)
   T('reason is food',g.evaluate("()=>IB_PLAN.why")=='food')
   g.evaluate("()=>{const d=__d;d.A.dislikefood({v:d.food(d.S.plans[0].meals[0].items[0].food).name})}");T('never suggest: says it, plan stays',MSG in g.evaluate(TOAST) and g.evaluate(PL)==k,g.evaluate(TOAST))
-  g.evaluate("()=>{__d.A.editgoals();__d.W.step=5;__d.render();__d.A.onbsave()}");g.wait_for_timeout(300);T('edit goals: old plans stay',g.evaluate(PL)==k,g.evaluate(TOAST));T('edit goals: says it',MSG in g.evaluate(TOAST),g.evaluate(TOAST))
+  g.evaluate("()=>{__d.A.editgoals();__d.A.onbsave()}");g.wait_for_timeout(300);T('edit goals: old plans stay',g.evaluate(PL)==k,g.evaluate(TOAST));T('edit goals: says it',MSG in g.evaluate(TOAST),g.evaluate(TOAST))
   g.evaluate("()=>{const S=__d.S;S.profile.u18=1;__d.A.gen()}");g.evaluate("()=>IB_PLAN.generate({kcal:2000,p:100,c:200,f:60},{age:17,meals:4})");T('reason is age',g.evaluate("()=>IB_PLAN.why")=='age')
   T('no errors',not g.errs,g.errs)
   # the sentence about protein
@@ -79,7 +80,7 @@ try:
      def shot(q,f):
        if shots and (w,s) in((320,1.3),(375,1)) and l in('en','lt','de','ar'):g.locator(q).first.scroll_into_view_if_needed();g.wait_for_timeout(350);g.screenshot(path=f'{shots}/{f}_{w}_{int(s*100)}_{l}.png')
      shot('.mrec','diet');shot('.opn .note','protein')
-     g.evaluate("()=>{const d=__d;d.S.onb=false;d.wInit();Object.assign(d.W.O,{act:1.38,nosp:'y',age:'30',height:'180',weight:'80'});d.W.step=5;d.render()}");g.wait_for_timeout(150);T(n+': setup fits',not g.evaluate(OVER));shot('.mrec','setup');T(n+': no errors',not g.errs,g.errs);g.context.close()
+     g.evaluate("()=>{"+ANS+"const d=__d;d.S.onb=false;d.wInit();ANS(d,"+FULL+",'meals')}");g.wait_for_timeout(150);T(n+': setup fits',not g.evaluate(OVER));shot('.mrec','setup');T(n+': no errors',not g.errs,g.errs);g.context.close()
   b.close()
 finally:p.terminate();shutil.rmtree(d,ignore_errors=True)
 print(ok,'ok,',bad,'failed');sys.exit(bad>0)

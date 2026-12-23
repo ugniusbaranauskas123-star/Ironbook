@@ -4,6 +4,7 @@ Usage: python3 tools/finish_test.py <folder of the version before>"""
 import os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'workout_test.py')).read().split('srv=[]\ntry:')[0])
 HOOK=HOOK.replace('window.__d={','window.__d={get W(){return W},tOff:()=>tOff(),')
+import sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from answers import ANS,FULL
 CLEAN="return !/\"(ty|fk|fin|dw|dr|dq)\"/.test(JSON.stringify(S.sessions))"
 START="A.start({v:S.templates[0].id});A.fmexit();"
 # last time: bench 60, row 70, pulldown 80
@@ -83,7 +84,7 @@ try:
   OWN="S.templates[0].ex.push({name:'Dips',sets:2,reps:'9'});S.templates.push({id:'own1',name:'My arms',rot:true,ex:[{name:'Hammer curl',sets:3,reps:'12'}]});d.save();"
   TP="return JSON.stringify([S.templates,S.program,S.pname])"
   def goals(p,do):# through Edit goals as a person would, last step
-    p.js("A.editgoals();const W=d.W;W.step=4;"+do+"d.render()");p.p.wait_for_timeout(150);p.js("A.onbsave()");p.p.wait_for_timeout(1100)
+    p.js("A.editgoals();if(!window.IB_FLOW){const W=d.W;W.step=4;"+do+"d.render();return}"+ANS+"const W={O:{}};"+do+"ANS(d,W.O)");p.p.wait_for_timeout(150);p.js("A.onbsave()");p.p.wait_for_timeout(1100)
   sh=lambda p:p.js("return document.querySelector('#modal').hidden?'':document.querySelector('#modal').innerText")
   NW="W.O.lvl='new';for(const i of [0,1,2,3])W.O['h'+i]='n';"
   p=fresh(b,oldu);p.js(OWN);HOLD=p.js(TP)
@@ -98,7 +99,7 @@ try:
   p=fresh(b,new);p.js(OWN);was=p.js(TP);goals(p,"W.O.goals=['lose'];");T('only a goal changed: no question',not sh(p) and p.js(TP)==was)
   p=fresh(b,new);p.js(OWN+"S.program='beginner';S.profile.lvl='exp';d.save()");was=p.js(TP);goals(p,"W.O.meals=3;");T('beginner days kept earlier, only meals changed: no question',not sh(p) and p.js(TP)==was,sh(p));goals(p,"W.O.prog='ul';");T('… Upper/Lower chosen: asks','What goes away' in sh(p) and p.js(TP)==was)
   p=fresh(b,new);p.js("S.templates=[];d.save()");goals(p,"W.O.prog='ppl';");T('no days yet: nothing to ask',not sh(p) and p.js("return S.program")=='ppl' and p.js("return S.templates.length")>0)
-  p=fresh(b,new);p.js("S.onb=false;S.name='x';d.render()");p.p.wait_for_timeout(200);p.js("const W=d.W;Object.assign(W.O,{act:1.38,nosp:'y',name:'x',age:'30',height:'180',weight:'80',train:['gym'],goals:['keep'],lvl:'exp',prog:'ppl'});W.step=5;A.onbsave()");p.p.wait_for_timeout(1100);T('first setup: never a question',not sh(p) and p.js("return S.program+S.onb")=='ppltrue',(sh(p),p.js("return S.program")))
+  p=fresh(b,new);p.js("S.onb=false;S.name='x';d.render()");p.p.wait_for_timeout(200);p.js(ANS+"ANS(d,"+FULL+");ANS(d,{prog:'ppl'});A.onbsave()");p.p.wait_for_timeout(1100);T('first setup: never a question',not sh(p) and p.js("return S.program+S.onb")=='ppltrue',(sh(p),p.js("return S.program")))
   p=fresh(b,new);p.js(OWN);was=p.js(TP);p.js("d.go('train','program');A.setprog({v:'ppl'},null)");p.p.wait_for_timeout(400);x=sh(p);T('Train, Change program: asks with the list','My arms' in x and p.js(TP)==was,x);p.p.click('[data-a=pguse]');p.p.wait_for_timeout(300);T('… use',p.js("return S.program")=='ppl');p.p.click('.toast [data-a=undo]');p.p.wait_for_timeout(200);T('… Undo',p.js(TP)==was)
   # offline and the other phone
   alone();row(UA_);P=Phone(b,new,UA_,data(UA_));P.js(OWN);P.synced();Q=Phone(b,new,UA_);Q.synced();P.ph['down']=True;goals(P,"W.O.prog='ppl';");P.p.click('[data-a=pguse]');P.p.wait_for_timeout(300);P.reload();P.ph['down']=False;P.synced();Q.synced();T('changed offline: the other phone gets the same days',P.js("return JSON.stringify(S.templates.map(t=>t.name).sort())")==Q.js("return JSON.stringify(S.templates.map(t=>t.name).sort())") and Q.js("return S.program")=='ppl')

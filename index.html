@@ -1509,11 +1509,11 @@ const wErr=(t,ids)=>{(ids||[]).forEach(id=>{const i=$('#'+id);i.setAttribute('ar
 document.addEventListener('input',e=>{if(e.target.closest('.wz')){const x=$('#werr');if(x)x.hidden=true;wKeep()}});document.addEventListener('change',e=>{if(e.target.closest('.wz'))wKeep()});
 addEventListener('pagehide',()=>{if($('#app>.wz'))wKeep()});
 /* writes the answers about the person and the food into a profile: all = first setup, otherwise only what was changed */
-function wPut(p,all){const O=W.O,ch=id=>all||wCh(id),eat=FL.eats(O),P=FL.path(O,wCtx()),val=v=>n(v)>0?n(v):null;
+function wPut(p,all){const O=W.O,g0=all?'':JSON.stringify(p.goals),ch=id=>all||wCh(id),eat=FL.eats(O),P=FL.path(O,wCtx()),val=v=>n(v)>0?n(v):null;
   if(ch('want'))p.want=O.want;if(ch('sex'))p.sex=O.sex||null;if(ch('height'))p.height=val(O.height);if(ch('weight'))p.weight=val(O.weight);
   if(eat&&(all||wCh('move')||wCh('sport'))){if(aqMvOk(O)){p.act=+O.act;p.am=2;p.sport=aqVal(O);delete p.amNo}else p.act=null}
   if(eat?ch('goal')||ch('rate'):all){O.gt=1;p.goals=eat?FL.goals(O,all?[]:p.goals):['keep'];if(eat&&FL.LIM[O.goal])p.rate=+O.rate;else p.rate=null}
-  if(P.includes('focus')&&ch('focus'))p.goals=(p.goals||[]).filter(g=>g!=='strong').concat(O.focus==='str'?['strong']:[]);p.goal=window.IB_PLAN.goalAdj(p.goals);
+  if(P.includes('focus')&&ch('focus'))p.goals=(p.goals||[]).filter(g=>g!=='strong').concat(O.focus==='str'?['strong']:[]);if(JSON.stringify(p.goals)!==g0)p.goal=window.IB_PLAN.goalAdj(p.goals);
   if(ch('want')||ch('train'))p.train=O.want==='food'||!O.train.length?['none']:O.train.slice();if(ch('cardio'))p.cardio=O.cardio.slice();
   for(const k of ['diet','avoid','bfast','fav'])if(ch(k))p[k]=O[k].slice();if(ch('powder'))p.powder=O.powder||'';if(ch('dis'))p.dislike=O.dis.slice();if(ch('meals'))p.meals=Math.max(1,Math.min(6,+O.meals||4))}
 const wBg=p=>{const O=W.O;p.bg={days:+O.bgd||3,min:+O.bgm||30,eq:O.bge||'gym',wk:(p.bg||{}).wk||1}};
@@ -1526,7 +1526,7 @@ let wBusy=false;function wLeave(fn){const g=$('#app>.wz');if(!g){fn();return}if(
 function wTo(id,dir){if(wBusy)return;wLeave(()=>{const O=W.O;if(!O)return;W.dir=dir;W.step=id;if(id==='sum')W.one=false;
   /* the new beginner plan is offered as planned sport once: it is not counted until the person has started */
   if(id==='sport'&&!O.spf&&!O.sport.length&&!O.nosp&&FL.result(O,wCtx()).plan==='beginner'&&O.train.includes('gym')){O.spf=1;O.sport=[{k:'strength',n:String(O.bgd),min:String(O.bgm),i:2,on:false}]}
-  if(id==='days'&&!O.bgd)O.bgd=3;
+  /* where the scale starts */if(id==='days'&&!O.bgd)O.bgd=3;if(id==='rate'&&!FL.ok('rate',O,wCtx()))O.rate={lose:.5,build:.2}[O.goal];
   wKeep();scrTop(0);render();scrTop(0);const h=$('.wzh h1');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}})}
 /* ---------- later questions ----------
    One small card at the end of Today, at most one a day, never during a workout. p.later = {id: {d: day, a: 'done'|'skip'|'no'}}; "Skip" asks again after 14 days.
@@ -2590,7 +2590,7 @@ const A={
   wskip:()=>{if(wBusy)return;const O=W.O,id=W.step,k={move:'act'}[id]||id;if(id==='hc'){O.hno=1;['h0','h1','h2','h3','hok'].forEach(q=>O[q]='')}else{O[k]='';if(!O.skip.includes(id))O.skip.push(id)}wTo(FL.next(id,O,wCtx()),1)},
   wropen:d=>{if(wBusy)return;W.one=!W.edit;wTo(d.v,1)},
   wstep:d=>{if(wBusy)return;const r=WR[d.k](),v=n(W.O[d.k]);wrSet(d.k,v>0?v+d.v*r.s:r.m||r.a)},
-  wpick:(d,b)=>{if(wBusy)return;const O=W.O,id=W.step;O[d.k]=d.v;if(d.k==='goal'){O.gt=1;if(!FL.LIM[d.v]||!(O.rate>=FL.LIM[d.v][0]&&O.rate<=FL.LIM[d.v][1])||d.v!==W.g0)O.rate={lose:.5,build:.2}[d.v]||'';W.g0=d.v}
+  wpick:(d,b)=>{if(wBusy)return;const O=W.O,id=W.step,g0=O.goal;O[d.k]=d.v;if(d.k==='goal'){O.gt=1;if(g0!==d.v)O.rate=''}
     /* someone who only kept a log chooses the program now */if(d.k==='want'&&W.edit&&W.o0.want==='log'&&!wCh('lvl'))O.lvl=O.prog='';
     if(/^h[0-3]$/.test(d.k))O.hno=0;wKeep();if(/^h[0-3]$|^hok$|^hre$/.test(d.k)){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);const e=$(`#app [data-a=wpick][data-k="${d.k}"]`+(d.k==='hok'?'':`[data-v="${d.v}"]`));if(e)e.focus({preventScroll:true});return}
     document.querySelectorAll(`[data-a=wpick][data-k="${d.k}"]`).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});{const x=$('#werr');if(x)x.hidden=true}/* one answer = go on */setTimeout(()=>{if(W.O===O&&W.step===id)A.wnext()},220)},
@@ -2636,7 +2636,7 @@ const A={
     if(!edit&&!['teen','ok'].includes(ageState(O.age))){stop('age',ageState(O.age)==='low'?'Ironbook is for people 16 and older.':'Enter your age, from 16 to 100.',['o_age']);return}
     /* a branch that got new questions is answered first. The health questions alone never stop somebody who only changes something else */
     const op=FL.open(O,x);if(op!=='sum'&&!(edit&&!up&&op==='hc')){const e=wBad(op)||['Answer every question first'];W.step=op;W.one=!edit;render();scrTop(0);wBadShow(e);return}
-    if(edit&&!wAny()){/* opened and closed: nothing is written; meal plans that do not fit may be offered again */mpNo=[];if(tgOn(p)&&mpBads().length)mpCheck();W.O=null;W.edit=false;tab='today';render();scrTop(0);mpNo.length?noDish():toast('Saved');return}
+    if(edit&&!wAny()){/* opened and closed: nothing is written; meal plans that do not fit may be offered again */mpNo=[];const mp=p.mp;if(tgOn(p)&&mpBads().length)mpCheck();if(mp===undefined)delete p.mp;else p.mp=mp;W.O=null;W.edit=false;tab='today';render();scrTop(0);mpNo.length?noDish():toast('Saved');return}
     const lv0=p.lvl||(S.program==='beginner'?'new':''),gym0=gymOn(p),calc0=JSON.stringify(calcTargets(p)),ask=edit&&S.templates.length>0,lim=FL.result(O,x).limits,zero=()=>({kcal:0,p:0,c:0,f:0}),
       done=t=>{planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);toast(t)};
     if(!edit){S.name=(O.name||'').trim()||'Me';p.age=+O.age;p.ageAt=p.setAt=today();if(!up)p.u18=0;/* nothing of the empty profile may stay as if it was an answer */['sex','height','weight','act','am','sport','rate','want','back'].forEach(k=>{p[k]=null})}

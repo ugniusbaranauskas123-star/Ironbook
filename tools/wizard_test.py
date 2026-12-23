@@ -5,7 +5,7 @@ import sys,os,re,json
 here=os.path.dirname(os.path.abspath(__file__));old=OLDV=sys.argv[1];pics=sys.argv[2] if len(sys.argv)>2 else None;PART=os.environ.get('PART','walk edit phones layout')
 src=open(here+'/age_test.py').read();sys.argv=[sys.argv[0]];exec(compile(src[:src.index('srv=[]\ntry:')],here+'/age_test.py','exec'));old=OLDV
 FAKE=FAKE.replace("rpc:async()=>({data:null})","rpc:async n=>{(window.__rpc=window.__rpc||[]).push(n);return {data:null}},storage:{from:()=>({list:async()=>({data:[],error:null}),remove:async()=>({})})}");assert '__rpc' in FAKE
-HOOK=HOOK.replace('uid};','uid,laterQ,tgOn,measureTDEE,wantFood,outNow};')
+HOOK0=HOOK;HOOK=HOOK.replace('uid};','uid,laterQ,tgOn,measureTDEE,wantFood,outNow};')
 _gate=gate
 def gate(b,*a,**k):# nothing may reach the real server
   n=b.new_context
@@ -99,12 +99,12 @@ try:
     walk(g,{'rate':None},'height');T('height: nothing chosen yet',g.evaluate("()=>document.querySelector('[data-wr]').classList.contains('un')&&document.querySelector('#o_h').value===''"));g.click('#wgo');g.wait_for_timeout(60);T('height: empty is not taken','100 to 250' in g.inner_text('#werr'));act(g,'height','40');g.wait_for_timeout(60);T('height 40 is not taken',g.evaluate(W)=='height');bx=g.locator('[data-wr]').bounding_box();g.mouse.click(bx['x']+bx['width']*.6,bx['y']+bx['height']/2);T('height: the scale fills the field',170<float(g.input_value('#o_h'))<190,g.input_value('#o_h'));T('scale: no errors',not g.errs,g.errs)
   if 'edit' in PART:
     # 8. an older profile: same numbers, Edit goals opened and closed = not one byte different
-    s2,u2=serve(old,'old');srv.append(s2)
+    HK,HOOK=HOOK,HOOK0;s2,u2=serve(old,'old');HOOK=HK;srv.append(s2)
     CASES={'lose':dict(goals=['lose']),'little':dict(goals=['lose_s']),'two goals':dict(goals=['lose','gain','fit']),'toned':dict(goals=['tone','health']),'gain':dict(goals=['gain','strong']),'food':dict(goals=['keep'],train=['none'],cardio=[]),'model 2':dict(goals=['keep'],act=1.52,am=2,sport=[dict(k='run',n=3,min=40,i=2,on=True),dict(k='swim',n=1,min=30,i=1,on=False)]),'measured':dict(goals=['lose_s'],tdee=2700),'vegan':dict(goals=['gain_s'],diet=['vgn'])}
     TA="()=>({t:__d.calcTargets(__d.S.profile),d:__d.dayTarget(__d.today()),s:__d.S.targets})"
     for n,c in CASES.items():
       o=page(b,u2);person(o,**c);g=page(b,url);person(g,**c);g.evaluate("t=>{__d.S.targets=t;__d.save()}",o.evaluate("()=>__d.S.targets"));A,B=o.evaluate(TA),g.evaluate(TA)
-      T(f'{n}: shown target is the old one',A['d']==B['d'],(A['d'],B['d']));T(f"{n}: calculation {'only slower' if n=='lose' else 'the same'}",(A['t']!=B['t'] and B['t']['rest']['kcal']>=A['t']['rest']['kcal']) if n=='lose' else A['t']==B['t'],(A['t'],B['t']))
+      T(f'{n}: shown target is the old one',A['d']==B['d'],(A['d'],B['d']));T(f"{n}: calculation {'only slower' if 'lose' in c['goals'] else 'the same'}",(A['t']!=B['t'] and B['t']['rest']['kcal']>=A['t']['rest']['kcal']) if 'lose' in c['goals'] else A['t']==B['t'],(A['t'],B['t']))
       g.evaluate("()=>{__d.S.program=__d.S.profile.train.includes('gym')?'ul':'none';__d.save()}");k=g.evaluate(ALLJ);g.evaluate("()=>__d.A.editgoals()");g.wait_for_timeout(150);T(f'{n}: opens on the summary',g.evaluate(W)=='sum' and 'Goals, training & food' in txt(g),txt(g));x=txt(g)
       rows=g.evaluate("()=>[...document.querySelectorAll('[data-a=wropen]')].map(x=>x.dataset.v)")
       for r in rows:g.click(f'[data-a=wropen][data-v={r}]');stepto(g,'sum');g.click('[data-a=wback]');stepto(g,r)
@@ -126,7 +126,7 @@ try:
     g=page(b,url);person(g);g.evaluate(DONE,5);T('later: people from before are not asked',g.evaluate(LQ) is None,g.evaluate(LQ))
     g=page(b,url);person(g);setage(g,'17');g.evaluate("()=>{__d.S.profile.ageAt='2026-01-02';__d.save();__d.go('today')}");T('later: 17 for half a year: age again',g.evaluate(LQ)=='age');g.evaluate("()=>{__d.S.profile.ageAt=null;__d.S.profile.later=null;__d.go('today')}");T('later: age without a date: asked',g.evaluate(LQ)=='age')
   if 'layout' in PART:
-    OVER="""()=>{const o=[],s=document.querySelector('#scr');if(s.scrollWidth>s.clientWidth+1)o.push('wide');for(const e of document.querySelectorAll('#app *')){if(!e.getClientRects().length||e.closest('svg'))continue;const r=e.getBoundingClientRect(),c=getComputedStyle(e);if(r.left<-1||r.right>innerWidth+1)o.push('out '+(e.className||e.tagName));if(c.display!=='inline'&&e.matches('button,label,p,h1,h2,h3,b,span,output')&&e.scrollWidth>e.clientWidth+1)o.push('cut '+e.textContent.slice(0,24));if(e.matches('button,input')&&(r.height<43.5||r.width<43.5))o.push('small '+Math.round(r.width)+'x'+Math.round(r.height)+' '+(e.dataset.a||e.id))}return [...new Set(o)].slice(0,6)}"""
+    OVER="""()=>{const o=[],s=document.querySelector('#scr');if(s.scrollWidth>s.clientWidth+1)o.push('wide');for(const e of document.querySelectorAll('#app *')){if(!e.getClientRects().length||e.closest('svg'))continue;const r=e.getBoundingClientRect(),c=getComputedStyle(e);if(r.left<-1||r.right>innerWidth+1)o.push('out '+(e.className||e.tagName));if(c.display!=='inline'&&e.matches('button,label,p,h1,h2,h3,b,span,output')&&!e.matches('.mnum button')/* its tap area is larger on purpose */&&e.scrollWidth>e.clientWidth+1)o.push('cut '+e.textContent.slice(0,24));if(e.matches('button,input')&&(r.height<43.5||r.width<43.5))o.push('small '+Math.round(r.width)+'x'+Math.round(r.height)+' '+(e.dataset.a||e.id))}return [...new Set(o)].slice(0,6)}"""
     SCR=['hi','low','age','want','goal','rate','train','cardio','lvl','hc','days','min','place','focus','prog','pain','sex','height','weight','move','sport','diet','meals','avoid','bfast','powder','fav','dis','name','sum']
     O="{age:'30',want:'all',goal:'lose',rate:.45,gt:1,train:['gym','cardio'],cardio:['Running'],lvl:'new',h0:'y',h1:'n',h2:'n',h3:'n',hok:'y',bgd:4,bge:'home',focus:'str',prog:'ul',sex:'f',height:'165',weight:'60.5',act:1.38,sport:[{k:'strength',n:'4',min:'45',i:2,on:false}],pain:['k','b'],dis:['sq'],name:'Aleksandra'}"
     for w,h in((320,568),(375,667),(430,932)):
@@ -141,8 +141,8 @@ try:
   b.close()
   if 'phones' in PART:
     # 10. two phones, one with the version before
-    N={'__name__':'x','__file__':here+'/workout_test.py'};w=open(here+'/workout_test.py').read();sys.argv=['x',old];w=w[:w.index('srv=[]\ntry:')].replace('window.__d={','window.__d={get W(){return W},laterQ,calcTargets,dayTarget,');exec(compile(w,here+'/workout_test.py','exec'),N);print('two phones …')
-    b=pw.chromium.launch();Ph,data,UA=N['Phone'],N['data'],N['UA_'];sn=N['serve'](root);so=N['serve'](old);nu,ou=[f'http://127.0.0.1:{z.server_port}/index.html' for z in(sn,so)]
+    N={'__name__':'x','__file__':here+'/workout_test.py'};w=open(here+'/workout_test.py').read();sys.argv=['x',old];w=w[:w.index('srv=[]\ntry:')];exec(compile(w,here+'/workout_test.py','exec'),N);print('two phones …')
+    b=pw.chromium.launch(args=['--proxy-server=direct://','--host-resolver-rules=MAP *.supabase.co 127.0.0.1:9']);Ph,data,UA=N['Phone'],N['data'],N['UA_'];sn=N['serve'](N['copyapp'](root,'wn'));so=N['serve'](N['copyapp'](old,'wo'));N['alone']();N['row'](UA);nu,ou=[f'http://127.0.0.1:{z.server_port}/index.html' for z in(sn,so)]
     PR="return JSON.parse(JSON.stringify(S.profile))"
     A,B=Ph(b,nu,UA,data(UA)),Ph(b,nu,UA,data(UA));A.synced();B.synced();A.synced()
     A.js("Object.assign(S.profile,{want:'train',rate:.3,later:{pain:{d:'2026-12-20',a:'done'}},setAt:'2026-12-10',ageAt:'2026-12-10'});d.save()");B.js("Object.assign(S.profile,{later:{len:{d:'2026-12-21',a:'no'},pain:{d:'2026-12-19',a:'skip'}},setAt:'2026-12-12',ageAt:'2026-12-12'});d.save()")

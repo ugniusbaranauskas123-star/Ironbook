@@ -26,6 +26,12 @@ M=first((lambda t:t[t.index('['):t.rindex(']')+1])(open(root+'/lang/master.js').
 skip={'Ironbook','iPhone:','Android:','auto'}
 PAT=[re.escape(m).replace(re.escape('{0}'),'.+?').replace(re.escape('{1}'),'.+?').replace(re.escape('{2}'),'.+?') for m in M if '{' in m]
 bad=0
+# texts no code uses any more: their place in lang/ stays (positions never move), but they must not come back
+UNUSED=['⚡ {0}','✓ Done','‹ Back','‹ List','‹ All clients','Step by step ›','✓ Liked','✓ done today','saved ✓','Account created ✓','List copied ✓','Meal swapped ✓','Using your real maintenance ✓','−15s']
+allsrc=src+''.join(open(root+'/'+f).read() for f in ('planner.js','flow.js','meals.js','motion.js'))
+for u in UNUSED:
+  if u not in M:bad=1;print('POSITION LOST:',u)
+  if (u[0] if u[0]=='⚡' else u) in allsrc:bad=1;print('USED AGAIN:',u)
 for l in langs:
   L=[t for t in r[l]['seen'] if t in en and not t.startswith('TOAST:') and t not in skip and not re.fullmatch(r"[-+·\s\d.,:/×≈%]*(kcal|kg|g|min|s)?[\s\d.,%]*",t)]
   def known(t):

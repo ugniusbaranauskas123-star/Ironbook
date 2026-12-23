@@ -1,6 +1,7 @@
 """Does every screen fit? Opens all screens, tabs and the common sheets with full data at 320/360/390/430 px and 100/130 % text
 and reports by itself: the page scrolls sideways, text cut or outside its box, texts or buttons on top of each other, tap areas
-under 44x44, fields with letters under 16 px or without a name, controls under the menu/timer/message, a field or the main
+under 44x44, fields with letters under 16 px, controls, rings and sheets whose name for the screen reader is missing, English or only a sign,
+a choice shown only by colour, letters used as icons ("✓"), controls under the menu/timer/message, a field or the main
 button hidden by the keyboard. "zz" = a pseudo language: every text 40 % longer, through the app's own trText.
 Usage: python3 tools/screens_test.py                       (en lt de ar zz at 4 widths, hu el fa th at 2; about 7 minutes)
        python3 tools/screens_test.py lt --only=diet         (some languages, scenes whose name contains "diet")
@@ -141,6 +142,30 @@ KEYS=r"""async([K,full])=>{const R=[],q=(s,r=document)=>[...r.querySelectorAll(s
   const main=modal?q('button.pri',modal).filter(vis).pop():gate&&gate.matches('.gate')?q('#ggo').filter(vis)[0]:fm?q('.fmgo',fm).filter(vis)[0]:null;if(main){let s=main.parentElement,sc=false;while(s&&s!==document.body){if(/auto|scroll/.test(getComputedStyle(s).overflowY)&&s.scrollHeight>s.clientHeight+1)sc=true;s=s.parentElement}const b=main.getBoundingClientRect();if(b.bottom>Y+1&&!sc)R.push(['keyboard over the main button',main.dataset.a||main.id,Math.round(b.bottom)+' of '+Y])}
   e.blur()}
  if(modal)__d.sheetFit(null);else if(fm)__d.fmFit(0);else if(gate)__d.gateFit(null);return R}"""
+# what a screen reader gets: names as the browser itself calculates them (CDP), and states that are only shown by colour
+SAY={'button','textbox','searchbox','combobox','listbox','slider','spinbutton','switch','checkbox','radio','tab','link','dialog','alertdialog','progressbar','meter','menuitem','DisclosureTriangle','image','img','grid','tablist','radiogroup'}
+def names(cdp,lang,en):
+  """controls, rings and sheets without a name, with a name that is only a sign, or with an English one"""
+  R=[]
+  for n in cdp.send('Accessibility.getFullAXTree')['nodes']:
+    role=n.get('role',{}).get('value','')
+    if n.get('ignored') or role not in SAY:continue
+    nm=str(n.get('name',{}).get('value','')).replace('\u2066','').replace('\u2069','').strip();k=None
+    if not nm:k='no name for the screen reader'
+    elif not re.search(r'\w',nm):k='name is only a sign'
+    elif nm in en:k='name left in English'
+    elif re.search('[✓✕✖‹›←→↑↓▲▼⚡]',nm):k='sign inside a name'
+    if k:
+      try:o=cdp.send('DOM.resolveNode',{'backendNodeId':n['backendDOMNodeId']})['object']['objectId'];e=cdp.send('Runtime.callFunctionOn',{'objectId':o,'returnByValue':True,'functionDeclaration':"function(){const e=this,p=e.parentElement,n=x=>x.tagName.toLowerCase()+(x.id?'#'+x.id:'')+[...x.classList].slice(0,2).map(c=>'.'+c).join('')+(x.dataset&&x.dataset.a?`[${x.dataset.a}]`:'');return (p?n(p)+'>':'')+n(e)}"})['result'].get('value','?')
+      except Exception:e='?'
+      R.append([k,role+' '+e,nm[:60]])
+  return R
+STATES=r"""()=>{const R=[],q=s=>[...document.querySelectorAll(s)],vis=e=>e.getClientRects().length>0&&!e.closest('[aria-hidden=true]'),sig=e=>{const n=x=>x.tagName.toLowerCase()+(x.id?'#'+x.id:'')+[...x.classList].slice(0,3).map(c=>'.'+c).join('')+(x.dataset.a?`[${x.dataset.a}]`:'');return (e.parentElement?n(e.parentElement)+'>':'')+n(e)};
+ for(const e of q('button.on:not([data-a=xrm]),button.bon'))if(vis(e)&&!['pressed','selected','checked','current','expanded'].some(a=>e.hasAttribute('aria-'+a)))R.push(['chosen only by colour',sig(e),e.textContent.trim().slice(0,30)]);
+ const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){const p=n.parentElement;if(/[✓✔✕✖‹›▲▼▾▸⚡]|^\s*[×←→↑↓]\s*$/.test(n.nodeValue)&&vis(p)&&!p.closest('script,style,textarea'))R.push(['letter used as an icon',sig(p),n.nodeValue.trim().slice(0,30)])}
+ for(const e of q('body *'))if(vis(e))for(const z of ['::before','::after']){const c=getComputedStyle(e,z).content;if(/[✓✕×‹›▾▸⚡]/.test(c))R.push(['letter used as an icon',sig(e)+z,c])}
+ const m=q('#modal:not([hidden]),#rt:not([hidden]),#fm:not([hidden])').pop();if(m){const d=m.closest('[role=dialog]')||m.querySelector('[role=dialog]');if(!d)R.push(['sheet is not a dialog',sig(m),''])}
+ return R}"""
 PSEUDO="""()=>{const long=s=>s.split(/(\\{\\w+\\})/).map((p,i)=>i%2?p:p.replace(/[A-Za-z]+/g,w=>{let n=Math.max(w.length>2?1:0,Math.round(w.length*.4)),o='';for(const c of w){o+=c;if(n>0&&/[aeiouy]/i.test(c)){o+=c.toLowerCase();n--}}while(n-->0)o+='n';return o})).join('');window.I18N=window.I18N||{};I18N.zz=I18N_EN.map(long)}"""
 def main():
   t0=time.time();d='/tmp/screens_'+str(os.getpid());shutil.copytree(root,d,ignore=shutil.ignore_patterns('.git'));t=open(d+'/index.html').read();assert t.count(MARK)==1;open(d+'/index.html','w').write(t.replace(MARK,HOOK+MARK))
@@ -155,11 +180,14 @@ def main():
     with sync_playwright() as pw:
       b=pw.chromium.launch()
       for l in LANGS:
+        en=set()
         c=b.new_context(viewport={'width':390,'height':844},service_workers='block',reduced_motion='reduce',device_scale_factor=1);g=c.new_page();g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)));g.set_default_timeout(8000)
         for r in('**/supabase.js*','**/fonts.g*/**','**/openfoodfacts.org/**','**/photo.invalid/**'):g.route(r,lambda r:r.abort())
         g.goto(url);g.wait_for_function('window.__d');g.evaluate("()=>{window.AUDITC={}}")
         if l=='zz':g.evaluate(PSEUDO)
         if l!='en':g.evaluate("l=>new Promise(r=>__d.setLang(l,r))",l)
+        cdp=c.new_cdp_session(g)
+        if l not in('en','zz'):en=set(g.evaluate("()=>I18N_EN.filter(t=>/[a-z]{3}/i.test(t)&&__d.trText(t)!==t)"))
         for name,js,kind in SC:
           if kind!='-' and ONLY and ONLY not in name:continue
           try:
@@ -174,6 +202,7 @@ def main():
               g.set_viewport_size({'width':w,'height':HT.get(w,844)})
               try:
                 g.evaluate("async r=>{__d.mc();if(r)__d.render();__d.lazyAll();const f=()=>new Promise(r=>requestAnimationFrame(r));await f();await f()}",kind=='s');note(l,name,w,sc,g.evaluate(AUDIT,[kind,sc]));seen+=1
+                if (w,sc)==(WID[0],SCL[0]):note(l,name,w,sc,g.evaluate(STATES)+names(cdp,l,en))
                 if (w,sc) in((WID[0],SCL[-1]),(WID[-1],SCL[0])):note(l,name,w,sc,[(a,x.split(' ')[0] or '?',x+' '+y) for a,x,y in g.evaluate(KEYS,[260 if w<360 else 336,0])])
                 if SHOTS and w==WID[0] and sc==SCL[-1]:g.screenshot(path=f"{SHOTS}/{l}_{name.replace(' ','_')}.png")
               except Exception as e:fails+=1;print('AUDIT FAILED',l,name,w,sc,str(e)[:300])

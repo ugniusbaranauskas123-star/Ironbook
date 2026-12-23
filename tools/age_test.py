@@ -79,7 +79,7 @@ try:
     T(f'setup {v} done',g.evaluate("()=>{const S=__d.S;return S.onb&&S.profile.u18===1&&!S.templates.length&&!S.plans.length&&S.targets.rest.kcal===0&&S.profile.goals.join()==='keep'}"));gated(g,'new '+v);T(f'{v} no errors',not g.errs,g.errs)
     # by hand: a workout day, a meal plan, food, weight
     g.evaluate("()=>{const d=__d;d.go('diet','plans');d.A.addplan();d.S.plans[0].meals[0].items.push({food:'banana',g:120});d.save();d.render()}");T(f'{v} own meal plan',g.evaluate("()=>__d.S.plans.length===1&&!!document.querySelector('.meal')"))
-    g.evaluate("()=>{const d=__d;d.A.mclose();d.A.useplan({v:d.S.plans[0].id});d.go('today')}");T(f'{v} log from own plan',g.evaluate("()=>__d.S.log[__d.today()].items.length===1"));T(f'{v} own numbers stay as typed',g.evaluate("()=>__d.S.log[__d.today()].items[0].g===120"))
+    g.evaluate("()=>{const d=__d;d.A.mclose();d.A.useplan({v:d.S.plans[0].id});MEALS.many(d.S,MEALS.list(d.S,d.today()).map(m=>m.id),{today:d.today()});d.save();d.go('today')}");T(f'{v} log from own plan',g.evaluate("()=>__d.S.log[__d.today()].items.length===1"));T(f'{v} own numbers stay as typed',g.evaluate("()=>__d.S.log[__d.today()].items[0].g===120"))
   g=page(b,url);r=setup(g,'18');T('setup 18 goes on',r=={'st':'want','err':''},r)
   # sign-up asks the age before an account exists
   E="()=>{const e=document.querySelector('#gagee');return e.hidden?'':e.textContent}";CALLS="()=>__calls.filter(x=>/signUp|oauth/.test(x[0])).length"
@@ -166,7 +166,7 @@ try:
         if "lvl:'new'" in js:# since v89 another program asks first; after "yes" the days and targets are the same (the meal plans are made with other random numbers)
           g.wait_for_timeout(700);g.evaluate("()=>{const b=document.querySelector('#modal:not([hidden]) [data-a=pguse]');b&&b.click()}");k=KEEP.replace('S.plans,','')
         o.append(re.sub(r'"id":"[^"]*"','',g.evaluate(k)))
-      o.append(g.evaluate("()=>{const o=[];for(const sex of ['m','f'])for(const age of [18,25,40,70,100])for(const goals of [['lose_s'],['tone'],['keep'],['gain']])for(const train of [['none'],['gym'],['cardio'],['gym','cardio']])o.push(IB_PLAN.targets({sex,age,goals,train,height:175,weight:72,act:1.465,diet:['all']}));return JSON.stringify(o)}"));R.append(o)
+      o.append(g.evaluate("()=>{const o=[];for(const sex of ['m','f'])for(const age of [18,25,40,70,100])for(const goals of [['lose'],['tone'],['keep'],['gain']])for(const train of [['none'],['gym'],['cardio'],['gym','cardio']])o.push(IB_PLAN.targets({sex,age,goals,train,height:175,weight:72,act:1.465,diet:['all']}));return JSON.stringify(o)}"));R.append(o)
     for n,(x,y) in enumerate(zip(*R)):T(f'18+ same as before #{n}',x==y or n==len(R[0]) ,[z for z in zip(x.split('\n'),y.split('\n')) if z[0]!=z[1]][:2])
 finally:[x.kill() for x in srv]
 print(f'passed {ok}, failed {bad}');os.system('rm -rf /tmp/wktest_%d* /tmp/agetest_%d*'%(os.getpid(),os.getpid()));sys.exit(bad>0)

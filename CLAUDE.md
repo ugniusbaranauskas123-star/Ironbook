@@ -216,7 +216,7 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - `day()` = the open day, one for Today and the food log (`VD`, null = today and follows the clock). Only `dayShow(d)` changes it; `dayNav(d)` is the header, `calSheet(cb, selected, title)` the calendar (with `cb` it picks a day for something). Changing tabs keeps the day, a new start and another account begin at today.
 - A day ahead is only for looking and planning: no workout, steps, cardio or weight there. Whatever saves "done" must refuse `d > today()` (`NOTYET`).
 - `pl:1` on an item of `S.log[d]` = planned. **Every total reads `eaten(d)` / `eatSum(d)`, never `S.log[d].items`**; `planned(d)` = the rest. It stays planned when the day comes, until "I ate this" (`ateit`). An item without `pl` on a day ahead (older versions) counts only when that day is here.
-- `fill()` on a day ahead adds planned items beside what is there; planned items are never replaced.
+- A meal plan never overwrites a day (`usePlan`, see "Planned and eaten meals"). Single planned items (`pl:1`) are never replaced; if there are some, the person is asked whether to mark them or add the plan too.
 - Forms and buttons that save to a day carry it in `data-d` and show the date, because midnight may pass while they are open.
 - In `sync.js` the same planned item marked as eaten on two phones is one item (`foods`).
 - Test: `python3 tools/date_test.py <folder of v94>`.
@@ -235,6 +235,18 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - An older profile changes only in the sheet that shows both targets (`amuse`, with Undo); "Keep mine" = `p.amNo=2`. If both travel together (two phones offline), `am:2` counts. `amCard` replaces `tNewCard` until answered, never both. Typed targets (`tgh`) and measured maintenance (`tdee`) get no card and stay (`amFix`).
 - Questions are separate functions over an answer object `{act,nosp,sport}`: `aqMove`, `aqSports`, `aqDet` (one sport), `aqSum`, check `aqErr`, values `aqVal`. `W.O` in the setup, `AQ` in the sheet; `aqSet` redraws. Question 1 must not mention the gym or running. `onbsave` without these answers goes back to step 2, so tests that jump over it need `act:1.38,nosp:'y'` in `W.O`.
 - Test: `python3 tools/activity_test.py <folder of v94> [folder for pictures]` (the translated layouts run only when the texts are in `lang/`).
+
+## Planned and eaten meals: data (`meals.js`)
+- Template `S.plans` -> meals of a date `S.eat` -> eaten `S.log`. Only `S.log` counts; status is calculated by `MEALS.list()`, never stored. The fields are described at the top of `meals.js`.
+- Change `S.eat` only through `MEALS`. After anything else changed `S.log`, call `MEALS.fix(S)`: it keeps one entry per `x` and turns missing ones into tombstones.
+- `u` and `x` in a meal are tombstones: never clear them. A missing meal is not a deletion (v94 loses `S.eat`), only `del` or a profile reset is.
+- `alt` = two phones disagree: one version is counted, nothing more can be marked until `MEALS.solve()`.
+- Look foods up with a function that returns null for a missing one, so the person sees an error and not 0 kcal.
+- Screens: `mealCard()` (food log), `mc()` (Today), sheets through `mSheet(title, body, foot)`, actions `m…`, `ly…`, `tb…`; styles only in `<style id="meals">`. The blue button is "I ate this" of the next open meal, all others are normal.
+- `mealsDay()` lays out today once: only with no meals and no food yet, and only when it is clear which plan (the only one of that type or the one used last). It never makes a training day by itself: `trainBar()` asks, the answer is `S.log[d].tb`.
+- Every new entry in `S.log` gets a key: `fkey({...})` (`x` + `o` = grams). Undo of anything on a day = `snap(d)`. Planned kcal = `planSum(d)`; "Eaten + planned" only with `genOk`.
+- Test: `python3 tools/eaten_test.py <folder of v95> [folder for screenshots]`.
+- Test: `node tools/meals_data_test.js [v94 sync.js] [random rounds] [seed]`, and `node tools/sync_test.js`.
 
 ## One question per screen (setup and "Edit goals")
 - `flow.js` (`IB_FLOW`, no screen, no storage) decides which questions, in which order, what is missing and what is made; `node tools/flow_test.js` walks every combination. Screens: `WQ[id]()` = [title, why, answers, skip button], summary `wSum()`, rows `WS`. A new question needs `DONE` + `path()` in flow.js, `WQ`, `WS`, `wVal`, `WF` (if its key is not its id) and `wPut`.

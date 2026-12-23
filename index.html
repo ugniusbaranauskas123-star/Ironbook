@@ -750,6 +750,16 @@ body:has(#app>.wz) main{padding-bottom:0}
 /* where the person is: back, five parts of the line, number */
 .wzt{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;min-height:44px;margin:-12px -16px 0;padding:12px 16px 8px;background:var(--bg)}.wz .wzb{flex:none;min-height:44px;padding:0 12px;margin-inline-start:-12px;background:none;color:var(--sec);font-size:calc(14px*var(--fs));font-weight:500}
 .wzs{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.wzs span{height:6px;border-radius:3px;background:var(--raise);overflow:hidden}.wzs i{display:block;height:100%;border-radius:3px;background:var(--rp);transform-origin:0 50%}[dir=rtl] .wzs i{transform-origin:100% 50%}.wzs i.nu{animation:wz-fill 240ms cubic-bezier(.2,.8,.2,1) backwards}@keyframes wz-fill{from{transform:scaleX(0)}}
+.wzs.one{grid-template-columns:1fr}.wzb2{display:flex;justify-content:space-between;gap:12px;margin-top:-4px;font-size:calc(14px*var(--fs));color:var(--sec)}
+/* scale: − , the line, + */
+.wzo{display:block;min-height:1.3em;text-align:center;font-size:calc(20px*var(--fs));font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+.wzg{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:12px;align-items:center}.wz .wzg button{min-width:0;padding:0;background:var(--card2);font-size:calc(20px*var(--fs));font-weight:500}
+.wzg input{-webkit-appearance:none;appearance:none;width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;touch-action:pan-y}.wzg input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--raise)}.wzg input::-moz-range-track{height:6px;border-radius:3px;background:var(--raise)}
+.wzg input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border:0;border-radius:50%;background:var(--ac)}.wzg input::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--ac)}.wzg input.un::-webkit-slider-thumb{background:#6b748a}.wzg input.un::-moz-range-thumb{background:#6b748a}.wzg input:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:12px}
+/* summary: one line for each answer */
+.wzrs{display:grid}.wz .wzr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;min-height:56px;padding:8px 0;border-radius:0;background:none;text-align:start;line-height:1.35}.wzr+.wzr{border-top:1px solid var(--line)!important}.wzr span{font-size:calc(14px*var(--fs));color:var(--sec);overflow-wrap:break-word}.wzr b{grid-column:1;font-weight:500;overflow-wrap:anywhere}.wzr i{grid-area:1/2/3/3;display:grid;color:var(--sec)}.wzr i svg{width:20px;height:20px;transform:rotate(-90deg)}[dir=rtl] .wzr i svg{transform:rotate(90deg)}
+.wzk{display:grid;gap:4px}.wzk b{font-size:calc(30px*var(--fb));line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}.wz .wzskip{width:100%;margin-top:8px;background:none;color:var(--sec)}.wz .neg{background:var(--card2);color:var(--neg)}.wz.kb .wzskip{display:none}
+.lat .days{margin-top:4px}.latb{display:flex;flex-wrap:wrap;gap:0 8px}.latb button{flex:1 1 auto;min-height:44px}
 .wzn{flex:none;font-size:calc(14px*var(--fs));font-weight:500;font-variant-numeric:tabular-nums}
 .wzh{margin:12px 0 16px}.wzh h1{margin:0;font-size:calc(30px*var(--fb));line-height:1.2;font-weight:600;letter-spacing:-.02em;overflow-wrap:break-word}.wzh p{margin:8px 0 0;font-size:calc(16px*var(--fs));color:var(--sec)}.wzh b{font-weight:600;color:var(--ink)}
 .wzc .hq{display:grid;gap:8px}.wzc .hq p{margin:0;font-size:calc(15px*var(--fs));line-height:1.4}.wzc .hq .seg{max-width:240px}
@@ -960,8 +970,8 @@ const progName=x=>x.pname?x.pname:x.program==='beginner'?'Beginner program':PROG
 
 /* ---------- state & profiles ---------- */
 function fresh(name){return {v:3,name:name||'Me',onb:false,program:'ul',
-  profile:{sex:'m',age:null,height:178,weight:78,act:1.55,goal:0,goals:['keep'],train:['gym'],cardio:[],diet:['all'],fav:[],pk:null,extra:null,meals:4,stepGoal:8000},steps:{},
-  targets:{train:{kcal:2700,p:156,c:330,f:62},rest:{kcal:2400,p:156,c:255,f:62}},
+  profile:{sex:null,age:null,height:null,weight:null,act:null,goal:0,goals:['keep'],train:['gym'],cardio:[],diet:['all'],fav:[],pk:null,extra:null,meals:4,stepGoal:8000},steps:{},
+  targets:{train:{kcal:0,p:0,c:0,f:0},rest:{kcal:0,p:0,c:0,f:0}},
   templates:progTemplates('ul'),sessions:[],active:null,weights:[],custom:[],plans:[],log:{}}}
 function progTemplates(k){return PROGS[k].t.map(([name,ex])=>({id:uid(),name,rot:true,ex:ex.map(([n,s,r])=>({name:n,sets:s,reps:r}))}))}
 /* ---------- beginner program generator ----------
@@ -1259,9 +1269,16 @@ function newSession(t){return {id:uid(),t0:Date.now(),date:today(),name:t?t.name
 function mkEx(name,n,reps){const l=lastSets(name),ls=l?l.sets.filter(did):[];return {name,unit:isCardio(name)?'min':'kg',target:reps?`${n} × ${reps}`:'',sets:Array.from({length:n},(_,i)=>({w:(ls[i]||ls[ls.length-1]||{}).w||'',r:'',done:false}))}}
 
 /* ---------- targets & diet generator (see planner.js) ---------- */
+/* wantFood: only training or only a log = no calorie target (saved ones are hidden, not deleted). tgOn = a target may be shown */
+const wantFood=p=>p.want!=='train'&&p.want!=='log',tgOn=p=>genOk(p)&&wantFood(p)&&+(((S.targets||{}).rest||{}).kcal)>0;
+/* what stands in place of a target: what is missing, or the offer to calculate it. Nothing is calculated without a tap */
+function noTgt(cls='',st=''){const p=S.profile,M=window.IB_PLAN.tMiss(p),nm={age:'Age',sex:'Sex',height:'Height',weight:'Weight',move:'Daily movement'},c=(h,t,b)=>`<section class="card tn${cls}" data-key="notgt"${st}><div><h2>${h}</h2>${t}</div>${b}</section>`;
+  if(!wantFood(p))return c('No calorie target yet','<p class="note">You chose to use the app without it. You can still log food and build your own meal plans.</p>','<button class="wide" data-a="editgoals">Change</button>');
+  if(M.length)return c('No calorie target yet',`<p data-noi18n>${esc(trText('Missing: {0}').replace('{0}',M.map(k=>trText(nm[k])).join(', ')))}</p><p class="note">You can log food without it.</p>`,'<button class="wide" data-a="editgoals">Continue</button>');
+  return c('We can calculate your target now','<p class="note">Nothing changes until you tap. Your meal plans stay as they are.</p>','<button class="wide" data-a="calc">Calculate my target</button>')}
 const calcTargets=p=>{const t=window.IB_PLAN.targets(p);if(t)delete t.meta;return t},reT=p=>{const t=calcTargets(p);if(t){S.targets=t;delete p.tgh}},
 /* after "Edit goals": b = the calculation before the answers. Nothing that counts was changed = the saved targets stay. Targets typed by hand (tgh 1) always stay; 2 = also show the note on Diet that offers the new ones. Only reT() removes tgh */
-reEd=(p,b)=>{const T=S.targets;if(!(T&&T.rest&&+T.rest.kcal))return reT(p);if(JSON.stringify(calcTargets(p))===b)return;if(p.tgh)p.tgh=2;else reT(p)};
+reEd=(p,b,f)=>{const T=S.targets;if(!(T&&T.rest&&+T.rest.kcal)){if(f||JSON.stringify(calcTargets(p))!==b)reT(p);return}if(JSON.stringify(calcTargets(p))===b)return;if(p.tgh)p.tgh=2;else reT(p)};
 const tSame=()=>['kcal','p','c','f'].every(k=>+S.targets.train[k]===+S.targets.rest[k]);
 /* saved targets never change by themselves: when the calculation gives something clearly different (not a few grams after a weigh-in), a card says so and offers it.
    p.tgh = typed by hand: that is a choice, so Diet stays quiet and only Me shows the card */
@@ -1280,10 +1297,10 @@ function measureTDEE(){const end=pd(today());end.setDate(end.getDate()-1);const 
   if(logged.length<10||ws.length<4)return {ok:false,logged:logged.length,weighs:ws.length};
   const t0=pd(ws[0].date).getTime(),X=ws.map(w=>(pd(w.date).getTime()-t0)/864e5),Y=ws.map(w=>+w.kg),span=X[X.length-1];if(span<10)return {ok:false,logged:logged.length,weighs:ws.length};
   const mx=X.reduce((a,b)=>a+b,0)/X.length,my=Y.reduce((a,b)=>a+b,0)/Y.length,slope=X.reduce((a,x,i)=>a+(x-mx)*(Y[i]-my),0)/X.reduce((a,x)=>a+(x-mx)*(x-mx),0);
-  const intake=logged.reduce((a,b)=>a+b,0)/logged.length,tdee=Math.round((intake-slope*7700)/10)*10,formula=targetMeta(Object.assign({},S.profile,{tdee:null})).formula;
+  const intake=logged.reduce((a,b)=>a+b,0)/logged.length,tdee=Math.round((intake-slope*7700)/10)*10,formula=(targetMeta(Object.assign({},S.profile,{tdee:null}))||{}).formula;if(!formula)return {ok:false,logged:logged.length,weighs:ws.length};
   if(tdee<formula*.6||tdee>formula*1.5)return {ok:false,odd:true,logged:logged.length,weighs:ws.length};
   return {ok:true,tdee,intake:Math.round(intake),perWeek:Math.round(slope*7*100)/100,days:21,formula}}
-function genPlan(type,meals,diet){const p=S.profile;if(!genOk(p))return null;meals=Math.max(1,Math.min(6,Math.round(+meals||p.meals||4)));diet=diet||p.diet||['all'];
+function genPlan(type,meals,diet){const p=S.profile;if(!tgOn(p))return null;meals=Math.max(1,Math.min(6,Math.round(+meals||p.meals||4)));diet=diet||p.diet||['all'];
   const adj=window.IB_PLAN.goalAdj(p.goals||[]),mode=adj<=-.05?'cut':adj>=.04?'bulk':'keep';
   const r=window.IB_PLAN.generate(S.targets[type],Object.assign({age:p.age,u18:p.u18,meals,diet,fav:p.fav||[],lc:diet.includes('lc'),train:type==='train'&&trains(p),ttype:ttypeOf(p),mode,weight:+p.weight||75},prefsOf(p)));if(!r)return null;
   const nm=trains(p)?(type==='train'?'Training day plan':'Rest day plan'):'Daily plan';
@@ -1334,13 +1351,13 @@ const plansOf=ty=>S.plans.filter(p=>p.type===ty);
    O is W.O in the setup and AQ in the sheet. A profile without am keeps its old level until the person answers and taps "Use the new target" (amuse);
    "Keep mine" = amNo 2. Both are saved in the profile, so they sync and are not asked again */
 const amOn=p=>window.IB_PLAN.amOn(p),amFix=p=>!!p.tgh||+p.tdee>800,/* typed targets and measured maintenance never change here */
-  amAsk=()=>{const p=S.profile;return genOk(p)&&!amOn(p)&&+p.amNo!==2&&!amFix(p)},aqNeed=()=>!W.edit||wUp()||amOn(S.profile),
+  amAsk=()=>{const p=S.profile;return tgOn(p)&&!amOn(p)&&+p.amNo!==2&&!amFix(p)},aqNeed=()=>!W.edit||wUp()||amOn(S.profile)||!(+S.profile.act>0),
   aqOf=p=>amOn(p)?{act:+p.act,nosp:(p.sport||[]).length?'':'y',sport:(p.sport||[]).map(x=>({...x}))}:{act:'',nosp:'',sport:[]},
   aqVal=O=>O.sport.map(x=>({k:x.k,n:Math.round(n(x.n)),min:Math.round(n(x.min)),i:+x.i,on:x.on===true})),
   aqMvOk=O=>window.IB_PLAN.MOVE.includes(+O.act),spName=k=>(SPT.find(x=>x[0]===k)||SPT[5])[1],
   /* a range of numbers keeps its order in Arabic and Persian */rng=t=>document.documentElement.dir==='rtl'?'\u2066'+t+'\u2069':t,
   spText=x=>trText(spName(x.k))+' · '+trText('{0} min').replace('{0}',rng(x.n+' × '+x.min))+(x.on===true?'':' · '+trText('Planning to start')),
-  mvName=a=>(MV.find(x=>x[0]===+a)||ACT.find(x=>x[0]===+a)||ACT[2])[1];
+  mvName=a=>!(+a>0)?'—':(MV.find(x=>x[0]===+a)||ACT.find(x=>x[0]===+a)||ACT[2])[1];
 let AQ=null,AQN=null;/* AQN = the answers that are being compared */
 const aqMove=O=>`<h2>How much do you move on a normal day?</h2><p class="note">Don't count planned sport or its steps.</p><div class="pick">${MV.map(([v,t,d])=>wBtn('aqact','act',v,+O.act===v,t,d)).join('')}</div><p class="note">If your work is heavy, choose by the work, not by the steps.</p>`;
 const aqSports=O=>`<h2>What sport do you usually do?</h2><p class="note">Pick all that fit you.</p><div class="pick multi">${SPT.map(([k,t,d])=>wBtn('aqsp','sp',k,O.sport.some(x=>x.k===k),t,d)).join('')}${wBtn('aqsp','sp','none',O.nosp==='y','No training')}</div>`;
@@ -1352,7 +1369,7 @@ const aqDet=x=>{const nm=esc(spName(x.k)),f=(q,l)=>`<div class="fld"><label for=
 function aqErr(O){const A1='Answer every question first';if(!aqMvOk(O))return [A1,[],'act'];if(!O.sport.length&&O.nosp!=='y')return [A1,[],'sport'];
   for(const x of O.sport){const bad=[['n',1,14],['min',5,300]].filter(([q,a,b])=>{const v=n(x[q]);return !(v>=a&&v<=b)}).map(([q])=>'aq_'+q+'_'+x.k);if(bad.length)return ['Enter 1–14 times a week and 5–300 minutes',bad,'sp-'+x.k];if(!x.i||x.on==null)return [A1,[],'sp-'+x.k]}return null}
 /* a rough number for the summary, rounded to 50: it needs sex, age, height and weight; with measured maintenance there is nothing to estimate */
-function aqSum(O){const w=O.weight!==undefined,p=Object.assign({},S.profile,w?{sex:O.sex,age:+O.age,height:n(O.height),weight:n(O.weight)}:{},{am:2,act:+O.act,sport:aqVal(O)});if(aqErr(O)||!ageOk(p.age)||!(p.height>0&&p.weight>0)||+p.tdee>800)return '';
+function aqSum(O){const w=O.weight!==undefined,p=Object.assign({},S.profile,w?{sex:O.sex,age:+O.age,height:n(O.height),weight:n(O.weight)}:{},{am:2,act:+O.act,sport:aqVal(O)});if(aqErr(O)||window.IB_PLAN.tMiss(p).length||+p.tdee>800)return '';
   return `<p>${esc(trText('Keeping your weight takes about {0} kcal a day.').replace('{0}',nf(Math.round(window.IB_PLAN.upkeep(p)/50)*50)))}</p><p class="note">This is an estimate. It gets more exact after 2–3 weeks of food and weight logs.</p>`}
 const aqHtml=(O,card)=>card('act',aqMove(O))+(aqMvOk(O)?card('sport',aqSports(O))+O.sport.map(x=>card('sp-'+x.k,aqDet(x))).join('')+`<div id="aqsum" role="status">${aqSum(O)}</div>`:'');
 function aqRead(){document.querySelectorAll('[data-aq]').forEach(e=>{const O=e.closest('#modal')?AQ:W.O,x=O&&O.sport.find(y=>y.k===e.dataset.k);if(x)x[e.dataset.aq]=e.value.trim()})}
@@ -1368,74 +1385,117 @@ function amCmp(back){const p=S.profile,q=AQN,x=calcTargets(Object.assign({},p,{a
 const amBody='<div><h2>Daily movement and sport are now counted separately</h2><p class="note">Answer two short questions and compare the targets. Nothing changes until you choose.</p></div>',
   amCard=(cls='',st='')=>`<section class="card tn${cls}" data-key="amnew"${st}>${amBody}<button class="wide" data-a="actpick">Answer the questions</button><button class="ghost wide" data-a="amkeep">Keep mine</button></section>`;
 /* saves the change of the model with Undo; the setup that is open behind the sheet gets the same answers */
-function amSave(msg,fn){const id=ALL.cur,K=['act','am','amNo','sport','tgh'],o=JSON.stringify([S.targets,K.map(k=>S.profile[k])]),wz=()=>{if(W.O&&W.edit)Object.assign(W.O,aqOf(S.profile))};fn(S.profile);wz();save();closeModal();render();
+function amSave(msg,fn){const id=ALL.cur,K=['act','am','amNo','sport','tgh'],o=JSON.stringify([S.targets,K.map(k=>S.profile[k])]),wz=()=>{if(W.O&&W.edit){Object.assign(W.O,aqOf(S.profile));Object.assign(W.o0,aqOf(S.profile))}};fn(S.profile);wz();save();closeModal();render();
   toast(msg,()=>{if(ALL.cur!==id)return;const [t,v]=JSON.parse(o);S.targets=t;K.forEach((k,i)=>{if(v[i]==null)delete S.profile[k];else S.profile[k]=v[i]});wz();save();render();toast('Restored')})}
 document.addEventListener('input',e=>{if(!e.target.matches('[data-aq]'))return;const m=!!e.target.closest('#modal'),O=m?AQ:W.O;aqRead();const s=(m?$('#modal'):$('#app')).querySelector('#aqsum');if(!O||!s)return;s.innerHTML=aqSum(O);if(m)$('#aqerr').hidden=true});
 /* ---------- views ---------- */
 const V={};
-let W={step:0,dir:1,O:null,edit:false};
-function wInit(edit){const p=S.profile;W={step:edit?(ageOk(p.age)?2:4):0,dir:1,edit:!!edit,O:{name:S.name&&S.name!=='Me'?S.name:'',sex:p.sex||'m',age:edit?p.age:ageHeld(),height:edit?p.height:'',weight:edit?p.weight:'',
-  ...aqOf(edit?p:{}),goals:edit?(p.goals||[]).slice():[],train:edit?(p.train||[]).slice():[],cardio:edit?(p.cardio||[]).slice():[],prog:PROGS[S.program]||S.program==='custom'?S.program:edit&&S.program==='beginner'&&p.lvl&&p.lvl!=='new'?'':'ul',
-  diet:edit?(p.diet||['all']).slice():['all'],fav:edit?(p.fav||[]).slice():[],meals:edit?(+p.meals||4):4,
-  avoid:edit?(p.avoid||[]).slice():[],bfast:edit?(p.bfast||[]).slice():[],powder:edit?(p.powder||''):'',
-  lvl:edit?(p.lvl||(S.program==='beginner'?'new':'')):'',h0:'',h1:'',h2:'',h3:'',hok:'',hre:'',pain:edit?(hGet().pain||[]).slice():[],dis:edit?(p.dislike||[]).slice():[],bgd:String((p.bg||{}).days||3),bgm:String((p.bg||{}).min||30),bge:(p.bg||{}).eq||'gym'}};
-  W.prog0=W.O.prog;const d=!edit&&wDraft(wKey());if(d){for(const k in W.O)if(d.O[k]!==undefined&&Array.isArray(d.O[k])===Array.isArray(W.O[k]))W.O[k]=d.O[k];W.step=wStep(+d.step||0,W.O.age);/* a draft of an older version has the old question answered */if(W.step>2&&ageOk(W.O.age)&&aqErr(W.O))W.step=2;W.dir=0}}
-/* steps of the setup: 0 welcome, 1 about you, 2 activity, 3 goals, 4 training, 5 nutrition. Under 18: 0, 1, 4 */
-function wStep(n,a){const s=ageState(a);return n<2||s==='ok'?Math.min(5,n):s==='teen'?4:1}
-const wUp=()=>!!S.profile.u18&&ageOk(wAge());/* turning plans on at 18, also in a new setup after a reset */
+let W={step:'hi',dir:1,O:null,edit:false};
+/* Which questions, in which order and what is still open: flow.js. Here are the screens. W.step = 'hi' (first screen), a question id, 'low' (under 16) or 'sum' (summary).
+   W.edit = "Edit goals": opens on the summary and saves only what differs from W.o0 (wCh). W.one = one question opened from the summary of the first setup */
+const FL=window.IB_FLOW,wBlank=()=>({name:'',age:'',sex:'',height:'',weight:'',act:'',nosp:'',sport:[],want:'',goal:'',rate:'',train:[],cardio:[],lvl:'',h0:'',h1:'',h2:'',h3:'',hok:'',hre:'',hno:0,pain:[],dis:[],bgd:3,bgm:'30',bge:'',focus:'',prog:'',diet:['all'],meals:4,avoid:[],bfast:[],powder:'',fav:[],skip:[]}),
+  wAge=()=>W.edit?S.profile.age:W.O.age,wUp=()=>!!S.profile.u18&&ageOk(wAge()),/* turning plans on at 18, also in a new setup after a reset */
+  wCtx=()=>{const h=hGet().hc;return {edit:W.edit,one:!!W.one,held:!W.edit&&W.O.held===1,up:wUp(),hc:h?h.yes&&!h.ok?'wait':true:false,own:W.edit&&S.templates.length>0}};
+function wInit(edit){const p=S.profile;W={step:'hi',dir:1,edit:!!edit,one:false,O:wBlank()};
+  if(edit){Object.assign(W.O,FL.fromProfile(p,{program:PROGS[S.program]||['custom','beginner'].includes(S.program)?S.program:'',pain:hGet().pain,up:wUp()}),{dis:(p.dislike||[]).slice()});W.o0=JSON.parse(JSON.stringify(W.O));W.step=wUp()?FL.open(W.O,wCtx()):'sum';return}
+  const a=ageHeld(),d=wDraft(wKey());if(a){W.O.age=a;W.O.held=1}if(d)wLoad(d)}
+function wLoad(d){Object.assign(W.O,FL.fromDraft(d));W.step=FL.at(d.at,W.O,wCtx());W.dir=0}
+/* what of the saved profile was answered differently now */
+const WF={rate:['goal','rate'],goal:['goal'],hc:['h0','h1','h2','h3','hok','hre'],days:['bgd'],min:['bgm'],place:['bge'],move:['act'],sport:['sport','nosp']},
+  wCh=id=>(WF[id]||[id]).some(k=>JSON.stringify(W.O[k])!==JSON.stringify(W.o0[k])),wAny=()=>['want','goal','rate','train','cardio','lvl','hc','days','min','place','focus','prog','pain','dis','sex','height','weight','move','sport','diet','meals','avoid','bfast','powder','fav'].some(wCh);
 const wBtn=(a,k,v,on,t,d)=>`<button data-a="${a}" data-k="${k}" data-v="${v}" class="${on?'on':''}" aria-pressed="${on}"><b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</button>`;
 const wOpts=(k,opts)=>`<div class="pick">${opts.map(([v,t,d])=>wBtn('wpick',k,v,String(W.O[k])===String(v),t,d)).join('')}</div>`;
 const wMulti=(k,opts)=>`<div class="pick multi">${opts.map(([v,t,d])=>wBtn('wtog',k,v,W.O[k].includes(v),t,d)).join('')}</div>`;
 const wChips=(k,opts)=>`<div class="chipw">${opts.map(([v,t])=>`<button data-a="wtog" data-k="${k}" data-v="${v}" class="${W.O[k].includes(v)?'on':''}" aria-pressed="${W.O[k].includes(v)}">${esc(t)}</button>`).join('')}</div>`;
-const WEIGHT_G=['lose','lose_s','tone','keep','gain_s','gain'],EXTRA_G=['strong','fit','health'];
-/* first setup and "Edit goals": the questions are the same, W.edit skips the first two. A card that can appear later has its own data-key (wIn) */
+/* a scale for ordered answers: drag it, tap − and +, or type the number (height, weight). Empty = nothing chosen yet: the scale is pale */
+const WR={rate:()=>({a:FL.LIM[W.O.goal][0],b:FL.LIM[W.O.goal][1],s:.05,t:v=>trText('{0} % of body weight a week').replace('{0}',nf(v))}),bgd:()=>({a:2,b:4,s:1,t:v=>trText('{0} days a week').replace('{0}',v)}),
+  height:()=>({a:130,b:210,s:1,m:170,f:'o_h',t:v=>trText('{0} cm').replace('{0}',nf(v))}),weight:()=>({a:35,b:180,s:.5,m:70,f:'o_w',t:v=>trText('{0} kg').replace('{0}',nf(v))})};
+function wRng(k,l){const r=WR[k](),v=n(W.O[k]),on=v>0,x=on?v:r.m||r.a,b=(d,t,i)=>`<button data-a="wstep" data-k="${k}" data-v="${d}" aria-label="${t}">${i}</button>`;
+  return `${r.f?'':`<output class="wzo" id="wro" data-noi18n>${esc(on?r.t(v):'')}</output>`}<div class="wzg">${b(-1,'Less','−')}<input type="range" data-wr="${k}" min="${r.a}" max="${r.b}" step="${r.s}" value="${x}" aria-label="${l}" aria-valuetext="${esc(on?r.t(v):'—')}"${on?'':' class="un"'}>${b(1,'More','+')}</div>`}
+function wrSet(k,v){const r=WR[k](),e=$(`#app [data-wr="${k}"]`);v=Math.round(Math.max(r.a,Math.min(r.b,v))/r.s)*r.s;v=Math.round(v*100)/100;W.O[k]=v;e.value=v;wrSay(k);if(r.f)$('#'+r.f).value=v;const w=$('#werr');if(w)w.hidden=true;wKeep()}
+function wrSay(k){const r=WR[k](),e=$(`#app [data-wr="${k}"]`),v=n(W.O[k]),o=$('#wro');e.classList.toggle('un',!(v>0));e.setAttribute('aria-valuetext',v>0?r.t(v):'—');if(o)o.textContent=r.t(v);const q=$('#wrkg');if(q)q.textContent=wKg()}
+/* the speed in kg, when the weight is known */
+const wKg=()=>{const w=n(W.O.weight);return w>0?trText('About {0} kg a week for you').replace('{0}',nf(Math.round(w*W.O.rate)/100)):''};
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.wr;if(k&&W.O){wrSet(k,+e.target.value);return}const q={o_h:'height',o_w:'weight'}[e.target.id];if(q&&W.O){W.O[q]=e.target.value.trim();const v=n(W.O[q]),r=$(`#app [data-wr="${q}"]`);if(v>0)r.value=v;wrSay(q)}});
 /* health check before a generated plan (PAR-Q+, shortened). Only the result is saved, not the answers */
-const HC_K=/^h[0-3]$|^hok$|^hre$/,BG_DIS=[['sq','Squats'],['lu','Lunges'],['pu','Push-ups'],['pl','Planks'],['ju','Jumping']],
+const BG_DIS=[['sq','Squats'],['lu','Lunges'],['pu','Push-ups'],['pl','Planks'],['ju','Jumping']],
   HQ=['Has a doctor said you have a heart condition or high blood pressure?','Do you get chest pain, dizziness or fainting, at rest or when active?','Do you have another long-term illness, or take medicine for one?','Do you have a bone or joint problem that exercise makes worse, or has a doctor said to exercise only with supervision?'],
-  wAge=()=>W.edit?S.profile.age:W.O.age,wYoung=()=>!ageOk(wAge()),hcYes=O=>[0,1,2,3].some(i=>O['h'+i]==='y'),hcAsk=O=>!hGet().hc||O.hre==='y'||wUp(),hcDone=O=>[0,1,2,3].every(i=>O['h'+i]==='y'||O['h'+i]==='n');
-function hcHtml(O){const h=hGet().hc;if(!hcAsk(O))return `<h2>Before you start</h2><p class="note">${esc(trText('Health check done on {0}').replace('{0}',fmtD(h.d,{day:'numeric',month:'long',year:'numeric'})))}</p>
-  ${h.yes&&!h.ok?`<p class="note hcw">Please talk to a doctor before you start. We build your plan once they say you may train.</p><div class="pick multi">${wBtn('wpick','hok',O.hok==='y'?'':'y',O.hok==='y','I have talked to a doctor and may train')}</div>`:''}<button class="wide" data-a="wpick" data-k="hre" data-v="y">Check again</button>`;
-  return `<h2>Before you start</h2><p class="note">Answer before we build your plan. If any answer is yes, talk to a doctor first.</p>
-  ${HQ.map((q,i)=>`<div class="hq"><p id="hq${i}">${esc(q)}</p><div class="seg" role="group" aria-labelledby="hq${i}">${[['y','Yes'],['n','No']].map(([v,l])=>`<button data-a="wpick" data-k="h${i}" data-v="${v}" class="${O['h'+i]===v?'on':''}" aria-pressed="${O['h'+i]===v}">${l}</button>`).join('')}</div></div>`).join('')}
-  ${hcYes(O)?`<p class="note hcw">Please talk to a doctor before you start. We build your plan once they say you may train.</p><div class="pick multi">${wBtn('wpick','hok',O.hok==='y'?'':'y',O.hok==='y','I have talked to a doctor and may train')}</div>`:''}`}
-V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,yng=wYoung()&&(st===4||ageState(wAge())==='teen'),N=yng?(W.edit?1:2):5,sn=yng&&st===4?N:st,up=wUp(),own=up&&S.templates.length>0;let cn=1;
-  const G=GL(),gym=O.train.includes('gym'),car=O.train.includes('cardio'),card=(k,h)=>`<section class="wzc en" data-key="${k}" style="--n:${++cn}">${h}</section>`,
-    hd=(t,p)=>`<div class="wzh en" style="--n:1"><h1>${t}</h1><p>${p}</p></div>`,num=(id,l,v)=>`<div class="fld"><label for="${id}">${l}</label><input id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(v)}"></div>`,
-    dock=(t,a='wnext')=>`<div class="wzd"><div class="gerr" id="werr" role="alert" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg><span></span></div><button class="pri" id="wgo" data-a="${a}">${t}</button></div>`,
+  hcYes=O=>[0,1,2,3].some(i=>O['h'+i]==='y'),hcAsk=O=>!hGet().hc||O.hre==='y'||wUp(),hcDone=O=>[0,1,2,3].every(i=>O['h'+i]==='y'||O['h'+i]==='n');
+function hcHtml(O){const h=hGet().hc,doc=`<p class="note hcw">Please talk to a doctor before you start. We build your plan once they say you may train.</p><div class="pick multi">${wBtn('wpick','hok',O.hok==='y'?'':'y',O.hok==='y','I have talked to a doctor and may train')}</div>`;if(!hcAsk(O))return `<p class="note">${esc(trText('Health check done on {0}').replace('{0}',fmtD(h.d,{day:'numeric',month:'long',year:'numeric'})))}</p>
+  ${h.yes&&!h.ok?doc:''}<button class="wide" data-a="wpick" data-k="hre" data-v="y">Check again</button>`;
+  return `${HQ.map((q,i)=>`<div class="hq"><p id="hq${i}">${esc(q)}</p><div class="seg" role="group" aria-labelledby="hq${i}">${[['y','Yes'],['n','No']].map(([v,l])=>`<button data-a="wpick" data-k="h${i}" data-v="${v}" class="${O['h'+i]===v?'on':''}" aria-pressed="${O['h'+i]===v}">${l}</button>`).join('')}</div></div>`).join('')}${hcYes(O)?doc:''}`}
+/* one screen for each question: [title, why it is asked, answers, the button that goes on without an answer] */
+const wFld=(id,l,v,m='decimal')=>`<div class="fld"><label for="${id}">${l}</label><input id="${id}" type="text"${m?` inputmode="${m}"`:''} autocomplete="off" value="${esc(v)}"></div>`,wTag=L=>`<p>${L.map(g=>`<span class="tag">${esc((GL()[g]||{}).name||g)}</span>`).join(' ')}</p>`;
+const WQ={
+  age:O=>['How old are you?','Generated plans and calorie targets are for people 18 and older.',wFld('o_age','Age',O.age,'numeric')],
+  want:()=>['What do you want to use Ironbook for?','We only ask what this needs.',wOpts('want',[['all','Training and food','A training plan and a calorie target'],['train','Only training','A training plan, no calorie target'],['food','Only food','A calorie target, no training plan'],['log','Only a log','You write things down. No plans, no targets']])],
+  goal:O=>['What is your main goal?','It decides if you eat less, more or the same.',(O.goal==='old'?`${wTag(S.profile.goals)}<p class="note">These goals stay until you pick another one.</p>`:'')+wOpts('goal',[['lose','Lose fat','You eat less than you use'],['build','Build muscle','You eat a little more than you use'],['keep','Stay the same weight','Keep your weight where it is now']])],
+  rate:O=>['How fast?',O.goal==='lose'?'Slower is easier to keep up. If your calories would get too low, it goes slower by itself.':'Slower means less fat along the way.',wRng('rate','How fast?')+`<div class="wzb2"><span>Slower</span><span>Faster</span></div><p class="note" id="wrkg" data-noi18n>${esc(wKg())}</p>`],
+  train:O=>{const log=O.want==='log'||!ageOk(wAge());return [log?'What do you want to log?':'How do you train?','Pick all that fit you.',(ageOk(wAge())?'':uBox())+wMulti('train',[['gym','Gym / weights','Lifting with a training program'],['cardio','Cardio','Running, cycling, swimming, walking and more']].map(x=>log?x.slice(0,2):x).concat(log?[['none','No training']]:[]))]},
+  cardio:()=>['What cardio do you do?','You get a button for each one.',wChips('cardio',CARDIO_T.map(c=>[c,c]))],
+  lvl:()=>['Your experience','Beginners start with fewer sets.',wOpts('lvl',[['new','New to training','Less than about 6 months'],['back','I had a long break','3 months or more without training'],['exp','I already train','Pick a split or build your own']])],
+  hc:O=>['Before you start','Answer before we build your plan. If any answer is yes, talk to a doctor first.',hcHtml(O),'Not now, no plan'],
+  days:()=>['Days a week','We spread your sets over these days.',wRng('bgd','Days a week')],
+  min:()=>['Time per workout','We only plan what fits into this time.',wOpts('bgm',[['30','30 min'],['45','45 min']])],
+  place:()=>['Where you train','You only get exercises you can do there.',wOpts('bge',[['gym','Gym'],['db','Dumbbells'],['home','Home','Bodyweight. A backpack or water bottles work as weights.']])],
+  focus:()=>['What matters more to you?','It decides how we split your 4 days.',wOpts('focus',[['str','Strength','3 strength days, 1 cardio day'],['car','Both the same','2 strength days, 2 cardio days']])],
+  prog:()=>['Pick your gym split','It fills your workout days. You can change them later.',wOpts('prog',Object.entries(PROGS).map(([k,g])=>[k,g.name,g.days+' · '+g.t.map(x=>trText(x[0])).join(', ')]).concat([['custom','Custom program','Build every workout yourself from 100+ exercises']]))],
+  pain:()=>['Anything that hurts?','We leave out exercises that load these areas.',wChips('pain',PAIN_A)+'<p class="note">Nothing hurts? Just tap Continue.</p>'],
+  dis:()=>["Exercises you don't want",'Pick all that fit you.',wChips('dis',BG_DIS)],
+  sex:()=>['Sex','The calorie formula is different for men and women.',wOpts('sex',[['f','Female'],['m','Male']]),'Skip'],
+  height:O=>['How tall are you?','Taller people use more energy.',wFld('o_h','Height (cm)',O.height)+wRng('height','Height (cm)'),'Skip'],
+  weight:O=>['How much do you weigh?','Your calories and protein depend on it.',wFld('o_w','Weight (kg)',O.weight)+wRng('weight','Weight (kg)'),"I don't know"],
+  move:O=>['Daily activity','We use this to calculate your energy needs.',aqMove(O),'Skip'],
+  sport:O=>['Sport','Sport you already do adds calories.',null],
+  diet:()=>['How do you eat?','Tell us how you eat — your meal plan is built from this.',wMulti('diet',Object.entries(DIETS()).map(([k,d])=>[k,d.name,d.desc]))],
+  meals:O=>['Meals per day','We split your calories between them.',mealN('wmeals',+O.meals)],
+  avoid:()=>["What don't you eat?",'These foods will never appear in your plans.',wChips('avoid',Object.entries(AVOIDS()).map(([k,v])=>[k,v.name]))],
+  bfast:()=>['What do you usually eat for breakfast?','Your breakfasts will mostly be these.',wChips('bfast',Object.entries(BFASTS()).map(([k,v])=>[k,v]))],
+  powder:()=>['Do you use protein powder?','A shake can be part of your plan, e.g. after training',wOpts('powder',[['yes','Yes, I use it'],['no','No, only regular food']])],
+  fav:()=>['Foods you like','Your plans will use these more often.',wChips('fav',Object.entries(FAVS()).map(([k,v])=>[k,v[0]]))],
+  name:O=>['Your name','Your coach sees it too, if you have one.',wFld('o_name','Your name',O.name,'')]};
+/* the summary: every answer of this branch is a line that opens its question */
+const WS=[['About you',[['name','Your name'],['age','Age'],['want','Used for'],['goal','Goal'],['rate','How fast?'],['sex','Sex'],['height','Height'],['weight','Weight'],['move','Daily movement'],['sport','Sport']]],
+  ['Training',[['train','Training'],['cardio','Cardio'],['lvl','Your experience'],['hc','Health questions'],['days','Days a week'],['min','Time per workout'],['place','Where you train'],['focus','What matters more to you?'],['prog','Program'],['pain','Pain'],['dis',"Exercises you don't want"]]],
+  ['Food',[['diet','How do you eat?'],['meals','Meals per day'],['avoid',"Don't eat"],['bfast','Breakfast'],['powder','Protein powder'],['fav','Foods you like']]]];
+function wVal(id){const O=W.O,x=wCtx(),t=(k,L)=>{const m=L.find(q=>String(q[0])===String(O[k]));return m?trText(m[1]):''},l=(k,f)=>(O[k]||[]).map(f).filter(Boolean).map(v=>trText(v)).join(', '),
+    pick={want:[['all','Training and food'],['train','Only training'],['food','Only food'],['log','Only a log']],goal:[['lose','Lose fat'],['build','Build muscle'],['keep','Stay the same weight']],lvl:[['new','New to training'],['back','I had a long break'],['exp','I already train']],focus:[['str','Strength'],['car','Both the same']],sex:[['m','Male'],['f','Female']],powder:[['yes','Yes, I use it'],['no','No, only regular food']]};
+  if(pick[id]){if(id==='goal'&&O.goal==='old')return (S.profile.goals||[]).map(g=>trText((GL()[g]||{}).name||g)).join(', ');return t(id,pick[id])}
+  switch(id){case 'name':return O.name;case 'age':return String(O.age);case 'rate':return WR.rate().t(O.rate);case 'train':return l('train',v=>({gym:'Gym / weights',cardio:'Cardio',none:'No training'})[v]);case 'cardio':return l('cardio',v=>v);
+    case 'hc':{const s=FL.hcState(O,x);return s==='yes'?'✓':s==='no'&&!O.hno?trText('Please talk to a doctor before you start. We build your plan once they say you may train.'):''}
+    case 'days':return String(O.bgd);case 'min':return trText('{0} min').replace('{0}',O.bgm);case 'place':return t('bge',[['gym','Gym'],['db','Dumbbells'],['home','Home']]);case 'prog':return O.prog==='custom'?trText('Custom program'):PROGS[O.prog]?trText(PROGS[O.prog].name):'';
+    case 'pain':return l('pain',v=>(PAIN_A.find(q=>q[0]===v)||[])[1]);case 'dis':return l('dis',v=>(BG_DIS.find(q=>q[0]===v)||[])[1]);
+    case 'height':return FL.ok('height',{...O,skip:[]},x)?WR.height().t(n(O.height)):'';case 'weight':return FL.ok('weight',{...O,skip:[]},x)?WR.weight().t(n(O.weight)):'';
+    case 'move':return +O.act>0?trText(mvName(O.act)):'';case 'sport':return O.nosp==='y'?trText('No training'):O.sport.map(spText).join(', ');
+    case 'diet':return l('diet',v=>(DIETS()[v]||{}).name);case 'meals':return String(O.meals);case 'avoid':return l('avoid',v=>(AVOIDS()[v]||{}).name);case 'bfast':return l('bfast',v=>BFASTS()[v]);case 'fav':return l('fav',v=>(FAVS()[v]||[])[0])}return ''}
+function wSum(card){const O=W.O,x=wCtx(),P=FL.path(O,x),R=FL.result(O,x),low=!ageOk(wAge()),
+    /* in Edit goals sex, height and weight are changed in Me; here only when one is missing */miss=W.edit&&!x.up?FL.gaps({...W.o0,age:S.profile.age}):null,
+    show=id=>id==='name'?!W.edit:id==='age'?!W.edit:['bfast','powder','fav'].includes(id)?P.includes('diet'):id==='dis'?P.includes('pain'):id==='hc'?P.includes('hc')||W.edit&&P.includes('days'):P.includes(id)&&!(miss&&['sex','height','weight'].includes(id)&&!miss.includes(id))&&!(id==='sport'&&!aqNeed()),
+    rows=L=>L.filter(([id])=>show(id)).map(([id,l])=>{const v=wVal(id);return `<button class="wzr" data-a="${id==='move'&&!aqNeed()?'actpick':'wropen'}" data-v="${id}"><span>${l}</span><b data-noi18n>${v?esc(v):'—'}</b><i>${CHEV}</i></button>`}).join('');
+  let top='';if(!W.edit||x.up||R.gaps.length){const L=[],p=JSON.parse(JSON.stringify(S.profile)),names={sex:'Sex',height:'Height',weight:'Weight',move:'Daily movement'};
+    if(!low&&R.limits)L.push('<p>Plans and targets are off. Your plans and history stay.</p>');
+    else if(!low){if(R.targets){p.u18=0;p.age=wAge();wPut(p,!W.edit);const t=calcTargets(p);if(t&&!amFix(S.profile))L.push(`<div class="wzk"><b data-noi18n>≈ ${esc(trText('{0} kcal').replace('{0}',nf(Math.round(t.rest.kcal/50)*50)))}</b><span data-noi18n>${esc(trText('{0} g protein').replace('{0}',Math.round(t.rest.p/5)*5))}</span></div><p class="note">This is an estimate. It gets more exact after 2–3 weeks of food and weight logs.</p>`)}
+      else if(R.gaps.length)L.push(`<p><b>No calorie target yet</b></p><p data-noi18n>${esc(trText('Missing: {0}').replace('{0}',R.gaps.map(k=>trText(names[k]||'Age')).join(', ')))}</p><p class="note">You can log food without it.</p>`);
+      if(!W.edit&&FL.plans(O))L.push(R.plan==='beginner'?'<p><b>A beginner plan is built for you</b></p>':R.plan==='program'?'':FL.hcState(O,x)==='no'&&O.lvl!=='exp'?`<p><b>No training plan yet</b></p><p class="note">${hcYes(O)?'Please talk to a doctor before you start. We build your plan once they say you may train.':'Answer the health questions'}</p>`:'')}
+    else if(low&&!W.edit)L.push(uBox());
+    if(L.some(Boolean))top=card('top',L.join(''))}
+  return top+WS.map(([h,L])=>{const r=rows(L);return r?card('s-'+h,`<h2>${h}</h2><div class="wzrs">${r}</div>`):''}).join('')}
+V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,x=wCtx(),up=x.up,up1=up&&!FL.result(O,x).limits;let cn=1;
+  const card=(k,h)=>`<section class="wzc en" data-key="${k}" style="--n:${++cn}">${h}</section>`,
+    hd=(t,p)=>`<div class="wzh en" style="--n:1"><h1>${t}</h1><p>${p}</p></div>`,
+    dock=(t,skip='')=>`<div class="wzd"><div class="gerr" id="werr" role="alert" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg><span></span></div><button class="pri" id="wgo" data-a="wnext">${t}</button>${skip}</div>`,
     ic=d=>`<i><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></i>`;
-  const head=st?`<div class="wzt"><button class="wzb" data-a="wback">${W.edit&&(st===2||yng)?'‹ <span>Cancel</span>':'‹ Back'}</button><div class="wzs"${N<5?` style="grid-template-columns:repeat(${N},1fr)"`:''} role="progressbar" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${sn}">${[1,2,3,4,5].slice(0,N).map(i=>`<span>${i<=sn?`<i${i===sn&&W.dir>0?' class="nu"':''}></i>`:''}</span>`).join('')}</div><span class="wzn">${sn}/${N}</span></div>`
+  const pl=st==='low'||W.edit||W.one?{n:0}:FL.place(st,O,x),head=st!=='hi'?`<div class="wzt"><button class="wzb" data-a="wback">${W.edit&&st==='sum'?'‹ <span>Cancel</span>':'‹ Back'}</button>${pl.n&&pl.i?`<div class="wzs one" role="progressbar" aria-valuemin="1" aria-valuemax="${pl.n}" aria-valuenow="${pl.i}"><span><i style="transform:scaleX(${pl.i/pl.n})"></i></span></div><span class="wzn">${pl.i}/${pl.n}</span>`:''}</div>`
     :`<div class="gtop en"><span class="gbr" data-noi18n><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#4d82ff" fill-rule="evenodd" d="M39 24H79V126.6A73 73 0 1 1 79 193.4V232H39Z M143 130a30 30 0 1 1 0 60a30 30 0 1 1 0-60Z"/></svg>Ironbook</span><button class="langb" data-a="langm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg> <span data-noi18n>${esc(langName())}</span> ▾</button></div>`;
-  const body=[
-  ()=>hd(`Hello${O.name?', '+esc(O.name):''}`,'Welcome to <b>Ironbook</b> — your training log and nutrition coach in one app.')+card('feat',`<div class="wzi"><div>${ic('<path d="M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8"/>')}<span><b>Train smarter</b><span>Science-based programs or your own workouts. Log every set, beat last time, watch your strength climb.</span></span></div>
+  let body;
+  if(st==='hi')body=hd('Hello','Welcome to <b>Ironbook</b> — your training log and nutrition coach in one app.')+card('feat',`<div class="wzi"><div>${ic('<path d="M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8"/>')}<span><b>Train smarter</b><span>Science-based programs or your own workouts. Log every set, beat last time, watch your strength climb.</span></span></div>
     <div>${ic('<circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="4"/><path d="M12 2v3"/>')}<span><b>Eat with a plan</b><span>Calorie and macro targets made for your body, full meal plans built for you, and one-tap logging.</span></span></div>
     <div>${ic('<path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/>')}<span><b>See your progress</b><span>Body-weight trend, weekly averages and personal records — all in one place.</span></span></div></div>`)+
-    `<p class="wzl en" style="--n:3">Generated plans and calorie targets are for people 18 and older.</p><p class="wzl en" style="--n:3">Takes about one minute.</p><p class="wzl en" style="--n:4">© 2026 ${OWNER}. All rights reserved.<br><button data-a="legal" data-v="terms">Terms of use</button> · <button data-a="legal" data-v="privacy">Privacy policy</button></p>`+dock('Get started'),
-  ()=>hd('About you','We use this to calculate your energy needs.')+card('you',`<div class="wzf"><div class="fld w2"><label for="o_name">Your name</label><input id="o_name" value="${esc(O.name)}"></div>
-    <div class="fld"><label for="o_sex">Sex</label><select id="o_sex"><option value="m"${O.sex==='m'?' selected':''}>Male</option><option value="f"${O.sex==='f'?' selected':''}>Female</option></select></div>${num('o_age','Age',O.age)}${num('o_h','Height (cm)',O.height)}${num('o_w','Weight (kg)',O.weight)}</div><p class="note">Generated plans and calorie targets are for people 18 and older.</p>`)+dock('Continue'),
-  /* an older profile changes only in the sheet that shows both targets (actpick) */
-  ()=>hd('Daily activity','We use this to calculate your energy needs.')+(aqNeed()?aqHtml(O,card):card('am',`<p><b>${esc(mvName(S.profile.act))}</b></p>${amBody}<button class="wide" data-a="actpick">Answer the questions</button>`))+dock('Continue'),
-  ()=>hd('Your goals','What do you want? Pick as many as you like.')+card('goals',wMulti('goals',WEIGHT_G.map(k=>[k,G[k].name,G[k].desc])))+card('goals2',`<h2>I also want to…</h2>${wMulti('goals',EXTRA_G.map(k=>[k,G[k].name,G[k].desc]))}`)+dock('Continue'),
-  ()=>yng?hd('How do you train?','Pick all that fit you.')+card('u18',W.edit?ageBox():uBox())+card('train',wMulti('train',[['gym','Gym / weights'],['cardio','Cardio'],['none','No training']]))+(car?card('cardio',`<h2>What cardio do you do?</h2>${wChips('cardio',CARDIO_T.map(c=>[c,c]))}`):'')+dock(W.edit?'Save':'Finish setup','onbdone')
-  :hd('How do you train?',"Pick all that fit you. No training is fine too — you'll just get a nutrition plan.")+
-    card('train',wMulti('train',[['gym','Gym / weights','Lifting with a training program'],['cardio','Cardio','Running, cycling, swimming, walking and more'],['none','No training','Just eat right — nutrition only']]))+
-    (gym||car?card('lvl',`<h2>Your experience</h2>${wOpts('lvl',[['new','New to training','Less than about 6 months, or starting again after a long break'],['exp','I already train','Pick a split or build your own']])}`):'')+
-    ((gym||car)&&O.lvl==='new'||up?card('hc',hcHtml(O)):'')+
-    ((gym||car)&&O.lvl==='new'&&!own?card('bg',`<h2>Your beginner plan</h2><p class="note">We build short workouts for you from your answers. You can change them later.</p>
-      <h3>Days a week</h3>${seg('wpick',String(O.bgd),[['2','2'],['3','3'],['4','4']],'data-k="bgd" ')}
-      <h3>Time per workout</h3>${seg('wpick',String(O.bgm),[['30','30 min'],['45','45 min']],'data-k="bgm" ')}
-      ${gym?`<h3>Where you train</h3>${seg('wpick',O.bge,[['gym','Gym'],['db','Dumbbells'],['home','Home']],'data-k="bge" ')}${O.bge==='home'?'<p class="note">Bodyweight. A backpack or water bottles work as weights.</p>':''}
-      <h3>Anything that hurts?</h3><p class="note">We leave out exercises that load these areas.</p>${wChips('pain',PAIN_A)}
-      <h3>Exercises you don't want</h3>${wChips('dis',BG_DIS)}`:''}`):'')+
-    (gym&&O.lvl!=='new'&&!own?card('prog',`<h2>Pick your gym split</h2>${wOpts('prog',Object.entries(PROGS).map(([k,g])=>[k,g.name,g.days+' · '+g.t.map(x=>trText(x[0])).join(', ')]).concat([['custom','Custom program','Build every workout yourself from 100+ exercises']]))}`):'')+
-    (car?card('cardio',`<h2>What cardio do you do?</h2>${wChips('cardio',CARDIO_T.map(c=>[c,c]))}`):'')+dock('Continue'),
-  ()=>hd('Nutrition','Tell us how you eat — your meal plan is built from this.')+
-    card('diet',`<h2>How do you eat?</h2>${wMulti('diet',Object.entries(DIETS()).map(([k,d])=>[k,d.name,d.desc]))}`)+
-    card('meals',`<h2>Meals per day</h2>${mealN('wmeals',+O.meals)}`)+
-    card('avoid',`<h2>What don't you eat?</h2><p class="note">These foods will never appear in your plans.</p>${wChips('avoid',Object.entries(AVOIDS()).map(([k,v])=>[k,v.name]))}`)+
-    card('bfast',`<h2>What do you usually eat for breakfast?</h2><p class="note">Your breakfasts will mostly be these.</p>${wChips('bfast',Object.entries(BFASTS()).map(([k,v])=>[k,v]))}`)+
-    card('powder',`<h2>Do you use protein powder?</h2>${wOpts('powder',[['yes','Yes, I use it','A shake can be part of your plan, e.g. after training'],['no','No, only regular food','Plans use only regular food']])}`)+
-    card('fav',`<h2><span>Foods you like</span> <span class="small">(optional)</span></h2><p class="note">Your plans will use these more often.</p>${wChips('fav',Object.entries(FAVS()).map(([k,v])=>[k,v[0]]))}`)+
-    dock(up?'Turn on plans and targets':W.edit?'Save':'Finish setup','onbdone')][st]();
+    `<p class="wzl en" style="--n:3">Generated plans and calorie targets are for people 18 and older.</p><p class="wzl en" style="--n:3">Up to 21 short questions, fewer if you only want a part. You can stop and go on later.</p><p class="wzl en" style="--n:4">© 2026 ${OWNER}. All rights reserved.<br><button data-a="legal" data-v="terms">Terms of use</button> · <button data-a="legal" data-v="privacy">Privacy policy</button></p>`+dock('Get started');
+  /* under 16: nothing is saved. Google and Apple may already have made an account: it is deleted only by the person's own tap */
+  else if(st==='low')body=hd('Ironbook is for people 16 and older.','Nothing you typed was saved.')+(sb&&USER?card('low','<button class="wide neg" data-a="delacct">Delete account</button>'):'')+dock('Correct my age');
+  else if(st==='sum')body=hd(W.edit&&!up?'Goals, training & food':'Check your answers','Tap a line to change it.')+wSum(card)+dock(up1?'Turn on plans and targets':W.edit?'Save':'Finish setup');
+  else{const [t,why,h,sk]=WQ[st](O);body=hd(t,why)+(st==='sport'?card('sport',aqSports(O))+O.sport.map(q=>card('sp-'+q.k,aqDet(q))).join('')+`<div id="aqsum" role="status">${aqSum(O)}</div>`:card(st,h))+dock('Continue',sk?`<button class="ghost wide wzskip" data-a="wskip">${sk}</button>`:'')}
   return `<div class="wiz wz">${head}${body}</div>`};
 /* after drawing: a new step enters once (max 8 blocks, only what is on screen); on the same step only a card that was not there before */
 let wAt='';function wIn(was){const g=$('#app>.wz');if(!g||g.classList.contains('sk'))return;g.querySelectorAll('.pick b').forEach(x=>{const t=x.firstChild;if(/\/\S/.test(t.data)&&/\S{16}/.test(t.data))t.data=t.data.replace(/\/(?=\S)/g,'/\u200b')});const k=W.step+'|'+W.edit,open=!was||k!==wAt;wAt=k;const y=$('#scr').clientHeight+$('#scr').scrollTop;let i=0;
@@ -1443,13 +1503,46 @@ let wAt='';function wIn(was){const g=$('#app>.wz');if(!g||g.classList.contains('
   else g.querySelectorAll('.wzc').forEach(x=>{if(!was.has(x.dataset.key)){x.style.setProperty('--n',i++);x.classList.add('new')}})}
 /* answers of an unfinished first setup stay on this phone (one draft for each account or profile) until the setup is finished */
 const WK='ironbook.setup',wKey=()=>USER&&S.cloud===USER.id?USER.id:'p:'+ALL.cur,wDraft=k=>{const d=(jget(WK)||{})[k];return d&&d.O&&d.step>=0?d:null},wDrop=k=>{const D=jget(WK)||{};delete D[k];Object.keys(D).length?jset(WK,D):jdel(WK)};
-function wKeep(){if(W.edit||!W.O||S.onb)return;wSave();const D=jget(WK)||{},k=wKey();if(!W.step&&!D[k])return;for(const x in D)if(x.startsWith('p:')&&!ALL.p[x.slice(2)])delete D[x];/* health answers are never written to the phone: only the result is saved, when the setup is finished */D[k]={step:W.step,O:Object.fromEntries(Object.entries(W.O).filter(([x])=>!HC_K.test(x)))};jset(WK,D);if(W.step)jdel(AGE_K)}
+function wKeep(){if(W.edit||!W.O||S.onb||W.step==='low')return;wSave();const D=jget(WK)||{},k=wKey();if(W.step==='hi'&&!D[k])return;for(const x in D)if(x.startsWith('p:')&&!ALL.p[x.slice(2)])delete D[x];
+  /* health answers and what hurts are never written to the phone: only the result is saved, when the setup is finished. An age under 16 is not written either */const O=FL.draft(W.O);if(!O)return;D[k]={v:2,step:1,at:W.step,O};jset(WK,D);if(W.step!=='hi')jdel(AGE_K)}
 const wErr=(t,ids)=>{(ids||[]).forEach(id=>{const i=$('#'+id);i.setAttribute('aria-invalid','true');i.setAttribute('aria-describedby','werr')});eShow($('#werr'),t);if(ids&&ids.length){const i=$('#'+ids[0]);i.focus({preventScroll:true});/* the error makes the bottom part taller: keep the field above it */const s=$('#scr');s.style.scrollPaddingBottom=$('#app>.wz .wzd').offsetHeight+8+'px';i.closest('.fld').scrollIntoView({block:'center',behavior:'instant'});s.style.scrollPaddingBottom=''}};
 document.addEventListener('input',e=>{if(e.target.closest('.wz')){const x=$('#werr');if(x)x.hidden=true;wKeep()}});document.addEventListener('change',e=>{if(e.target.closest('.wz'))wKeep()});
 addEventListener('pagehide',()=>{if($('#app>.wz'))wKeep()});
-function wSave(){const O=W.O,g=id=>{const e=$('#'+id);return e?e.value:null};if($('#o_name')){O.name=g('o_name').trim();O.sex=g('o_sex');O.age=g('o_age');O.height=g('o_h');O.weight=g('o_w')}aqRead()}
+/* writes the answers about the person and the food into a profile: all = first setup, otherwise only what was changed */
+function wPut(p,all){const O=W.O,ch=id=>all||wCh(id),eat=FL.eats(O),P=FL.path(O,wCtx()),val=v=>n(v)>0?n(v):null;
+  if(ch('want'))p.want=O.want;if(ch('sex'))p.sex=O.sex||null;if(ch('height'))p.height=val(O.height);if(ch('weight'))p.weight=val(O.weight);
+  if(eat&&(all||wCh('move')||wCh('sport'))){if(aqMvOk(O)){p.act=+O.act;p.am=2;p.sport=aqVal(O);delete p.amNo}else p.act=null}
+  if(eat?ch('goal')||ch('rate'):all){O.gt=1;p.goals=eat?FL.goals(O,all?[]:p.goals):['keep'];if(eat&&FL.LIM[O.goal])p.rate=+O.rate;else p.rate=null}
+  if(P.includes('focus')&&ch('focus'))p.goals=(p.goals||[]).filter(g=>g!=='strong').concat(O.focus==='str'?['strong']:[]);p.goal=window.IB_PLAN.goalAdj(p.goals);
+  if(ch('want')||ch('train'))p.train=O.want==='food'||!O.train.length?['none']:O.train.slice();if(ch('cardio'))p.cardio=O.cardio.slice();
+  for(const k of ['diet','avoid','bfast','fav'])if(ch(k))p[k]=O[k].slice();if(ch('powder'))p.powder=O.powder||'';if(ch('dis'))p.dislike=O.dis.slice();if(ch('meals'))p.meals=Math.max(1,Math.min(6,+O.meals||4))}
+const wBg=p=>{const O=W.O;p.bg={days:+O.bgd||3,min:+O.bgm||30,eq:O.bge||'gym',wk:(p.bg||{}).wk||1}};
+/* what is wrong with the answer on this screen: [message, field ids, card] or null */
+function wBad(id){const O=W.O;if(id==='sport')return (e=>e&&e[2]!=='act'?e:null)(aqErr({...O,act:1.25}));const f={age:['Enter your age, from 16 to 100.','o_age'],height:['Enter your height in cm, from 100 to 250.','o_h'],weight:['Type your weight in kg, for example 78.5.','o_w']}[id];
+  return FL.ok(id,O,wCtx())?null:f?[f[0],[f[1]]]:id==='hc'?['Answer the health questions']:['Answer every question first']}
+function wBadShow(e){wErr(e[0],e[1]);if(!(e[1]||[]).length&&e[2]){const c=$(`#app [data-key="${e[2]}"]`);if(c)c.scrollIntoView({block:'nearest',behavior:'instant'})}}
+function wSave(){const O=W.O;for(const [id,k] of [['o_name','name'],['o_age','age'],['o_h','height'],['o_w','weight']]){const e=$('#'+id);if(e&&O&&(W.step===k))O[k]=e.value.trim()}aqRead()}
 let wBusy=false;function wLeave(fn){const g=$('#app>.wz');if(!g){fn();return}if(wBusy)return;wBusy=true;if(document.activeElement)document.activeElement.blur();gLeave([...g.children].filter(x=>!x.matches('.wzt,.wzd')));setTimeout(()=>{wBusy=false;fn()},160)}
-function wGo(d){if(wBusy)return;wSave();if(W.edit&&W.step+d<2){wLeave(()=>{W.edit=false;W.O=null;render();scrTop(0)});return}wLeave(()=>{W.dir=d;W.step=Math.max(0,Math.min(5,W.step+d));wKeep();scrTop(0);render();scrTop(0);const h=$('.wzh h1');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}})}
+function wTo(id,dir){if(wBusy)return;wLeave(()=>{const O=W.O;if(!O)return;W.dir=dir;W.step=id;if(id==='sum')W.one=false;
+  /* the new beginner plan is offered as planned sport once: it is not counted until the person has started */
+  if(id==='sport'&&!O.spf&&!O.sport.length&&!O.nosp&&FL.result(O,wCtx()).plan==='beginner'&&O.train.includes('gym')){O.spf=1;O.sport=[{k:'strength',n:String(O.bgd),min:String(O.bgm),i:2,on:false}]}
+  wKeep();scrTop(0);render();scrTop(0);const h=$('.wzh h1');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}})}
+/* ---------- later questions ----------
+   One small card at the end of Today, at most one a day, never during a workout. p.later = {id: {d: day, a: 'done'|'skip'|'no'}}; "Skip" asks again after 14 days.
+   What hurts is never written here. Only for people whose setup was finished with setAt; the age is asked again before 18 */
+function laterQ(){const p=S.profile,L=p.later||{},t=today(),ago=d=>d?Math.round((pd(t)-pd(d))/864e5):-1,free=id=>{const x=L[id];return !x||x.a==='skip'&&ago(x.d)>=14};
+  if(S.active||day()!==t||Object.values(L).some(x=>x&&x.d===t))return null;
+  const as=ageState(p.age);if((as==='teen'||p.ageAt)&&free('age')&&(as==='teen'?!p.ageAt||ago(p.ageAt)>=(+p.age>=17?180:365):as==='ok'&&ago(p.ageAt)>=365))return ['age',trText('Are you still {0} years old?').replace('{0}',p.age),'',[['ok','Yes'],['age','Change']]];
+  if(!genOk(p))return null;const N=p.setAt?S.sessions.filter(s=>s.date>=p.setAt).length:0,bg=BEG();
+  if(N>=1&&free('pain'))return ['pain','Did anything hurt in your workout?','',[['ok','No'],[bg?'pain':'days','Yes']]];
+  if(N>=3&&free('len'))return ['len','Do the days and the time suit you?','',[['ok','Yes'],[bg?'len':'days','Change']]];
+  if(N>=3&&ago(p.setAt)>=7&&free('hard'))return ['hard','How hard are your workouts?','',[['easy','Too easy'],['ok','Just right'],['hard','Too hard']]];
+  if(p.setAt&&ago(p.setAt)>=7&&amOn(p)&&tgOn(p)){const s=(p.sport||[]).find(x=>x.on!==true&&free('sport-'+x.k));if(s)return ['sport-'+s.k,trText('Have you started: {0}?').replace('{0}',trText(spName(s.k))),'Not counted until you tell us that you have started.',[['start','I have started']]]}
+  if(tgOn(p)&&!p.tgh&&free('tdee')){const r=measureTDEE();if(r.ok&&Math.abs(r.tdee-(+p.tdee||r.formula))>=50)return ['tdee','Real maintenance',trText('Your logs show that you use about {0} kcal a day.').replace('{0}',nf(r.tdee)),[['tdee','Use my real maintenance']]]}
+  return null}
+function laterCard(){const q=laterQ();return q?`<section class="card en lat" data-key="lat-${q[0]}" style="--n:7"><h2>${esc(q[1])}</h2>${q[2]?`<p class="note">${esc(q[2])}</p>`:''}<div class="days">${q[3].map(([v,l])=>`<button data-a="latok" data-k="${q[0]}" data-v="${v}">${l}</button>`).join('')}</div><div class="latb"><button class="ghost" data-a="latno" data-k="${q[0]}" data-v="skip">Skip</button><button class="ghost" data-a="latno" data-k="${q[0]}" data-v="no">Don't ask again</button></div></section>`:''}
+const latPut=(k,a)=>{const p=S.profile;p.later=Object.assign({},p.later,{[k]:{d:today(),a}});save()},
+  /* opens one question of Edit goals */wOpen=id=>{closeModal();wInit(true);W.step=id;render();scrTop(0)};
 /* ---------- shopping list ---------- */
 let shopPlan=0,shopDays=7;
 function shopItems(){const pl=S.plans[shopPlan];if(!pl)return [];const tot={};pl.meals.forEach(m=>m.items.forEach(x=>{tot[x.food]=(tot[x.food]||0)+x.g*shopDays}));
@@ -1467,7 +1560,7 @@ const STEP_BASE=[[1.2,4000],[1.375,6000],[1.465,8500],[1.55,11000],[1.725,14000]
 const stepBase=act=>{let b=STEP_BASE[0][1];for(const [a,n] of STEP_BASE)if(+act>=a-1e-6)b=n;return b};
 const stepsOf=d=>Math.max(0,Math.min(100000,+((S.steps||{})[d])||0));
 /* steps never change the calories (owner's decision, v91): the targets are the saved ones */
-function dayTarget(d){const g=genOk(S.profile)&&S.targets[trains(S.profile)?dayType(d):'rest']||{};return {kcal:+g.kcal||0,p:+g.p||0,c:+g.c||0,f:+g.f||0}}
+function dayTarget(d){const g=tgOn(S.profile)&&S.targets[trains(S.profile)?dayType(d):'rest']||{};return {kcal:+g.kcal||0,p:+g.p||0,c:+g.c||0,f:+g.f||0}}
 function onTarget(d){const e=eaten(d);if(!e.length)return false;const t=macros(e),g=dayTarget(d);return g.kcal>0&&t.kcal>=g.kcal*.9&&t.kcal<=g.kcal*1.1}
 /* the names of a day. One place for both screens, the calendar and the screen reader */
 const DFULL={weekday:'long',day:'numeric',month:'long',year:'numeric'},dRel=d=>{const t=today();return d===t?'Today':d===shiftD(t,-1)?'Yesterday':d===shiftD(t,1)?'Tomorrow':''},
@@ -1497,8 +1590,8 @@ function calendar(){if(!calM){const s=pd(calSel);calM=new Date(s.getFullYear(),s
   const mn=k=>new Date(y,m+k,1).toLocaleDateString(NLOC(),{month:'long',year:'numeric'}),nav=(v,l,i)=>`<button class="sm ghost flp" data-a="calnav" data-v="${v}" aria-label="${esc(trText(l)+': '+mn(v))}">${i}</button>`;
   return `<section class="card"><div class="calh">${nav(-1,'Previous month',AL)}<b data-noi18n class="calt" id="calt">${esc(mn(0))}</b>${nav(1,'Next month',AR)}</div>
   <div class="cal" role="grid" aria-labelledby="calt"><div class="cw" role="row">${wd('narrow').map((x,i)=>`<span class="wd" role="columnheader" aria-label="${esc(W[i])}" data-noi18n>${esc(x)}</span>`).join('')}</div>${rows.join('')}</div>
-  <div class="legend">${trains(S.profile)?`<span><i style="background:var(--bl)"></i>Workout or cardio done</span>`:''}${genOk(S.profile)?'<span><i style="background:var(--pos)"></i>Calories on target</span>':''}<span><i style="background:var(--steps)"></i>Step goal reached</span></div>
-  <p class="note">${trains(S.profile)?`Training days this month: <b>${nw}</b>${genOk(S.profile)?` · On target: <b>${nn}</b>`:''}`:genOk(S.profile)?`Days on target this month: <b>${nn}</b>`:''}</p></section>`}
+  <div class="legend">${trains(S.profile)?`<span><i style="background:var(--bl)"></i>Workout or cardio done</span>`:''}${tgOn(S.profile)?'<span><i style="background:var(--pos)"></i>Calories on target</span>':''}<span><i style="background:var(--steps)"></i>Step goal reached</span></div>
+  <p class="note">${trains(S.profile)?`Training days this month: <b>${nw}</b>${tgOn(S.profile)?` · On target: <b>${nn}</b>`:''}`:tgOn(S.profile)?`Days on target this month: <b>${nn}</b>`:''}</p></section>`}
 /* the calendar sheet: another day (Today, Diet), or a day for something (cb) */
 function calSheet(cb,sel,title){const e=document.activeElement;calBack=e&&e.dataset&&e.dataset.a?e:null;calCb=cb||null;calSel=calF=sel||day();calM=null;openModal(title||'Calendar',`<div id="calbox" style="overflow-y:auto;padding-top:4px">${calendar()}</div>`);sheetAfter(()=>calFocus())}
 const calOn=()=>!!$('#calbox')&&!$('#modal').hidden&&!$('#modal').classList.contains('bye'),calFocus=q=>{const e=calOn()&&$('#calbox '+(q||'[data-a=calday][tabindex="0"]'));if(e)focusOn(e)};
@@ -1554,16 +1647,16 @@ V.today=()=>{const d=day(),past=d<today(),fut=d>today(),off=past||fut,dw=S.weigh
   ${past&&!done.length&&!other?'<p class="note">No workout this day.</p>':''}
   ${fut||(past?other:act)?'':`<div class="st8">${past?`<p class="sub">${done.length?'Add a workout':'What did you train?'}</p>`:''}<div class="days">${S.templates.filter(x=>past||!nx||x.id!==nx.id).map(x=>`<button data-a="start" data-v="${x.id}" data-d="${d}">${esc(x.name)}</button>`).join('')}<button data-a="start" data-v="" data-d="${d}">Empty</button></div></div>`}</section>`:''}
   <section class="card en" style="--n:2"><div class="row between nw"><h2>${tr||off?'Food':'Today\'s food'}</h2>${tr?`<button class="dayt" data-a="dtype" data-d="${d}" data-v="${t==='train'?'rest':'train'}" aria-label="Switch day type"><span>${t==='train'?'Training day':'Rest day'}</span>${ic('<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>')}</button>`:''}</div>
-  ${fut?eatenBox(macros(P),'Planned')+(genOk(p)?`<p class="sub" style="text-align:center">${trText('Target {0} kcal').replace('{0}',r0(g.kcal))}</p>`:'')+'<p class="note">Planned food counts only after you tap “I ate this”.</p>':!genOk(p)?eatenBox(tot):`${rings(tot,g,past)}
+  ${fut?eatenBox(macros(P),'Planned')+(tgOn(p)?`<p class="sub" style="text-align:center">${trText('Target {0} kcal').replace('{0}',r0(g.kcal))}</p>`:'')+'<p class="note">Planned food counts only after you tap “I ate this”.</p>':!tgOn(p)?eatenBox(tot):`${rings(tot,g,past)}
   <p class="sub" style="text-align:center;font-variant-numeric:tabular-nums">${trText('Target {0} kcal').replace('{0}',r0(g.kcal))} · ${trText('Eaten {0} kcal').replace('{0}',r0(tot.kcal))}</p>`}
-  <div class="st8"><div class="row nw"><button class="grow${hero||other?'':' pri'}" data-a="addfood" data-d="${d}">+ Add food</button>${pt?`<button class="grow" data-a="pickplan" data-v="${pt}" data-d="${d}" data-m="useplan">${fut?'Fill in from meal plan':'Log '+esc(planLabel(pt))}</button>`:''}</div>${S.plans.length||past||!genOk(p)?'':'<button class="wide" data-a="toplans">Build a meal plan</button>'}</div>
+  <div class="st8"><div class="row nw"><button class="grow${hero||other?'':' pri'}" data-a="addfood" data-d="${d}">+ Add food</button>${pt?`<button class="grow" data-a="pickplan" data-v="${pt}" data-d="${d}" data-m="useplan">${fut?'Fill in from meal plan':'Log '+esc(planLabel(pt))}</button>`:''}</div>${S.plans.length||past||!tgOn(p)?'':'<button class="wide" data-a="toplans">Build a meal plan</button>'}</div>
   ${E.length||P.length?`<div class="meals">${ml(E)}${ml(P,1)}<button class="wide" data-a="calopen" data-v="${d}">Open food log</button></div>`
-  :past?'':fut?`<div class="mt0"><i>${FORK}</i><p class="grow sub">Nothing planned for this day yet.</p></div>`:`<div class="mt0"><i>${ic('<path d="M7 3v5a3 3 0 0 0 6 0V3M10 3v18M18 21v-7h-2V8c0-3 1-5 2-5z"/>')}</i><p class="grow"><b>No food logged yet</b>${genOk(p)?'<span class="sub">Add your first meal and the ring starts to fill.</span>':''}</p></div>`}
+  :past?'':fut?`<div class="mt0"><i>${FORK}</i><p class="grow sub">Nothing planned for this day yet.</p></div>`:`<div class="mt0"><i>${ic('<path d="M7 3v5a3 3 0 0 0 6 0V3M10 3v18M18 21v-7h-2V8c0-3 1-5 2-5z"/>')}</i><p class="grow"><b>No food logged yet</b>${tgOn(p)?'<span class="sub">Add your first meal and the ring starts to fill.</span>':''}</p></div>`}
   ${fut?'':`<button class="steprow" data-a="stepsheet" data-d="${d}"><span>${past?'Steps':'Steps today'}</span><b>${st?nf(st):'0'}</b><span class="mute">Edit</span></button>`}</section>
   ${cardioOn(p)&&!fut?`<section class="card en" style="--n:4"><div class="row between"><h2>Cardio</h2>${S.sessions.some(s=>s.date===d&&s.cardio)?past?'':'<span class="tag hot">✓ done today</span>':''}</div>${S.sessions.filter(s=>s.date===d&&s.cardio).map(sesCard).join('')}${newbie()?'<p class="note">Tap what you did, then type the minutes.</p>':''}<div class="days">${(p.cardio.length?p.cardio:CARDIO_T.slice(0,4)).map(c=>`<button data-a="cardio" data-d="${d}" data-v="${esc(c)}">+ <span>${esc(c)}</span></button>`).join('')}<button data-a="cardio" data-d="${d}" data-v="">+ Other</button></div></section>`:''}
   ${fut?'':`<section class="card en" style="--n:5"><h2>Body weight</h2><div class="st8"><div class="row nw"><input class="grow" id="qw" data-d="${d}" type="text" inputmode="decimal" autocomplete="off" value="${dw?esc(dw.kg):''}" placeholder="${lw?lw.kg:'kg'}" aria-label="Weight in kg" aria-describedby="qwn"><button data-a="qw" style="min-height:48px">Save</button></div>
   <p class="sub" id="qwn">${lw?`Last: ${lw.kg} kg on ${fmtD(lw.date)}`:'Weigh in each morning for a clean trend.'}</p></div></section>`}
-  ${tr?'':`<section class="card en" style="--n:6"><p class="note">Nutrition only. Want to add gym or cardio later?</p><button data-a="editgoals">Change goals & training</button></section>`}</div>`};
+  ${tr?'':`<section class="card en" style="--n:6"><p class="note">Nutrition only. Want to add gym or cardio later?</p><button data-a="editgoals">Change goals & training</button></section>`}${laterCard()}</div>`};
 /* home loading state: the real layout with the text hidden */
 function homeSkel(){const e=document.createElement('div');e.innerHTML=V[tab]();return toSkel(e.firstElementChild)}
 function toSkel(h){h.classList.add('sk');h.inert=true;h.setAttribute('aria-hidden','true');const w=document.createTreeWalker(h,4),N=[];while(w.nextNode())if(w.currentNode.nodeValue.trim())N.push(w.currentNode);
@@ -1642,7 +1735,7 @@ const segN=(id,a,cur,opts,extra='')=>`<div class="seg" data-s="${id}">${opts.map
 function barsN(id,t,g){const row=(q,l,v,tv,col,u)=>{const p=tv?Math.min(100,v/tv*100):0;return `<div class="mt${tv&&v>tv*1.05?' over':''}"><span>${l}</span><div class="bar"><i data-bar="${id}-${q}" data-v="${p.toFixed(2)}" style="width:${p}%;background:${tv&&v>tv*1.05?'var(--neg)':col}"></i></div><b>${r0(v)} / ${r0(tv)}${u}</b></div>`};
   return '<div class="mts">'+row('k','Calories',t.kcal,g.kcal,'var(--rp)','')+row('p','Protein',t.p,g.p,'var(--rp)',' g')+row('c','Carbs',t.c,g.c,'var(--rc)',' g')+row('f','Fat',t.f,g.f,'var(--rf)',' g')+'</div>'}
 V.diet=()=>`<div class="hm dt"><header class="top en" style="--n:0"><h1>Diet</h1></header><div class="en segw" style="--n:1">${segN('diet','sub',sub.diet,[['plans','Meal plans'],['log','Food log'],['foods','Foods']],'data-k="diet" ')}</div>${({log:logView,plans:planView,foods:foodView})[sub.diet]()}</div>`;
-function logView(){const D=day(),fut=D>today(),l=S.log[D]||{items:[]},t=dayType(D),tot=macros(eaten(D)),P=planned(D),pk=r0(macros(P).kcal),g=dayTarget(D),ok=genOk(S.profile),meals=[...new Set(['Breakfast','Lunch','Snack','Dinner'].concat(l.items.map(x=>x.meal)))],
+function logView(){const D=day(),fut=D>today(),l=S.log[D]||{items:[]},t=dayType(D),tot=macros(eaten(D)),P=planned(D),pk=r0(macros(P).kcal),g=dayTarget(D),ok=tgOn(S.profile),meals=[...new Set(['Breakfast','Lunch','Snack','Dinner'].concat(l.items.map(x=>x.meal)))],
     row=([x,i])=>`<div class="item"><div><div>${esc(food(x.food).name)}</div>${macTags(macros([x]))}</div><input type="text" inputmode="decimal" autocomplete="off" data-c="lg" data-d="${D}" data-i="${i}" value="${esc(x.g)}" aria-label="grams"><button class="x" data-a="dellog" data-d="${D}" data-i="${i}" aria-label="Remove">×</button>${isPl(x,D)?`<div class="pla">${fut?'':`<button data-a="ateit" data-d="${D}" data-i="${i}">I ate this</button>`}<button data-a="mvfood" data-d="${D}" data-i="${i}">Move to another day</button></div>`:''}</div>`;
   return `<div class="dayw en" style="--n:2">${dayNav(D)}</div><section class="card en" style="--n:2">${segN('type','dtype',t,[['train','Training day'],['rest','Rest day']],`data-d="${D}" `)}
   ${fut?`<div><p class="plt">Planned</p><div class="bigk"><b id="bign" data-noi18n data-to="${pk}">${pk}</b><small>${ok?`of ${r0(g.kcal)} kcal`:'kcal'}</small></div>${macTags(macros(P))}</div><p class="note">Planned food counts only after you tap “I ate this”.</p>`:`<div class="bigk"><b id="bign" data-noi18n data-to="${r0(tot.kcal)}">${r0(tot.kcal)}</b><small>${ok?`of ${r0(g.kcal)} kcal`:'kcal'}</small></div>${ok?barsN('log',tot,g):macTags(tot)}${P.length?`<div><p class="sub num"><span class="plt">Planned</span> · <span>${pk} kcal</span></p><p class="note">Planned food counts only after you tap “I ate this”.</p></div>`:''}`}
@@ -1655,7 +1748,7 @@ const mealN=(a,cur)=>`<div class="mnum mrec" role="radiogroup" aria-label="Meals
 /* no dish is left (IB_PLAN.why 'food'): one message, nothing changes */
 const noDish=()=>toast('No meals fit what you eat. Allow a few more foods and try again.');
 const vgnShort=(p,tot,g)=>p.auto&&(p.auto.diet||[]).includes('vgn')&&g&&g.p&&tot.p<g.p*.95?`<p class="note">${trText('This plan reaches about {0} g of protein. Your target is {1} g.').replace('{0}',r0(tot.p)).replace('{1}',r0(g.p))}</p>`:'';
-function planView(){const p=S.profile,D=DIETS(),gen=genOk(p),same=gen&&tSame();return (gen?(p.tgh&&p.tgh!==2?'':tNewCard(0,' en',' style="--n:2"'))+`<section class="card en" style="--n:2"><h2>Build a meal plan</h2>${newbie()?'<p class="note">Builds real meals and sets the grams to hit your targets. Tap again for a different mix.</p>':''}${same||!trains(p)?`<p class="sub">${trText('Target {0} kcal').replace('{0}',r0(S.targets.rest.kcal))}</p>`:''}
+function planView(){const p=S.profile,D=DIETS(),gen=tgOn(p),same=gen&&tSame();return (genOk(p)&&!gen?noTgt(' en',' style="--n:2"'):'')+(gen?(p.tgh&&p.tgh!==2?'':tNewCard(0,' en',' style="--n:2"'))+`<section class="card en" style="--n:2"><h2>Build a meal plan</h2>${newbie()?'<p class="note">Builds real meals and sets the grams to hit your targets. Tap again for a different mix.</p>':''}${same||!trains(p)?`<p class="sub">${trText('Target {0} kcal').replace('{0}',r0(S.targets.rest.kcal))}</p>`:''}
   ${trains(p)?`<div class="gty" role="radiogroup" aria-label="Build a meal plan">${[['train','Training day plan',r0(S.targets.train.kcal)+' kcal'],['rest','Rest day plan',r0(S.targets.rest.kcal)+' kcal'],['both','Both plans',r0(S.targets.train.kcal)+' + '+r0(S.targets.rest.kcal)+' kcal']].map(([k,l,x])=>`<button role="radio" aria-checked="${genType===k}" class="${genType===k?'on':''}" data-a="gtype" data-v="${k}"><span>${l}</span>${same?'':`<span class="small mute">${x}</span>`}</button>`).join('')}</div>`:''}
   <button class="ddh" data-a="ddt" data-v="gpref" aria-expanded="false"><span><span class="small mute">Change preferences</span><b>${trText('{0} meals').replace('{0}',+p.meals||4)} · ${(p.diet||['all']).map(k=>esc((D[k]||{name:k}).name)).join(', ')}</b></span><i>${CHEV}</i></button><div id="gpref" hidden>
   <h3 class="wsec">Meals per day</h3>${mealN('gmeals',+p.meals||4)}
@@ -1707,10 +1800,10 @@ V.body=()=>{const W=S.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)),
   ${photoCard()}${W.length?`<section class="card en" style="--n:4"><div class="rows">${lazyList('wrest','w|'+ALL.cur,W.slice().reverse().slice(0,60).map(w=>()=>`<div class="wrow" data-key="w-${w.date}"><span>${fmtD(w.date)}</span><b>${esc(w.kg)} kg</b><button class="x" data-a="delw" data-v="${w.date}" aria-label="Delete">×</button></div>`))}</div></section>`:''}</div>`};
 
 const pkNote=v=>+v>window.IB_PLAN.PMAX?'At most 2.4 g of protein per kg is counted.':'';/* a higher typed number stays as typed */
-function macroWhy(){const p=S.profile,m=targetMeta(p),t=calcTargets(p).rest,w=+p.weight||75,row=(a,b)=>`<div class="mr"><span>${a}</span><b data-noi18n>${b}</b></div>`;
+function macroWhy(){const p=S.profile,m=targetMeta(p),t=(calcTargets(p)||{}).rest;if(!t)return '';const w=+p.weight,row=(a,b)=>`<div class="mr"><span>${a}</span><b data-noi18n>${b}</b></div>`;
   return `<div class="mrs">${row(trText(m.measured?'Maintenance (measured from your logs)':'Maintenance (formula estimate)'),m.tdee+' kcal')}${!m.measured&&m.sport?row(trText('Daily movement'),(m.tdee-m.sport)+' kcal')+row(trText('Sport, average per day'),m.sport+' kcal'):''}${row(trText('Goal change per day'),(m.delta>0?'+':'')+m.delta+' kcal')}${row(trText('Daily targets'),t.kcal+' kcal')}
   ${row(trText('Protein'),t.p+' g · '+(t.p/w).toFixed(1)+' g/kg')}${row(trText('Fat'),t.f+' g · '+Math.round(t.f*9/t.kcal*100)+'%')}${row(trText('Carbs'),t.c+' g · '+(t.c/w).toFixed(1)+' g/kg')}</div>
-  <p class="note">Calories: Mifflin–St Jeor (or Katch–McArdle with body fat %) × ${amOn(p)?'daily movement + usual sport':'activity'}, or your real maintenance from your logs. Fat loss is set to 0.4–0.75% of body weight a week, muscle gain to +100–450 kcal. Protein 1.8 g/kg, 2.0–2.2 when losing weight, up to 2.4 for vegans (1 g per cm of height if heavier), fat 20–25% of calories (at least 0.5 g/kg), carbs the rest. The same every day, training or not.</p>${amOn(p)?`<p class="note">Logged workouts and today's steps do not change the target.</p>${m.measured?'':'<p class="note">This is an estimate. It gets more exact after 2–3 weeks of food and weight logs.</p>'}`:''}`}
+  <p class="note">Calories: Mifflin–St Jeor (or Katch–McArdle with body fat %) × ${amOn(p)?'daily movement + usual sport':'activity'}, or your real maintenance from your logs. Fat loss is set to 0.25–0.5% of body weight a week, muscle gain to +100–450 kcal. Protein 1.8 g/kg, 2.0–2.2 when losing weight, up to 2.4 for vegans (1 g per cm of height if heavier), fat 20–25% of calories (at least 0.5 g/kg), carbs the rest. The same every day, training or not.</p>${amOn(p)?`<p class="note">Logged workouts and today's steps do not change the target.</p>${m.measured?'':'<p class="note">This is an estimate. It gets more exact after 2–3 weeks of food and weight logs.</p>'}`:''}`}
 function realTdeeCard(){const r=measureTDEE(),p=S.profile;
   if(!r.ok)return `<section class="card"><div><h2>Real maintenance</h2><p class="note">${p.tdee?`<b>${trText('Using your real maintenance ✓')}</b> ${p.tdee} kcal<br>`:''}Log food and weigh in for 2 weeks — then the app learns your real maintenance calories.</p></div>${p.tdee?'<button class="wide" data-a="tdeeoff">Back to formula</button>':''}</section>`;
   return `<section class="card"><div><h2>Real maintenance</h2><div class="bigk"><b>${r.tdee}</b><small>kcal</small></div><p class="note">${trText('From your last {0} days of food logs and weigh-ins. The formula guessed {1} kcal.').replace('{0}',r.days).replace('{1}',r.formula)}</p></div>
@@ -1718,7 +1811,7 @@ function realTdeeCard(){const r=measureTDEE(),p=S.profile;
 function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / weights',cardio:'Cardio',none:'No training'};
   const row=(l,v)=>`<div class="gl"><span class="sub">${l}</span><span>${v}</span></div>`;
   if(!genOk(p))return `<section class="card en" style="--n:4">${ageBox()}<div class="gls">${row('Training',(p.train||[]).concat(cardioOn(p)?p.cardio:[]).map(x=>`<span>${esc(tl[x]||x)}</span>`).join(', '))}</div>${ageOk(p.age)?'':'<button class="wide" data-a="editgoals">Edit</button>'}</section>`;
-  return `<section class="card en" style="--n:4"><h2>Goals, training & food</h2><div class="gls">${row('Goals',`<span class="tgs">${(p.goals||[]).map(g=>`<span class="tag">${esc((G[g]||{}).name||g)}</span>`).join('')}</span>`)}
+  return `<section class="card en" style="--n:4"><h2>Goals, training & food</h2><div class="gls">${row('Used for',{all:'Training and food',train:'Only training',food:'Only food',log:'Only a log'}[FL.wantOf(p)])}${wantFood(p)?row('Goals',`<span class="tgs">${(p.goals||[]).map(g=>`<span class="tag">${esc((G[g]||{}).name||g)}</span>`).join('')}</span>`):''}
   ${row('Training',(p.train||[]).map(x=>`<span>${esc(tl[x]||x)}</span>`).join(', ')+(gymOn(p)?' · <span>'+esc(progName(S))+'</span>':'')+(cardioOn(p)&&p.cardio.length?' · '+p.cardio.map(x=>'<span>'+esc(x)+'</span>').join(', '):''))}
   ${row('Food',(p.diet||[]).map(x=>`<span>${esc((D[x]||{}).name||x)}</span>`).join(', ')+' · '+(+p.meals||4)+' '+'meals'+((p.fav||[]).length?' · '+p.fav.map(k=>esc((F[k]||[k])[0])).join(', '):''))}
   ${(p.avoid||[]).length?row("Don't eat",p.avoid.map(k=>`<span>${esc((AVOIDS()[k]||{}).name||k)}</span>`).join(', ')):''}
@@ -1730,18 +1823,18 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
 /* the long lower part of Me: built after the entrance, one card per frame. Until then each card has an empty place of the height it had last time.
    No value depends on these cards: everything lives in S and is saved on change. */
 const ME_LOW={calc:1090,tdee:127,targets:232,backup:411,install:127,end:129};
-const meLow=()=>Object.keys(ME_LOW).filter(k=>genOk(S.profile)||k!=='tdee'&&k!=='targets');
+const meLow=()=>Object.keys(ME_LOW).filter(k=>tgOn(S.profile)||k!=='tdee'&&k!=='targets');
 let meFull=false,meT=0;const meKey=()=>'ironbook.meh.'+LANG+'.'+innerWidth+'.'+(document.documentElement.style.getPropertyValue('--fs')||1);
 const meH=()=>{try{return JSON.parse(localStorage.getItem(meKey())||'{}')}catch(e){return {}}};
-function meCard(k){const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o,c='')=>`<label class="f${c}">${l}<select data-c="prof" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
+function meCard(k){const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o,c='')=>`<label class="f${c}">${l}<select data-c="prof" data-k="${k}">${o.some(([v])=>String(p[k])===String(v))?'':'<option value="" selected>—</option>'}${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
   tg=t=>`<div class="grid4">${[['kcal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label class="f">${l}<input type="text" inputmode="numeric" autocomplete="off" data-c="tg" data-t="${t}" data-k="${k}" value="${r0(S.targets[t==='both'?'rest':t][k])}"></label>`).join('')}</div>`;
   /* the age message: what is wrong with the number just typed (C.prof) */
   const agen=`<p class="note err" id="agen" role="alert">${ageState(p.age)==='low'?'Ironbook is for people 16 and older.':''}</p>`;
   if(k==='calc'&&!genOk(p))return `<section class="card"><h2>About you</h2><div class="grid2">${sel('sex','Sex',[['m','Male'],['f','Female']])}${f('age','Age')}${f('height','Height (cm)')}${f('weight','Weight (kg)','step="0.1"')}${f('stepGoal','Daily step goal','step="500"')}</div>${agen}</section>`;
-  if(k==='calc')return `<section class="card"><h2>Calorie calculator</h2><div class="grid2">${sel('sex','Sex',[['m','Male'],['f','Female']])}${f('age','Age')}${f('height','Height (cm)')}${f('weight','Weight (kg)','step="0.1"')}
-  <div class="f w2"><span id="actl">Daily activity</span><button class="actb" data-a="actpick" aria-labelledby="actl actv" aria-haspopup="dialog"><span id="actv"><span>${mvName(p.act)}</span>${amOn(p)?(p.sport||[]).map(x=>`<small data-noi18n>${esc(spText(x))}</small>`).join(''):`<small>Counts as about ${stepBase(+p.act).toLocaleString('en')} steps a day</small>`}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${amOn(p)?(p.sport||[]).filter(x=>x.on!==true).map(x=>`<button class="wide" style="margin-top:8px" data-a="amstart" data-k="${esc(x.k)}">${esc(spName(x.k))} · I have started</button>`).join(''):''}</div>${f('stepGoal','Daily step goal','step="500"')}
+  if(k==='calc')return `${tgOn(p)?'':'<div class="tgw">'+noTgt()}<section class="card"><h2>Calorie calculator</h2><div class="grid2">${sel('sex','Sex',[['m','Male'],['f','Female']])}${f('age','Age')}${f('height','Height (cm)')}${f('weight','Weight (kg)','step="0.1"')}
+  <div class="f w2"><span id="actl">Daily activity</span><button class="actb" data-a="actpick" aria-labelledby="actl actv" aria-haspopup="dialog"><span id="actv"><span>${mvName(p.act)}</span>${!(+p.act>0)?'':amOn(p)?(p.sport||[]).map(x=>`<small data-noi18n>${esc(spText(x))}</small>`).join(''):`<small>Counts as about ${stepBase(+p.act).toLocaleString('en')} steps a day</small>`}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${amOn(p)?(p.sport||[]).filter(x=>x.on!==true).map(x=>`<button class="wide" style="margin-top:8px" data-a="amstart" data-k="${esc(x.k)}">${esc(spName(x.k))} · I have started</button>`).join(''):''}</div>${f('stepGoal','Daily step goal','step="500"')}
   ${f('bf','Body fat % (optional)','step="0.5" placeholder="—"')}${f('pk','Protein (g per kg)','step="0.1" placeholder="auto"')}</div>
-  ${agen}<p class="note" id="pkn">${pkNote(p.pk)}</p><button class="wide" data-a="calc">Recalculate targets</button>${macroWhy()}</section>`;
+  ${agen}<p class="note" id="pkn">${pkNote(p.pk)}</p>${tgOn(p)?'<button class="wide" data-a="calc">Recalculate targets</button>'+macroWhy():''}</section>${tgOn(p)?'':'</div>'}`;
   if(k==='tdee')return realTdeeCard();
   /* one set of numbers; two only while an older version's different training and rest days are still saved */
   if(k==='targets')return `<div class="tgw">${tNewCard()}<section class="card"><h2>Daily targets</h2>${!trains(p)||tSame()?tg('both'):`<div class="st8"><h3>Training day</h3>${tg('train')}</div><div class="st8"><h3>Rest day</h3>${tg('rest')}</div>`}<p class="note err" id="tgn" role="alert"></p></section></div>`;
@@ -2070,7 +2163,7 @@ function gateTo(m){const g=$('#app>.gate');if(gateBusy)return;if(!g){gateMode=m;
 /* a redraw (another language, an answer from the server) keeps what was typed; the entrance plays once */
 function gateDraw(){const old=$('#app>.gate'),e=$('#ge'),q=$('#gp'),v=old&&!old.classList.contains('sk')?[e?e.value:gateMail,q?q.value:'',q&&q.type==='text']:null;if($('#grem'))gateRem=$('#grem').checked;if(e)gateMail=e.value.trim();if($('#gage'))gateAge=$('#gage').value;$('#app').innerHTML=V.gate();const g=$('#app>.gate');const t=performance.now();if(!old)gateT=t;if(t-gateT<450){g.classList.add('go');g.style.setProperty('--el',Math.round(t-gateT)+'ms')}else if(old.classList.contains('sk'))g.classList.add('gof');
   if(v){if($('#ge'))$('#ge').value=v[0];if($('#gp')){$('#gp').value=v[1];if(v[2])A.eye(0,$('#gp+.eye'))}if($('#grem')&&gateRem!==null){$('#grem').checked=gateRem;$('#gremt').textContent=REMT(gateRem)}}gateFit()}
-function setupSkel(dr){const was=W;wInit();Object.assign(W.O,dr.O);W.step=wStep(+dr.step||0,W.O.age);const d=document.createElement('div');d.innerHTML=V.onb();W=was;$('#app').replaceChildren(toSkel(d.firstElementChild))}
+function setupSkel(dr){const was=W;wInit();W.O=wBlank();wLoad(dr);const d=document.createElement('div');d.innerHTML=V.onb();W=was;$('#app').replaceChildren(toSkel(d.firstElementChild))}
 function gateSkel(){const d=document.createElement('div');d.innerHTML=V.gate();const g=toSkel(d.firstElementChild);$('#app').replaceChildren(g)}
 /* errors: under the field they belong to, or above the blue button; each says what to do next. They go away when the person types */
 const eShow=(el,t)=>{if(!el)return;const x=el.querySelector('span')||el;el.hidden=true;x.textContent=t;void el.offsetWidth;el.hidden=false};
@@ -2194,10 +2287,10 @@ function coachDetail(c){const html=withS(c.data,()=>{const W=S.weights.slice().s
   const days=[];for(let i=0;i<7;i++){const d=shiftD(today(),-i),t=eatSum(d),g=dayTarget(d);days.push(`<tr role="row"><td role="cell">${fmtD(d)}</td><td role="cell">${dayType(d)==='train'?'Training':'Rest'}</td><td role="cell"><span class="lb" aria-hidden="true">kcal</span>${t?r0(t.kcal)+(g.kcal?'\u00a0/ '+r0(g.kcal):''):'—'}</td><td role="cell"><span class="lb" aria-hidden="true">Protein</span>${t?r0(t.p)+(g.kcal?'\u00a0/ '+r0(g.p):'')+'\u00a0g':'—'}</td></tr>`)}
   const ses=byDateDesc().slice(0,8),p=S.profile||{};
   return `<header class="top en" style="--n:0"><button class="ghost bk" data-a="csel" data-v="">‹ All clients</button><h1>${esc(c.name||c.email)}</h1></header><p class="sub cp en" style="--n:0"><bdi>${esc(c.email||'')}</bdi> · <span>${esc(progName(S))}</span></p>
-  <section class="card en" style="--n:1"><h2>Body weight</h2>${W.length?'<div class="fig"><svg id="cwc"></svg></div>':`<div class="mt0"><i>${LINE}</i><p class="grow sub">No weigh-ins yet.</p></div>`}${p.age?`<p class="note">${esc(p.age)} y · ${esc(p.height)} cm${genOk(p)?` · goal: ${esc((p.goals||[]).map(g=>trText((GL()[g]||{}).name||g)).join(', ')||'—')}`:''}</p>`:''}</section>
+  <section class="card en" style="--n:1"><h2>Body weight</h2>${W.length?'<div class="fig"><svg id="cwc"></svg></div>':`<div class="mt0"><i>${LINE}</i><p class="grow sub">No weigh-ins yet.</p></div>`}${p.age?`<p class="note">${esc(p.age)} y${+p.height>0?` · ${esc(p.height)} cm`:''}${tgOn(p)?` · goal: ${esc((p.goals||[]).map(g=>trText((GL()[g]||{}).name||g)).join(', ')||'—')}`:''}</p>`:''}</section>
   <section class="card en" style="--n:2"><h2>Progress photos</h2><div id="cph">${coachPhotos(c)}</div></section>
   <section class="card en" style="--n:3"><h2>Nutrition — last 7 days</h2><table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Day</th><th role="columnheader">Type</th><th role="columnheader">kcal</th><th role="columnheader">Protein</th></tr></thead><tbody role="rowgroup">${days.join('')}</tbody></table>
-  ${genOk(p)?tSame()||!trains(p)?`<p class="note">${esc(trText('Target {0} kcal').replace('{0}',r0(S.targets.rest.kcal)))} · ${esc(trText('{0} g protein').replace('{0}',r0(S.targets.rest.p)))}</p>`:`<p class="note">Targets: training ${r0(S.targets.train.kcal)} kcal · rest ${r0(S.targets.rest.kcal)} kcal · protein ${r0(S.targets.train.p)} g</p>`:''}</section>
+  ${tgOn(p)?tSame()||!trains(p)?`<p class="note">${esc(trText('Target {0} kcal').replace('{0}',r0(S.targets.rest.kcal)))} · ${esc(trText('{0} g protein').replace('{0}',r0(S.targets.rest.p)))}</p>`:`<p class="note">Targets: training ${r0(S.targets.train.kcal)} kcal · rest ${r0(S.targets.rest.kcal)} kcal · protein ${r0(S.targets.train.p)} g</p>`:''}</section>
   <section class="card en" style="--n:4"><h2>Recent workouts</h2>${ses.length?`<div class="rows">${lazyList('cwrest','w|'+c.id,ses.map(s=>()=>`<div class="cw"><b>${esc(s.name)}</b><span class="small mute">${fmtD(s.date)} · ${nf(r0(vol(s)))} kg volume</span>${s.ex.map(e=>`<div class="small"><span>${esc(e.name)}</span> <span class="mute">${esc(setsTxt(e))||'—'}</span></div>`).join('')}${s.notes?`<p class="note">${esc(s.notes)}</p>`:''}</div>`))}</div>`:`<div class="mt0"><i>${DUMB}</i><p class="grow sub">No workouts logged yet.</p></div>`}</section>
   <section class="card en" style="--n:5"><h2>Meal plans</h2>${S.plans.length?`<div class="rows">${S.plans.map((pl,i)=>`<details data-i="${i}"><summary><span class="grow"><b>${esc(pl.name)}</b>${macTags(macros(pl.meals.flatMap(m=>m.items)))}</span><span class="mute">${CHEV}</span></summary></details>`).join('')}</div>`:`<div class="mt0"><i>${FORK}</i><p class="grow sub">No plans.</p></div>`}</section>
   <button class="ghost wide rmc en" style="--n:6" data-a="rmclient" data-n="${esc(c.name||c.email||'')}" data-v="${c.id}">Remove from my clients</button>`});
@@ -2488,20 +2581,25 @@ const A={
   cphretry:()=>{const c=(CL||[]).find(x=>x.id===coachSel);if(!c)return;delete coachPH[c.id];$('#cph').innerHTML=coachPhotos(c);coachPhLoad(c)},
   csel:d=>{coachSel=d.v||null;go('coach')},
   rmclient:(d,b)=>arm(b,async()=>{const {error}=await sb.rpc('remove_client',{p:d.v});if(error){toast(authErr(error));return}SYNC.kv.set('cl.'+USER.id,(CL||[]).filter(x=>x.id!==d.v));coachSel=null;CL=null;render();toast('Client removed')}),
-  wnext:()=>{wSave();const O=W.O;if(W.step===1){const no=[['o_age',String(O.age).trim()],['o_h',+O.height],['o_w',+O.weight]].filter(x=>!x[1]).map(x=>x[0]);if(no.length){wErr('Fill in age, height and weight',no);return}
-      const s=ageState(O.age);if(s==='none'||s==='low'){wErr(s==='low'?'Ironbook is for people 16 and older.':'Enter your age, from 16 to 100.',['o_age']);return}if(s==='teen'){wGo(3);return}}
-    if(W.step===2&&aqNeed()){const e=aqErr(O);if(e){wErr(e[0],e[1]);if(!e[1].length)$(`#app [data-key="${e[2]}"]`).scrollIntoView({block:'nearest',behavior:'instant'});return}}
-    if(W.step===3&&!O.goals.length){wErr('Pick at least one goal');return}if(W.step===4&&!O.train.length){wErr('Pick how you train');return}if(W.step===4&&(O.lvl==='new'&&!O.train.includes('none')||wUp())&&hcAsk(O)&&!hcDone(O)){wErr('Answer the health questions');return}
-    if(W.step===4&&wUp()&&hcYes(O)&&O.hok!=='y'){wErr('Please talk to a doctor before you start. We build your plan once they say you may train.');return}wGo(1)},
-  wback:()=>wGo(W.step===4&&wYoung()?-3:-1),
-  wpick:(d,b)=>{if(wBusy)return;W.O[d.k]=d.v;wKeep();if(d.k==='lvl'||/^h[0-3]$|^hok$|^hre$/.test(d.k)){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);return}document.querySelectorAll(`[data-a=wpick][data-k="${d.k}"]`).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})},
+  wnext:()=>{if(wBusy||!W.O)return;wSave();const O=W.O,id=W.step;if(id==='hi'){wTo(FL.path(O,wCtx())[0],1);return}if(id==='low'){wTo('age',-1);return}if(id==='sum'){A.onbdone();return}
+    O.skip=O.skip.filter(i=>i!==id);if(id==='age'&&ageState(O.age)==='low'){wDrop(wKey());jdel(AGE_K);wTo('low',1);return}
+    if(['cardio','pain','avoid'].includes(id)&&!FL.ok(id,O,wCtx()))O.skip.push(id);/* nothing picked = none */
+    const e=wBad(id);if(e){wBadShow(e);return}wTo(FL.next(id,O,wCtx()),1)},
+  wback:()=>{if(wBusy)return;wSave();if(W.step==='low'){wTo('age',-1);return}const b=FL.back(W.step,W.O,wCtx());if(b)wTo(b,-1);else if(W.edit)wLeave(()=>{W.edit=false;W.O=null;render();scrTop(0)});else wTo('hi',-1)},
+  wskip:()=>{if(wBusy)return;const O=W.O,id=W.step,k={move:'act'}[id]||id;if(id==='hc'){O.hno=1;['h0','h1','h2','h3','hok'].forEach(q=>O[q]='')}else{O[k]='';if(!O.skip.includes(id))O.skip.push(id)}wTo(FL.next(id,O,wCtx()),1)},
+  wropen:d=>{if(wBusy)return;W.one=!W.edit;wTo(d.v,1)},
+  wstep:d=>{if(wBusy)return;const r=WR[d.k](),v=n(W.O[d.k]);wrSet(d.k,v>0?v+d.v*r.s:r.m||r.a)},
+  wpick:(d,b)=>{if(wBusy)return;const O=W.O,id=W.step;O[d.k]=d.v;if(d.k==='goal'){O.gt=1;if(!FL.LIM[d.v]||!(O.rate>=FL.LIM[d.v][0]&&O.rate<=FL.LIM[d.v][1])||d.v!==W.g0)O.rate={lose:.5,build:.2}[d.v]||'';W.g0=d.v}
+    /* someone who only kept a log chooses the program now */if(d.k==='want'&&W.edit&&W.o0.want==='log'&&!wCh('lvl'))O.lvl=O.prog='';
+    if(/^h[0-3]$/.test(d.k))O.hno=0;wKeep();if(/^h[0-3]$|^hok$|^hre$/.test(d.k)){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);const e=$(`#app [data-a=wpick][data-k="${d.k}"]`+(d.k==='hok'?'':`[data-v="${d.v}"]`));if(e)e.focus({preventScroll:true});return}
+    document.querySelectorAll(`[data-a=wpick][data-k="${d.k}"]`).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});{const x=$('#werr');if(x)x.hidden=true}/* one answer = go on */setTimeout(()=>{if(W.O===O&&W.step===id)A.wnext()},220)},
   wtog:(d,b)=>{const O=W.O,L=O[d.k],v=d.v,i=L.indexOf(v);if(i>=0)L.splice(i,1);else{L.push(v);
       const ex=(grp)=>{if(grp.includes(v))for(const x of grp)if(x!==v){const j=L.indexOf(x);if(j>=0)L.splice(j,1)}};
       if(d.k==='train'){if(v==='none')L.splice(0,L.length,'none');else{const n=L.indexOf('none');if(n>=0)L.splice(n,1)}}
       if(d.k==='diet'){if(v==='all')L.splice(0,L.length,'all');else{const a=L.indexOf('all');if(a>=0)L.splice(a,1);ex(['veg','vgn','pes'])}}
 }
     if(d.k==='diet'&&!L.length)L.push('all');
-    wKeep();{const x=$('#werr');if(x)x.hidden=true}if(d.k==='train'){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);return}
+    wKeep();{const x=$('#werr');if(x)x.hidden=true}
     document.querySelectorAll(`[data-a=wtog][data-k="${d.k}"]`).forEach(x=>{const on=L.includes(x.dataset.v);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})},
   wmeals:(d,b)=>{W.O.meals=+d.v;wKeep();document.querySelectorAll('[data-a=wmeals]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)})},
   calnav:d=>{if(!calOn())return;const e=document.activeElement,k=e&&e.closest('#calbox .calh')&&e.dataset.v;calM=new Date(calM.getFullYear(),calM.getMonth()+ +d.v,1);$('#calbox').innerHTML=calendar();if(k)calFocus(`.calh [data-v="${k}"]`);say($('#calt').textContent)},
@@ -2515,7 +2613,7 @@ const A={
     openModal('Finish workout',`<div class="ask fin"><button class="pri" data-a="dayfinall"><b>I did every set</b><span>Marks all sets as done with your planned weight and reps. You can change them after.</span></button>${k?`<button class="alt" data-a="dayfinsome"><b>Save only the ticked sets</b><span>${k} of ${T.length} sets are ticked.</span></button>`:''}<button class="keep" data-a="dayfinedit">Continue this workout</button></div>`)},
   dayfinall:()=>{finCopy=JSON.stringify(S.active);fmTasks().forEach(t=>{if(t.x.done)return;const g=fmGuess(t);t.x.w=String(g.w==null?'':g.w);t.x.r=String(g.r||'');t.x.done=true;delete t.x.dw;delete t.x.dr;delete t.x.dq});closeModal();A.finish()},
   actpick:()=>{if(!genOk(S.profile))return;AQ=aqOf(S.profile);aqOpen();/* when the sheet is gone, the focus goes back to the button */new MutationObserver((_,o)=>{const m=$('#modal');if(!m.hidden)return;o.disconnect();const e=$('#app [data-a=actpick]'),f=document.activeElement;if(e&&(!f||f===document.body||m.contains(f)))e.focus({preventScroll:true})}).observe($('#modal'),{attributes:true,attributeFilter:['hidden']})},
-  aqact:(d,b)=>aqSet(b,O=>{O.act=+d.v}),
+  aqact:(d,b)=>{const O=W.O;aqSet(b,O=>{O.act=+d.v});if(!b.closest('#modal')&&!wBusy)setTimeout(()=>{if(W.O===O&&O&&W.step==='move')A.wnext()},220)},
   aqsp:(d,b)=>aqSet(b,O=>{const i=O.sport.findIndex(x=>x.k===d.v);if(d.v==='none'){O.nosp='y';O.sport=[]}else{O.nosp='';if(i>=0)O.sport.splice(i,1);else O.sport.push({k:d.v,n:'',min:'',i:0,on:null})}}),
   aqi:(d,b)=>aqSet(b,O=>{const x=O.sport.find(y=>y.k===d.k);if(x)x.i=+d.v}),aqon:(d,b)=>aqSet(b,O=>{const x=O.sport.find(y=>y.k===d.k);if(x)x.on=d.v==='y'}),
   aqnext:()=>{if(!AQ)return;aqRead();const e=aqErr(AQ);if(e){eShow($('#aqerr'),e[0]);const i=e[1].map(x=>$('#modal #'+x));i.forEach(x=>{x.setAttribute('aria-invalid','true');x.setAttribute('aria-describedby','aqerr')});if(i[0])i[0].focus({preventScroll:true});(i[0]||$(`#aqb [data-key="${e[2]}"]`)).scrollIntoView({block:i[0]?'center':'nearest',behavior:'instant'});return}
@@ -2533,31 +2631,43 @@ const A={
     const l=dayLog(d.d);if(!l.type)l.type='train';save();closeModal();render();toast(trText(type)+' · '+m+' min ✓')},
   editgoals:()=>{if(ageState(S.profile.age)==='none'){go('more');return}closeModal();VD=null;wInit(true);render();scrTop(0)},
   onbdone:()=>{if(wBusy)return;if($('#app>.wz')){wLeave(()=>A.onbsave());return}A.onbsave()},
-  onbsave:()=>{wSave();const O=W.O,p=S.profile,edit=W.edit,up=wUp(),lv0=p.lvl||(S.program==='beginner'?'new':''),gym0=gymOn(p),prog0=W.prog0,calc0=JSON.stringify(calcTargets(p)),ask=edit&&S.templates.length>0,done=t=>{planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);toast(t)};
-    if(!edit&&!['teen','ok'].includes(ageState(O.age))){W.step=1;render();wErr(ageState(O.age)==='low'?'Ironbook is for people 16 and older.':'Enter your age, from 16 to 100.',['o_age']);return}
-    if(up&&!(hcDone(O)&&(!hcYes(O)||O.hok==='y'))){W.step=4;render();wErr('Answer the health questions');return}
-    if(ageOk(edit?p.age:O.age)&&aqNeed()&&aqErr(O)){W.step=2;render();wErr(aqErr(O)[0]);return}if(!O.train.length)O.train=['none'];if(!O.goals.length)O.goals=['keep'];
-    if(!edit){S.name=(O.name||'').trim()||'Me';p.sex=O.sex;p.age=+O.age;p.height=+O.height;p.weight=+O.weight;p.u18=0}
-    if(up)p.u18=0;
-    /* under 18: only what they train. Nothing is generated, and nothing that is already there changes */
-    if(!ageOk(p.age)){p.train=O.train.slice();p.cardio=O.cardio.slice();if(!edit){p.act=1.465;p.goals=['keep'];p.goal=0;p.lvl='';S.program=gymOn(p)?'custom':'none';S.pname='';S.templates=[];S.plans=[];S.targets={train:{kcal:0,p:0,c:0,f:0},rest:{kcal:0,p:0,c:0,f:0}};if(!S.weights.length)addW(today(),p.weight)}
+  onbsave:()=>{if(!W.O)return;wSave();const O=W.O,p=S.profile,edit=W.edit,up=wUp(),x=wCtx(),stop=(id,t,ids)=>{W.step=id;W.one=!edit;render();scrTop(0);wErr(t,ids)};
+    if(!edit&&!['teen','ok'].includes(ageState(O.age))){stop('age',ageState(O.age)==='low'?'Ironbook is for people 16 and older.':'Enter your age, from 16 to 100.',['o_age']);return}
+    /* a branch that got new questions is answered first. The health questions alone never stop somebody who only changes something else */
+    const op=FL.open(O,x);if(op!=='sum'&&!(edit&&!up&&op==='hc')){const e=wBad(op)||['Answer every question first'];W.step=op;W.one=!edit;render();scrTop(0);wBadShow(e);return}
+    if(edit&&!wAny()){W.O=null;W.edit=false;tab='today';render();scrTop(0);return}/* opened and closed: nothing is written */
+    const lv0=p.lvl||(S.program==='beginner'?'new':''),gym0=gymOn(p),calc0=JSON.stringify(calcTargets(p)),ask=edit&&S.templates.length>0,lim=FL.result(O,x).limits,zero=()=>({kcal:0,p:0,c:0,f:0}),
+      done=t=>{planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);toast(t)};
+    if(!edit){S.name=(O.name||'').trim()||'Me';p.age=+O.age;p.ageAt=p.setAt=today();if(!up)p.u18=0;/* nothing of the empty profile may stay as if it was an answer */['sex','height','weight','act','am','sport','rate','want','back'].forEach(k=>{p[k]=null})}
+    if(up&&!lim)p.u18=0;
+    /* under 18, or 18 without the health questions: only what they log. Nothing is generated, and nothing that is already there changes */
+    if(lim){if(O.train.length){p.train=O.train.slice();p.cardio=O.cardio.slice()}else if(!edit)p.train=['none'];if(!edit){p.goals=['keep'];p.goal=0;p.lvl='';S.program=gymOn(p)?'custom':'none';S.pname='';S.templates=[];S.plans=[];S.targets={train:zero(),rest:zero()}}
       done(edit?'Saved':'Your profile is ready');return}
-    if(aqNeed()){p.act=+O.act;p.am=2;p.sport=aqVal(O);delete p.amNo}p.goals=O.goals.slice();p.goal=window.IB_PLAN.goalAdj(p.goals);p.train=O.train.slice();p.cardio=O.cardio.slice();p.diet=O.diet.slice();p.fav=O.fav.slice();p.avoid=O.avoid.slice();p.bfast=O.bfast.slice();p.powder=O.powder||'';p.meals=Math.max(1,Math.min(6,+O.meals||4));
-    const gym=p.train.includes('gym');p.lvl=O.lvl||'';if(p.lvl==='new'&&trains(p)){hSet({pain:O.pain.slice()});p.dislike=O.dis.slice()}if(p.lvl==='new'&&trains(p)||up){const H=hGet().hc;if(up||hcAsk(O)){if(hcDone(O)){const y=hcYes(O);hSet({hc:{v:1,d:today(),yes:y,ok:y&&O.hok==='y'}})}}else if(H&&H.yes&&!H.ok&&O.hok==='y')hSet({hc:Object.assign({},H,{ok:true,d:today()})})}
-    if(up&&S.templates.length){/* own workout days stay; programs are chosen in Train */}
-    else if(p.lvl==='new'&&trains(p)&&!bgAllowed(p)){p.bg={days:+O.bgd||3,min:+O.bgm||30,eq:O.bge||'gym',wk:(p.bg||{}).wk||1};if(!edit){S.program='custom';S.pname='';S.templates=[]}}
-    else if(p.lvl==='new'&&trains(p)){const key=JSON.stringify([p.train,p.cardio,+O.bgd,+O.bgm,O.bge])+((hGet().pain||[]).length||(p.dislike||[]).length?JSON.stringify([hGet().pain,p.dislike]):''),was=p.bgKey;p.bg={days:+O.bgd||3,min:+O.bgm||30,eq:O.bge||'gym',wk:(p.bg||{}).wk||1};p.bgKey=key;
+    wPut(p,!edit);const plan=FL.plans(O),gym=plan&&gymOn(p),H=hGet().hc;if(!edit||wCh('lvl')){p.lvl=plan?O.lvl==='back'?'new':O.lvl:'';if(O.lvl==='back')p.back=1;else p.back=null}else if(lv0==='new'&&!p.lvl)p.lvl='new';
+    const beg=plan&&p.lvl==='new'&&trains(p);if(beg&&(!edit||wCh('pain')))hSet({pain:O.pain.slice()});
+    if(beg||up){if(up||hcAsk(O)){if(hcDone(O)){const y=hcYes(O);hSet({hc:{v:1,d:today(),yes:y,ok:y&&O.hok==='y'}})}}else if(H&&H.yes&&!H.ok&&O.hok==='y')hSet({hc:Object.assign({},H,{ok:true,d:today()})})}
+    if(!edit&&O.want==='log'){S.program=gymOn(p)?'custom':'none';S.pname='';S.templates=[]}
+    else if(edit&&(O.want==='log'||up&&S.templates.length||!['want','train','cardio','lvl','hc','days','min','place','focus','prog','pain','dis'].some(wCh))){/* own workout days stay; programs are chosen in Train */}
+    else if(beg&&!bgAllowed(p)){wBg(p);if(!edit){S.program='custom';S.pname='';S.templates=[]}}
+    else if(beg){const st4=(p.goals||[]).includes('strong')&&gym&&cardioOn(p)&&+O.bgd===4,key=JSON.stringify([p.train,p.cardio,+O.bgd,+O.bgm,O.bge||'gym'].concat(st4?['strong']:[]))+((hGet().pain||[]).length||(p.dislike||[]).length?JSON.stringify([hGet().pain,p.dislike]):''),was=p.bgKey;wBg(p);p.bgKey=key;
       if(ask&&S.program!=='beginner'){/* own days: ask, but not again after the same answers */p.bgKey=was;if(lv0!=='new'||was!==key){bgFromProfile(p);const T=bgTpl(bgMake(BG));setTimeout(()=>pgAsk('beginner',T,1,key),450)}}
       else if(!edit||S.program!=='beginner'){bgFromProfile(p);S.program='beginner';S.pname='';S.templates=bgTpl(bgMake(BG));p.bgKey=key}
       else if(was!==key){p.bgKey=was;bgFromProfile(p);const K=bgKeep(S.templates);BG.keep=K.keep;BG.lock=K.lock;const out=bgMake(BG);BG.keep=null;BG.lock=null;setTimeout(()=>bgPropose(out,key,K.gen),450)}}
-    else{const pr=gym?O.prog||S.program:'none';if(ask&&S.program!==pr){/* only when the person chose something else now */if(lv0!==p.lvl||gym0!==gym||gym&&prog0!==pr){const T=PROGS[pr]?progTemplates(pr):[];setTimeout(()=>pgAsk(pr,T,1),450)}}
+    else{const pr=gym?O.prog||S.program:'none';if(ask&&S.program!==pr){/* only when the person chose something else now */if(wCh('lvl')||gym0!==gym||gym&&wCh('prog')){const T=PROGS[pr]?progTemplates(pr):[];setTimeout(()=>pgAsk(pr,T,1),450)}}
       else if(!edit||S.program!==pr){S.program=pr;S.pname='';S.templates=PROGS[pr]?progTemplates(pr):[]}}
     const pr=S.program;
-    if(edit&&!up||up&&p.tgh)reEd(p,calc0);else reT(p);if(!S.weights.length)addW(today(),p.weight);
+    /* no target without every answer it needs, and none for somebody who wants only training or only a log (tgOn) */
+    if(!edit){const t=wantFood(p)&&calcTargets(p);S.targets=t||{train:zero(),rest:zero()};delete p.tgh}else if(wantFood(p)){if(up&&!p.tgh)reT(p);else reEd(p,calc0,wCh('want'))}
+    if(+p.weight>0&&!S.weights.length&&(!edit||wCh('weight')))addW(today(),+p.weight);
     /* sign-up makes no meal plans: the person generates them on the Diet screen. A profile change never touches the plans: mpCheck shows what would change and asks. */
-    if(up){/* old plans stay as they are */}else if(edit){mpNo=[];mpCheck()}else S.plans=[];
+    if(up){/* old plans stay as they are */}else if(edit){mpNo=[];if(tgOn(p))mpCheck()}else S.plans=[];
     planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);
     if(edit&&mpNo.length)noDish();else toast(up?'Plans and targets are on':edit?'Saved':'Your profile is ready');if(gym&&pr==='custom'&&!S.templates.length&&p.lvl!=='new')setTimeout(()=>edNew(),400)},
+  latok:d=>{const k=d.k,v=d.v,p=S.profile;if(v==='ok'||v==='age'){if(k==='age'&&v==='ok')p.ageAt=today();latPut(k,k==='age'?'skip':'done');v==='age'?go('more'):render();return}
+    if(v==='tdee'){const r=measureTDEE();latPut(k,'done');if(r.ok)A.tdeeon({v:r.tdee});return}latPut(k,v==='start'?'skip':'done');if(v==='start'){A.amstart({k:k.slice(6)});render();return}
+    if(v==='pain'||v==='len'){wOpen(v==='len'?'days':'pain');return}if(v==='days'){go('train','program');return}
+    if(BEG()&&+((p.bg||{}).min||30)===(v==='easy'?30:45)){wOpen('min');return}render();openModal(v==='easy'?'Too easy':'Too hard','<p class="note" style="padding:8px 0 16px">Pick a weight you could lift 2–3 more times. When you hit the top of the rep range on every set, add a little weight.</p><button class="wide" data-a="closem">Continue</button>')},
+  latno:d=>{latPut(d.k,d.v);render()},
   dtype:d=>{dayLog(d.d).type=d.v;save();render()},
   start:d=>{const to=d.d&&d.d<today()?d.d:today();wkDay();if(S.active&&(S.active.date===to||(to===today()&&S.active.date<to))){go('train','workout');fmOpen();return}if(S.active)wkPark();S.active=newSession(S.templates.find(t=>t.id===d.v));const past=d.d&&d.d<today();if(past){S.active.date=d.d;S.active.past=true;RET=d.d}else RET=null;save();go('train','workout');if(S.active.ex.length&&!past)fmOpen()},
   fmopen:()=>fmOpen(),fmexit:()=>{fmOn=false;fmRender();render();if(tEnd>Date.now()||tDone){tBig=false;tick()}wkKeep()},
@@ -2657,7 +2767,7 @@ const A={
   dislikefood:d=>{let no=0,yes=0;closeModal();undoable(trText("{0} won't be suggested again").replace('{0}',trText(d.v)),()=>{const p=S.profile;p.dislike=p.dislike||[];p.like=(p.like||[]).filter(x=>x!==d.v);if(!p.dislike.includes(d.v))p.dislike.push(d.v);
       S.plans.forEach((pl,i)=>pl.meals.forEach((m,j)=>{if((mpMine(pl)||d.i!=null&&+d.i===i&&+d.j===j)&&m.items.some(x=>food(x.food).name===d.v)){if(A.swapmeal({i,j},null,true)===false)no=1;else yes=1}}))});if(no&&!yes)noDish()},
   unpref:d=>{const p=S.profile;p[d.k]=(p[d.k]||[]).filter(x=>x!==d.v);save();render()},
-  swapmeal:(d,b,quiet)=>{if(!genOk(S.profile))return;const pl=S.plans[d.i],m=pl.meals[d.j],p=S.profile;let T=macros(m.items);
+  swapmeal:(d,b,quiet)=>{if(!genOk(S.profile)||!tgOn(S.profile)&&!macros(S.plans[d.i].meals[d.j].items).kcal)return;const pl=S.plans[d.i],m=pl.meals[d.j],p=S.profile;let T=macros(m.items);
     if(!T.kcal){const g=S.targets[pl.type];T={kcal:g.kcal/pl.meals.length,p:g.p/pl.meals.length,c:g.c/pl.meals.length,f:g.f/pl.meals.length}}
     const adj=window.IB_PLAN.goalAdj(p.goals||[]),mode=adj<=-.05?'cut':adj>=.04?'bulk':'keep';
     const items=window.IB_PLAN.swapMeal({kcal:T.kcal,p:T.p,c:T.c,f:T.f},m.name,Object.assign({age:p.age,u18:p.u18,diet:p.diet||['all'],mode,ttype:ttypeOf(p),weight:+p.weight||75,dayKcal:(S.targets[pl.type]||{}).kcal},prefsOf(p)),m.items.map(x=>food(x.food).name));
@@ -2667,13 +2777,13 @@ const A={
   gmeals:d=>{S.profile.meals=+d.v;save();render()},
   gdiet:d=>{const L=S.profile.diet=(S.profile.diet||['all']).slice(),v=d.v,i=L.indexOf(v);if(i>=0)L.splice(i,1);else if(v==='all')L.splice(0,L.length,'all');else{L.push(v);const a=L.indexOf('all');if(a>=0)L.splice(a,1);if(['veg','vgn','pes'].includes(v))['veg','vgn','pes'].filter(x=>x!==v).forEach(x=>{const j=L.indexOf(x);if(j>=0)L.splice(j,1)})}
     if(!L.length)L.push('all');S.profile.diet=L;save();render()},
-  gen:()=>{if(!genOk(S.profile))return;const p=S.profile,ty=!trains(p)?['rest']:genType==='both'?['train','rest']:[genType],N=ty.map(t=>genPlan(t,p.meals,p.diet));if(N.includes(null))return noDish();const old=N.map(q=>S.plans.find(x=>x.auto&&!x.edited&&x.type===q.type)).filter(Boolean);
+  gen:()=>{if(!tgOn(S.profile))return;const p=S.profile,ty=!trains(p)?['rest']:genType==='both'?['train','rest']:[genType],N=ty.map(t=>genPlan(t,p.meals,p.diet));if(N.includes(null))return noDish();const old=N.map(q=>S.plans.find(x=>x.auto&&!x.edited&&x.type===q.type)).filter(Boolean);
     const run=()=>{S.planBak=null;S.plans=N.concat(S.plans.filter(x=>!old.includes(x)));planOpen=N.length===1?N[0].id:null},msg=N.length>1?'Plans built':'Plan built';
     if(old.length||S.planBak)undoable(msg,run);else{run();save();render();toast(msg)}
     const el=document.getElementById('pl-'+N[0].id);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},
   delplans:()=>undoable('Meal plans deleted',()=>{S.plans=[];S.planBak=null;planOpen=null}),
   toplans:()=>go('diet','plans'),
-  regen:d=>{if(!genOk(S.profile))return;const o=S.plans[d.i],c=mpOff(o),p=genPlan(o.type,c?0:o.auto.meals,c?null:o.auto.diet);if(!p)return noDish();undoable('Plan built',()=>{p.id=o.id;p.name=o.name;S.plans[d.i]=p})},
+  regen:d=>{if(!tgOn(S.profile))return;const o=S.plans[d.i],c=mpOff(o),p=genPlan(o.type,c?0:o.auto.meals,c?null:o.auto.diet);if(!p)return noDish();undoable('Plan built',()=>{p.id=o.id;p.name=o.name;S.plans[d.i]=p})},
   openplan:d=>{planOpen=planOpen===d.v?null:d.v;render()},
   addplan:()=>{const p={id:uid(),name:'My plan',type:trains(S.profile)?(genType==='rest'?'rest':'train'):'rest',meals:['Breakfast','Lunch','Snack','Dinner'].map(m=>({name:m,items:[]}))};S.plans.unshift(p);planOpen=p.id;save();render();const el=document.getElementById('pl-'+p.id);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},
   dupplan:d=>{const p=JSON.parse(JSON.stringify(S.plans[d.i]));p.id=uid();p.name=p.name+' (copy)';delete p.auto;S.plans.splice(d.i+1,0,p);planOpen=p.id;save();render()},
@@ -2689,8 +2799,8 @@ const A={
   qw:()=>{const v=n($('#qw').value);if(!(v>=20&&v<=500)){badField('#qw','#qwn','Type your weight in kg, for example 78.5.');return}const d=$('#qw').dataset.d||day();if(d>today()){toast(NOTYET);return}addW(d,v);render();toast('Weight saved',null,1)},
   addw:()=>{const v=n($('#wk').value);if(!(v>=20&&v<=500)){badField('#wk','#wkn','Type your weight in kg, for example 78.5.');return}const d=$('#wd').value||today();if(d>today()){toast(NOTYET);return}addW(d,v);render()},
   delw:(d,b)=>goneThen(b,'.wrow',()=>arm(b,()=>{S.weights=S.weights.filter(w=>w.date!==d.v);save();render()})),
-  calc:()=>{if(!genOk(S.profile))return;reU('Targets updated',()=>{})},
-  tdeeon:d=>{if(!genOk(S.profile))return;reU('Using your real maintenance ✓',()=>{S.profile.tdee=+d.v})},
+  calc:()=>{if(!calcTargets(S.profile))return;reU('Targets updated',()=>{})},
+  tdeeon:d=>{if(!tgOn(S.profile))return;reU('Using your real maintenance ✓',()=>{S.profile.tdee=+d.v})},
   tdeeoff:()=>{if(!genOk(S.profile))return;reU('Targets updated',()=>{S.profile.tdee=null})},
   swprof:d=>{VD=null;ALL.cur=d.v;S=ALL.p[d.v];save();render()},
   newprof:()=>{VD=null;const id=uid();ALL.p[id]=fresh('');ALL.cur=id;S=ALL.p[id];S.name='';W.O=null;save();go('today')},
@@ -2723,7 +2833,7 @@ const A={
 };
 /* the age in Me: the limits follow at once, also offline. An impossible number is not taken: the earlier one comes back */
 function setAge(v,el){const p=S.profile,s=ageState(v),on=genOk(p),m=$('#agen');if(s==='none'){if(edv.el===el&&edv.v!=='')p.age=+edv.v;el.value=p.age==null?'':p.age;if(m)m.textContent='Enter your age, from 16 to 100.';return}
-  const a0=p.age,u0=p.u18;p.age=+v;uMark(p);/* a slip of the finger: Undo gives the earlier age back, without the health questions */if(on&&!genOk(p))toast('Plans and targets are off. Your plans and history stay.',()=>{if(S.profile!==p)return;p.age=a0;p.u18=u0||0;save();render();toast('Restored')});return 1}
+  const a0=p.age,u0=p.u18;p.age=+v;if(+v!==+a0)p.ageAt=today();uMark(p);/* a slip of the finger: Undo gives the earlier age back, without the health questions */if(on&&!genOk(p))toast('Plans and targets are off. Your plans and history stay.',()=>{if(S.profile!==p)return;p.age=a0;p.u18=u0||0;save();render();toast('Restored')});return 1}
 const C={
   sname:(d,v)=>S.active.name=v,sdate:(d,v)=>{if(v&&v<=today()){S.active.date=v;S.active.past=v<today()}return 1},setw:(d,v,el)=>{const x=S.active.ex[d.i].sets[d.j];/* an emptied field gives the old number back: that is not typing */if(el&&!el.value.trim()&&v===x.ty)delete x.ty;else if(v!==x.w)wkTy(x);x.w=v;delete x.dw},setr:(d,v)=>{const x=S.active.ex[d.i].sets[d.j];x.r=v;delete x.dr},snotes:(d,v)=>S.active.notes=v,rest:(d,v)=>S.active.rest=+v,
   lg:(d,v)=>{const x=dayLog(d.d||day()).items[d.i];if(x)x.g=+v;return 1},
@@ -2733,7 +2843,7 @@ const C={
   tg:(d,v,el)=>{const p=S.profile,T=S.targets,m=$('#tgn'),ts=d.t==='both'?['train','rest']:[d.t];if(!genOk(p)||ts.every(t=>+v===r0(T[t][d.k])))return;const lo=d.k==='kcal'?window.IB_PLAN.kcalFloor(p):0,x=Math.max(lo,+v||0);
     /* under the lowest calories: the lowest is taken, with a message (typed() never saves a smaller number) */
     if(m)m.textContent=x>+v?trText('The lowest target for you is {0} kcal a day.').replace('{0}',nf(lo)):'';if(el&&x!==+v)el.value=x;
-    ts.forEach(t=>{T[t][d.k]=x});p.tgh=1},prof:(d,v,el)=>{if(d.k==='age')return setAge(v,el);S.profile[d.k]=d.k==='sex'?v:v===''?null:+v;if(d.k==='pk'&&$('#pkn'))$('#pkn').textContent=pkNote(v)},progex:(d,v)=>{progEx=v;return 1}
+    ts.forEach(t=>{T[t][d.k]=x});p.tgh=1},prof:(d,v,el)=>{if(d.k==='age')return setAge(v,el);S.profile[d.k]=d.k==='sex'?v||null:v===''?null:+v;if(d.k==='pk'&&$('#pkn'))$('#pkn').textContent=pkNote(v)},progex:(d,v)=>{progEx=v;return 1}
 };
 document.addEventListener('click',e=>{if(e.target.id==='modal'){if(!e.target.classList.contains('prep'))edClose();return}const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;e.preventDefault();A[b.dataset.a](b.dataset,b)});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.files[0]){el.files[0].text().then(restore);el.value='';return}if(el.id==='phf'&&el.files[0]){uploadPhoto(el.files[0]);el.value='';return}const k=el.dataset&&el.dataset.c;if(!k||!C[k])return;

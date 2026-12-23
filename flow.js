@@ -1,12 +1,16 @@
 /* The questions of the first setup and of "Edit goals": which ones, in which order, what is still missing.
    Only rules, no screen and no storage, so tools/flow_test.js can walk every branch. Age limits come from planner.js.
    O = the answers, x = what is known besides them:
-   {edit: opened from Me, held: age already typed at sign-up, hc: health check on this phone, true = may train, 'wait' = a yes that still needs a doctor, up: was under 18 here and is 18+ now, own: has workout days already} */
+   {edit: opened from Me, held: age already typed at sign-up, hc: health check on this phone, true = may train, 'wait' = a yes that still needs a doctor, up: was under 18 here and is 18+ now, own: has workout days already, one: one question opened from the summary of the first setup} */
 window.IB_FLOW=(()=>{
 const ageState=window.IB_PLAN.ageState,num=v=>{const s=String(v==null?'':v).trim().replace(',','.');return s===''?NaN:+s},within=(v,a,b)=>{const n=num(v);return n>=a&&n<=b};
 /* never written to the phone while the setup is unfinished */
 const HEALTH=/^h[0-3]$|^hok$|^hre$|^hno$|^pain$/;
-const RATES=[.2,.3,.4,.5],LOSE=['lose','lose_s'],GAIN=['gain','gain_s'],WG=[...LOSE,'tone','keep',...GAIN];
+const LIM={lose:[.25,.5],build:[.2,.35]},LOSE=['lose','lose_s'],GAIN=['gain','gain_s'],WG=[...LOSE,'tone','keep',...GAIN];
+/* % of body weight a week, in steps of 0.05 */
+const rateOk=(g,v)=>!!LIM[g]&&within(v,...LIM[g]);
+/* one sport: times a week, active minutes, how hard, already doing it or not */
+const spOk=x=>within(x.n,1,14)&&within(x.min,5,300)&&+x.i>0&&x.on!=null;
 const has=(O,k,v)=>(O[k]||[]).includes(v),skipped=(O,id)=>has(O,'skip',id);
 const eats=O=>O.want==='all'||O.want==='food',plans=O=>O.want==='all'||O.want==='train';
 /* health check: yes = answered and may train, no = refused or waiting for a doctor, '' = not answered */
@@ -19,7 +23,7 @@ const DONE={
  age:O=>['teen','ok'].includes(ageState(O.age)),
  want:O=>['all','train','food','log'].includes(O.want),
  goal:O=>['lose','build','keep','old'].includes(O.goal),
- rate:O=>O.goal==='lose'?RATES.includes(+O.rate):O.goal==='build'?['slow','fast'].includes(O.gain):true,
+ rate:O=>!LIM[O.goal]||rateOk(O.goal,O.rate),
  train:O=>(O.train||[]).length>0,
  lvl:O=>['new','back','exp'].includes(O.lvl),
  cardio:O=>(O.cardio||[]).length>0,
@@ -27,7 +31,7 @@ const DONE={
  days:O=>within(O.bgd,2,4),min:O=>['30','45'].includes(String(O.bgm)),place:O=>['gym','db','home'].includes(O.bge),
  focus:O=>['str','car'].includes(O.focus),prog:O=>!!O.prog,pain:O=>O.painOk===1||(O.pain||[]).length>0,
  sex:O=>O.sex==='m'||O.sex==='f',height:O=>within(O.height,100,250),weight:O=>within(O.weight,20,500),
- move:O=>+O.act>0,sport:O=>O.sportOk===1,
+ move:O=>+O.act>0,sport:O=>O.nosp==='y'||(O.sport||[]).length>0&&O.sport.every(spOk),
  diet:O=>(O.diet||[]).length>0,meals:O=>within(O.meals,1,6),avoid:O=>(O.avoid||[]).length>0,sum:()=>true};
 /* the screens of this branch, in order. It ends early while the answer that decides the rest is missing */
 function path(O,x){x=x||{};const P=[],a=ageState(O.age);if(!x.edit&&!x.held)P.push('age');if(a!=='teen'&&a!=='ok')return P.length?P:['age'];
@@ -36,20 +40,21 @@ function path(O,x){x=x||{};const P=[],a=ageState(O.age);if(!x.edit&&!x.held)P.pu
   const gym=has(O,'train','gym'),car=has(O,'train','cardio');
   if(O.want==='log'){P.push('train');if(car)P.push('cardio');return P.concat('sum')}
   /* 18 after having been under 18 here: nothing is made before the health questions */
-  if(x.up){P.push('hc');if(hcState(O,x)!=='yes')return DONE.hc(O,x)?P.concat('sum'):P}
+  if(x.up){P.push('hc');if(hcState(O,x)!=='yes'){if(!DONE.hc(O,x))return P;if(plans(O)){P.push('train');if(car)P.push('cardio')}return P.concat('sum')}}
   if(eats(O)){P.push('goal');if(O.goal==='lose'||O.goal==='build')P.push('rate')}
   if(plans(O)){P.push('train');if(!DONE.train(O))return P;if(car)P.push('cardio');P.push('lvl');if(!DONE.lvl(O))return P;
     if(!(x.up&&x.own)){
       if(O.lvl==='exp'){if(gym)P.push('prog')}
       else{if(!x.up&&!(x.hc===true&&!O.hre&&![0,1,2,3].some(i=>O['h'+i])))P.push('hc');if(hcState(O,x)==='yes'){P.push('days','min');if(gym)P.push('place');if(gym&&car&&+O.bgd===4&&O.goal!=='build')P.push('focus');if(gym)P.push('pain')}else if(!DONE.hc(O,x))return P}}}
-  if(eats(O))P.push('sex','height','weight','move','sport','diet','meals','avoid');
+  if(eats(O)){P.push('sex','height','weight','move');if(!skipped(O,'move')||DONE.move(O))P.push('sport');P.push('diet','meals','avoid')}
   return P.concat('sum')}
-const ok=(id,O,x)=>DONE[id](O,x||{})||MAY.has(id)&&skipped(O,id);
+/* questions outside the path (name, breakfast ...) are only opened from the summary and never needed */
+const ok=(id,O,x)=>!DONE[id]||DONE[id](O,x||{})||MAY.has(id)&&skipped(O,id);
 /* the first question of the branch without an answer; "sum" when nothing is left */
 const open=(O,x)=>path(O,x).find(id=>!ok(id,O,x))||'sum';
 /* after a question: the next one. In edit mode only what the change made necessary, then back to the summary. Not answered = the same question */
-function next(id,O,x){x=x||{};if(!ok(id,O,x))return id;const P=path(O,x),i=P.indexOf(id);if(!x.edit)return P[i+1]||open(O,x);const o=open(O,x);return o==='hc'&&!x.up&&!PLAN.has(id)?'sum':o}
-function back(id,O,x){x=x||{};const P=path(O,x),i=P.indexOf(id);if(x.edit)return id==='sum'?null:'sum';return i>0?P[i-1]:null}
+function next(id,O,x){x=x||{};if(!ok(id,O,x))return id;const P=path(O,x),i=P.indexOf(id);if(!x.edit&&!x.one&&i>=0)return P[i+1]||open(O,x);const o=open(O,x);return o==='hc'&&!x.up&&!PLAN.has(id)?'sum':o}
+function back(id,O,x){x=x||{};const P=path(O,x),i=P.indexOf(id);if(id==='sum'&&x.edit)return null;if(id!=='sum'&&(x.edit||x.one||i<0))return 'sum';return i>0?P[i-1]:null}
 /* n = 0 until the branch is known: then the screen shows no "3/12" */
 const place=(id,O,x)=>{const P=path(O,x);return {i:P.indexOf(id)+1,n:P[P.length-1]==='sum'?P.length:0}};
 /* what is missing for calories and protein (same rule as targets() in planner.js) */
@@ -58,23 +63,27 @@ const gaps=O=>[ageState(O.age)==='ok'?'':'age',DONE.sex(O)?'':'sex',DONE.height(
 function result(O,x){x=x||{};const adult=ageState(O.age)==='ok',h=hcState(O,x),free=adult&&(!x.up||O.want!=='log'&&h==='yes'),p=free&&plans(O)&&!(x.up&&x.own);
   return {limits:!free,plan:!p||!(O.train||[]).some(t=>t==='gym'||t==='cardio')?'':O.lvl==='exp'?(has(O,'train','gym')?'program':''):h==='yes'?'beginner':'',targets:free&&eats(O)&&!gaps(O).length,gaps:free&&eats(O)?gaps(O):[]}}
 /* one main goal -> the keys the generator and older versions know. Goals of earlier versions that were not touched stay exactly the same */
-function goals(O,old){old=old||[];if(!O.gt||O.goal==='old')return old.slice();const k=O.goal==='lose'?(+O.rate>=.5?'lose':'lose_s'):O.goal==='build'?(O.gain==='fast'?'gain':'gain_s'):'keep';
+function goals(O,old){old=old||[];if(!O.gt||O.goal==='old')return old.slice();const k=O.goal==='lose'?(+O.rate>=.5?'lose':'lose_s'):O.goal==='build'?(+O.rate>=.3?'gain':'gain_s'):'keep';
   return [k].concat(old.filter(g=>!WG.includes(g)))}
 function fromGoals(G,rate){const w=(G||[]).filter(g=>WG.includes(g));if(w.length!==1||w[0]==='tone')return {goal:w.length?'old':''};const g=w[0];
-  return LOSE.includes(g)?{goal:'lose',rate:RATES.includes(+rate)?+rate:g==='lose'?.5:.4}:GAIN.includes(g)?{goal:'build',gain:g==='gain'?'fast':'slow'}:{goal:'keep'}}
+  const go=LOSE.includes(g)?'lose':GAIN.includes(g)?'build':'keep';return go==='keep'?{goal:go}:{goal:go,rate:rateOk(go,rate)?+rate:{lose:.5,lose_s:.4,gain_s:.2,gain:.35}[g]}}
 const wantOf=p=>{const t=(p.train||[]).some(x=>x==='gym'||x==='cardio');return p.want==='log'?'log':p.want==='train'?(t?'train':'log'):t?'all':'food'};
 /* Edit goals: the saved answers. What was never asked counts as passed, so a small change does not start the whole setup again */
 function fromProfile(p,x){x=x||{};const b=p.bg||{},O=Object.assign({want:wantOf(p),train:(p.train||[]).filter(t=>t!=='none'),cardio:(p.cardio||[]).slice(),age:p.age,sex:p.sex||'',height:p.height||'',weight:p.weight||'',act:p.act||0,
     lvl:p.lvl==='new'?(p.back?'back':'new'):p.lvl||(x.program==='beginner'?'new':'exp'),prog:x.program&&x.program!=='beginner'?x.program:'',bgd:+b.days||3,bgm:String(b.min||30),bge:b.eq||'gym',
     diet:(p.diet||['all']).slice(),meals:+p.meals||4,avoid:(p.avoid||[]).slice(),bfast:(p.bfast||[]).slice(),fav:(p.fav||[]).slice(),powder:p.powder||'',pain:(x.pain||[]).slice(),skip:[]},fromGoals(p.goals,p.rate));
-  if(!O.goal)O.goal='old';/* under 18 these were filled in without asking */if(x.up){O.want=O.goal=O.sex='';if(p.am!==2)O.act=0}for(const id of MAY)if(!DONE[id](O,x))O.skip.push(id);return O}
+  if(window.IB_PLAN.amOn(p)){O.sport=(p.sport||[]).map(q=>({...q}));O.nosp=O.sport.length?'':'y'}else{O.sport=[];O.nosp=''}
+  if(!O.goal)O.goal='old';/* under 18 these were filled in without asking */if(x.up){O.want=O.goal=O.sex='';if(p.am!==2)O.act=0}if((p.goals||[]).includes('strong'))O.focus='str';if((p.train||[]).includes('none')&&O.want==='log')O.train=['none'];for(const id of MAY)if(!DONE[id](O,x))O.skip.push(id);return O}
 /* an unfinished setup: health answers stay out, and nothing at all is kept for someone under 16 */
 const draft=O=>ageState(O.age)==='low'?null:Object.fromEntries(Object.entries(O).filter(([k])=>!HEALTH.test(k)&&k!=='painOk').map(([k,v])=>[k,k==='skip'?v.filter(i=>i!=='pain'):v]));
+/* where an unfinished setup goes on: the place it was left, but never past a question without an answer */
+function at(id,O,x){const P=path(O,x),o=open(O,x),i=P.indexOf(id),j=P.indexOf(o);return i>=0&&i<=j?id:o}
 /* a draft of v94 and earlier (steps 0-5). Preselected answers of the old screens (Male, activity, program) are not answers */
 function fromDraft(d){if(!d||!d.O)return {};if(d.v===2)return draft(d.O)||{};const o=d.O,s=+d.step||0,R={};if(ageState(o.age)==='low')return R;
   for(const k of ['name','age','height','weight'])if(String(o[k]==null?'':o[k]).trim())R[k]=o[k];
   if(s>=3&&(o.goals||[]).length){const g=fromGoals(o.goals);if(g.goal&&g.goal!=='old')Object.assign(R,g,{gt:1})}
+  if(s>=3&&o.nosp!==undefined&&window.IB_PLAN.MOVE.includes(+o.act)){R.act=+o.act;R.nosp=o.nosp;R.sport=(o.sport||[]).map(q=>({...q}))}
   if(s>=4){if((o.train||[]).length){R.train=o.train.filter(t=>t!=='none');if(R.train.length)R.want='all';else{R.want='food';delete R.train}}if((o.cardio||[]).length)R.cardio=o.cardio.slice();if(o.lvl==='new'||o.lvl==='exp')R.lvl=o.lvl}
   if(s>=5)for(const k of ['diet','avoid','bfast','fav'])if((o[k]||[]).length)R[k]=o[k].slice();
   return R}
-return {path,ok,open,next,back,place,gaps,result,goals,fromGoals,wantOf,draft,fromDraft,fromProfile,hcState,num,RATES,MAY}})();
+return {path,ok,open,next,back,place,gaps,result,goals,fromGoals,wantOf,draft,fromDraft,fromProfile,hcState,num,LIM,MAY,at,plans,eats}})();

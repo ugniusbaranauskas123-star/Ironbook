@@ -492,8 +492,8 @@ function swapMeal(T,mealName,o,avoid){o=o||{};if(!genOk(o))return whyNot('age');
    1. Maintenance (TDEE): your real maintenance measured from food logs + weigh-ins if available,
       otherwise upkeep(): Mifflin–St Jeor BMR (or Katch–McArdle when body fat % is known) × daily movement + usual sport (p.am 2),
       or BMR × the old activity level (profiles without p.am).
-   2. Goal sets the change by RATE: fat loss 0.4–0.75 % of body weight a week (7,700 kcal per kg),
-      recomp a small deficit, lean gain +100–450 kcal (Helms: 100–300 for most lifters).
+   2. Goal sets the change by RATE: fat loss 0.25–0.5 % of body weight a week, never more (7,700 kcal per kg; p.rate = chosen speed),
+      recomp a small deficit, lean gain +100–450 kcal (Helms: 100–300 for most lifters; p.rate 0.2–0.35 % moves between the two).
       Deficit never more than 25 % of maintenance, never below BMR or 1200/1500 kcal.
    3. Protein (owner's decision, v91): 1.8 g/kg for everyone; losing weight 2.0 (a little fat, toned) or 2.2 (lose fat);
       vegans +10 %, never over 2.4. BMI > 27: at most 1 g per cm of height. A typed g/kg (p.pk) counts up to 2.4.
@@ -507,7 +507,7 @@ function swapMeal(T,mealName,o,avoid){o=o||{};if(!genOk(o))return whyNot('age');
    u18 = the person was under 18 here: it stays until they answer the health questions and confirm (see A.onbsave) */
 const ageState=a=>{const s=String(a==null?'':a).trim(),n=Number(s);return !s||!Number.isFinite(n)||n<=0||n>100?'none':n<16?'low':n<18?'teen':'ok'},ageOk=a=>ageState(a)==='ok',genOk=p=>!!p&&ageOk(p.age)&&!p.u18;
 const GOALS={
- lose:{name:'Lose fat',desc:'Drop body fat at a steady pace (about 0.5–1% of body weight a week)',kcal:-1,loss:.0075},
+ lose:{name:'Lose fat',desc:'Drop body fat at a steady pace (about 0.5% of body weight a week)',kcal:-1,loss:.0075},
  lose_s:{name:'Lose a little fat',desc:'Slowly lean out while keeping your strength',kcal:-1,loss:.004},
  tone:{name:'Get toned (recomp)',desc:'Lose some fat and build some muscle at the same time',kcal:-1,recomp:true},
  keep:{name:'Stay the same weight',desc:'Keep your weight where it is now',kcal:0},
@@ -518,24 +518,29 @@ const GOALS={
  health:{name:'Feel healthier',desc:'More energy, better habits, eat cleaner',kcal:null}};
 const wGoals=goals=>(goals||[]).map(g=>GOALS[g]).filter(g=>g&&g.kcal!=null);
 function goalAdj(goals){const L=wGoals(goals);if(!L.length)return 0;const v=L.reduce((a,g)=>a+(g.loss?-g.loss*20:g.recomp?-.05:g.gain?g.gain[0]/40:0),0)/L.length;return Math.round(v*100)/100} // rough sign/size, used for food choices
-function goalDelta(goals,w,tdee){const L=wGoals(goals);if(!L.length)return 0;
-  return L.reduce((a,g)=>a+(g.loss?-g.loss*w*7700/7:g.recomp?-Math.min(200,.05*tdee):g.gain?Math.max(g.gain[1],Math.min(g.gain[2],g.gain[0]*w)):0),0)/L.length}
+/* rate = p.rate, % of body weight a week. It counts only with one main goal and inside its limits; without it: the old speeds, losing at most 0.5 % */
+function goalDelta(goals,w,tdee,rate){const L=wGoals(goals),v=L.length===1?+rate||0:0;if(!L.length)return 0;
+  const up=g=>{const a=GOALS.gain_s.gain,b=GOALS.gain.gain,t=v>=.2&&v<=.35?(v-.2)/.15:null,[k,lo,hi]=t==null?g.gain:a.map((x,i)=>x+(b[i]-x)*t);return Math.max(lo,Math.min(hi,k*w))};
+  return L.reduce((a,g)=>a+(g.loss?-(v>=.25&&v<=.5?v/100:Math.min(.005,g.loss))*w*7700/7:g.recomp?-Math.min(200,.05*tdee):g.gain?up(g):0),0)/L.length}
 /* resting energy (Katch–McArdle when body fat is known, otherwise Mifflin–St Jeor) and the lowest daily calories the app ever sets or takes */
-const bmrOf=p=>{const w=+p.weight||75,bf=+p.bf>3&&+p.bf<60?+p.bf:0;return bf?370+21.6*w*(1-bf/100):10*w+6.25*(+p.height||175)-5*(+p.age||30)+(p.sex==='f'?-161:5)};
+const bmrOf=p=>{const w=+p.weight,bf=+p.bf>3&&+p.bf<60?+p.bf:0;return bf?370+21.6*w*(1-bf/100):10*w+6.25*p.height-5*p.age+(p.sex==='f'?-161:5)};
 /* daily movement and usual sport (model 2, p.am = 2): p.act = one of MOVE, without planned sport; p.sport = [{k, n: times a week, min: active minutes, i: 1|2|3, on}].
    SPORT = net kcal per kg and hour (easy, medium, hard). on !== true (only planning to start) is not counted. A level that is not in MOVE was chosen by an
    older version on another phone: then its own rule holds, BMR × level. Logged workouts, today's steps, the place and the equipment are never used here. */
 const MOVE=[1.25,1.38,1.52,1.65],SPORT={strength:[2.5,3.5,4.5],walk:[2,3,4],run:[6.5,8.5,10],bike:[3.5,5.5,7.5],swim:[4.5,6.5,8.5],other:[3,5,7]},amOn=p=>!!p&&+p.am===2&&MOVE.includes(+p.act),
-  sportKcal=p=>!amOn(p)||!Array.isArray(p.sport)?0:p.sport.reduce((a,x)=>{const c=x&&x.on===true&&SPORT[x.k];return c?a+(c[x.i-1]||0)*Math.min(14,Math.max(0,+x.n||0))*Math.min(300,Math.max(0,+x.min||0))/60:a},0)*(+p.weight||75)/7,
-  upkeep=p=>bmrOf(p)*(+p.act||1.465)+sportKcal(p);
+  sportKcal=p=>!amOn(p)||!Array.isArray(p.sport)?0:p.sport.reduce((a,x)=>{const c=x&&x.on===true&&SPORT[x.k];return c?a+(c[x.i-1]||0)*Math.min(14,Math.max(0,+x.n||0))*Math.min(300,Math.max(0,+x.min||0))/60:a},0)*p.weight/7,
+  upkeep=p=>bmrOf(p)*p.act+sportKcal(p);
+/* what is missing for calories and protein. Nothing is guessed: with anything missing there is no target, only the log */
+const tMiss=p=>[ageOk(p.age)?'':'age',p.sex==='m'||p.sex==='f'?'':'sex',+p.height>0?'':'height',+p.weight>0?'':'weight',+p.act>0||+p.tdee>800?'':'move'].filter(Boolean);
 const kcalFloor=p=>Math.ceil(Math.max(p.sex==='f'?1200:1500,Math.round(bmrOf(p)))/10)*10,PMAX=2.4;
-function targets(p){if(!genOk(p))return null;const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.goals||[],bf=+p.bf>3&&+p.bf<60,
-  bmr=bmrOf(p),formula=upkeep(p),measured=+p.tdee>800?+p.tdee:0,tdee=measured||formula,
+function targets(p){if(!genOk(p)||tMiss(p).length)return null;const w=+p.weight,h=+p.height,goals=p.goals||[],bf=+p.bf>3&&+p.bf<60,
+  bmr=bmrOf(p),formula=upkeep(p)||0,measured=+p.tdee>800?+p.tdee:0,tdee=measured||formula,
   gym=(p.train||[]).includes('gym'),cardio=(p.train||[]).includes('cardio'),none=!gym&&!cardio&&p.train,lc=(p.diet||[]).includes('lc');
-  let delta=p.goals?goalDelta(goals,w,tdee):tdee*(+p.goal||0);
+  let delta=p.goals?goalDelta(goals,w,tdee,p.rate):tdee*(+p.goal||0);
   delta=Math.max(delta,-.25*tdee);
   // the same day, training or not (p.extra from older versions is not used)
-  const k=Math.max(kcalFloor(p),Math.round((tdee+delta)/10)*10),bmi=w/((h/100)*(h/100)),lose=delta<0?(p.goals?goals.includes('lose'):+p.goal<=-.15)?2:1:0;
+  let k=Math.round((tdee+delta)/10)*10;if(p.goals&&k<tdee-5.5*w)k+=10;/* rounding never makes losing faster than 0.5 % */
+  k=Math.max(kcalFloor(p),k);const bmi=w/((h/100)*(h/100)),lose=delta<0?(p.goals?goals.includes('lose'):+p.goal<=-.15)?2:1:0;
   const pk=Math.min(PMAX,[1.8,2,2.2][lose]*((p.diet||[]).includes('vgn')?1.1:1)),prot=+p.pk>0?Math.min(PMAX,+p.pk)*w:bmi>27?Math.min(pk*w,h):pk*w;
   const cmin=none?0:(cardio&&!gym?5:cardio?4:3)*w,fmin=Math.max(k*.2/9,.5*w);
   let pr=Math.round(prot),c,f;
@@ -546,5 +551,5 @@ function targets(p){if(!genOk(p))return null;const w=+p.weight||75,h=+p.height||
   const day=()=>({kcal:k,p:pr,c,f});
   return {train:day(),rest:day(),meta:{target:Math.round(tdee+delta),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf,...(amOn(p)?{sport:Math.round(sportKcal(p))}:{})}}}
 
-window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,MOVE,SPORT,amOn,upkeep,kcalFloor,PMAX,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN},vegan:VEG_POOL,why:''};
+window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,tMiss,MOVE,SPORT,amOn,upkeep,kcalFloor,PMAX,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN},vegan:VEG_POOL,why:''};
 })();

@@ -23,7 +23,7 @@ en=r['en']['seen']
 src=open(root+'/index.html').read();a=src.index('const EXLIB={');b=src.index('};',a)
 ex=set(x or y for x,y in re.findall(r"'([^']+)'|\"([^\"]+)\"",src[a:b]))
 M=first((lambda t:t[t.index('['):t.rindex(']')+1])(open(root+'/lang/master.js').read()))
-skip={'Ironbook','iPhone:','Android:','auto'}
+skip={'a@b.lt','Ironbook','iPhone:','Android:','auto'}
 PAT=[re.escape(m).replace(re.escape('{0}'),'.+?').replace(re.escape('{1}'),'.+?').replace(re.escape('{2}'),'.+?') for m in M if '{' in m]
 bad=0
 for l in langs:

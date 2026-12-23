@@ -120,11 +120,22 @@ def main(b,new,oldu):
       for a,n in(('mpart','part'),('mchg','change')):J("A[a[0]]({v:a[1]})",[a,Sid]);W(p,300);look(n);J("A.mclose()");W(p,220)
       J("A.mchoose({d:d.today()});A.selall()");W(p,300);look('several');J("A.mclose()");W(p,220);J("A.useplan({v:'pt'})");W(p,300);look('plan');J("A.mclose()");W(p,220)
     T(f'{w} px {s}: no errors',not p.errs,p.errs)
+def late(b,new):
+  # two equal planned items without a key (from v95): moving both keeps both, on the same day and on different days
+  for to in(('2026-12-27','2026-12-27'),('2026-12-27','2026-12-28')):
+    q=fresh(b,new);at(q,'2026-12-23T12:00');q.js("S.custom=[{id:'x1',name:'Oats test',kcal:400,p:1,c:1,f:1}];S.log={'2026-12-24':{type:null,items:[1,2].map(()=>({food:'x1',g:100,meal:'Snack',pl:1}))}};d.save()")
+    for x in to:q.js("A.mvfood({d:'2026-12-24',i:0})");W(q,600);q.p.click(f'#calbox [data-v="{x}"]');W(q)
+    n=q.js("d.MEALS.fix(S,Date.now());return Object.values(S.log).reduce((a,x)=>a+x.items.length,0)");T('two equal planned items moved: both stay '+to[1],n==2,q.js("return S.log"))
+  # a fast double tap at the same place on Today marks one meal only
+  q=fresh(b,new);at(q,'2026-12-23T12:00');n=q.js('''S.custom=[{id:'x1',name:'Oats test',kcal:400,p:1,c:1,f:1}];S.log={};S.plans=[{id:'pp',name:'P',type:'rest',meals:['Breakfast','Lunch','Dinner'].map(n=>({name:n,items:[{food:'x1',g:100}]}))}];d.save();A.useplan({v:'pp'});d.go('today');return 1''');W(q,900)
+  B0=q.p.locator('[data-a=mate]').first;B0.scroll_into_view_if_needed();W(q,200);x=B0.bounding_box();q.p.mouse.dblclick(x['x']+x['width']/2,x['y']+x['height']/2);W(q,600)
+  n=q.js("return Object.values(S.log).reduce((a,x)=>a+x.items.filter(y=>!y.pl).length,0)");T('real double tap on Today: one meal',n==1,q.js("return S.log"))
+
 try:
   d=copyapp(root,'new')
   if 'Partly eaten' not in open(d+'/lang/master.js').read() and os.path.exists(STR):subprocess.run([sys.executable,'/home/claude/strings/add.py',d,STR],check=True,capture_output=True)
   N0=HOOK;HOOK=HOOK.replace(X,'');o=copyapp(old,'old');HOOK=N0
   with sync_playwright() as pw:
-    b=pw.chromium.launch(args=['--ignore-certificate-errors','--proxy-server=direct://','--host-resolver-rules=MAP *.supabase.co 127.0.0.1:9']);sn=serve(d);so=serve(o);main(b,f'http://127.0.0.1:{sn.server_port}/index.html',f'http://127.0.0.1:{so.server_port}/index.html');alone();b.close()
+    b=pw.chromium.launch(args=['--ignore-certificate-errors','--proxy-server=direct://','--host-resolver-rules=MAP *.supabase.co 127.0.0.1:9']);sn=serve(d);so=serve(o);main(b,f'http://127.0.0.1:{sn.server_port}/index.html',f'http://127.0.0.1:{so.server_port}/index.html');alone();late(b,f'http://127.0.0.1:{sn.server_port}/index.html');alone();b.close()
 finally:os.system('rm -rf /tmp/wktest_%d*'%os.getpid())
 print(f'passed {ok}, failed {bad}');sys.exit(bad>0)

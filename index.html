@@ -1685,6 +1685,8 @@ function mealCard(m,D,next){const fut=D>today(),b=(a,l,c='')=>`<button${c?` clas
   :`<div class="mca">${on?b('mundo','Undo')+b('mmore','Once more'):fut?(skip?b('munskip','Undo'):b('mchg','Change')+b('mskip','Skip')):b('mate',part?'I ate the rest':'I ate this',next?'pri':'main')+b('mpart','Ate part')+(part?b('mundo','Undo')+(skip?'':b('mskip','Skip the rest')):b('mchg','Change')+(skip?b('munskip','Undo'):b('mskip','Skip')))}</div>`}</div>`}
 /* what happens after a tap: the message says it, Undo takes back exactly this */
 const MWHY={done:'Already marked',future:NOTYET,nofood:'Change the meal or mark only the part you ate.',empty:'This meal plan has no food yet.'};
+/* the second tap of a double tap must not mark the next meal that has just moved under the finger */
+let mTap=['',0];const mFast=(d,b)=>{if(!b)return false;const n=performance.now(),x=mTap[0]!==d.v&&n-mTap[1]<500;if(!x)mTap=[d.v,n];return x};
 const mSay=r=>{if(r.ok)return true;render();toast(MWHY[r.why]||'Something went wrong');return false},mDay=id=>id.split('|')[1],mOne=id=>cards(mDay(id)).find(m=>m.id===id);
 const mBack=L=>()=>{let k=0;L.forEach(r=>{k+=MEALS.undo(S,r.id,r.q).kept||0});save();render();toast(k?'Food you corrected stays in the log.':'Restored')};
 function mDone(L,name){save();render();toast(L.length>1?trText('Eaten')+': '+trText('{0} meals').replace('{0}',L.length):'Added to '+name,mBack(L),1)}
@@ -2705,8 +2707,8 @@ const A={
   undo:()=>{const f=undoFn;undoFn=null;document.querySelectorAll('.toast').forEach(toastBye);if(f)f()},
   dellog:(d,b)=>goneThen(b,'.item',()=>{const dt=d.d||day(),u=snap(dt);MEALS.remove(S,dt,+d.i);save();render();toast('Removed',u)}),
   /* ---- meals of the day ---- */
-  mate:d=>{const m=mOne(d.v),r=MEALS.eat(S,d.v,{today:today()});if(mSay(r))mDone([r],m.name)},
-  mmore:d=>{const m=mOne(d.v),r=MEALS.more(S,d.v,{today:today()});if(mSay(r))mDone([r],m.name)},
+  mate:(d,b)=>{if(mFast(d,b))return;const m=mOne(d.v),r=MEALS.eat(S,d.v,{today:today()});if(mSay(r))mDone([r],m.name)},
+  mmore:(d,b)=>{if(mFast(d,b))return;const m=mOne(d.v),r=MEALS.more(S,d.v,{today:today()});if(mSay(r))mDone([r],m.name)},
   mundo:d=>{const dt=mDay(d.v),u=snap(dt),r=MEALS.undo(S,d.v);save();render();toast(r.kept?'Food you corrected stays in the log.':'Removed',u)},
   mskip:d=>{if(mSay(MEALS.skip(S,d.v))){save();render();toast('Skipped',()=>A.munskip(d))}},munskip:d=>{MEALS.skip(S,d.v,false);save();render()},
   msolve:d=>{const u=snap(mDay(d.v));if(mSay(MEALS.solve(S,d.v,d.i==='both'?'both':+d.i))){save();render();toast('Saved',null,1)}},
@@ -2724,7 +2726,7 @@ const A={
   /* planned -> eaten, only when the day is here */
   ateit:d=>{const x=(S.log[d.d]||{items:[]}).items[d.i];if(!x||!x.pl)return;if(d.d>today()){toast(NOTYET);return}const u=snap(d.d);delete x.pl;save();render();toast('Added to '+x.meal,u,1)},
   mvfood:d=>{const from=d.d,has=()=>(S.log[from]||{items:[]}).items.indexOf(x),x=(S.log[from]||{items:[]}).items[d.i];if(!x||!isPl(x,from))return;
-    calSheet(to=>{if(to===from||has()<0)return;undoable(trText('Moved to {0}').replace('{0}',fmtD(to,{day:'numeric',month:'long'})),()=>{/* the same key on every phone, so moving it twice is one move */const L=S.log[from].items,i=has(),k=['food','g','meal'],q=L.slice(0,i).filter(y=>!y.x&&k.every(z=>y[z]===x[z])).length;L.splice(i,1);dayLog(to).items.push(Object.assign({},x,{pl:1},x.x?{}:{x:'p'+SYNC.hash([from,x.food,x.g,x.meal,q]),o:x.g}))})},from,'Move to another day')},
+    calSheet(to=>{if(to===from||has()<0)return;undoable(trText('Moved to {0}').replace('{0}',fmtD(to,{day:'numeric',month:'long'})),()=>{/* the same key on every phone, so moving it twice is one move */const L=S.log[from].items,i=has(),k=['food','g','meal'],key=q=>'p'+SYNC.hash([from,x.food,x.g,x.meal,q]),used=z=>Object.values(S.log).some(y=>(y.items||[]).some(e=>e.x===z));let q=L.slice(0,i).filter(y=>!y.x&&k.every(z=>y[z]===x[z])).length;while(used(key(q)))q++;/* an equal one was moved before */L.splice(i,1);dayLog(to).items.push(Object.assign({},x,{pl:1},x.x?{}:{x:key(q),o:x.g}))})},from,'Move to another day')},
   applyplan:d=>usePlan(d.d||day(),S.plans.find(p=>p.id===d.v)),
   pickplan:(d,b)=>{const L=plansOf(d.v);if(!L.length)return;if(L.length===1){A[d.m]({v:L[0].id,d:d.d},b);return}
     const seen={};openModal(planLabel(d.v),`<div style="padding-top:8px;overflow-y:auto"><p class="note">Pick a plan to log</p>${L.map(p=>{seen[p.name]=(seen[p.name]||0)+1;const n=L.filter(x=>x.name===p.name).length>1?p.name+' '+seen[p.name]:p.name;

@@ -260,3 +260,4 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 
 ## Start = the day plus last time's exercises (v101, owner's wish)
 - `start` builds the workout with `withLast(t, newSession(t))`: exercises really done in this day the last time (`lastEx`: same day id, or same name when the old day is gone) that are not in the day are added after the one they followed, with last weights. The workout day itself never changes. Removed during a workout = not back next time. After another program nothing old comes along (`near`: at least half the same).
+- v102: `b` in a workout = the day's exercises when it was started. What was in `b` and is not in the day any more was taken out on purpose and never comes back; before v102 `t.no` (editor) says it and a beginner plan keeps its own exercises. An empty day takes everything. Unwanted exercises and those that load a painful place are never added.

@@ -180,12 +180,13 @@ try:
   p.js("A.mclose();A.start({v:S.templates[0].id})");p.p.wait_for_timeout(300);p.js("A.fmexit()");p.p.wait_for_timeout(200);T('Upper A shows last time','60×8 · 60×8' in p.p.inner_text('#app'))
   p=fresh(b,new);i=p.js("A.start({v:S.templates[0].id});S.active.ex.forEach((e,i)=>e.sets.forEach(x=>{x.w=String(60+i*10);x.r='';x.done=true}));const id=S.active.id;A.finish();return id");p.hist();x=p.opened(i);T('no reps: the weight is shown',has(x,['Bench press 60 kg · 60 kg · 60 kg']),x);T('no reps: next time the weight is there',p.js(NEXT)==['60','70','80']);p.js("A.start({v:S.templates[0].id})");p.p.wait_for_timeout(200);T('no reps: the guide works',p.p.input_value('#fmw0')=='60' and p.p.input_value('#fmr0')=='10',p.p.input_value('#fmr0'));p.js("A.fmexit()");p.p.wait_for_timeout(100);T('no reps: no errors',not p.errs,p.errs)
   p=fresh(b,new);x=p.js("A.cdsave;S.sessions.push({id:'c1',date:d.today(),name:'Running',cardio:true,ex:[{name:'Running',unit:'min',sets:[{w:'',r:'30',done:true}]}]});d.save();d.go('today');return document.querySelector('#app').innerText");T('cardio as before','30' in x and '30 kg' not in x)
-  # ---- old and new give the same for ordinary records
+  # ---- old and new give the same for ordinary records (signs that were letters before v102 are drawn now)
+  sg=lambda x:[q.strip() for q in x.replace(' ›','').split('\n') if q.strip() not in('×','✓','−','')] if isinstance(x,str) else x
   R=[]
   for u in(oldu,new):
     p=fresh(b,u);p.js("let n=0;const D=k=>{const x=new Date();x.setDate(x.getDate()-k);return x.toISOString().slice(0,10)};S.sessions=[14,10,7,3].map((k,q)=>({id:'s'+k,date:D(k),name:'Upper A',tpl:'taa',rest:120,notes:q?'':'note',ex:S.templates[0].ex.map((e,i)=>({name:e.name,unit:'kg',target:'3 × 8-10',sets:[1,2,3].map(j=>({w:String(50+q*5+i),r:String(8+(q+j)%3),done:true}))}))}));d.save()")
     o=[p.hist(),p.opened('s3'),p.js(NEXT)];p.js("A.start({v:S.templates[0].id});A.fmexit()");p.p.wait_for_timeout(200);o+=[p.p.inner_text('#app'),p.js("S.active=null;d.go('train','progress');return document.querySelector('#app').innerText")];R.append(o)
-  for n,(x,y) in enumerate(zip(*R)):T(f'ordinary workouts look as before #{n}',x==y,(x,y))
+  for n,(x,y) in enumerate(zip(*R)):T(f'ordinary workouts look as before #{n}',sg(x)==sg(y),(x,y))
   # ---- two phones
   def two(ua=new,ub=new):
     alone();row(UA_);A=Phone(b,ua,UA_,data(UA_));A.synced();B=Phone(b,ub,UA_);B.synced();return A,B

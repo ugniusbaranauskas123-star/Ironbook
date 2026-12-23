@@ -167,6 +167,8 @@ try:
           g.wait_for_timeout(700);g.evaluate("()=>{const b=document.querySelector('#modal:not([hidden]) [data-a=pguse]');b&&b.click()}");k=KEEP.replace('S.plans,','')
         o.append(re.sub(r'"id":"[^"]*"','',g.evaluate(k)))
       o.append(g.evaluate("()=>{const o=[];for(const sex of ['m','f'])for(const age of [18,25,40,70,100])for(const goals of [['tone'],['keep'],['gain']])/* 'lose' is slower since v99, see activity_test */for(const train of [['none'],['gym'],['cardio'],['gym','cardio']])o.push(IB_PLAN.targets({sex,age,goals,train,height:175,weight:72,act:1.465,diet:['all']}));return JSON.stringify(o)}"));R.append(o)
-    for n,(x,y) in enumerate(zip(*R)):T(f'18+ same as before #{n}',x==y,[z for z in zip(x.split('\n'),y.split('\n')) if z[0]!=z[1]][:2])
+    # since v102 numbers have a thousands separator and the signs ✓ × › are drawn, not written
+    nm=lambda s:[q for q in (z.strip() for z in re.sub(r'(?<=\d),(?=\d{3}(?!\d))','',re.sub('[✓×‹›]','',s)).split('\n')) if q]
+    for n,(x,y) in enumerate(zip(*R)):T(f'18+ same as before #{n}',nm(x)==nm(y),[z for z in zip(x.split('\n'),y.split('\n')) if z[0]!=z[1]][:2])
 finally:[x.kill() for x in srv]
 print(f'passed {ok}, failed {bad}');os.system('rm -rf /tmp/wktest_%d* /tmp/agetest_%d*'%(os.getpid(),os.getpid()));sys.exit(bad>0)

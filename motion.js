@@ -70,7 +70,7 @@
 
     /* 10 — back-to-top button (smooth) */
     const b=document.createElement('button');b.id='btt';b.type='button';b.setAttribute('aria-label','Back to top');
-    b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
     b.addEventListener('click',()=>s.scrollTo({top:0,behavior:RM?'auto':'smooth'}));
     document.body.appendChild(b);
 

@@ -52,7 +52,8 @@ USER_="""q=>{const d=__d,S=d.S,p=S.profile;let k=7;Math.random=()=>(k=(k*16807)%
  S.name='T';S.onb=true;S.program='ul';S.templates=d.progTemplates('ul');S.templates.forEach((t,i)=>t.id='t'+i);S.weights=[{date:d.today(),kg:p.weight}];S.targets=d.calcTargets(p);S.plans=[d.genPlan('train',4,['all']),d.genPlan('rest',4,['all'])];S.plans.forEach((x,i)=>x.id='p'+i);
  S.log={};S.sessions=[];d.save();d.go('today')}"""
 OLDT={'train':{'kcal':2310,'p':185,'c':268,'f':55},'rest':{'kcal':2060,'p':180,'c':206,'f':57}}
-txt=lambda g:g.evaluate("()=>document.querySelector('#app').innerText")
+nc=lambda s:re.sub(r'(?<=\d),(?=\d{3}(?!\d))','',s)# "2,310" -> "2310"
+txt=lambda g:nc(g.evaluate("()=>document.querySelector('#app').innerText"))
 def tab(g,a,b=None):
   g.evaluate("([a,b])=>__d.go(a,b||undefined)",[a,b]);g.wait_for_timeout(80)
   if a=='more':g.wait_for_function("()=>document.querySelector('#app>.pf:not(.sk)')&&!document.querySelector('#app [data-me]')");g.wait_for_timeout(120)
@@ -77,7 +78,7 @@ try:
   g.evaluate(USER_,None);k=[]
   for st in(0,20000):
     g.evaluate("n=>{const d=__d;d.S.log={};d.S.steps={[d.today()]:n};d.save()}",st);tab(g,'today');x=txt(g);g.evaluate("()=>{const d=__d;d.S.log={};d.S.eat={};d.A.useplan({v:d.S.plans[0].id});MEALS.many(d.S,MEALS.list(d.S,d.today()).map(m=>m.id),{today:d.today()})}")
-    k.append([g.evaluate("()=>JSON.stringify([__d.dayTarget(__d.today()),__d.S.log[__d.today()].items.map(x=>x.g)])"),re.search(r'Target.*',x).group(0)]);T(f'steps {st}: nothing about calories from steps','from steps' not in x and 'extra' not in x.lower(),x);T(f'steps {st}: shown','Steps today' in x and (st==0 or '20,000' in x),x)
+    k.append([g.evaluate("()=>JSON.stringify([__d.dayTarget(__d.today()),__d.S.log[__d.today()].items.map(x=>x.g)])"),re.search(r'Target.*',x).group(0)]);T(f'steps {st}: nothing about calories from steps','from steps' not in x and 'extra' not in x.lower(),x);T(f'steps {st}: shown','Steps today' in x and (st==0 or '20000' in x),x)
   T('0 and 20,000 steps: same target, same grams',k[0]==k[1],k);T('grams as in the plan',g.evaluate("()=>JSON.stringify(__d.S.log[__d.today()].items.map(x=>x.g))===JSON.stringify(__d.S.plans[0].meals.flatMap(m=>m.items).map(x=>x.g))"))
   tab(g,'more');x=txt(g);T('Me: no extra calories field',g.query_selector('[data-k=extra]') is None and 'Extra kcal' not in x);T('Me: step goal stays',g.query_selector('[data-k=stepGoal]') is not None)
   g.evaluate("()=>{const d=__d;d.wInit(true);d.W.step='move';d.render()}");x=txt(g);T('setup: no step or training calories','extra calories' not in x and 'Counts as about' not in x and 'Daily activity' in x,x);g.evaluate("()=>{const d=__d;d.W.O=null;d.W.edit=false;d.render()}")
@@ -115,7 +116,7 @@ try:
     if ty:g.evaluate("()=>__d.A.mclose&&__d.A.mclose()");g.wait_for_timeout(300);tab(g,'diet','plans');T('typed targets: the note is there','New calculation available' in txt(g),txt(g)[:400]);g.evaluate(E,{'goals':['lose']});g.wait_for_timeout(700);T('typed targets: a second change of goals keeps them too',g.evaluate(TG)==OLDT,g.evaluate(TG))
     T(nm+' targets: no errors',not g.errs,g.errs)
   # coach
-  x=g.evaluate("t=>{const d=__d,c=JSON.parse(JSON.stringify(d.S));const a=d.coachDetail({id:'c',email:'x',data:c});c.targets=t;return [a,d.coachDetail({id:'c',email:'x',data:c}),d.clientSummary({data:c}).tg.kcal]}",OLDT);T('coach: one line when equal','Targets: training' not in x[0] and re.search(r'Target \d+ kcal',x[0]));T('coach: both while they differ','training 2310 kcal' in x[1] and 'rest 2060 kcal' in x[1]);T('coach: no step calories',x[2] in(2310,2060),x[2])
+  x=g.evaluate("t=>{const d=__d,c=JSON.parse(JSON.stringify(d.S));const a=d.coachDetail({id:'c',email:'x',data:c});c.targets=t;return [a,d.coachDetail({id:'c',email:'x',data:c}),d.clientSummary({data:c}).tg.kcal]}",OLDT);x[:2]=map(nc,x[:2]);T('coach: one line when equal','Targets: training' not in x[0] and re.search(r'Target \d+ kcal',x[0]));T('coach: both while they differ','training 2310 kcal' in x[1] and 'rest 2060 kcal' in x[1]);T('coach: no step calories',x[2] in(2310,2060),x[2])
   T('no errors 2',not g.errs,g.errs)
   # 6. data written by the version before
   if old:

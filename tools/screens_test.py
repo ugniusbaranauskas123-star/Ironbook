@@ -187,7 +187,7 @@ def main():
         if l=='zz':g.evaluate(PSEUDO)
         if l!='en':g.evaluate("l=>new Promise(r=>__d.setLang(l,r))",l)
         cdp=c.new_cdp_session(g)
-        if l not in('en','zz'):en=set(g.evaluate("()=>I18N_EN.filter(t=>/[a-z]{3}/i.test(t)&&__d.trText(t)!==t)"))
+        if l not in('en','zz'):en=set(g.evaluate("()=>{const T=new Set(I18N_EN.map(t=>__d.trText(t)));return I18N_EN.filter(t=>/[a-z]{3}/i.test(t)&&!T.has(t))}"))
         for name,js,kind in SC:
           if kind!='-' and ONLY and ONLY not in name:continue
           try:
@@ -202,7 +202,7 @@ def main():
               g.set_viewport_size({'width':w,'height':HT.get(w,844)})
               try:
                 g.evaluate("async r=>{__d.mc();if(r)__d.render();__d.lazyAll();const f=()=>new Promise(r=>requestAnimationFrame(r));await f();await f()}",kind=='s');note(l,name,w,sc,g.evaluate(AUDIT,[kind,sc]));seen+=1
-                if (w,sc)==(WID[0],SCL[0]):note(l,name,w,sc,g.evaluate(STATES)+names(cdp,l,en))
+                if sc==SCL[-1] and w==(WID if arg or 'all' in opt or 'widths' in opt or l not in('hu','el','fa','th') else (320,390))[-1]:note(l,name,w,sc,g.evaluate(STATES)+names(cdp,l,en))
                 if (w,sc) in((WID[0],SCL[-1]),(WID[-1],SCL[0])):note(l,name,w,sc,[(a,x.split(' ')[0] or '?',x+' '+y) for a,x,y in g.evaluate(KEYS,[260 if w<360 else 336,0])])
                 if SHOTS and w==WID[0] and sc==SCL[-1]:g.screenshot(path=f"{SHOTS}/{l}_{name.replace(' ','_')}.png")
               except Exception as e:fails+=1;print('AUDIT FAILED',l,name,w,sc,str(e)[:300])

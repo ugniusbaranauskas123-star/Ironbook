@@ -31,7 +31,7 @@ def start(b,u,**k):p=fresh(b,u,**k);at(p,'2026-12-23T12:00');p.js(PL);food(p);re
 def main(b,new,oldu):
   p=start(b,new);J=p.js;P=p.p
   # ---- the day opens with the rest-day meals, nothing is eaten
-  T('today has the meals of the plan',st(p)=={'Breakfast':'planned','Lunch':'planned','Snack':'planned','Dinner':'planned'},st(p));T('… not counted',log(p)==[] and kc(p)==0);t=P.inner_text('#app');T('… status in words, still planned, together','Planned' in t and 'Still planned' in t and '1320 kcal' in t and 'Eaten + planned' in t,t[:600])
+  T('today has the meals of the plan',st(p)=={'Breakfast':'planned','Lunch':'planned','Snack':'planned','Dinner':'planned'},st(p));T('… not counted',log(p)==[] and kc(p)==0);t=P.inner_text('#app');T('… status in words, still planned, together','Planned' in t and 'Still planned' in t and '1,320 kcal' in t and 'Eaten + planned' in t,t[:600])
   T('one blue button: the first meal',P.evaluate(PRI)==['mate'] and P.locator(B('mate','Breakfast')+'.pri').count()==1,P.evaluate(PRI));T('touch targets',not P.evaluate(SMALL),P.evaluate(SMALL))
   P.evaluate("s=>{const e=document.querySelector(s);e.click();e.click()}",B('mate','Breakfast'));W(p,300);T('double tap = once',log(p)==[['x1',100,0]] and kc(p)==400,log(p));T('… message with Undo','Added to Breakfast' in say(p) and P.locator('.toast [data-a=undo]').count()==1,say(p));T('the next meal is blue',P.locator(B('mate','Lunch')+'.pri').count()==1 and len(P.evaluate(PRI))==1)
   J("A.mate({v:a})",idof(p,'Breakfast'));W(p,100);T('again: "Already marked"','Already marked' in say(p) and len(log(p))==1,say(p));p.reload();food(p);T('after a restart',log(p)==[['x1',100,0]] and st(p)['Breakfast']=='eaten')

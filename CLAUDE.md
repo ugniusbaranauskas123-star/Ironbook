@@ -260,3 +260,11 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 
 ## Start = the day plus last time's exercises (v101, owner's wish)
 - `start` builds the workout with `withLast(t, newSession(t))`: exercises really done in this day the last time (`lastEx`: same day id, or same name when the old day is gone) that are not in the day are added after the one they followed, with last weights. The workout day itself never changes. Removed during a workout = not back next time. After another program nothing old comes along (`near`: at least half the same).
+
+## Signs, names, numbers and dates (small things)
+- No letters as icons (✓ × ‹ › ▾ ⚡): use `CK`, `XI`, `AL`/`AR`, `MI`, `CHEV`; a message that says "done" = `toast(text, undo, 1)`. `Back\u2060` with the invisible mark = "go back" ("Back" is the muscle). Old texts with signs keep their place in `lang/` and are listed in `UNUSED` in `tools/i18n_check.py` ("⚡ {0}" too).
+- Numbers people read: `n0` (whole), `n1` (one decimal), `nt` (a saved number), `sg` (with its sign), `pct`; units as patterns with a space (`{0} g`, `{0} s`), lists with `lsep()`. `data-to`, `data-v`, `value` stay raw. Fields keep the point; a comma typed there is accepted.
+- Dates only through `fmtD(day, form)`: the year is added by itself when it is another year; `DFULL` = whole date, `DTAB` = numbers for tables.
+- A button that repeats in a list says which one: `nmOf('Remove', name)`. Chosen = `aria-pressed` together with the class (`onSt`), never the class alone.
+- Right to left: `rtlNum()` keeps ratios ("204 / 198"), ranges and signs together; text in `data-noi18n` needs `rng()`.
+- Tests: `python3 tools/format_test.py` (numbers, units, dates) and `tools/screens_test.py` (also names and states for the screen reader).

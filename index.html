@@ -1217,7 +1217,8 @@ const wkUntick=s=>s.ex.forEach(e=>e.sets.forEach(x=>{if(x.r||x.done)x.done=true;
 /* what is left of a workout when it is finished: the sets that were done and the weights that were typed */
 function wkClean(s){delete s.orig;delete s.past;delete s.fin;s.ex.forEach(e=>e.sets=e.sets.filter(x=>!x.off&&(x.r||x.done)||wkTyped(e,x)));for(let i=s.ex.length-1;i>=0;i--)if(!s.ex[i].sets.length)exDrop(s.ex,i);s.ex.forEach(e=>{delete e.fk;e.sets.forEach(x=>{if(!x.r&&!x.done&&x.dw)x.w=x.dw;delete x.dw;delete x.dr;delete x.dq;delete x.fk;delete x.ty})});delete s.t0}
 /* today: yesterday's unfinished workout goes to yesterday, today's own comes back. True when something changed */
-function wkDay(){if(sb&&!(USER&&ME_READY))return false;let c=false;if(wkOld(S.active)){wkPark();c=true}
+function wkDay(){const c=wkDay0(),f=!(sb&&!(USER&&ME_READY))&&wkFill();return c||f}
+function wkDay0(){if(sb&&!(USER&&ME_READY))return false;let c=false;if(wkOld(S.active)){wkPark();c=true}
   /* put aside by an older version of the app on another phone */(S.open||[]).filter(x=>x.fin&&wkOld(x)).forEach(x=>{if(wkBack(x)){S.open=S.open.filter(y=>y!==x);c=true}});if(c)save();
   if(!S.active){const a=(S.open||[]).find(x=>x.date===today());if(a){wkTake(a.id);c=true}}return c}
 
@@ -1287,6 +1288,16 @@ const ssCls=(L,i)=>(L[i+1]&&L[i+1].ss?' sst':'')+(i>0&&L[i].ss?' ssb':'');
 function exDrop(L,i){if(L[i+1]&&!(i>0&&L[i].ss))L[i+1].ss=false;L.splice(i,1)}
 const exDef=n=>isCardio(n)?{sets:1,reps:'20'}:{sets:3,reps:'8-12'};
 const LCK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',PEN='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>',SWP='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>',LNK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>';
+/* Start: the exercises of the workout day plus those that were really done in it the last time but are not in the day (added or swapped in during the workout), each after the exercise it followed. The day itself is not changed */
+const exUsed=(s,x)=>!x.off&&(did(x)||!!x.w&&S.sessions.includes(s));/* a finished workout also keeps typed weights without a tick */
+function lastEx(t){if(!t)return null;const L=S.sessions.concat((S.open||[]).filter(o=>!S.sessions.some(s=>s.id===o.id))).filter(s=>s.ex.some(e=>e.sets.some(x=>exUsed(s,x)))),nw=l=>l.reduce((a,s)=>!a||s.date>=a.date?s:a,null),
+  /* after another program or a new beginner plan the old exercises must not come along: at least half of the day has to be the same */
+  near=s=>{const h=new Set(s.ex.map(e=>e.name.toLowerCase()));return t.ex.filter(e=>h.has(e.name.toLowerCase())).length*2>=t.ex.length},id=nw(L.filter(s=>s.tpl===t.id));
+  if(id)return !BEG()||near(id)?id:null;const by=nw(L.filter(s=>(s.name||'').trim().toLowerCase()===(t.name||'').trim().toLowerCase()));return by&&near(by)?by:null}
+/* a workout that was started empty before v101: filled once */
+function wkFill(){const a=S.active;if(!a||a.lx||a.ex.length||!a.tpl)return false;const t=S.templates.find(x=>x.id===a.tpl);if(!t)return false;withLast(t,a);if(!a.ex.length)return false;save();return true}
+function withLast(t,s){s.lx=1;const l=lastEx(t);if(!l)return s;const k=e=>e.name.toLowerCase();let at=-1;l.ex.forEach(e=>{const i=s.ex.findIndex(x=>k(x)===k(e));if(i>=0){at=i;return}const n=e.sets.filter(x=>exUsed(l,x)).length;if(!n)return;
+    at++;while(s.ex[at]&&at&&s.ex[at].ss)at++;/* never between two exercises done together */const x=mkEx(e.name,n,'');if(e.target)x.target=e.target;s.ex.splice(at,0,x)});return s}
 function newSession(t){return {id:uid(),t0:Date.now(),date:today(),name:t?t.name:'Workout',tpl:t?t.id:null,rest:120,notes:'',ex:(t?t.ex:[]).map((e,i)=>Object.assign(mkEx(e.name,+e.sets||3,e.reps),i&&e.ss?{ss:true}:{}))}}
 function mkEx(name,n,reps){const l=lastSets(name),ls=l?l.sets.filter(did):[];return {name,unit:isCardio(name)?'min':'kg',target:reps?`${n} × ${reps}`:'',sets:Array.from({length:n},(_,i)=>({w:(ls[i]||ls[ls.length-1]||{}).w||'',r:'',done:false}))}}
 
@@ -2746,7 +2757,7 @@ const A={
   latno:d=>{latPut(d.k,d.v);render()},
   /* another type of day: the meals change only after the person agrees */
   dtype:d=>{const l=dayLog(d.d);if(l.type!==d.v){l.type=d.v;l.tb=1}save();render();const C=cards(d.d).filter(openMeal),p=planFor(d.v);if(p&&planOk(d.d)&&C.some(m=>(S.plans.find(x=>x.id===m.plan)||{}).type!==d.v))usePlan(d.d,p,1)},
-  start:d=>{const to=d.d&&d.d<today()?d.d:today();wkDay();if(S.active&&(S.active.date===to||(to===today()&&S.active.date<to))){go('train','workout');fmOpen();return}if(S.active)wkPark();S.active=newSession(S.templates.find(t=>t.id===d.v));const past=d.d&&d.d<today();if(past){S.active.date=d.d;S.active.past=true;RET=d.d}else RET=null;save();go('train','workout');if(S.active.ex.length&&!past)fmOpen()},
+  start:d=>{const to=d.d&&d.d<today()?d.d:today();wkDay();if(S.active&&(S.active.date===to||(to===today()&&S.active.date<to))){go('train','workout');fmOpen();return}if(S.active)wkPark();const tp=S.templates.find(t=>t.id===d.v);S.active=withLast(tp,newSession(tp));const past=d.d&&d.d<today();if(past){S.active.date=d.d;S.active.past=true;RET=d.d}else RET=null;save();go('train','workout');if(S.active.ex.length&&!past)fmOpen()},
   fmopen:()=>fmOpen(),fmexit:()=>{fmOn=false;fmRender();render();if(tEnd>Date.now()||tDone){tBig=false;tick()}wkKeep()},
   fmstep:d=>{const el=$('#fm'+d.k),v=Math.max(0,Math.round(((n(el.value)||0)+ +d.v)*10)/10);el.value=v;fmDraft(el)},
   fmskip:()=>{const R=fmSteps(),c=fmCur(R);if(c){fmSkip.add(c.key);fmLog(c.key)}if(R.every(s=>stDone(s)||fmSkip.has(s.key)))fmSkip=new Set(c?[c.key]:[]);fmRender();wkKeep()},

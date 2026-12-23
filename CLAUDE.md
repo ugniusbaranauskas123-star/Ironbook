@@ -257,3 +257,6 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Later questions: `laterQ()` / `laterCard()`, one a day at the end of Today, answers in `p.later` (joined key by key in sync.js). Never write what hurts there.
 - Tests: `python3 tools/wizard_test.py <folder of v97> [pictures]` (`PART=walk,edit,phones,layout`; layouts need the texts in `lang/`); tests that open a question set answers with `ANS` from `tools/answers.py`.
 - The key of a beginner plan (`p.bgKey`) never holds painful areas: they are compared through `pk` in `ironbook.health` (`bgSet`, `bgClean`). In Edit goals the program is asked only after a training answer was changed (`wFull`).
+
+## Start = the day plus last time's exercises (v101, owner's wish)
+- `start` builds the workout with `withLast(t, newSession(t))`: exercises really done in this day the last time (`lastEx`: same day id, or same name when the old day is gone) that are not in the day are added after the one they followed, with last weights. The workout day itself never changes. Removed during a workout = not back next time. After another program nothing old comes along (`near`: at least half the same).

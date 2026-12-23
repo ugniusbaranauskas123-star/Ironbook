@@ -47,3 +47,6 @@ Sugar and saturated fat values per food are rough typical values, not label data
 | Lowest calories | 1200 women / 1500 men or resting energy | the same, now also for targets typed by hand |
 
 These are product decisions inside the ranges of the sources above (1.6–2.2 g/kg), not a new source. The +10 % for vegans makes up for plant protein that is digested a little less well; the exact 10 % is our number.
+
+## Activity model 2 — daily movement and sport apart (owner's decision)
+Maintenance = resting energy × daily movement (1.25 / 1.38 / 1.52 / 1.65) + net sport calories of a usual week / 7. Net kcal per kg and hour (easy / medium / hard): strength 2.5 / 3.5 / 4.5, brisk walking 2 / 3 / 4, running 6.5 / 8.5 / 10, cycling 3.5 / 5.5 / 7.5, swimming 4.5 / 6.5 / 8.5, other 3 / 5 / 7. The step limits and these numbers are product decisions and a rough estimate; measured maintenance replaces them.

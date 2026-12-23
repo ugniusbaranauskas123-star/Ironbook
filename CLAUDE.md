@@ -221,6 +221,21 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - In `sync.js` the same planned item marked as eaten on two phones is one item (`foods`).
 - Test: `python3 tools/date_test.py <folder of v94>`.
 
+## Every screen fits (screens test)
+- `python3 tools/screens_test.py` opens every screen, tab and common sheet with full data (320–430 px, 100/130 % text, 8 languages + the 40 % longer pseudo language `zz`) and must end with 0 kinds of problems. While working: `lt zz --only=diet --shots=/tmp/x`; `--all` = 30 languages; `--fast` = texts only, no browser. **A new screen or sheet needs a line in `SC`.**
+- Sheets: `#mbody` scrolls when a sheet is higher than the screen; `sheetFit()` puts the sheet on the keyboard (`#modal.kb`), like `gateFit()` and `fmFit()`. Heights inside a sheet in % or flex, never `vh`.
+- Tap areas under 44 px are made larger with `::before` and a negative `inset` (menu line, number of meals, calendar days), not by moving things.
+- Every field has a name (`label` or `aria-label`), a placeholder is not one. Letters in fields are never under 16 px.
+- Right-to-left: `rtlNum()` in `trTextNode` keeps "+30 s", "60×8", "8–10" in order; names and e-mails of people go in `<bdi>`; charts are drawn left to right (`.fig svg`); arrows that mean a direction turn round in the last lines of `<style id="fine">`.
+- `maximum-scale=1` stays until zooming was tried on a real iPhone.
+
+## Daily movement and sport (activity model 2)
+- `p.am=2`: `p.act` = one of `MOVE` (1.25/1.38/1.52/1.65, daily movement without planned sport), `p.sport` = `[{k,n,min,i,on}]`. Maintenance = `upkeep(p)` in planner.js = BMR × act + net sport kcal of a week / 7. `on:false` (planning to start) is never counted. Never add steps, logged workouts, place or equipment.
+- No `am` = the old level (`ACT`), calculated as in v94 forever. `am:2` with a level that is not in `MOVE` = chosen on an older phone: the old rule and the question again.
+- An older profile changes only in the sheet that shows both targets (`amuse`, with Undo); "Keep mine" = `p.amNo=2`. If both travel together (two phones offline), `am:2` counts. `amCard` replaces `tNewCard` until answered, never both. Typed targets (`tgh`) and measured maintenance (`tdee`) get no card and stay (`amFix`).
+- Questions are separate functions over an answer object `{act,nosp,sport}`: `aqMove`, `aqSports`, `aqDet` (one sport), `aqSum`, check `aqErr`, values `aqVal`. `W.O` in the setup, `AQ` in the sheet; `aqSet` redraws. Question 1 must not mention the gym or running. `onbsave` without these answers goes back to step 2, so tests that jump over it need `act:1.38,nosp:'y'` in `W.O`.
+- Test: `python3 tools/activity_test.py <folder of v94> [folder for pictures]` (the translated layouts run only when the texts are in `lang/`).
+
 ## Planned and eaten meals: data (`meals.js`)
 - Template `S.plans` -> meals of a date `S.eat` -> eaten `S.log`. Only `S.log` counts; status is calculated by `MEALS.list()`, never stored. The fields are described at the top of `meals.js`.
 - Change `S.eat` only through `MEALS`. After anything else changed `S.log`, call `MEALS.fix(S)`: it keeps one entry per `x` and turns missing ones into tombstones.

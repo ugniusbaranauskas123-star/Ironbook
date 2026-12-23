@@ -43,7 +43,7 @@ try:
  with sync_playwright() as pw:
   b=pw.chromium.launch();g=page(b,url)
   # setup
-  g.evaluate("()=>{const d=__d;d.S.onb=false;d.wInit();Object.assign(d.W.O,{age:'30',height:'180',weight:'80',goals:['keep'],train:['none']});d.W.step=5;d.render()}");g.wait_for_timeout(500)
+  g.evaluate("()=>{const d=__d;d.S.onb=false;d.wInit();Object.assign(d.W.O,{act:1.38,nosp:'y',age:'30',height:'180',weight:'80',goals:['keep'],train:['none']});d.W.step=5;d.render()}");g.wait_for_timeout(500)
   A="()=>[...document.querySelectorAll('.mrec button')].map(x=>[x.textContent,x.getAttribute('aria-checked'),x.classList.contains('on'),x.classList.contains('rc')])"
   a=g.evaluate(A);T('setup: 1–6, 4 is chosen',[x[0] for x in a]==list('123456') and [x[0] for x in a if x[2]]==['4']==[x[0] for x in a if x[1]=='true'],a);T('setup: 4 and 5 are marked',[x[0] for x in a if x[3]]==['4','5'],a)
   T('setup: said in words',g.evaluate("()=>document.getElementById(document.querySelector('.mrec').getAttribute('aria-describedby')).textContent").startswith('4–5 meals a day'));T('setup: group has a name',g.get_by_role('radiogroup',name='Meals per day').count()==1)
@@ -79,7 +79,7 @@ try:
      def shot(q,f):
        if shots and (w,s) in((320,1.3),(375,1)) and l in('en','lt','de','ar'):g.locator(q).first.scroll_into_view_if_needed();g.wait_for_timeout(350);g.screenshot(path=f'{shots}/{f}_{w}_{int(s*100)}_{l}.png')
      shot('.mrec','diet');shot('.opn .note','protein')
-     g.evaluate("()=>{const d=__d;d.S.onb=false;d.wInit();Object.assign(d.W.O,{age:'30',height:'180',weight:'80'});d.W.step=5;d.render()}");g.wait_for_timeout(150);T(n+': setup fits',not g.evaluate(OVER));shot('.mrec','setup');T(n+': no errors',not g.errs,g.errs);g.context.close()
+     g.evaluate("()=>{const d=__d;d.S.onb=false;d.wInit();Object.assign(d.W.O,{act:1.38,nosp:'y',age:'30',height:'180',weight:'80'});d.W.step=5;d.render()}");g.wait_for_timeout(150);T(n+': setup fits',not g.evaluate(OVER));shot('.mrec','setup');T(n+': no errors',not g.errs,g.errs);g.context.close()
   b.close()
 finally:p.terminate();shutil.rmtree(d,ignore_errors=True)
 print(ok,'ok,',bad,'failed');sys.exit(bad>0)

@@ -134,7 +134,7 @@ try:
   for y in('n','y')*REP:
     g3=page(b,url);g3.evaluate(ADULT);g3.evaluate("()=>__d.hSet({hc:{v:1,d:'2025-01-02',yes:true,ok:false}})"); # an old "yes" without a doctor
     setage(g3,'17');k=g3.evaluate(KEEP);setage(g3,'18');T('18: still off',g3.evaluate("()=>!IB_PLAN.genOk(__d.S.profile)"));gated(g3,'18 before the check')
-    g3.evaluate("()=>__d.A.editgoals()");g3.wait_for_timeout(100);T('18: starts with activity',g3.evaluate("()=>__d.W.step")==2,g3.evaluate("()=>[__d.S.profile,__d.W.step,__d.W.edit]"));g3.evaluate("()=>{__d.W.step=4;__d.render()}");g3.click('#wgo');g3.wait_for_timeout(100);T('18: health questions first','Answer the health' in g3.inner_text('#werr'))
+    g3.evaluate("()=>__d.A.editgoals()");g3.wait_for_timeout(100);T('18: starts with activity',g3.evaluate("()=>__d.W.step")==2,g3.evaluate("()=>[__d.S.profile,__d.W.step,__d.W.edit]"));g3.evaluate("()=>{Object.assign(__d.W.O,{act:1.38,nosp:'y'});__d.W.step=4;__d.render()}");g3.click('#wgo');g3.wait_for_timeout(100);T('18: health questions first','Answer the health' in g3.inner_text('#werr'))
     g3.evaluate("()=>{__d.A.onbsave()}");T('18: cannot be skipped',g3.evaluate("()=>!__d.S.onb||!!__d.S.profile.u18"))
     for q in range(4):g3.click(f'[data-k=h{q}][data-v={y if q==0 else "n"}]');g3.wait_for_timeout(40)
     if y=='y':
@@ -147,7 +147,7 @@ try:
   g4=page(b,url);g4.evaluate(ADULT);setage(g4,'17');g4.evaluate("()=>{const d=__d;const n=d.uid;d.A.reset({},null)}");g4.wait_for_timeout(200)
   if g4.locator('.kill').count():g4.click('.kill');g4.wait_for_timeout(300)
   T('reset at 17: the setup starts',not g4.evaluate("()=>__d.S.onb") and g4.evaluate("()=>__d.S.profile.u18")==1,g4.evaluate("()=>[__d.S.onb,__d.S.profile.u18]"));r=setup(g4,'18');T('reset at 17, then 18: goes on',r['st']==2,r)
-  g4.evaluate("()=>{Object.assign(__d.W.O,{goals:['keep'],train:['gym'],lvl:'exp'});__d.W.step=4;__d.render()}");g4.click('#wgo');g4.wait_for_timeout(100);T('… health questions first','Answer the health' in g4.inner_text('#werr'));g4.evaluate("()=>__d.A.onbsave()");T('… cannot be skipped',g4.evaluate("()=>!__d.S.onb&&!!__d.S.profile.u18"))
+  g4.evaluate("()=>{Object.assign(__d.W.O,{act:1.38,nosp:'y',goals:['keep'],train:['gym'],lvl:'exp'});__d.W.step=4;__d.render()}");g4.click('#wgo');g4.wait_for_timeout(100);T('… health questions first','Answer the health' in g4.inner_text('#werr'));g4.evaluate("()=>__d.A.onbsave()");T('… cannot be skipped',g4.evaluate("()=>!__d.S.onb&&!!__d.S.profile.u18"))
   for q in range(4):g4.click(f'[data-k=h{q}][data-v=n]');g4.wait_for_timeout(40)
   g4.click('#wgo');g4.wait_for_timeout(400);g4.click('#wgo');g4.wait_for_timeout(500);T('… on after the answers',g4.evaluate("()=>__d.S.onb&&IB_PLAN.genOk(__d.S.profile)&&__d.hGet().hc.yes===false"),g4.errs)
   # what a coach sees of a client of 17
@@ -156,9 +156,9 @@ try:
   if old:
     s,u0=serve(old,'old');srv.append(s);R=[]
     for u in(u0,url):
-      g=page(b,u);g.evaluate("()=>{const f=Date.now;}");g.evaluate(ADULT);o=[g.evaluate(KEEP)]
+      g=page(b,u);g.evaluate("()=>{const f=Date.now;}");g.evaluate(ADULT);g.evaluate("()=>{__d.S.profile.amNo=2;__d.save()}");o=[g.evaluate(KEEP)]
       for tab,sub in(('today',''),('diet','plans'),('diet','log'),('diet','foods'),('train','program'),('train','workout'),('body',''),('more','')):
-        g.evaluate("([a,b])=>__d.go(a,b||undefined)",[tab,sub]);g.wait_for_timeout(1000 if tab=='more' else 80);o.append(g.inner_text('#app'))
+        g.evaluate("([a,b])=>__d.go(a,b||undefined)",[tab,sub]);g.wait_for_timeout(1000 if tab=='more' else 80);o.append(g.inner_text('#app').replace('Activity outside gym','Daily activity'))
       for js in("__d.A.calc()","__d.A.gen()","__d.A.swapmeal({i:0,j:1})","__d.A.regen({i:0})","__d.A.tdeeon({v:'2600'})","(__d.A.editgoals(),__d.W.O.goals=['gain'],__d.A.onbsave(),__d.A.mpuse&&__d.A.mpuse())","(__d.A.editgoals(),Object.assign(__d.W.O,{lvl:'new',h0:'n',h1:'n',h2:'n',h3:'n'}),__d.A.onbsave())"):
         g.evaluate("()=>{let k=11;Math.random=()=>(k=(k*16807)%2147483647)/2147483647;"+js+"}");k=KEEP
         if "lvl:'new'" in js:# since v89 another program asks first; after "yes" the days and targets are the same (the meal plans are made with other random numbers)

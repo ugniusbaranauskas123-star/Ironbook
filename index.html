@@ -805,6 +805,7 @@ html.txl #modal.h .mck{grid-template-columns:24px minmax(0,1fr)}html.txl .mck .n
 /* ---------- v81: delete and finish sheets, larger text, labels that did not fit ---------- */
 #modal#modal .ask{display:grid;gap:8px;padding-top:4px;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:max-content}#modal#modal .ask p{margin:0;font-size:calc(16px*var(--fs));line-height:1.5;color:var(--ink);overflow-wrap:anywhere}#modal#modal .ask p.s{font-size:calc(14px*var(--fs));color:var(--sec)}
 #modal#modal .ask button{width:100%;min-height:48px;margin:0;padding:12px 16px;border:0;border-radius:12px;font-size:calc(16px*var(--fs));line-height:1.3;font-weight:600}
+#modal#modal .ask .hl{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:calc(16px*var(--fs));line-height:1.45;color:var(--ink);overflow-wrap:break-word}#modal#modal .ask .hl.s{color:var(--sec)}#modal#modal .ask p.ferr{font-size:calc(14px*var(--fs));color:var(--neg)}
 #modal#modal .ask .kill{margin-top:12px;background:#c8323f;color:#fff}#modal#modal .ask .keep{background:var(--card2);color:var(--ink);font-weight:500}
 #modal#modal .bkt{width:100%;table-layout:fixed;hyphens:auto;margin:8px 0;border-collapse:collapse;font-size:calc(14px*var(--fs));font-variant-numeric:tabular-nums}#modal#modal .bkt :is(th,td){padding:8px 0 8px 12px;border-bottom:1px solid var(--line);text-align:end;vertical-align:bottom;font-weight:500;color:var(--ink);overflow-wrap:break-word}#modal#modal .bkt :is(th,td):first-child{width:42%;padding-inline:0;text-align:start}#modal#modal .bkt thead th{color:var(--sec)}
 #modal#modal .ask.fin button{text-align:start}#modal#modal .ask.fin b{display:block;font-weight:600}#modal#modal .ask.fin span{display:block;margin-top:4px;font-size:calc(14px*var(--fs));line-height:1.4;font-weight:400;color:var(--sec)}
@@ -2298,6 +2299,24 @@ function accountCard(){const c=h=>`<section class="card en" style="--n:2">${h}</
 /* every photo has a small copy for the grid (360 px wide): the same name with ".t_" in front, in the same private folder. Names that start with a dot are never shown as photos. */
 const thName=path=>path.replace(/([^/]+)$/,'.t_$1'),signed=new Map();
 async function photoNames(folder){await authed();const {data,error}=await sb.storage.from('progress').list(folder,{limit:1000,sortBy:{column:'name',order:'desc'}});if(error)throw error;return (data||[]).map(f=>f.name).filter(Boolean)}
+/* every file in this account's folder is removed: photos and their small copies. A list has at most 1000 names, so it is asked again until it is empty.
+   The server can refuse without an error: a name that is still there after two tries stops it (REFUSED) */
+async function photosWipe(){const u=USER.id,st=sb.storage.from('progress'),was=new Map();for(;;){await authed();const {data,error}=await late(st.list(u,{limit:1000}),20000);if(error)throw error;const L=(data||[]).map(f=>f.name).filter(Boolean);if(!L.length)return;
+    if(L.some(x=>was.get(x)>1))throw new Error('REFUSED');for(let i=0;i<L.length;i+=100){const N=L.slice(i,i+100),r=await late(st.remove(N.map(x=>u+'/'+x)),20000);if(r.error)throw r.error;N.forEach(x=>was.set(x,(was.get(x)||0)+1))}}}
+/* Delete account: photos first, the account only when none is left. Every step can be repeated, so a second try works after a lost connection.
+   The sheet stays open: it says what is being done and what went wrong */
+let adOn=false;const ulN=(L,c='')=>`<ul class="hl${c}">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+function delSheet(msg){openModal('Delete account',`<div class="ask"><p><b>What will be deleted</b></p>${ulN(['Profile, goals, workouts, plans, food log and weight','All progress photos','The copy on this phone, with your health answers','Your account'])}<p><b>What stays</b></p>${ulN(['Backup files and photos you saved yourself','What a coach has already seen, saved or copied','The copy on your other phones, until you sign out there'],' s')}
+  <p class="s">This can't be undone. Save a backup file first if you may need this data later.</p>${msg?`<p class="ferr" id="dele" role="alert">${msg}</p>`:''}<button class="kill" data-a="delgo"${adOn?' disabled':''}>${adOn?'Deleting…':msg?'Try again':'Delete account'}</button><button class="keep" data-a="mclose">${adOn?'Close':'Cancel'}</button></div>`);const e=$('#dele');if(e)sheetAfter(()=>e.scrollIntoView({block:'nearest',behavior:'instant'}))}
+/* the answer got lost: is the account gone? Only the server's own "there is no such user" counts */
+async function acctGone(){try{const {error}=await late(sb.auth.getUser());return !!error&&(error.code==='user_not_found'||/sub claim in JWT does not exist/i.test(error.message||''))}catch(e){return false}}
+async function acctDelete(){const u=USER&&USER.id;if(!u||adOn)return;adOn=true;delSheet();let wiped=false,msg='';
+  try{await photosWipe();wiped=true;const {error}=await late(sb.rpc('delete_my_account'),20000);if(error)throw error}
+  catch(e){const net=isNet(e);if(!(wiped&&await acctGone()))msg=!wiped&&(NOTOK||e.message==='no sign-in')?'Your account was not deleted. Sign in again, then delete it.'
+    :!wiped?(net?'Not all photos are deleted, so your account is still here. Check your connection and try again.':'The server did not delete all photos, so your account is still here. Try again later.')
+    :net?'The photos are deleted, but we do not know yet if the account is. Check your connection and try again.':'The photos are deleted, but the account is still here. Try again later.'}
+  adOn=false;if(!USER||USER.id!==u)return;if(msg){delSheet(msg);loadPhotos();return}
+  jdel(ME_K);jdel(AGE_K);wkForget();outNow('local');dropAcc(u);closeModal();render();toast('Account and photos deleted')}
 async function listPhotos(folder){const all=await photoNames(folder),files=all.filter(x=>!x.startsWith('.')).slice(0,200),th=new Set(all.filter(x=>x.startsWith('.t_')));
   /* a small copy whose photo is gone is removed too */
   if(USER&&folder===USER.id&&all.length<1000){const have=new Set(all),old=[...th].filter(x=>!have.has(x.slice(3)));if(old.length)sb.storage.from('progress').remove(old.map(x=>folder+'/'+x)).catch(()=>{})}
@@ -2566,10 +2585,9 @@ function tick(still){const bar=$('#timer'),rt=$('#rt');if(!bar||!rt)return;const
 function rtNext(){const c=S.active&&fmCur(fmSteps()),x=$('#rtnx');x.hidden=!c;if(!c)return;tLab(x.querySelector('b'),c.it.map(t=>trText(t.e.name)).join(' + '));tLab(x.querySelector('em'),trText(c.ss?'Round {0} of {1}':'Set {0} of {1}').replace('{0}',c.j+1).replace('{1}',c.n))}
 function startTimer(sec){const rtEl=$('#rt');if(rtEl&&rtEl.hidden&&!fmOn){rtEl.classList.remove('in');void rtEl.offsetWidth;rtEl.classList.add('in')}tTot=sec;tEnd=Date.now()+sec*1000;tDone=false;tBig=!fmOn;clearInterval(tInt);tInt=setInterval(()=>tick(),100);tick();wkKeep()}
 const runT=()=>{if(!tInt&&tEnd>Date.now())tInt=setInterval(()=>tick(),100);tick()};
-const HARD=['delacct','phdel','rmclient','leavecoach','reset'];let hardFn=null;
+const HARD=['phdel','rmclient','leavecoach','reset'];let hardFn=null;
 /* what exactly goes away; the red button repeats the action, "Cancel" looks different */
 const HARDT={reset:()=>['Everything in this profile will be deleted on all your devices: profile, goals, workouts, plans, food log and weight. Your account, coach and progress photos stay.',"This can't be undone. Save a backup file first if you may need this data later."],
-  delacct:()=>['Your account and everything in it will be deleted: profile, goals, workouts, plans, food log, weight and progress photos.',"This can't be undone."],
   phdel:b=>[`This progress photo will be deleted: ${b.dataset.d||''}`,"This can't be undone."],
   rmclient:b=>[`This client will be removed from your list: ${b.dataset.n||''}. You will no longer see their workouts, food, weight and photos. Their own data stays.`,'To connect again, the coach code must be entered.'],
   leavecoach:()=>['Your coach will no longer see your workouts, food, weight, plans and photos. Your own data stays.','To connect again, the coach code must be entered.']};
@@ -2653,7 +2671,7 @@ const A={
   setpw:async()=>{const p=$('#np').value;if(p.length<6){fErr('np','The password needs at least 6 characters.');return}const {error}=await sb.auth.updateUser({password:p});if(error){fErr('np',signErr(error));return}closeModal();toast('Password updated')},
   signout:()=>{toast('Signed out');leaveNow('global')},
   linkme:()=>{Object.values(ALL.p).forEach(x=>{if(x.cloud===USER.id)delete x.cloud});S.cloud=USER.id;SY[USER.id]={};bootT[USER.id]=Date.now();save();push();render()},
-  delacct:(d,b)=>arm(b,async()=>{try{const L=await photoNames(USER.id);if(L.length)await sb.storage.from('progress').remove(L.map(x=>USER.id+'/'+x));const {error}=await sb.rpc('delete_my_account');if(error)throw error;const u=USER.id;jdel(ME_K);wkForget();outNow('local');dropAcc(u);render();toast('Account and photos deleted')}catch(e){toast('Could not delete — check your connection')}}),
+  delacct:()=>delSheet(),delgo:()=>acctDelete(),
   joincoach:async()=>{const c=$('#cc').value.trim();if(!c)return;const {data,error}=await sb.rpc('join_coach',{code:c});if(error){toast(/not found/i.test(error.message)?'Coach code not found':isNet(error)?NONET:error.message);return}toast('You joined '+data);syFirst=true;await sync()},
   leavecoach:(d,b)=>arm(b,async()=>{const {error}=await sb.rpc('leave_coach');if(error){toast(authErr(error));return}toast('You left your coach');syFirst=true;await sync()}),
   copycode:()=>copyText(ME.coach_code||'','Coach code copied'),
@@ -2662,7 +2680,7 @@ const A={
   phview:d=>{const L=d.o==='1'?PH:coachPH[coachSel],p=L&&L[+d.i];if(!p)return;const ok=p.url.startsWith('https://')?esc(p.url):'',ti=fmtD(p.date,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
     /* the small copy is there at once, the full photo comes when the sheet has stopped */
     openModal(ti,`<div class="phbig">${(p.th||'').startsWith('https://')?`<img class="lo" src="${esc(p.th)}" alt="">`:''}<img class="hi" alt="Progress photo"></div>${d.o==='1'?`<button class="ghost phdl" data-a="phdel" data-d="${esc(fmtD(p.date,{day:'numeric',month:'long',year:'numeric'}))}" data-v="${esc(p.path)}">Delete photo</button>`:''}`);sheetAfter(()=>{const i=$('.phbig .hi');if(i&&ok)i.src=p.url})},
-  phdel:(d,b)=>arm(b,async()=>{const {error}=await sb.storage.from('progress').remove([d.v,thName(d.v)]);if(!error&&PH)PH=PH.filter(x=>x.path!==d.v);closeModal();toast(error?'Could not delete':'Photo deleted');loadPhotos()}),
+  phdel:(d,b)=>arm(b,async()=>{let ok=false;/* the server can refuse without an error, so the list is asked again */try{const {error}=await late(sb.storage.from('progress').remove([d.v,thName(d.v)]));if(!error)ok=!(await photoNames(USER.id)).includes(d.v.split('/').pop())}catch(e){}if(ok&&PH)PH=PH.filter(x=>x.path!==d.v);closeModal();toast(ok?'Photo deleted':'Could not delete');loadPhotos()}),
   cref:()=>{CL=null;CLERR=false;coachPH={};lz('crest').n=0;render()},
   cphretry:()=>{const c=(CL||[]).find(x=>x.id===coachSel);if(!c)return;delete coachPH[c.id];$('#cph').innerHTML=coachPhotos(c);coachPhLoad(c)},
   csel:d=>{coachSel=d.v||null;go('coach')},

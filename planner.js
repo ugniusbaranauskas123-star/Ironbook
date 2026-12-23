@@ -490,7 +490,8 @@ function swapMeal(T,mealName,o,avoid){o=o||{};if(!genOk(o))return whyNot('age');
 
 /* ---------- daily targets ----------
    1. Maintenance (TDEE): your real maintenance measured from food logs + weigh-ins if available,
-      otherwise Mifflin–St Jeor BMR (or Katch–McArdle when body fat % is known) × activity.
+      otherwise upkeep(): Mifflin–St Jeor BMR (or Katch–McArdle when body fat % is known) × daily movement + usual sport (p.am 2),
+      or BMR × the old activity level (profiles without p.am).
    2. Goal sets the change by RATE: fat loss 0.4–0.75 % of body weight a week (7,700 kcal per kg),
       recomp a small deficit, lean gain +100–450 kcal (Helms: 100–300 for most lifters).
       Deficit never more than 25 % of maintenance, never below BMR or 1200/1500 kcal.
@@ -521,9 +522,15 @@ function goalDelta(goals,w,tdee){const L=wGoals(goals);if(!L.length)return 0;
   return L.reduce((a,g)=>a+(g.loss?-g.loss*w*7700/7:g.recomp?-Math.min(200,.05*tdee):g.gain?Math.max(g.gain[1],Math.min(g.gain[2],g.gain[0]*w)):0),0)/L.length}
 /* resting energy (Katch–McArdle when body fat is known, otherwise Mifflin–St Jeor) and the lowest daily calories the app ever sets or takes */
 const bmrOf=p=>{const w=+p.weight||75,bf=+p.bf>3&&+p.bf<60?+p.bf:0;return bf?370+21.6*w*(1-bf/100):10*w+6.25*(+p.height||175)-5*(+p.age||30)+(p.sex==='f'?-161:5)};
+/* daily movement and usual sport (model 2, p.am = 2): p.act = one of MOVE, without planned sport; p.sport = [{k, n: times a week, min: active minutes, i: 1|2|3, on}].
+   SPORT = net kcal per kg and hour (easy, medium, hard). on !== true (only planning to start) is not counted. A level that is not in MOVE was chosen by an
+   older version on another phone: then its own rule holds, BMR × level. Logged workouts, today's steps, the place and the equipment are never used here. */
+const MOVE=[1.25,1.38,1.52,1.65],SPORT={strength:[2.5,3.5,4.5],walk:[2,3,4],run:[6.5,8.5,10],bike:[3.5,5.5,7.5],swim:[4.5,6.5,8.5],other:[3,5,7]},amOn=p=>!!p&&+p.am===2&&MOVE.includes(+p.act),
+  sportKcal=p=>!amOn(p)||!Array.isArray(p.sport)?0:p.sport.reduce((a,x)=>{const c=x&&x.on===true&&SPORT[x.k];return c?a+(c[x.i-1]||0)*Math.min(14,Math.max(0,+x.n||0))*Math.min(300,Math.max(0,+x.min||0))/60:a},0)*(+p.weight||75)/7,
+  upkeep=p=>bmrOf(p)*(+p.act||1.465)+sportKcal(p);
 const kcalFloor=p=>Math.ceil(Math.max(p.sex==='f'?1200:1500,Math.round(bmrOf(p)))/10)*10,PMAX=2.4;
 function targets(p){if(!genOk(p))return null;const w=+p.weight||75,h=+p.height||175,a=+p.age||30,goals=p.goals||[],bf=+p.bf>3&&+p.bf<60,
-  bmr=bmrOf(p),formula=bmr*(+p.act||1.465),measured=+p.tdee>800?+p.tdee:0,tdee=measured||formula,
+  bmr=bmrOf(p),formula=upkeep(p),measured=+p.tdee>800?+p.tdee:0,tdee=measured||formula,
   gym=(p.train||[]).includes('gym'),cardio=(p.train||[]).includes('cardio'),none=!gym&&!cardio&&p.train,lc=(p.diet||[]).includes('lc');
   let delta=p.goals?goalDelta(goals,w,tdee):tdee*(+p.goal||0);
   delta=Math.max(delta,-.25*tdee);
@@ -537,7 +544,7 @@ function targets(p){if(!genOk(p))return null;const w=+p.weight||75,h=+p.height||
   if(f<fmin||c<0){f=fmin;c=Math.max(0,(k-pr*4-f*9)/4)} // too little room: carbs give way first, fat keeps its minimum
   pr=Math.max(0,Math.min(pr,Math.floor((k-f*9)/4)));f=Math.round(f);c=Math.max(0,Math.round((k-pr*4-f*9)/4));
   const day=()=>({kcal:k,p:pr,c,f});
-  return {train:day(),rest:day(),meta:{target:Math.round(tdee+delta),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf}}}
+  return {train:day(),rest:day(),meta:{target:Math.round(tdee+delta),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf,...(amOn(p)?{sport:Math.round(sportKcal(p))}:{})}}}
 
-window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,kcalFloor,PMAX,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN},vegan:VEG_POOL,why:''};
+window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,MOVE,SPORT,amOn,upkeep,kcalFloor,PMAX,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN},vegan:VEG_POOL,why:''};
 })();

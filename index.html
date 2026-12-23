@@ -775,7 +775,8 @@ html[data-scr] #scr{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom
 #nav button[data-a=tab]{flex:1 1 auto;min-width:44px;padding:4px 2px;white-space:nowrap;font-size:var(--nf,calc(11px*var(--fs)))}
 /* activity: opens a list, so nothing is cut */
 .pf #actl{font-size:calc(14px*var(--fs));color:var(--sec)}.pf .actb{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;text-align:start;border-radius:12px;background:var(--field);border:1px solid var(--line);color:var(--ink);font-size:calc(16px*var(--fs));line-height:1.3;font-weight:400}.pf .actb>span{flex:1;min-width:0}.pf .actb small{display:block;margin-top:2px;font-size:calc(14px*var(--fs));color:var(--sec)}.pf .actb svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--sec);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-#modal#modal .actl{display:grid;gap:8px;padding:4px 0 8px}#modal#modal .actl button{width:100%;min-height:48px;margin:0;padding:12px 16px;border:0;border-radius:12px;background:var(--card2);text-align:start;font-size:calc(16px*var(--fs));line-height:1.3}#modal#modal .actl b{display:block;font-weight:600}#modal#modal .actl span{display:block;margin-top:4px;font-size:calc(14px*var(--fs));line-height:1.4;color:var(--sec);font-weight:400}#modal#modal .actl .on{box-shadow:inset 0 0 0 2px var(--act)}
+/* the two questions in a sheet: the cards of the setup */
+#modal #aqb{min-height:0}#modal#modal #aqb .pick button{padding:12px 16px;padding-inline-end:52px}#modal .prp .mr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}#modal .prp .mr span{color:var(--sec)}#modal .prp .mr b{font-weight:600;font-variant-numeric:tabular-nums}#modal #aqb .wzc{margin:0;padding:4px 0 12px;border-radius:0;background:none}#modal #aqb .wzc+.wzc{padding-top:16px;border-top:1px solid var(--line)}#aqsum{display:grid;gap:4px}#aqsum p{margin:0;font-weight:600}#aqsum .note{font-weight:400}.wz>#aqsum{margin:4px 0 16px}.aqs{display:grid;gap:4px}.aqs b{font-weight:600}.aqs span{font-size:calc(14px*var(--fs));color:var(--sec)}
 /* @fit */
 /* tabs: whole words; when they do not fit in one row the last ones go to a second row */
 .dt .seg{flex-wrap:wrap;overflow:visible}.dt .seg button{min-width:max-content;max-width:100%;hyphens:manual;white-space:nowrap}
@@ -915,6 +916,10 @@ function exRows(q){const L=exSearch(q);if(!L.length)return `<p class="note" styl
   return lazyList('xrest','q|'+q,L.map(({n,g})=>()=>`<button data-a="mxpick" data-v="${esc(n)}" class="${(pickSel||[]).includes(n)?'bon':''}">${esc(n)} <span class="small mute">· <span>${esc(g)}</span></span></button>`))}
 
 const ACT=[[1.2,'Sedentary','Desk job, under 5,000 steps a day'],[1.375,'Lightly active','About 5,000–7,500 steps a day'],[1.465,'Moderately active','About 7,500–10,000 steps a day'],[1.55,'Active','10,000–12,500 steps, or on your feet most of the day'],[1.725,'Very active','12,500+ steps, or a physical job'],[1.9,'Extremely active','Heavy manual labour or two training sessions a day']];
+/* ACT = the old levels (sport included), kept only to name what an older profile has. MV + SPT = the questions now (am 2) */
+const MV=[[1.25,'Mostly sitting','At a desk or driving, under 5,000 steps a day'],[1.38,'Sitting and walking','On your feet part of the day, 5,000–8,000 steps'],[1.52,'Walking a lot','On your feet most of the day, 8,000–12,000 steps'],[1.65,'Physical work','12,000+ steps, or lifting and carrying']],
+  SPT=[['strength','Strength training'],['walk','Planned brisk walks','Walking to work is daily movement, not sport.'],['run','Running'],['bike','Cycling'],['swim','Swimming'],['other','Other sport']],
+  TALK=['you can talk easily','short sentences only','a few words only'],SPD={walk:['4–5','5–6','6–7'],run:['7–8','9–10','11+'],bike:['13–16','16–19','20+']};
 const GL=()=>window.IB_PLAN.GOALS,DIETS=()=>window.IB_PLAN.DIETS,FAVS=()=>window.IB_PLAN.FAV;
 const CARDIO_T=['Running','Walking','Cycling','Swimming','Rowing machine','Elliptical','Stair climber','Jump rope','HIIT workout','Home workout','Team sports','Hiking','Dancing'];
 const trains=p=>(p.train||[]).some(x=>x==='gym'||x==='cardio'),gymOn=p=>(p.train||[]).includes('gym'),cardioOn=p=>(p.train||[]).includes('cardio');
@@ -1229,8 +1234,10 @@ const tSame=()=>['kcal','p','c','f'].every(k=>+S.targets.train[k]===+S.targets.r
 /* saved targets never change by themselves: when the calculation gives something clearly different (not a few grams after a weigh-in), a card says so and offers it.
    p.tgh = typed by hand: that is a choice, so Diet stays quiet and only Me shows the card */
 function tNew(){const p=S.profile,n=calcTargets(p),T=S.targets;if(!n||!T||!T.rest||!T.train)return null;const off=t=>[['kcal',50],['p',5],['c',20],['f',10]].some(([k,d])=>Math.abs((+t[k]||0)-n.rest[k])>=d);return off(T.rest)||trains(p)&&off(T.train)?n.rest:null}
-function tNewCard(n,cls='',st=''){const x=tNew();if(!x)return '';const T=S.targets,one=!trains(S.profile)||tSame(),r=(l,k,p)=>`<div class="mr"><span>${l}</span><b data-noi18n>${esc(trText('{0} kcal').replace('{0}',k))} · ${esc(trText('{0} g protein').replace('{0}',p))}</b></div>`,two=k=>one?r0(T.rest[k]):r0(T.train[k])+' / '+r0(T.rest[k]);
-  return `<section class="card tn${cls}" data-key="tnew"${st}><div><h2>New calculation available</h2><p class="note">Nothing changes until you tap. Your meal plans stay as they are.</p></div><div class="mrs">${r('Now',two('kcal'),one||r0(T.train.p)===r0(T.rest.p)?r0(T.rest.p):two('p'))}${r('New',x.kcal,x.p)}</div><button class="wide" data-a="calc">Recalculate targets</button></section>`}
+function tNewCard(n,cls='',st=''){if(amAsk())return amCard(cls,st);const x=tNew();return x?`<section class="card tn${cls}" data-key="tnew"${st}><div><h2>New calculation available</h2><p class="note">Nothing changes until you tap. Your meal plans stay as they are.</p></div>${tRows(x)}<button class="wide" data-a="calc">Recalculate targets</button></section>`:''}
+/* the saved targets and the new ones, one under the other */
+function tRows(x,ab=''){const T=S.targets,one=!trains(S.profile)||tSame(),r=(l,k,p)=>`<div class="mr"><span>${l}</span><b data-noi18n>${esc(trText('{0} kcal').replace('{0}',k))} · ${esc(trText('{0} g protein').replace('{0}',p))}</b></div>`,two=k=>one?r0(T.rest[k]):r0(T.train[k])+' / '+r0(T.rest[k]);
+  return `<div class="mrs">${r('Now',two('kcal'),one||r0(T.train.p)===r0(T.rest.p)?r0(T.rest.p):two('p'))}${r('New',ab+x.kcal,x.p)}</div>`}
 /* new targets with Undo: only the targets go back, not what was done since */
 function reU(msg,fn){const id=ALL.cur,p=S.profile,o=JSON.stringify([S.targets,p.tgh,p.tdee]),td='tdee' in p;fn();reT(S.profile);save();render();toast(msg,()=>{if(ALL.cur!==id)return;const [a,h,m]=JSON.parse(o),q=S.profile;S.targets=a;if(td)q.tdee=m;else delete q.tdee;if(h)q.tgh=h;else delete q.tgh;save();render();toast('Restored')})}
 const targetMeta=p=>(window.IB_PLAN.targets(p)||{}).meta;
@@ -1290,15 +1297,57 @@ const planLabel=ty=>!trains(S.profile)&&ty==='rest'?'Daily plan':ty==='train'?'T
 function planBtns(t,act,cls,st=''){const types=['train','rest'].filter(ty=>S.plans.some(p=>p.type===ty)).sort((a,b)=>(b===t)-(a===t));
   return `<div class="row"${st?` style="${st}"`:''}>${types.map(ty=>`<button class="${cls}${ty===t?' qp':''}" data-a="pickplan" data-v="${ty}" data-m="${act}">${esc(planLabel(ty))}</button>`).join('')}</div>`}
 const plansOf=ty=>S.plans.filter(p=>p.type===ty);
+/* ---------- daily movement and usual sport (p.am 2) ----------
+   Each question is drawn on its own from an answer object O = {act, nosp: 'y' = no sport, sport: [{k,n,min,i,on}]}: aqMove, aqSports, aqDet (one sport), aqSum.
+   O is W.O in the setup and AQ in the sheet. A profile without am keeps its old level until the person answers and taps "Use the new target" (amuse);
+   "Keep mine" = amNo 2. Both are saved in the profile, so they sync and are not asked again */
+const amOn=p=>window.IB_PLAN.amOn(p),amFix=p=>!!p.tgh||+p.tdee>800,/* typed targets and measured maintenance never change here */
+  amAsk=()=>{const p=S.profile;return genOk(p)&&!amOn(p)&&+p.amNo!==2&&!amFix(p)},aqNeed=()=>!W.edit||wUp()||amOn(S.profile),
+  aqOf=p=>amOn(p)?{act:+p.act,nosp:(p.sport||[]).length?'':'y',sport:(p.sport||[]).map(x=>({...x}))}:{act:'',nosp:'',sport:[]},
+  aqVal=O=>O.sport.map(x=>({k:x.k,n:Math.round(n(x.n)),min:Math.round(n(x.min)),i:+x.i,on:x.on===true})),
+  aqMvOk=O=>window.IB_PLAN.MOVE.includes(+O.act),spName=k=>(SPT.find(x=>x[0]===k)||SPT[5])[1],
+  /* a range of numbers keeps its order in Arabic and Persian */rng=t=>document.documentElement.dir==='rtl'?'\u2066'+t+'\u2069':t,
+  spText=x=>trText(spName(x.k))+' · '+trText('{0} min').replace('{0}',rng(x.n+' × '+x.min))+(x.on===true?'':' · '+trText('Planning to start')),
+  mvName=a=>(MV.find(x=>x[0]===+a)||ACT.find(x=>x[0]===+a)||ACT[2])[1];
+let AQ=null,AQN=null;/* AQN = the answers that are being compared */
+const aqMove=O=>`<h2>How much do you move on a normal day?</h2><p class="note">Don't count planned sport or its steps.</p><div class="pick">${MV.map(([v,t,d])=>wBtn('aqact','act',v,+O.act===v,t,d)).join('')}</div><p class="note">If your work is heavy, choose by the work, not by the steps.</p>`;
+const aqSports=O=>`<h2>What sport do you usually do?</h2><p class="note">Pick all that fit you.</p><div class="pick multi">${SPT.map(([k,t,d])=>wBtn('aqsp','sp',k,O.sport.some(x=>x.k===k),t,d)).join('')}${wBtn('aqsp','sp','none',O.nosp==='y','No training')}</div>`;
+const aqEff=k=>['Easy','Medium','Hard'].map((t,i)=>[i+1,t,k==='strength'?rng('RPE '+['4–5','6–7','8–9'][i])+' · '+trText('{0} more reps possible').replace('{0}',rng(['5+','3–4','1–2'][i])):rng('RPE '+['2–4','5–6','7–9'][i])+' · '+(SPD[k]?trText('{0} km/h').replace('{0}',rng(SPD[k][i])):trText(TALK[i]))]);
+const aqDet=x=>{const nm=esc(spName(x.k)),f=(q,l)=>`<div class="fld"><label for="aq_${q}_${x.k}">${l}</label><input id="aq_${q}_${x.k}" data-aq="${q}" data-k="${x.k}" type="text" inputmode="numeric" autocomplete="off" value="${esc(x[q])}"></div>`;
+  return `<h2>${nm}</h2><div class="wzf">${f('n','Times a week')}${f('min','Active minutes, no long breaks')}</div><h3>How hard is it?</h3><div class="pick">${aqEff(x.k).map(([v,t,d])=>wBtn('aqi',x.k,v,+x.i===v,t,d)).join('')}</div>
+  <div class="seg" role="group" aria-label="${nm}">${[['y','Already doing it',true],['n','Planning to start',false]].map(([v,l,o])=>`<button data-a="aqon" data-k="${x.k}" data-v="${v}" class="${x.on===o?'on':''}" aria-pressed="${x.on===o}">${l}</button>`).join('')}</div>${x.on===false?'<p class="note">Not counted until you tell us that you have started.</p>':''}`};
+/* what is still missing: [message, field ids, card] or null */
+function aqErr(O){const A1='Answer every question first';if(!aqMvOk(O))return [A1,[],'act'];if(!O.sport.length&&O.nosp!=='y')return [A1,[],'sport'];
+  for(const x of O.sport){const bad=[['n',1,14],['min',5,300]].filter(([q,a,b])=>{const v=n(x[q]);return !(v>=a&&v<=b)}).map(([q])=>'aq_'+q+'_'+x.k);if(bad.length)return ['Enter 1–14 times a week and 5–300 minutes',bad,'sp-'+x.k];if(!x.i||x.on==null)return [A1,[],'sp-'+x.k]}return null}
+/* a rough number for the summary, rounded to 50: it needs sex, age, height and weight; with measured maintenance there is nothing to estimate */
+function aqSum(O){const w=O.weight!==undefined,p=Object.assign({},S.profile,w?{sex:O.sex,age:+O.age,height:n(O.height),weight:n(O.weight)}:{},{am:2,act:+O.act,sport:aqVal(O)});if(aqErr(O)||!ageOk(p.age)||!(p.height>0&&p.weight>0)||+p.tdee>800)return '';
+  return `<p>${esc(trText('Keeping your weight takes about {0} kcal a day.').replace('{0}',nf(Math.round(window.IB_PLAN.upkeep(p)/50)*50)))}</p><p class="note">This is an estimate. It gets more exact after 2–3 weeks of food and weight logs.</p>`}
+const aqHtml=(O,card)=>card('act',aqMove(O))+(aqMvOk(O)?card('sport',aqSports(O))+O.sport.map(x=>card('sp-'+x.k,aqDet(x))).join('')+`<div id="aqsum" role="status">${aqSum(O)}</div>`:'');
+function aqRead(){document.querySelectorAll('[data-aq]').forEach(e=>{const O=e.closest('#modal')?AQ:W.O,x=O&&O.sport.find(y=>y.k===e.dataset.k);if(x)x[e.dataset.aq]=e.value.trim()})}
+/* a tap on an answer: draw the questions again where they are, the same button keeps the focus */
+function aqSet(b,f){const m=!!b.closest('#modal'),O=m?AQ:W.O;if(!O||!m&&wBusy)return;const d=b.dataset;aqRead();f(O);if(m)aqDraw();else{wKeep();const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y)}
+  const e=document.querySelector(`${m?'#modal':'#app'} [data-a="${d.a}"][data-k="${d.k}"][data-v="${d.v}"]`);if(e)e.focus({preventScroll:true})}
+function aqDraw(){const b=$('#aqb');if(!b)return;const y=b.scrollTop,t=document.createElement('div');t.innerHTML=aqHtml(AQ,(k,h)=>`<section class="wzc" data-key="${k}">${h}</section>`);if(TR)trNode(t);trFlush();b.replaceChildren(...t.childNodes);trObs.takeRecords();b.scrollTop=y;$('#aqerr').hidden=true}
+function aqOpen(){openModal('Daily activity','<div class="prp wz" id="aqb"></div><div class="prb"><div class="gerr" id="aqerr" role="alert" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg><span></span></div><button class="pri wide" data-a="aqnext">Continue</button></div>');aqDraw()}
+/* old and new target, and the choice */
+function amCmp(back){const p=S.profile,q=AQN,x=calcTargets(Object.assign({},p,{am:2,act:q.act,sport:q.sport}));if(!x)return;const fix=amFix(p);
+  openModal('Daily activity',`<div class="prp">${fix?'<p>Your saved targets stay as they are.</p>':tRows(x.rest,'≈ ')+'<p class="note">This is an estimate. It gets more exact after 2–3 weeks of food and weight logs.</p>'}<div class="aqs"><b>${esc(mvName(q.act))}</b>${q.sport.map(s=>`<span data-noi18n>${esc(spText(s))}</span>`).join('')}</div></div>
+  <div class="prb"><button class="pri wide" data-a="amuse">${fix?'Save':'Use the new target'}</button>${amOn(p)||fix?'<button class="wide" data-a="closem">Cancel</button>':'<button class="wide" data-a="amkeep">Keep mine</button>'}${back?'<button class="ghost wide" data-a="aqback">‹ Back</button>':''}</div>`)}
+const amBody='<div><h2>Daily movement and sport are now counted separately</h2><p class="note">Answer two short questions and compare the targets. Nothing changes until you choose.</p></div>',
+  amCard=(cls='',st='')=>`<section class="card tn${cls}" data-key="amnew"${st}>${amBody}<button class="wide" data-a="actpick">Answer the questions</button><button class="ghost wide" data-a="amkeep">Keep mine</button></section>`;
+/* saves the change of the model with Undo; the setup that is open behind the sheet gets the same answers */
+function amSave(msg,fn){const id=ALL.cur,K=['act','am','amNo','sport','tgh'],o=JSON.stringify([S.targets,K.map(k=>S.profile[k])]),wz=()=>{if(W.O&&W.edit)Object.assign(W.O,aqOf(S.profile))};fn(S.profile);wz();save();closeModal();render();
+  toast(msg,()=>{if(ALL.cur!==id)return;const [t,v]=JSON.parse(o);S.targets=t;K.forEach((k,i)=>{if(v[i]==null)delete S.profile[k];else S.profile[k]=v[i]});wz();save();render();toast('Restored')})}
+document.addEventListener('input',e=>{if(!e.target.matches('[data-aq]'))return;const m=!!e.target.closest('#modal'),O=m?AQ:W.O;aqRead();const s=(m?$('#modal'):$('#app')).querySelector('#aqsum');if(!O||!s)return;s.innerHTML=aqSum(O);if(m)$('#aqerr').hidden=true});
 /* ---------- views ---------- */
 const V={};
 let W={step:0,dir:1,O:null,edit:false};
 function wInit(edit){const p=S.profile;W={step:edit?(ageOk(p.age)?2:4):0,dir:1,edit:!!edit,O:{name:S.name&&S.name!=='Me'?S.name:'',sex:p.sex||'m',age:edit?p.age:ageHeld(),height:edit?p.height:'',weight:edit?p.weight:'',
-  act:edit?p.act:1.465,goals:edit?(p.goals||[]).slice():[],train:edit?(p.train||[]).slice():[],cardio:edit?(p.cardio||[]).slice():[],prog:PROGS[S.program]||S.program==='custom'?S.program:edit&&S.program==='beginner'&&p.lvl&&p.lvl!=='new'?'':'ul',
+  ...aqOf(edit?p:{}),goals:edit?(p.goals||[]).slice():[],train:edit?(p.train||[]).slice():[],cardio:edit?(p.cardio||[]).slice():[],prog:PROGS[S.program]||S.program==='custom'?S.program:edit&&S.program==='beginner'&&p.lvl&&p.lvl!=='new'?'':'ul',
   diet:edit?(p.diet||['all']).slice():['all'],fav:edit?(p.fav||[]).slice():[],meals:edit?(+p.meals||4):4,
   avoid:edit?(p.avoid||[]).slice():[],bfast:edit?(p.bfast||[]).slice():[],powder:edit?(p.powder||''):'',
   lvl:edit?(p.lvl||(S.program==='beginner'?'new':'')):'',h0:'',h1:'',h2:'',h3:'',hok:'',hre:'',pain:edit?(hGet().pain||[]).slice():[],dis:edit?(p.dislike||[]).slice():[],bgd:String((p.bg||{}).days||3),bgm:String((p.bg||{}).min||30),bge:(p.bg||{}).eq||'gym'}};
-  W.prog0=W.O.prog;const d=!edit&&wDraft(wKey());if(d){for(const k in W.O)if(d.O[k]!==undefined&&Array.isArray(d.O[k])===Array.isArray(W.O[k]))W.O[k]=d.O[k];W.step=wStep(+d.step||0,W.O.age);W.dir=0}}
+  W.prog0=W.O.prog;const d=!edit&&wDraft(wKey());if(d){for(const k in W.O)if(d.O[k]!==undefined&&Array.isArray(d.O[k])===Array.isArray(W.O[k]))W.O[k]=d.O[k];W.step=wStep(+d.step||0,W.O.age);/* a draft of an older version has the old question answered */if(W.step>2&&ageOk(W.O.age)&&aqErr(W.O))W.step=2;W.dir=0}}
 /* steps of the setup: 0 welcome, 1 about you, 2 activity, 3 goals, 4 training, 5 nutrition. Under 18: 0, 1, 4 */
 function wStep(n,a){const s=ageState(a);return n<2||s==='ok'?Math.min(5,n):s==='teen'?4:1}
 const wUp=()=>!!S.profile.u18&&ageOk(wAge());/* turning plans on at 18, also in a new setup after a reset */
@@ -1331,7 +1380,8 @@ V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,yng=wYoung()&&(st===4||ageState
     `<p class="wzl en" style="--n:3">Generated plans and calorie targets are for people 18 and older.</p><p class="wzl en" style="--n:3">Takes about one minute.</p><p class="wzl en" style="--n:4">© 2026 ${OWNER}. All rights reserved.<br><button data-a="legal" data-v="terms">Terms of use</button> · <button data-a="legal" data-v="privacy">Privacy policy</button></p>`+dock('Get started'),
   ()=>hd('About you','We use this to calculate your energy needs.')+card('you',`<div class="wzf"><div class="fld w2"><label for="o_name">Your name</label><input id="o_name" value="${esc(O.name)}"></div>
     <div class="fld"><label for="o_sex">Sex</label><select id="o_sex"><option value="m"${O.sex==='m'?' selected':''}>Male</option><option value="f"${O.sex==='f'?' selected':''}>Female</option></select></div>${num('o_age','Age',O.age)}${num('o_h','Height (cm)',O.height)}${num('o_w','Weight (kg)',O.weight)}</div><p class="note">Generated plans and calorie targets are for people 18 and older.</p>`)+dock('Continue'),
-  ()=>hd('Daily activity','How active are you outside the gym?')+card('act',wOpts('act',ACT.map(([v,t,d])=>[v,t,d+' · Counts as about '+stepBase(v).toLocaleString('en')+' steps a day'])))+'<div class="wzx"></div>',
+  /* an older profile changes only in the sheet that shows both targets (actpick) */
+  ()=>hd('Daily activity','We use this to calculate your energy needs.')+(aqNeed()?aqHtml(O,card):card('am',`<p><b>${esc(mvName(S.profile.act))}</b></p>${amBody}<button class="wide" data-a="actpick">Answer the questions</button>`))+dock('Continue'),
   ()=>hd('Your goals','What do you want? Pick as many as you like.')+card('goals',wMulti('goals',WEIGHT_G.map(k=>[k,G[k].name,G[k].desc])))+card('goals2',`<h2>I also want to…</h2>${wMulti('goals',EXTRA_G.map(k=>[k,G[k].name,G[k].desc]))}`)+dock('Continue'),
   ()=>yng?hd('How do you train?','Pick all that fit you.')+card('u18',W.edit?ageBox():uBox())+card('train',wMulti('train',[['gym','Gym / weights'],['cardio','Cardio'],['none','No training']]))+(car?card('cardio',`<h2>What cardio do you do?</h2>${wChips('cardio',CARDIO_T.map(c=>[c,c]))}`):'')+dock(W.edit?'Save':'Finish setup','onbdone')
   :hd('How do you train?',"Pick all that fit you. No training is fine too — you'll just get a nutrition plan.")+
@@ -1365,7 +1415,7 @@ function wKeep(){if(W.edit||!W.O||S.onb)return;wSave();const D=jget(WK)||{},k=wK
 const wErr=(t,ids)=>{(ids||[]).forEach(id=>{const i=$('#'+id);i.setAttribute('aria-invalid','true');i.setAttribute('aria-describedby','werr')});eShow($('#werr'),t);if(ids&&ids.length){const i=$('#'+ids[0]);i.focus({preventScroll:true});/* the error makes the bottom part taller: keep the field above it */const s=$('#scr');s.style.scrollPaddingBottom=$('#app>.wz .wzd').offsetHeight+8+'px';i.closest('.fld').scrollIntoView({block:'center',behavior:'instant'});s.style.scrollPaddingBottom=''}};
 document.addEventListener('input',e=>{if(e.target.closest('.wz')){const x=$('#werr');if(x)x.hidden=true;wKeep()}});document.addEventListener('change',e=>{if(e.target.closest('.wz'))wKeep()});
 addEventListener('pagehide',()=>{if($('#app>.wz'))wKeep()});
-function wSave(){const O=W.O,g=id=>{const e=$('#'+id);return e?e.value:null};if($('#o_name')){O.name=g('o_name').trim();O.sex=g('o_sex');O.age=g('o_age');O.height=g('o_h');O.weight=g('o_w')}}
+function wSave(){const O=W.O,g=id=>{const e=$('#'+id);return e?e.value:null};if($('#o_name')){O.name=g('o_name').trim();O.sex=g('o_sex');O.age=g('o_age');O.height=g('o_h');O.weight=g('o_w')}aqRead()}
 let wBusy=false;function wLeave(fn){const g=$('#app>.wz');if(!g){fn();return}if(wBusy)return;wBusy=true;if(document.activeElement)document.activeElement.blur();gLeave([...g.children].filter(x=>!x.matches('.wzt,.wzd')));setTimeout(()=>{wBusy=false;fn()},160)}
 function wGo(d){if(wBusy)return;wSave();if(W.edit&&W.step+d<2){wLeave(()=>{W.edit=false;W.O=null;render();scrTop(0)});return}wLeave(()=>{W.dir=d;W.step=Math.max(0,Math.min(5,W.step+d));wKeep();scrTop(0);render();scrTop(0);const h=$('.wzh h1');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}})}
 /* ---------- shopping list ---------- */
@@ -1600,9 +1650,9 @@ V.body=()=>{const W=S.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)),
 
 const pkNote=v=>+v>window.IB_PLAN.PMAX?'At most 2.4 g of protein per kg is counted.':'';/* a higher typed number stays as typed */
 function macroWhy(){const p=S.profile,m=targetMeta(p),t=calcTargets(p).rest,w=+p.weight||75,row=(a,b)=>`<div class="mr"><span>${a}</span><b data-noi18n>${b}</b></div>`;
-  return `<div class="mrs">${row(trText(m.measured?'Maintenance (measured from your logs)':'Maintenance (formula estimate)'),m.tdee+' kcal')}${row(trText('Goal change per day'),(m.delta>0?'+':'')+m.delta+' kcal')}${row(trText('Daily targets'),t.kcal+' kcal')}
+  return `<div class="mrs">${row(trText(m.measured?'Maintenance (measured from your logs)':'Maintenance (formula estimate)'),m.tdee+' kcal')}${!m.measured&&m.sport?row(trText('Daily movement'),(m.tdee-m.sport)+' kcal')+row(trText('Sport, average per day'),m.sport+' kcal'):''}${row(trText('Goal change per day'),(m.delta>0?'+':'')+m.delta+' kcal')}${row(trText('Daily targets'),t.kcal+' kcal')}
   ${row(trText('Protein'),t.p+' g · '+(t.p/w).toFixed(1)+' g/kg')}${row(trText('Fat'),t.f+' g · '+Math.round(t.f*9/t.kcal*100)+'%')}${row(trText('Carbs'),t.c+' g · '+(t.c/w).toFixed(1)+' g/kg')}</div>
-  <p class="note">Calories: Mifflin–St Jeor (or Katch–McArdle with body fat %) × activity, or your real maintenance from your logs. Fat loss is set to 0.4–0.75% of body weight a week, muscle gain to +100–450 kcal. Protein 1.8 g/kg, 2.0–2.2 when losing weight, up to 2.4 for vegans (1 g per cm of height if heavier), fat 20–25% of calories (at least 0.5 g/kg), carbs the rest. The same every day, training or not.</p>`}
+  <p class="note">Calories: Mifflin–St Jeor (or Katch–McArdle with body fat %) × ${amOn(p)?'daily movement + usual sport':'activity'}, or your real maintenance from your logs. Fat loss is set to 0.4–0.75% of body weight a week, muscle gain to +100–450 kcal. Protein 1.8 g/kg, 2.0–2.2 when losing weight, up to 2.4 for vegans (1 g per cm of height if heavier), fat 20–25% of calories (at least 0.5 g/kg), carbs the rest. The same every day, training or not.</p>${amOn(p)?`<p class="note">Logged workouts and today's steps do not change the target.</p>${m.measured?'':'<p class="note">This is an estimate. It gets more exact after 2–3 weeks of food and weight logs.</p>'}`:''}`}
 function realTdeeCard(){const r=measureTDEE(),p=S.profile;
   if(!r.ok)return `<section class="card"><div><h2>Real maintenance</h2><p class="note">${p.tdee?`<b>${trText('Using your real maintenance ✓')}</b> ${p.tdee} kcal<br>`:''}Log food and weigh in for 2 weeks — then the app learns your real maintenance calories.</p></div>${p.tdee?'<button class="wide" data-a="tdeeoff">Back to formula</button>':''}</section>`;
   return `<section class="card"><div><h2>Real maintenance</h2><div class="bigk"><b>${r.tdee}</b><small>kcal</small></div><p class="note">${trText('From your last {0} days of food logs and weigh-ins. The formula guessed {1} kcal.').replace('{0}',r.days).replace('{1}',r.formula)}</p></div>
@@ -1631,7 +1681,7 @@ function meCard(k){const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input 
   const agen=`<p class="note err" id="agen" role="alert">${ageState(p.age)==='low'?'Ironbook is for people 16 and older.':''}</p>`;
   if(k==='calc'&&!genOk(p))return `<section class="card"><h2>About you</h2><div class="grid2">${sel('sex','Sex',[['m','Male'],['f','Female']])}${f('age','Age')}${f('height','Height (cm)')}${f('weight','Weight (kg)','step="0.1"')}${f('stepGoal','Daily step goal','step="500"')}</div>${agen}</section>`;
   if(k==='calc')return `<section class="card"><h2>Calorie calculator</h2><div class="grid2">${sel('sex','Sex',[['m','Male'],['f','Female']])}${f('age','Age')}${f('height','Height (cm)')}${f('weight','Weight (kg)','step="0.1"')}
-  <div class="f w2"><span id="actl">Activity outside gym</span><button class="actb" data-a="actpick" aria-labelledby="actl actv" aria-haspopup="dialog"><span id="actv"><span>${(ACT.find(x=>x[0]===+p.act)||ACT[2])[1]}</span><small>Counts as about ${stepBase(+p.act).toLocaleString('en')} steps a day</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>${f('stepGoal','Daily step goal','step="500"')}
+  <div class="f w2"><span id="actl">Daily activity</span><button class="actb" data-a="actpick" aria-labelledby="actl actv" aria-haspopup="dialog"><span id="actv"><span>${mvName(p.act)}</span>${amOn(p)?(p.sport||[]).map(x=>`<small data-noi18n>${esc(spText(x))}</small>`).join(''):`<small>Counts as about ${stepBase(+p.act).toLocaleString('en')} steps a day</small>`}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${amOn(p)?(p.sport||[]).filter(x=>x.on!==true).map(x=>`<button class="wide" style="margin-top:8px" data-a="amstart" data-k="${esc(x.k)}">${esc(spName(x.k))} · I have started</button>`).join(''):''}</div>${f('stepGoal','Daily step goal','step="500"')}
   ${f('bf','Body fat % (optional)','step="0.5" placeholder="—"')}${f('pk','Protein (g per kg)','step="0.1" placeholder="auto"')}</div>
   ${agen}<p class="note" id="pkn">${pkNote(p.pk)}</p><button class="wide" data-a="calc">Recalculate targets</button>${macroWhy()}</section>`;
   if(k==='tdee')return realTdeeCard();
@@ -1754,7 +1804,7 @@ const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 const OWNER='Ironbook',CONTACT='ironbooklt@gmail.com';
 /* terms and privacy: the words are in lang/master.js (English) and lang/*.js, 36 pieces in the same order everywhere:
    0 "Last updated", 1 + nine sections (title, text) + 20 contact = terms, 21 + seven sections = privacy. Menu names and dates are filled in here. */
-const LEGAL={terms:['Terms of use','2026-12-22',1,9],privacy:['Privacy policy','2026-12-22',21,7]};
+const LEGAL={terms:['Terms of use','2026-12-22',1,9],privacy:['Privacy policy','2026-12-23',21,7]};
 function legalHtml(k){const [,d,at,n]=LEGAL[k],A=window.LEGAL_T||{},T=A[LANG]||A.en,nm={me:'Me',bk:'Backup',ac:'Account',da:'Delete account',tu:'Terms of use'};
   let day=d;try{day=new Date(d+'T12:00:00Z').toLocaleDateString(T===A.en?'en-GB':LANG+'-u-ca-gregory'+(LANG==='fa'?'':'-nu-latn'),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
   const f=t=>esc(t).replace(/\{(\w+)\}/g,(_,x)=>x==='c'?`<bdi>${CONTACT}</bdi>`:esc(trText(nm[x]))),p=t=>`<p>${f(t)}</p>`;let h=`<p class="sub">${f(T[0])} ${esc(day)}</p>`+p(T[at]);
@@ -2216,8 +2266,8 @@ let navKey='';function fitNav(){const N=$('#nav');if(!N||N.hidden)return;const B
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&textScale()){fitNav();fmFit()}});addEventListener('resize',()=>fitNav());if(document.fonts)document.fonts.ready.then(()=>fitNav());
 function netDraw(){fitNav();requestAnimationFrame(fitNav);const b=$('#netb');if(!b)return;const on=!DEAD&&USER&&ME_READY&&!LOADERR&&S.onb&&!W.edit&&S.cloud===USER.id&&!$('#nav').hidden,n=(S.conf||[]).length,w=syWhen(),t=!on?'':NOCON?(w?`Offline · synced ${w}`:'Offline'):NOTOK?'Sign in to sync':n?`Changes to check: ${n}`:'';
   if(b.dataset.t===t)return;b.dataset.t=t;b.hidden=!t;document.documentElement.classList.toggle('net',!!t);b.innerHTML=t?(NOCON?CLOUD:CLOUD2)+`<span>${esc(t)}</span>`:''}
-function cfRow(c){const i=c.k.indexOf(':'),t=c.k.slice(0,i),id=c.k.slice(i+1),v=c.v,dt=d=>fmtD(d,{day:'numeric',month:'short'}),mine=SYNC.parts(S).get(c.k),val=x=>x==null?'':typeof x!=='object'?String(x):t==='weights'?x.kg+' kg':t==='log'?r0(macros(x.items||[]).kcal)+' kcal':t==='sessions'?nf(r0(vol(x)))+' kg':'',a=val(mine),b=val(v);
-  const name=t==='log'?'Food':t==='weights'?'Body weight':t==='steps'?'Steps':v&&v.name||'Settings',day=t==='log'||t==='steps'?id:v&&v.date;
+function cfRow(c){const i=c.k.indexOf(':'),t=c.k.slice(0,i),id=c.k.slice(i+1),v=c.v,dt=d=>fmtD(d,{day:'numeric',month:'short'}),mine=SYNC.parts(S).get(c.k),val=x=>x==null?'':c.k==='profile:act'?trText(mvName(x)):c.k==='profile:sport'?(Array.isArray(x)&&x.length?x.map(spText).join(', '):trText('No training')):typeof x!=='object'?String(x):t==='weights'?x.kg+' kg':t==='log'?r0(macros(x.items||[]).kcal)+' kcal':t==='sessions'?nf(r0(vol(x)))+' kg':'',a=val(mine),b=val(v);
+  const name=t==='log'?'Food':t==='weights'?'Body weight':t==='steps'?'Steps':v&&v.name||(/^profile:(act|sport)$/.test(c.k)?'Daily activity':'Settings'),day=t==='log'||t==='steps'?id:v&&v.date;
   return `<div class="cfr"><div><b>${esc(name)}</b>${day?` <span class="sub">${dt(day)}</span>`:''}</div><p class="sub">${c.both?'The food from both versions was kept.':'The version from this phone is used.'}</p>${a&&b&&a!==b&&!c.both?`<p class="sub"><span>This phone: ${esc(a)}</span> · <span>Other version: ${esc(b)}</span></p>`:''}
     <div class="acts2">${c.both?'':`<button data-a="cfuse" data-v="${c.id}">Use the other version</button>`}<button data-a="cfkeep" data-v="${c.id}">Keep as it is</button></div></div>`}
 function netSheet(){const w=syWhen(),C=(S.conf||[]).slice().reverse(),last=w?`<p class="sub">Last synced: ${w}</p>`:'',list=C.length?`<h3>Changed in two places</h3>${C.map(cfRow).join('')}`:'',gap='<div style="height:10px"></div>';
@@ -2373,10 +2423,11 @@ const A={
   rmclient:(d,b)=>arm(b,async()=>{const {error}=await sb.rpc('remove_client',{p:d.v});if(error){toast(authErr(error));return}SYNC.kv.set('cl.'+USER.id,(CL||[]).filter(x=>x.id!==d.v));coachSel=null;CL=null;render();toast('Client removed')}),
   wnext:()=>{wSave();const O=W.O;if(W.step===1){const no=[['o_age',String(O.age).trim()],['o_h',+O.height],['o_w',+O.weight]].filter(x=>!x[1]).map(x=>x[0]);if(no.length){wErr('Fill in age, height and weight',no);return}
       const s=ageState(O.age);if(s==='none'||s==='low'){wErr(s==='low'?'Ironbook is for people 16 and older.':'Enter your age, from 16 to 100.',['o_age']);return}if(s==='teen'){wGo(3);return}}
+    if(W.step===2&&aqNeed()){const e=aqErr(O);if(e){wErr(e[0],e[1]);if(!e[1].length)$(`#app [data-key="${e[2]}"]`).scrollIntoView({block:'nearest',behavior:'instant'});return}}
     if(W.step===3&&!O.goals.length){wErr('Pick at least one goal');return}if(W.step===4&&!O.train.length){wErr('Pick how you train');return}if(W.step===4&&(O.lvl==='new'&&!O.train.includes('none')||wUp())&&hcAsk(O)&&!hcDone(O)){wErr('Answer the health questions');return}
     if(W.step===4&&wUp()&&hcYes(O)&&O.hok!=='y'){wErr('Please talk to a doctor before you start. We build your plan once they say you may train.');return}wGo(1)},
   wback:()=>wGo(W.step===4&&wYoung()?-3:-1),
-  wpick:(d,b)=>{if(wBusy)return;W.O[d.k]=d.v;wKeep();if(d.k==='lvl'||/^h[0-3]$|^hok$|^hre$/.test(d.k)){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);return}document.querySelectorAll(`[data-a=wpick][data-k="${d.k}"]`).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});if(d.k==='act')setTimeout(()=>wGo(1),260)},
+  wpick:(d,b)=>{if(wBusy)return;W.O[d.k]=d.v;wKeep();if(d.k==='lvl'||/^h[0-3]$|^hok$|^hre$/.test(d.k)){const y=$('#scr').scrollTop;W.dir=0;render();scrTop(y);return}document.querySelectorAll(`[data-a=wpick][data-k="${d.k}"]`).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})},
   wtog:(d,b)=>{const O=W.O,L=O[d.k],v=d.v,i=L.indexOf(v);if(i>=0)L.splice(i,1);else{L.push(v);
       const ex=(grp)=>{if(grp.includes(v))for(const x of grp)if(x!==v){const j=L.indexOf(x);if(j>=0)L.splice(j,1)}};
       if(d.k==='train'){if(v==='none')L.splice(0,L.length,'none');else{const n=L.indexOf('none');if(n>=0)L.splice(n,1)}}
@@ -2396,8 +2447,16 @@ const A={
   dayfin:d=>{if(d&&d.v)wkTake(d.v);const T=fmTasks(),k=T.filter(t=>t.x.done).length;if(T.length&&k===T.length){A.finish();return}if(!T.length){A.dayresume();return}
     openModal('Finish workout',`<div class="ask fin"><button class="pri" data-a="dayfinall"><b>I did every set</b><span>Marks all sets as done with your planned weight and reps. You can change them after.</span></button>${k?`<button class="alt" data-a="dayfinsome"><b>Save only the ticked sets</b><span>${k} of ${T.length} sets are ticked.</span></button>`:''}<button class="keep" data-a="dayfinedit">Continue this workout</button></div>`)},
   dayfinall:()=>{finCopy=JSON.stringify(S.active);fmTasks().forEach(t=>{if(t.x.done)return;const g=fmGuess(t);t.x.w=String(g.w==null?'':g.w);t.x.r=String(g.r||'');t.x.done=true;delete t.x.dw;delete t.x.dr;delete t.x.dq});closeModal();A.finish()},
-  actpick:()=>openModal('Activity outside gym',`<div class="actl">${ACT.map(([v,t,d])=>`<button data-a="actset" data-v="${v}"${+S.profile.act===v?' class="on" aria-current="true"':''}><b>${t}</b><span>${d} · Counts as about ${stepBase(v).toLocaleString('en')} steps a day</span></button>`).join('')}</div>`),
-  actset:d=>{closeModal();if(+S.profile.act===+d.v)return;C.prof({k:'act'},d.v);save();render()},
+  actpick:()=>{if(!genOk(S.profile))return;AQ=aqOf(S.profile);aqOpen();/* when the sheet is gone, the focus goes back to the button */new MutationObserver((_,o)=>{const m=$('#modal');if(!m.hidden)return;o.disconnect();const e=$('#app [data-a=actpick]'),f=document.activeElement;if(e&&(!f||f===document.body||m.contains(f)))e.focus({preventScroll:true})}).observe($('#modal'),{attributes:true,attributeFilter:['hidden']})},
+  aqact:(d,b)=>aqSet(b,O=>{O.act=+d.v}),
+  aqsp:(d,b)=>aqSet(b,O=>{const i=O.sport.findIndex(x=>x.k===d.v);if(d.v==='none'){O.nosp='y';O.sport=[]}else{O.nosp='';if(i>=0)O.sport.splice(i,1);else O.sport.push({k:d.v,n:'',min:'',i:0,on:null})}}),
+  aqi:(d,b)=>aqSet(b,O=>{const x=O.sport.find(y=>y.k===d.k);if(x)x.i=+d.v}),aqon:(d,b)=>aqSet(b,O=>{const x=O.sport.find(y=>y.k===d.k);if(x)x.on=d.v==='y'}),
+  aqnext:()=>{if(!AQ)return;aqRead();const e=aqErr(AQ);if(e){eShow($('#aqerr'),e[0]);const i=e[1].map(x=>$('#modal #'+x));i.forEach(x=>{x.setAttribute('aria-invalid','true');x.setAttribute('aria-describedby','aqerr')});if(i[0])i[0].focus({preventScroll:true});(i[0]||$(`#aqb [data-key="${e[2]}"]`)).scrollIntoView({block:i[0]?'center':'nearest',behavior:'instant'});return}
+    AQN={act:+AQ.act,sport:aqVal(AQ)};amCmp(1)},
+  aqback:()=>aqOpen(),
+  amstart:d=>{const p=S.profile;if(!genOk(p)||!amOn(p))return;AQN={act:+p.act,sport:p.sport.map(x=>x.k===d.k?{...x,on:true}:{...x})};amCmp()},
+  amuse:()=>{const q=AQN,p=S.profile;if(!q||!genOk(p))return;AQ=AQN=null;const fix=amFix(p);amSave(fix?'Saved':'Targets updated',p=>{p.act=q.act;p.am=2;p.sport=q.sport;delete p.amNo;if(!fix)reT(p)})},
+  amkeep:()=>{if(!genOk(S.profile))return;AQ=AQN=null;amSave('Your saved targets stay as they are.',p=>{p.amNo=2})},
   /* typed weights stay as weights (reps that were not ticked do not count) */dayfinsome:()=>{finCopy=JSON.stringify(S.active);S.active.ex.forEach(e=>{e.sets.forEach(x=>{if(!x.done)x.r=''});e.sets=e.sets.filter(x=>x.done||wkTyped(e,x))});closeModal();A.finish()},dayfinedit:()=>{closeModal();A.dayresume()},
   calopen:d=>{closeModal();logDate=d.v;go('diet','log')},
   cardio:d=>{closeModal();cardioModal(d.d,d.v)},
@@ -2409,13 +2468,14 @@ const A={
   onbdone:()=>{if(wBusy)return;if($('#app>.wz')){wLeave(()=>A.onbsave());return}A.onbsave()},
   onbsave:()=>{wSave();const O=W.O,p=S.profile,edit=W.edit,up=wUp(),lv0=p.lvl||(S.program==='beginner'?'new':''),gym0=gymOn(p),prog0=W.prog0,calc0=JSON.stringify(calcTargets(p)),ask=edit&&S.templates.length>0,done=t=>{planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);toast(t)};
     if(!edit&&!['teen','ok'].includes(ageState(O.age))){W.step=1;render();wErr(ageState(O.age)==='low'?'Ironbook is for people 16 and older.':'Enter your age, from 16 to 100.',['o_age']);return}
-    if(up&&!(hcDone(O)&&(!hcYes(O)||O.hok==='y'))){W.step=4;render();wErr('Answer the health questions');return}if(!O.train.length)O.train=['none'];if(!O.goals.length)O.goals=['keep'];
+    if(up&&!(hcDone(O)&&(!hcYes(O)||O.hok==='y'))){W.step=4;render();wErr('Answer the health questions');return}
+    if(ageOk(edit?p.age:O.age)&&aqNeed()&&aqErr(O)){W.step=2;render();wErr(aqErr(O)[0]);return}if(!O.train.length)O.train=['none'];if(!O.goals.length)O.goals=['keep'];
     if(!edit){S.name=(O.name||'').trim()||'Me';p.sex=O.sex;p.age=+O.age;p.height=+O.height;p.weight=+O.weight;p.u18=0}
     if(up)p.u18=0;
     /* under 18: only what they train. Nothing is generated, and nothing that is already there changes */
     if(!ageOk(p.age)){p.train=O.train.slice();p.cardio=O.cardio.slice();if(!edit){p.act=1.465;p.goals=['keep'];p.goal=0;p.lvl='';S.program=gymOn(p)?'custom':'none';S.pname='';S.templates=[];S.plans=[];S.targets={train:{kcal:0,p:0,c:0,f:0},rest:{kcal:0,p:0,c:0,f:0}};if(!S.weights.length)addW(today(),p.weight)}
       done(edit?'Saved':'Your profile is ready');return}
-    p.act=+O.act;p.goals=O.goals.slice();p.goal=window.IB_PLAN.goalAdj(p.goals);p.train=O.train.slice();p.cardio=O.cardio.slice();p.diet=O.diet.slice();p.fav=O.fav.slice();p.avoid=O.avoid.slice();p.bfast=O.bfast.slice();p.powder=O.powder||'';p.meals=Math.max(1,Math.min(6,+O.meals||4));
+    if(aqNeed()){p.act=+O.act;p.am=2;p.sport=aqVal(O);delete p.amNo}p.goals=O.goals.slice();p.goal=window.IB_PLAN.goalAdj(p.goals);p.train=O.train.slice();p.cardio=O.cardio.slice();p.diet=O.diet.slice();p.fav=O.fav.slice();p.avoid=O.avoid.slice();p.bfast=O.bfast.slice();p.powder=O.powder||'';p.meals=Math.max(1,Math.min(6,+O.meals||4));
     const gym=p.train.includes('gym');p.lvl=O.lvl||'';if(p.lvl==='new'&&trains(p)){hSet({pain:O.pain.slice()});p.dislike=O.dis.slice()}if(p.lvl==='new'&&trains(p)||up){const H=hGet().hc;if(up||hcAsk(O)){if(hcDone(O)){const y=hcYes(O);hSet({hc:{v:1,d:today(),yes:y,ok:y&&O.hok==='y'}})}}else if(H&&H.yes&&!H.ok&&O.hok==='y')hSet({hc:Object.assign({},H,{ok:true,d:today()})})}
     if(up&&S.templates.length){/* own workout days stay; programs are chosen in Train */}
     else if(p.lvl==='new'&&trains(p)&&!bgAllowed(p)){p.bg={days:+O.bgd||3,min:+O.bgm||30,eq:O.bge||'gym',wk:(p.bg||{}).wk||1};if(!edit){S.program='custom';S.pname='';S.templates=[]}}

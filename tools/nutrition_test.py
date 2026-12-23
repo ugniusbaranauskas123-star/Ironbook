@@ -47,7 +47,7 @@ CASES=[P('m',30,180,80,1.465,'keep','gym'),P('m',30,180,80,1.465,'keep','none'),
  P('m',30,180,80,1.465,'lose_s','cardio',('vgn',)),P('m',30,180,85,1.465,'lose','gym',('lc',)),P('m',33,184,88,1.465,'lose','gym',bf=18),P('f',33,168,64,1.465,'keep','gym',bf=27),P('m',30,180,80,1.465,'keep','gym',pk=1.5),
  P('m',30,180,80,1.465,'keep','gym',pk=3),P('m',30,180,80,1.465,'lose','gym',tdee=2300),P('f',95,150,42,1.2,'lose','none'),P('m',18,190,72,1.9,'gain strong','gym cardio'),P('f',100,150,150,1.2,'lose','none',pk=2.4),P('m',60,170,72,1.2,'lose gain','gym'),
  P('m',30,180,80,1.465,'keep','gym',extra=600),P('f',70,155,58,1.2,'health','none',('vgn','gf'))]
-USER_="""q=>{const d=__d,S=d.S,p=S.profile;let k=7;Math.random=()=>(k=(k*16807)%2147483647)/2147483647;Object.assign(p,{sex:'m',age:30,height:182,weight:84,act:1.2,goals:['lose'],goal:-.15,train:['gym'],cardio:[],diet:['all'],meals:4,lvl:'exp'},q||{});
+USER_="""q=>{const d=__d,S=d.S,p=S.profile;let k=7;Math.random=()=>(k=(k*16807)%2147483647)/2147483647;Object.assign(p,{sex:'m',age:30,height:182,weight:84,act:1.2,goals:['lose'],goal:-.15,train:['gym'],cardio:[],diet:['all'],meals:4,lvl:'exp',amNo:2},q||{});
  S.name='T';S.onb=true;S.program='ul';S.templates=d.progTemplates('ul');S.templates.forEach((t,i)=>t.id='t'+i);S.weights=[{date:d.today(),kg:p.weight}];S.targets=d.calcTargets(p);S.plans=[d.genPlan('train',4,['all']),d.genPlan('rest',4,['all'])];S.plans.forEach((x,i)=>x.id='p'+i);
  S.log={};S.sessions=[];d.save();d.go('today')}"""
 OLDT={'train':{'kcal':2310,'p':185,'c':268,'f':55},'rest':{'kcal':2060,'p':180,'c':206,'f':57}}
@@ -79,7 +79,7 @@ try:
     k.append([g.evaluate("()=>JSON.stringify([__d.dayTarget(__d.today()),__d.S.log[__d.today()].items.map(x=>x.g)])"),re.search(r'Target.*',x).group(0)]);T(f'steps {st}: nothing about calories from steps','from steps' not in x and 'extra' not in x.lower(),x);T(f'steps {st}: shown','Steps today' in x and (st==0 or '20,000' in x),x)
   T('0 and 20,000 steps: same target, same grams',k[0]==k[1],k);T('grams as in the plan',g.evaluate("()=>JSON.stringify(__d.S.log[__d.today()].items.map(x=>x.g))===JSON.stringify(__d.S.plans[0].meals.flatMap(m=>m.items).map(x=>x.g))"))
   tab(g,'more');x=txt(g);T('Me: no extra calories field',g.query_selector('[data-k=extra]') is None and 'Extra kcal' not in x);T('Me: step goal stays',g.query_selector('[data-k=stepGoal]') is not None)
-  g.evaluate("()=>{const d=__d;d.wInit(true);d.W.step=2;d.render()}");x=txt(g);T('setup: no step or training calories','extra calories' not in x and 'counted separately' not in x and 'How active are you outside the gym?' in x,x);g.evaluate("()=>{const d=__d;d.W.O=null;d.W.edit=false;d.render()}")
+  g.evaluate("()=>{const d=__d;d.wInit(true);d.W.step=2;d.render()}");x=txt(g);T('setup: no step or training calories','extra calories' not in x and 'Counts as about' not in x and 'Daily activity' in x,x);g.evaluate("()=>{const d=__d;d.W.O=null;d.W.edit=false;d.render()}")
   # 3. one number a day; both keys stay
   tab(g,'diet','plans');x=txt(g);T('Diet: one target, no second kcal',len(re.findall(r'\d+ \+ \d+ kcal',x))==0 and re.search(r'Target \d+ kcal',x) and 'New calculation' not in x,x)
   tab(g,'more');T('Me: one set of fields',len(g.query_selector_all('[data-c=tg]'))==4)

@@ -63,7 +63,7 @@ function merge(L,R,B,rNew,now,old){const l=parts(L),r=parts(R),out=new Map(),con
     /* answers to the later questions are joined; the newest age date and the first setup date count: nothing to choose */
     else if(k==='profile:later'&&a&&b){v={...b};for(const q in a)if(!v[q]||String(a[q].d)>=String(v[q].d))v[q]=a[q]}
     else if(k==='profile:ageAt'&&a&&b)v=a>b?a:b;else if(k==='profile:setAt'&&a&&b)v=a<b?a:b;
-    else if(k==='profile:mp')v=a; /* only remembers an answer about meal plans: nothing to choose */
+    else if(k==='profile:mp'||k==='profile:bgKey')v=a; /* only remembers an answer about meal plans: nothing to choose */
     else if(k==='top:active'&&a.id!==b.id){v=a;late.push(['open',b])}
     else if(B){v=a;lost(k,b)}
     else if(rNew){v=b;lost(k,a)}else v=a; /* no base and this phone is newer: the server only has an older copy */

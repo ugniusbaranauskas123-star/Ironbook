@@ -1173,7 +1173,7 @@ function store(){if(DEAD)return false;let ok=true;try{localStorage.setItem(KEY,J
 function saveWarn(bad){saveBad=bad;const o=document.getElementById('savew');if(o)o.remove();if(!bad)return;const d=document.createElement('div');d.id='savew';d.setAttribute('role','alert');d.innerHTML='<span>Your latest changes are not saved on this phone. Free up some space, then try again.</span><button data-a="saveagain">Try again</button>';document.body.appendChild(d)}
 /* the answers a beginner plan was made for. Painful areas are health: they stay on this phone (ironbook.health, pk), never in the synced key. Keys of v98 and earlier had them: cleaned at the first save */
 const painSig=()=>JSON.stringify(hGet().pain||[]),bgSet=(p,key)=>{p.bgKey=key;hSet({pk:painSig()})},
-  bgClean=p=>{const k=p&&p.bgKey,i=typeof k==='string'?k.indexOf(']['):-1;if(i<0)return;let d=[];try{d=JSON.parse(k.slice(i+1))[1]||[]}catch(e){}p.bgKey=k.slice(0,i+1)+(d.length?JSON.stringify({d}):'')};
+  bgClean=p=>{if((S.conf||[]).some(c=>c.k==='profile:bgKey'))S.conf=S.conf.filter(c=>c.k!=='profile:bgKey');const k=p&&p.bgKey,i=typeof k==='string'?k.indexOf(']['):-1;if(i<0)return;let d=[];try{d=JSON.parse(k.slice(i+1))[1]||[]}catch(e){}p.bgKey=k.slice(0,i+1)+(d.length?JSON.stringify({d}):'')};
 function save(){uMark(S.profile);bgClean(S.profile);S._t=Math.max(Date.now(),(S._t||0)+1);ALL.p[ALL.cur]=S;store();if(typeof authMove==='function')authMove();if(typeof schedulePush==='function')schedulePush()}
 /* a workout that is going on right now: started less than 6 hours ago and not an earlier day */
 const WK_MS=6*3600*1000;

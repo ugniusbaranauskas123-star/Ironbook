@@ -83,7 +83,7 @@ class Phone:
     s.js("A.mclose();d.go('train','history')");s.p.wait_for_timeout(120);return s.p.evaluate("()=>[...document.querySelectorAll('.hrow')].map(r=>r.innerText.replace(/\\s+/g,' '))")
   def opened(s,i):# the exercises of one workout in the history
     s.js("if(!document.querySelector('.hx[data-key=\"h-'+a+'\"]'))A.hist({v:a})",i);s.p.wait_for_timeout(60);return s.p.inner_text('.hx')
-def data(u,k='a'):return {'cur':'k'+k,'p':{'k'+k:{'v':3,'name':k,'onb':True,'cloud':u,'program':'ul','pname':'','profile':{'sex':'m','age':30,'height':180,'weight':80,'act':1.465,'goal':0,'goals':['keep'],'train':['gym'],'cardio':[],'diet':['all'],'fav':[],'meals':4,'stepGoal':8000,'lvl':'exp'},'steps':{},'targets':{'train':{'kcal':2700,'p':156,'c':330,'f':62},'rest':{'kcal':2400,'p':156,'c':255,'f':62}},
+def data(u,k='a'):return {'cur':'k'+k,'p':{'k'+k:{'v':3,'name':k,'onb':True,'cloud':u,'program':'ul','pname':'','profile':{'sex':'m','age':30,'height':180,'weight':80,'act':1.465,'goal':0,'goals':['keep'],'train':['gym'],'cardio':[],'diet':['all'],'fav':[],'meals':4,'stepGoal':8000,'lvl':'exp','hcon':{'v':1,'at':'2026-12-01T10:00:00.000Z','on':True}},'steps':{},'targets':{'train':{'kcal':2700,'p':156,'c':330,'f':62},'rest':{'kcal':2400,'p':156,'c':255,'f':62}},
  'templates':[{'id':'ta'+k,'name':'Upper A','rot':True,'ex':[{'name':n,'sets':3,'reps':'8-10'} for n in('Bench press','Barbell row','Lat pulldown')]},{'id':'tb'+k,'name':'Lower A','rot':True,'ex':[{'name':'Back squat','sets':3,'reps':'6-8'}]}],'sessions':[],'active':None,'open':[],'weights':[{'date':'2026-12-01','kg':80}],'custom':[],'plans':[],'log':{},'_t':1}}}
 ALIVE=[]
 def alone():# phones of the test before must not write to the server any more

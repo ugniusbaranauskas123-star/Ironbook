@@ -812,6 +812,8 @@ html.txl #modal.h .mck{grid-template-columns:24px minmax(0,1fr)}html.txl .mck .n
 #modal#modal .ask{display:grid;gap:8px;padding-top:4px;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:max-content}#modal#modal .ask p{margin:0;font-size:calc(16px*var(--fs));line-height:1.5;color:var(--ink);overflow-wrap:anywhere}#modal#modal .ask p.s{font-size:calc(14px*var(--fs));color:var(--sec)}
 #modal#modal .ask button{width:100%;min-height:48px;margin:0;padding:12px 16px;border:0;border-radius:12px;font-size:calc(16px*var(--fs));line-height:1.3;font-weight:600}
 #modal#modal .ask .hl{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:calc(16px*var(--fs));line-height:1.45;color:var(--ink);overflow-wrap:break-word}#modal#modal .ask .hl.s{color:var(--sec)}#modal#modal .ask p.ferr{font-size:calc(14px*var(--fs));color:var(--neg)}
+#modal#modal .ask .hct{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:center;min-height:44px;padding:8px 0;font-size:calc(16px*var(--fs));line-height:1.45;font-weight:500;color:var(--ink);cursor:pointer}.hct input{-webkit-appearance:none;appearance:none;width:24px;height:24px;min-height:0;margin:0;padding:0;border:1.5px solid #6b748a;border-radius:8px;background:var(--field) center/18px no-repeat}
+.hct input:checked{border-color:var(--ac);background-color:var(--ac);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}#modal#modal .ask .lnk{background:none;color:var(--act);font-weight:500}
 #modal#modal .ask .kill{margin-top:12px;background:#c8323f;color:#fff}#modal#modal .ask .keep{background:var(--card2);color:var(--ink);font-weight:500}
 #modal#modal .bkt{width:100%;table-layout:fixed;hyphens:auto;margin:8px 0;border-collapse:collapse;font-size:calc(14px*var(--fs));font-variant-numeric:tabular-nums}#modal#modal .bkt :is(th,td){padding:8px 0 8px 12px;border-bottom:1px solid var(--line);text-align:end;vertical-align:bottom;font-weight:500;color:var(--ink);overflow-wrap:break-word}#modal#modal .bkt :is(th,td):first-child{width:42%;padding-inline:0;text-align:start}#modal#modal .bkt thead th{color:var(--sec)}
 #modal#modal .ask.fin button{text-align:start}#modal#modal .ask.fin b{display:block;font-weight:600}#modal#modal .ask.fin span{display:block;margin-top:4px;font-size:calc(14px*var(--fs));line-height:1.4;font-weight:400;color:var(--sec)}
@@ -1044,6 +1046,34 @@ function ageBox(){const p=S.profile,s=ageState(p.age);return s==='ok'?`<div clas
   :uBox(s==='low')}
 const uBox=low=>`<div class="agb"><h2>${low?'Ironbook is for people 16 and older.':'At 16–17 you keep your own log'}</h2><p class="note">Log workouts, food, weight and photos, build your own workout days and meals, and work with a coach. Ready-made programs, generated plans and calorie targets start at 18.</p></div>`;
 const ageState=window.IB_PLAN.ageState,ageOk=window.IB_PLAN.ageOk,genOk=window.IB_PLAN.genOk,bgAge=p=>!genOk(p),bgAllowed=p=>{const h=hGet().hc;return !bgAge(p)&&!!h&&(!h.yes||!!h.ok)};
+/* ---------- consent for body and health data ----------
+   p.hcon = {v:1, at:when, on:true|false}: only the decision, it syncs and the newest one counts (sync.js). d:1 = "and delete": the other phones delete theirs too when it arrives (hcArrive).
+   No p.hcon = not asked yet: what is saved keeps working. Everything that saves new body or health data goes through hNeed(fn). Without consent calcTargets() gives nothing. */
+const HCON_V=1,HCK=['weight','height','sex','bf'],hcOn=p=>{const h=(p||S.profile).hcon;return !!h&&h.on===true},hcOff=p=>{const h=(p||S.profile).hcon;return !!h&&!h.on},
+  hcSave=(on,d)=>{S.profile.hcon=Object.assign({v:HCON_V,at:new Date().toISOString(),on:!!on},d?{d:1}:{});save()};
+let hcFn=null;
+/* the same text for the sheet and for the setup */
+const hcText=()=>`<p>Ironbook needs your permission to use:</p>${ulN(['Weight, height, sex and body fat','Progress photos','Answers to the health questions and painful areas. They stay only on this phone.'])}<p class="s">What for: calorie targets, your weight trend and a training plan that suits you. A coach sees weight, height and photos only if you join one.</p>`,
+  hcTick=on=>`<label class="hct"><input type="checkbox" id="hcok"${on?' checked':''}><span>I agree that Ironbook uses my body and health data for this</span></label>`;
+function hcSheet(fn){hcFn=fn||null;openModal('Body and health data',`<div class="ask">${hcText()}${hcTick()}<p class="ferr" id="hcoke" role="alert" hidden>Tick the box if you agree.</p><p class="s">Without it you can still log workouts and food. You can change your mind any time in Me.</p><button class="pri" data-a="hcyes">Allow</button><button class="keep" data-a="hcno">Not now</button><button class="lnk" data-a="legal" data-v="privacy">Privacy policy</button></div>`)}
+const hNeed=fn=>hcOn()?fn():hcSheet(fn);
+/* people from before this version are asked once, on a quiet Today screen after syncing (another phone may have the answer). Closed without an answer = asked again only when such data is entered */
+let hcT=0;const hcAskable=()=>S.onb&&!S.profile.hcon&&!hGet().cq&&!(S.active&&S.active.t0)&&tab==='today'&&!uiBusy()&&!fmOn&&!document.hidden;
+function hcOnce(){clearTimeout(hcT);if(hcAskable())hcT=setTimeout(()=>{if(!hcAskable())return;hSet({cq:1});hcSheet()},1500)}
+/* everything the consent is about, on this phone; syncing removes it on the server. Targets typed by hand are the person's own and stay */
+function hcWipe(){const p=S.profile;S.weights=[];HCK.concat('tdee').forEach(k=>p[k]=null);if(!p.tgh)S.targets={train:{kcal:0,p:0,c:0,f:0},rest:{kcal:0,p:0,c:0,f:0}};S.photoConsent=null;S.conf=(S.conf||[]).filter(c=>!/^weights:|^targets:|^profile:(weight|height|sex|bf|tdee)$/.test(c.k));hSet({hc:undefined,pain:undefined,pk:undefined})}
+/* was = the decision before joining: "delete" that has just come from another phone is done here too, once */
+const hcArrive=was=>{const h=S.profile.hcon;if(!h||h.on||!h.d||was===h.at)return false;hcWipe();return true};
+const hcList=()=>['All weigh-ins','Weight, height, sex and body fat','Calorie and macro targets calculated from them','All progress photos','Answers to the health questions and painful areas'];
+let hcBusy=false;
+function hcOutSheet(del,msg){openModal(del?'Delete body and health data':'Withdraw permission',del?`<div class="ask"><p><b>What will be deleted</b></p>${ulN(hcList())}<p class="s">Also on your other phones when they sync. Workouts, food log, your plans, your age and targets you typed yourself stay.</p><p class="s">This can't be undone.</p>${msg?`<p class="ferr" id="hcer" role="alert">${msg}</p>`:''}<button class="kill" data-a="hcdel"${hcBusy?' disabled':''}>${hcBusy?'Deleting…':'Delete these data'}</button><button class="keep" data-a="mclose">${hcBusy?'Close':'Cancel'}</button></div>`
+  :`<div class="ask fin"><p>Ironbook will not take new weight, body measures, photos or health answers, and will not calculate calorie targets from them. Workouts and food still work.</p><button class="alt" data-a="hcstop"><b>Only stop adding</b><span>What is already saved stays.</span></button><button class="alt" data-a="hcask"><b>Stop and delete these data</b><span>You will see the exact list first.</span></button><button class="keep" data-a="mclose">Cancel</button></div>`);const e=$('#hcer');if(e)sheetAfter(()=>e.scrollIntoView({block:'nearest',behavior:'instant'}))}
+/* photos first (they need a connection); when that fails nothing else is changed */
+async function hcDelete(){if(hcBusy)return;hcBusy=true;hcOutSheet(1);const u=USER&&USER.id,p=S.profile;let msg='';
+  if(sb&&u)try{await photosWipe()}catch(e){msg=isNet(e)||e.message==='no sign-in'?phNet:phNo}
+  hcBusy=false;if((USER&&USER.id)!==u||S.profile!==p)return;if(msg){hcOutSheet(1,msg);return}
+  hcWipe();if(u){PH=null;phCount(0)}hcSave(false,1);closeModal();render();toast('Body and health data deleted')}
+const hcCard=()=>{const h=S.profile.hcon;return `<section class="card"><div><h2>Body and health data</h2><p class="note">${hcOn()?trText('You allowed this on {0}.').replace('{0}',fmtD(ds(new Date(h.at)),{day:'numeric',month:'long',year:'numeric'})):'Not allowed. Workouts and food work without it.'}</p></div><button class="wide" data-a="${hcOn()?'hcout':'hcin'}">${hcOn()?'Withdraw permission':'Allow'}</button></section>`};
 /* health check result and painful areas: kept ONLY on this phone (ironbook.health, per account or profile), never in the synced data,
    so the server and a coach never get them. Older copies inside the profile are moved here and removed from it. */
 const HK='ironbook.health',hKey=()=>wKey(),
@@ -1314,9 +1344,10 @@ const wantFood=p=>p.want!=='train'&&p.want!=='log',tgOn=p=>genOk(p)&&wantFood(p)
 /* what stands in place of a target: what is missing, or the offer to calculate it. Nothing is calculated without a tap */
 function noTgt(cls='',st=''){const p=S.profile,M=window.IB_PLAN.tMiss(p),nm={age:'Age',sex:'Sex',height:'Height',weight:'Weight',move:'Daily movement'},c=(h,t,b)=>`<section class="card tn${cls}" data-key="notgt"${st}><div><h2>${h}</h2>${t}</div>${b}</section>`;
   if(!wantFood(p))return c('No calorie target yet','<p class="note">You chose to use the app without it. You can still log food and build your own meal plans.</p>','<button class="wide" data-a="editgoals">Change</button>');
+  if(hcOff(p))return c('No calorie target yet','<p class="note">It is calculated from your body data, and you have not allowed that. You can log food without it.</p>','<button class="wide" data-a="hcin">Change</button>');
   if(M.length)return c('No calorie target yet',`<p data-noi18n>${esc(trText('Missing: {0}').replace('{0}',M.map(k=>trText(nm[k])).join(', ')))}</p><p class="note">You can log food without it.</p>`,'<button class="wide" data-a="editgoals">Continue</button>');
   return c('We can calculate your target now','<p class="note">Nothing changes until you tap. Your meal plans stay as they are.</p>','<button class="wide" data-a="calc">Calculate my target</button>')}
-const calcTargets=p=>{const t=window.IB_PLAN.targets(p);if(t)delete t.meta;return t},reT=p=>{const t=calcTargets(p);if(t){S.targets=t;delete p.tgh}},
+const calcTargets=p=>{if(hcOff(p))return null;const t=window.IB_PLAN.targets(p);if(t)delete t.meta;return t},reT=p=>{const t=calcTargets(p);if(t){S.targets=t;delete p.tgh}},
 /* after "Edit goals": b = the calculation before the answers. Nothing that counts was changed = the saved targets stay. Targets typed by hand (tgh 1) always stay; 2 = also show the note on Diet that offers the new ones. Only reT() removes tgh */
 reEd=(p,b,f)=>{const T=S.targets;if(!(T&&T.rest&&+T.rest.kcal)){if(f||JSON.stringify(calcTargets(p))!==b)reT(p);return}if(JSON.stringify(calcTargets(p))===b)return;if(p.tgh)p.tgh=2;else reT(p)};
 const tSame=()=>['kcal','p','c','f'].every(k=>+S.targets.train[k]===+S.targets.rest[k]);
@@ -1391,7 +1422,7 @@ const plansOf=ty=>S.plans.filter(p=>p.type===ty);
    O is W.O in the setup and AQ in the sheet. A profile without am keeps its old level until the person answers and taps "Use the new target" (amuse);
    "Keep mine" = amNo 2. Both are saved in the profile, so they sync and are not asked again */
 const amOn=p=>window.IB_PLAN.amOn(p),amFix=p=>!!p.tgh||+p.tdee>800,/* typed targets and measured maintenance never change here */
-  amAsk=()=>{const p=S.profile;return tgOn(p)&&!amOn(p)&&+p.amNo!==2&&!amFix(p)},aqNeed=()=>!W.edit||wUp()||amOn(S.profile)||!(+S.profile.act>0),
+  amAsk=()=>{const p=S.profile;return !hcOff(p)&&tgOn(p)&&!amOn(p)&&+p.amNo!==2&&!amFix(p)},aqNeed=()=>!W.edit||wUp()||amOn(S.profile)||!(+S.profile.act>0),
   aqOf=p=>amOn(p)?{act:+p.act,nosp:(p.sport||[]).length?'':'y',sport:(p.sport||[]).map(x=>({...x}))}:{act:'',nosp:'',sport:[]},
   aqVal=O=>O.sport.map(x=>({k:x.k,n:Math.round(n(x.n)),min:Math.round(n(x.min)),i:+x.i,on:x.on===true})),
   aqMvOk=O=>window.IB_PLAN.MOVE.includes(+O.act),spName=k=>(SPT.find(x=>x[0]===k)||SPT[5])[1],
@@ -1918,8 +1949,8 @@ function goalsCard(){const p=S.profile,G=GL(),D=DIETS(),F=FAVS(),tl={gym:'Gym / 
   <button class="${sb&&!USER?'':'pri '}wide" data-a="editgoals">Change goals, training & food</button></section>`}
 /* the long lower part of Me: built after the entrance, one card per frame. Until then each card has an empty place of the height it had last time.
    No value depends on these cards: everything lives in S and is saved on change. */
-const ME_LOW={calc:1090,tdee:127,targets:232,backup:411,install:127,help:127,end:129};
-const meLow=()=>Object.keys(ME_LOW).filter(k=>tgOn(S.profile)||k!=='tdee'&&k!=='targets');
+const ME_LOW={calc:1090,tdee:127,targets:232,hcon:150,backup:411,install:127,help:127,end:129};
+const meLow=()=>Object.keys(ME_LOW).filter(k=>k!=='tdee'||!hcOff()).filter(k=>tgOn(S.profile)||k!=='tdee'&&k!=='targets');
 let meFull=false,meT=0;const meKey=()=>'ironbook.meh.'+LANG+'.'+innerWidth+'.'+(document.documentElement.style.getPropertyValue('--fs')||1);
 const meH=()=>{try{return JSON.parse(localStorage.getItem(meKey())||'{}')}catch(e){return {}}};
 function meCard(k){const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="prof" data-k="${k}" value="${esc(p[k])}" ${a}></label>`,sel=(k,l,o,c='')=>`<label class="f${c}">${l}<select data-c="prof" data-k="${k}">${o.some(([v])=>String(p[k])===String(v))?'':'<option value="" selected>—</option>'}${o.map(([v,t])=>`<option value="${v}"${String(p[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`,
@@ -1936,6 +1967,7 @@ function meCard(k){const p=S.profile,f=(k,l,a='')=>`<label class="f">${l}<input 
   if(k==='targets')return `<div class="tgw">${tNewCard()}<section class="card"><h2>Daily targets</h2>${!trains(p)||tSame()?tg('both'):`<div class="st8"><h3>Training day</h3>${tg('train')}</div><div class="st8"><h3>Rest day</h3>${tg('rest')}</div>`}<p class="note err" id="tgn" role="alert"></p></section></div>`;
   if(k==='backup')return `<section class="card"><div><h2>Backup</h2><p class="note">Data is saved on this phone only. Back up now and then, or to move phones.</p></div><div class="acts2"><button data-a="export">Save backup file</button><button data-a="copyx">Copy backup</button></div>
   <textarea id="imp" aria-label="Paste a backup here to restore it" placeholder="Paste a backup here to restore it"></textarea><div class="acts2"><button data-a="import">Restore pasted backup</button><label class="phup">Open file<input type="file" id="impf" accept=".json,application/json" hidden></label></div></section>`;
+  if(k==='hcon')return hcCard();
   if(k==='help')return `<section class="card"><h2>Help</h2><div class="acts2"><button data-a="help">Questions and answers</button><button data-a="report">Report a problem</button></div></section>`;
   if(k==='install')return `<section class="card"><div><h2>Install on your phone</h2><p class="note"><b>iPhone:</b> open in Safari → Share → Add to Home Screen.<br><b>Android:</b> Chrome ⋮ menu → Install app.</p></div></section>`;
   return `<div class="pfe"><button class="ghost wide neg" data-a="reset">Reset this profile</button>${legalFoot()}</div>`}
@@ -2060,9 +2092,9 @@ const OWNER='Ironbook',CONTACT='ironbooklt@gmail.com';
 /* terms and privacy: the words are in lang/master.js (English) and lang/*.js, 36 pieces in the same order everywhere:
    0 "Last updated", 1 + nine sections (title, text) + 20 contact = terms, 21 + seven sections = privacy. Menu names and dates are filled in here. */
 const LEGAL={terms:['Terms of use','2026-12-22',1,9],privacy:['Privacy policy','2026-12-23',21,7]};
-function legalHtml(k){const [,d,at,n]=LEGAL[k],A=window.LEGAL_T||{},T=A[LANG]||A.en,nm={me:'Me',bk:'Backup',ac:'Account',da:'Delete account',tu:'Terms of use'};
+function legalHtml(k){const [,d,at,n]=LEGAL[k],A=window.LEGAL_T||{},T=A[LANG]||A.en,nm={me:'Me',bk:'Backup',ac:'Account',da:'Delete account',tu:'Terms of use',hc:'Body and health data'};
   let day=d;try{day=new Date(d+'T12:00:00Z').toLocaleDateString(T===A.en?'en-GB':LANG+'-u-ca-gregory'+(LANG==='fa'?'':'-nu-latn'),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
-  const f=t=>esc(t).replace(/\{(\w+)\}/g,(_,x)=>x==='c'?`<bdi>${CONTACT}</bdi>`:esc(trText(nm[x]))),p=t=>`<p>${f(t)}</p>`;let h=`<p class="sub">${f(T[0])} ${esc(day)}</p>`+p(T[at]);
+  const f=t=>esc(t).replace(/\{(\w+)\}/g,(_,x)=>x==='c'?`<bdi>${CONTACT}</bdi>`:esc(trText(nm[x]))),/* lines are paragraphs, "# " is a small heading */p=t=>t.split('\n').map(x=>x.startsWith('# ')?`<h3>${f(x.slice(2))}</h3>`:`<p>${f(x)}</p>`).join('');let h=`<p class="sub">${f(T[0])} ${esc(day)}</p>`+p(T[at]);
   for(let i=0;i<n;i++)h+=`<h3>${k==='terms'?i+1+'. ':''}${f(T[at+1+2*i])}</h3>`+p(T[at+2+2*i]);return h+(k==='terms'?p(T[20]):'')}
 function openLegal(k){openModal(LEGAL[k][0],`<div id="mlist" class="legal" data-noi18n>${legalHtml(k)}</div>`);$('#mlist').scrollTop=0}
 const legalFoot=()=>`<p class="note" style="text-align:center;margin:18px 0 0">© 2026 ${OWNER}. All rights reserved.<br><button class="sm ghost" data-a="legal" data-v="terms">Terms of use</button> · <button class="sm ghost" data-a="legal" data-v="privacy">Privacy policy</button></p>`;
@@ -2117,7 +2149,7 @@ function sync(){clearTimeout(pushT);if(!sb||!USER||DEAD||!ME_READY||LOADERR||S.c
   if(NOTOK&&!hasSession()){NOCON=noNet();netDraw();return Promise.resolve()}
   if(syRun){syMore=true;return syRun}clearTimeout(syT);const u=USER.id,slow=setTimeout(()=>{NOCON=true;netDraw()},4000);
   return syRun=sync1(u).then(r=>{if(!USER||USER.id!==u)return;NOCON=false;syN=0;syAt=Date.now();if(r==='wait'){syT=setTimeout(sync,2000);return}
-      syGet(u).ok=syAt;syPut(u);syncTxt('Synced ✓')},
+      syGet(u).ok=syAt;syPut(u);syncTxt('Synced ✓');hcOnce()},
     e=>{if(!USER||USER.id!==u)return;NOCON=!NOTOK||noNet();syncTxt(noNet()?'Offline — will sync when online':'Not synced — will retry');syT=setTimeout(sync,[5,15,30,60][Math.min(syN++,3)]*1000)})
     .finally(()=>{clearTimeout(slow);syRun=null;netDraw();if(syMore){syMore=false;setTimeout(sync,0)}})}
 async function sync1(u){await authed();
@@ -2126,8 +2158,8 @@ async function sync1(u){await authed();
       const first=syFirst;setMe(data);const R0=data.data,sy=R0&&R0.sy,R=migrateR(R0),at=data.updated_at||null;
       if(R&&inUse(R)&&!(at===m.at&&m.b)){if(uiBusy())return 'wait';
         const sent=(m.s||[]).find(x=>x.t===R._t&&sy===R._t),b=sent?sent.b:m.b||null,g=SYNC.merge(st,R,b,Date.parse(at)>(bootT[u]||st._t||0)+2000,Date.now(),!!b&&sy!==R._t);
-        if(g.changed){if(fmOn&&g.S.active!==st.active)return 'wait';for(const k in st)if(!(k in g.S))delete st[k];Object.assign(st,g.S)}
-        const u0=st.profile.u18;uMark(st.profile);const mk=st.profile.u18!==u0;if(mk)g.same=false;
+        const hc0=(st.profile.hcon||{}).at;if(g.changed){if(fmOn&&g.S.active!==st.active)return 'wait';for(const k in st)if(!(k in g.S))delete st[k];Object.assign(st,g.S)}
+        const u0=st.profile.u18;uMark(st.profile);const mk=[st.profile.u18!==u0,S===st&&hcArrive(hc0)].some(Boolean);if(mk)g.same=false;
         delete st.sy;st._t=g.same?R._t||Date.now():Math.max(Date.now(),(st._t||0)+1);store();
         m.at=at;m.b=SYNC.base(R);m.s=[];m.t=g.same?st._t:0;syPut(u);if(st.onb)wDrop(u);
         if(g.changed||mk)render();if(g.conf)toast('Changed in two places')}
@@ -2305,9 +2337,9 @@ function accountCard(){const c=h=>`<section class="card en" style="--n:2">${h}</
   <div class="acts2 so"><button data-a="signout">Sign out</button><button class="ghost neg" data-a="delacct">Delete account</button></div>`)}
 
 /* what a coach gets. The list follows coachDetail() and clCard(); loadClients() asks for the whole synced profile, so what is sent but not shown is said too. Change it together with them */
-function coachSees(code){openModal(code?'Before you join':'What your coach sees',`<div class="ask"><p><b>Your coach will see</b></p>${ulN(['Your name, email and when your data last synced','Your age, height and goals','All your weigh-ins','Calories and protein of the last 7 days, planned food and your targets','Your meal plans with foods and grams','Your program and the last 8 workouts with weights, reps and notes','Your progress photos'])}
+function coachSees(code){openModal(code?'Before you join':'What your coach sees',`<div class="ask"><p><b>Your coach will see</b></p>${ulN(['Your name, email and when your data last synced','Your age, height and goals','All weigh-ins','Calories and protein of the last 7 days, planned food and your targets','Your meal plans with foods and grams','Your program and the last 8 workouts with weights, reps and notes','All progress photos'])}
   <p><b>Also sent to the coach’s phone, but not shown in the app</b></p><p class="s">Everything else that syncs: sex, daily movement, sport, steps, food choices, the whole food log, older workouts and your workout days.</p>
-  <p><b>Your coach never gets</b></p>${ulN(['Your answers to the health questions','Painful areas you marked','Your password'])}<p class="s">You can leave any time. What a coach has already seen, saved or copied stays with them.</p>
+  <p><b>Your coach never gets</b></p>${ulN(['Answers to the health questions and painful areas','Your password'])}<p class="s">You can leave any time. What a coach has already seen, saved or copied stays with them.</p>
   ${code?`<button class="pri" data-a="joingo" data-v="${esc(code)}">Join this coach</button><button class="keep" data-a="mclose">Cancel</button>`:'<button class="keep" data-a="mclose">Close</button>'}</div>`)}
 /* help: the same questions are in help.html (tools/account_test.py compares them) */
 const HELP=[['How do I install it on my phone?','iPhone: open Ironbook in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap the ⋮ menu, then Install app.'],
@@ -2339,6 +2371,7 @@ async function photosWipe(){const u=USER.id,st=sb.storage.from('progress'),was=n
     if(L.some(x=>was.get(x)>1))throw new Error('REFUSED');for(let i=0;i<L.length;i+=100){const N=L.slice(i,i+100),r=await late(st.remove(N.map(x=>u+'/'+x)),20000);if(r.error)throw r.error;N.forEach(x=>was.set(x,(was.get(x)||0)+1))}}}
 /* Delete account: photos first, the account only when none is left. Every step can be repeated, so a second try works after a lost connection.
    The sheet stays open: it says what is being done and what went wrong */
+const phNet='Not all photos are deleted, so nothing else was changed. Check your connection and try again.',phNo='The server did not delete all photos, so nothing else was changed. Try again later.';
 let adOn=false;const ulN=(L,c='')=>`<ul class="hl${c}">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 function delSheet(msg){openModal('Delete account',`<div class="ask"><p><b>What will be deleted</b></p>${ulN(['Profile, goals, workouts, plans, food log and weight','All progress photos','The copy on this phone, with your health answers','Your account'])}<p><b>What stays</b></p>${ulN(['Backup files and photos you saved yourself','What a coach has already seen, saved or copied','The copy on your other phones, until you sign out there'],' s')}
   <p class="s">This can't be undone. Save a backup file first if you may need this data later.</p>${msg?`<p class="ferr" id="dele" role="alert">${msg}</p>`:''}<button class="kill" data-a="delgo"${adOn?' disabled':''}>${adOn?'Deleting…':msg?'Try again':'Delete account'}</button><button class="keep" data-a="mclose">${adOn?'Close':'Cancel'}</button></div>`);const e=$('#dele');if(e)sheetAfter(()=>e.scrollIntoView({block:'nearest',behavior:'instant'}))}
@@ -2347,7 +2380,7 @@ async function acctGone(){try{const {error}=await late(sb.auth.getUser());return
 async function acctDelete(){const u=USER&&USER.id;if(!u||adOn)return;adOn=true;delSheet();let wiped=false,msg='';
   try{await photosWipe();wiped=true;const {error}=await late(sb.rpc('delete_my_account'),20000);if(error)throw error}
   catch(e){const net=isNet(e);if(!(wiped&&await acctGone()))msg=!wiped&&(NOTOK||e.message==='no sign-in')?'Your account was not deleted. Sign in again, then delete it.'
-    :!wiped?(net?'Not all photos are deleted, so your account is still here. Check your connection and try again.':'The server did not delete all photos, so your account is still here. Try again later.')
+    :!wiped?(net?phNet:phNo)
     :net?'The photos are deleted, but we do not know yet if the account is. Check your connection and try again.':'The photos are deleted, but the account is still here. Try again later.'}
   adOn=false;if(!USER||USER.id!==u)return;if(msg){delSheet(msg);loadPhotos();return}
   jdel(ME_K);jdel(AGE_K);wkForget();outNow('local');dropAcc(u);closeModal();render();toast('Account and photos deleted')}
@@ -2633,7 +2666,7 @@ function addW(d,v){S.weights=S.weights.filter(w=>w.date!==d);S.weights.push({dat
 /* a backup holds only the signed-in person's own profile, and says whose it is and when it was saved */
 const myAll=()=>({...ALL,acc:USER?{id:USER.id,email:USER.email||'',at:today()}:undefined,p:Object.fromEntries(Object.entries(ALL.p).filter(([k,p])=>USER?p.cloud===USER.id:k===ALL.cur||!p.cloud))});
 /* new content for a profile: the account, the time of the last reset and the photo consent stay */
-function keepOf(old,p){for(const k of ['sy','pre','conf','cloud','rst'])delete p[k];if(old.cloud)p.cloud=old.cloud;if(old.rst)p.rst=old.rst;if(old.photoConsent)p.photoConsent=old.photoConsent;if((old.profile||{}).u18&&p.profile)p.profile.u18=1;p._t=old._t;p.last=null;return p}
+function keepOf(old,p){for(const k of ['sy','pre','conf','cloud','rst'])delete p[k];if(old.cloud)p.cloud=old.cloud;if(old.rst)p.rst=old.rst;if(old.photoConsent)p.photoConsent=old.photoConsent;if(p.profile){if((old.profile||{}).hcon)p.profile.hcon=old.profile.hcon;else delete p.profile.hcon}if((old.profile||{}).u18&&p.profile)p.profile.u18=1;p._t=old._t;p.last=null;return p}
 /* a backup is never used at once: first a sheet says whose it is and what will be replaced. Only a backup of the signed-in account can be restored */
 let bkNew=null;function restore(txt){let x,p;const u=USER&&USER.id,bad=()=>toast('That isn’t an Ironbook backup');bkNew=null;
   try{x=JSON.parse(txt);const ok=v=>v&&typeof v==='object'&&!Array.isArray(v);if(!ok(x)||!ok(x.p)||!ok(x.p[x.cur]))throw 0;const P=Object.values(x.p).filter(ok);p=u&&P.find(q=>q.cloud===u);
@@ -2711,7 +2744,11 @@ const A={
   leavecoach:(d,b)=>arm(b,async()=>{const {error}=await sb.rpc('leave_coach');if(error){toast(authErr(error));return}toast('You left your coach');syFirst=true;await sync()}),
   copycode:()=>copyText(ME.coach_code||'','Coach code copied'),
   phretry:()=>{PHERR=false;phDraw();loadPhotos()},
-  phconsent:()=>{S.photoConsent=today();save();render()},
+  phconsent:()=>hNeed(()=>{S.photoConsent=today();save();render()}),
+  hcin:()=>hcSheet(),hcout:()=>hcOutSheet(),hcask:()=>hcOutSheet(1),hcdel:()=>hcDelete(),
+  hcyes:()=>{const c=$('#hcok'),e=$('#hcoke');if(!c.checked){e.hidden=false;c.focus();return}const f=hcFn;hcFn=null;hcSave(true);closeModal();render();if(f)f()},
+  hcno:()=>{hcFn=null;hcSave(false);closeModal();render()},
+  hcstop:()=>{hcSave(false);closeModal();render();toast('Saved')},
   phview:d=>{const L=d.o==='1'?PH:coachPH[coachSel],p=L&&L[+d.i];if(!p)return;const ok=p.url.startsWith('https://')?esc(p.url):'',ti=fmtD(p.date,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
     /* the small copy is there at once, the full photo comes when the sheet has stopped */
     openModal(ti,`<div class="phbig">${(p.th||'').startsWith('https://')?`<img class="lo" src="${esc(p.th)}" alt="">`:''}<img class="hi" alt="Progress photo"></div>${d.o==='1'?`<button class="ghost phdl" data-a="phdel" data-d="${esc(fmtD(p.date,{day:'numeric',month:'long',year:'numeric'}))}" data-v="${esc(p.path)}">Delete photo</button>`:''}`);sheetAfter(()=>{const i=$('.phbig .hi');if(i&&ok)i.src=p.url})},
@@ -2954,11 +2991,11 @@ const A={
   newfood:()=>{const nm=$('#fn').value.trim();if(!nm){$('#fn').setAttribute('aria-invalid','true');$('#fn').focus();return}S.custom.push({id:'u'+uid(),name:nm,kcal:n($('#fk').value)||0,p:n($('#fp').value)||0,c:n($('#fc').value)||0,f:n($('#ff').value)||0});save();render();toast('Food added')},
   delfood:(d,b)=>{const used=S.plans.some(p=>p.meals.some(m=>m.items.some(x=>x.food===d.v)))||Object.values(S.log).some(l=>l.items.some(x=>x.food===d.v))||Object.values(S.eat||{}).some(r=>!r.del&&r.f.some(f=>f[0]===d.v));if(used){toast('In use in a plan or log');return}S.custom=S.custom.filter(f=>f.id!==d.v);save();render()},
   qs:()=>{const v=$('#qs').value.trim(),d=$('#qs').dataset.d||day();if(d>today()){toast(NOTYET);return}if(!S.steps)S.steps={};if(v===''||!(+v>0))delete S.steps[d];else S.steps[d]=Math.min(100000,Math.round(+v));save();closeModal();render();toast('Steps saved',null,1)},
-  qw:()=>{const v=n($('#qw').value);if(!(v>=20&&v<=500)){badField('#qw','#qwn','Type your weight in kg, for example 78.5.');return}const d=$('#qw').dataset.d||day();if(d>today()){toast(NOTYET);return}addW(d,v);render();toast('Weight saved',null,1)},
-  addw:()=>{const v=n($('#wk').value);if(!(v>=20&&v<=500)){badField('#wk','#wkn','Type your weight in kg, for example 78.5.');return}const d=$('#wd').value||today();if(d>today()){toast(NOTYET);return}addW(d,v);render()},
+  qw:()=>{const v=n($('#qw').value);if(!(v>=20&&v<=500)){badField('#qw','#qwn','Type your weight in kg, for example 78.5.');return}const d=$('#qw').dataset.d||day();if(d>today()){toast(NOTYET);return}hNeed(()=>{addW(d,v);render();toast('Weight saved',null,1)})},
+  addw:()=>{const v=n($('#wk').value);if(!(v>=20&&v<=500)){badField('#wk','#wkn','Type your weight in kg, for example 78.5.');return}const d=$('#wd').value||today();if(d>today()){toast(NOTYET);return}hNeed(()=>{addW(d,v);render()})},
   delw:(d,b)=>goneThen(b,'.wrow',()=>arm(b,()=>{S.weights=S.weights.filter(w=>w.date!==d.v);save();render()})),
-  calc:()=>{if(!calcTargets(S.profile))return;reU('Targets updated',()=>{})},
-  tdeeon:d=>{if(!tgOn(S.profile))return;reU('Using your real maintenance ✓',()=>{S.profile.tdee=+d.v})},
+  calc:()=>hNeed(()=>{if(!calcTargets(S.profile))return;reU('Targets updated',()=>{})}),
+  tdeeon:d=>{if(!tgOn(S.profile))return;hNeed(()=>reU('Using your real maintenance ✓',()=>{S.profile.tdee=+d.v}))},
   tdeeoff:()=>{if(!genOk(S.profile))return;reU('Targets updated',()=>{S.profile.tdee=null})},
   swprof:d=>{VD=null;ALL.cur=d.v;S=ALL.p[d.v];save();render()},
   newprof:()=>{VD=null;const id=uid();ALL.p[id]=fresh('');ALL.cur=id;S=ALL.p[id];S.name='';W.O=null;save();go('today')},
@@ -2971,7 +3008,7 @@ const A={
   import:()=>restore($('#imp').value),
   /* empties the profile and starts the setup again. It stays the profile of the same account, so the empty one replaces the data on the server and on the other phones */
   reset:(d,b)=>arm(b,()=>{VD=null;wkForget();tOff();W.O=null;W.edit=false;S=keepOf(S,fresh(S.name));hDrop(hKey());if(S.cloud){S.rst=Date.now();wDrop(S.cloud)}ALL.p[ALL.cur]=S;save();render();scrTop(0)}),
-  bkok:()=>{const n=bkNew;bkNew=null;closeModal();if(!n||!USER||USER.id!==n.u||S.cloud!==n.u)return;const before=JSON.stringify(ALL);wkForget();tOff();planOpen=null;S=ALL.p[ALL.cur]=keepOf(S,MEALS.restore(S,n.p));save();render();
+  bkok:()=>{const n=bkNew;/* a backup brings the body data back: after "no" that needs a yes */if(hcOff()&&n){hNeed(()=>{bkNew=n;A.bkok()});return}bkNew=null;closeModal();if(!n||!USER||USER.id!==n.u||S.cloud!==n.u)return;const before=JSON.stringify(ALL);wkForget();tOff();planOpen=null;S=ALL.p[ALL.cur]=keepOf(S,MEALS.restore(S,n.p));save();render();
     toast('Backup restored',()=>{const now=S;ALL=JSON.parse(before);S=ALL.p[ALL.cur];MEALS.unrestore(now,S);save();render();toast('Restored')},1)},
   t30:()=>{const now=Date.now();tDone=false;if(tEnd<now){tEnd=now;tTot=0}tEnd+=30000;tTot=Math.max(tTot+30,(tEnd-now)/1000);runT();wkKeep()},
   tm15:()=>{if(tDone)return;tEnd=Math.max(Date.now(),tEnd-15000);tick();wkKeep()},
@@ -3001,10 +3038,10 @@ const C={
   tg:(d,v,el)=>{const p=S.profile,T=S.targets,m=$('#tgn'),ts=d.t==='both'?['train','rest']:[d.t];if(!genOk(p)||ts.every(t=>+v===r0(T[t][d.k])))return;const lo=d.k==='kcal'?window.IB_PLAN.kcalFloor(p):0,x=Math.max(lo,+v||0);
     /* under the lowest calories: the lowest is taken, with a message (typed() never saves a smaller number) */
     if(m)m.textContent=x>+v?trText('The lowest target for you is {0} kcal a day.').replace('{0}',nf(lo)):'';if(el&&x!==+v)el.value=x;
-    ts.forEach(t=>{T[t][d.k]=x});p.tgh=1},prof:(d,v,el)=>{if(d.k==='age')return setAge(v,el);S.profile[d.k]=d.k==='sex'?v||null:v===''?null:+v;if(d.k==='pk'&&$('#pkn'))$('#pkn').textContent=pkNote(v)},progex:(d,v)=>{progEx=v;return 1}
+    ts.forEach(t=>{T[t][d.k]=x});p.tgh=1},prof:(d,v,el)=>{if(d.k==='age')return setAge(v,el);if(HCK.includes(d.k)&&!hcOn()&&v!==''/* removing is always allowed */){if(String(v)!==String(S.profile[d.k]??''))hcSheet(()=>{S.profile[d.k]=d.k==='sex'?v:+v;save();render()});return 1}S.profile[d.k]=d.k==='sex'?v||null:v===''?null:+v;if(d.k==='pk'&&$('#pkn'))$('#pkn').textContent=pkNote(v)},progex:(d,v)=>{progEx=v;return 1}
 };
 document.addEventListener('click',e=>{if(e.target.id==='modal'){if(!e.target.classList.contains('prep'))edClose();return}const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;e.preventDefault();A[b.dataset.a](b.dataset,b)});
-document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.files[0]){el.files[0].text().then(restore);el.value='';return}if(el.id==='phf'&&el.files[0]){uploadPhoto(el.files[0]);el.value='';return}const k=el.dataset&&el.dataset.c;if(!k||!C[k])return;
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.files[0]){el.files[0].text().then(restore);el.value='';return}if(el.id==='phf'&&el.files[0]){const f=el.files[0];hNeed(()=>uploadPhoto(f));el.value='';return}const k=el.dataset&&el.dataset.c;if(!k||!C[k])return;
   /* an emptied field gets its earlier value back, except where empty means something (notes, "auto", program name) */
   if(isTxt(el)&&!el.value.trim()&&!mayClear(el)&&edv.el===el)el.value=edv.v;if(el.inputMode==='decimal')el.value=el.value.replace(/\.$/,'');
   const re=C[k](el.dataset,el.value,el);save();if(edv.el===el)edv.v=el.value;if(re===1)render()});
@@ -3014,7 +3051,7 @@ let edv={el:null,v:''};const isTxt=el=>el.matches('input[type=text],input:not([t
 document.addEventListener('focusin',e=>{const el=e.target;if(el.dataset&&el.dataset.c&&isTxt(el))edv={el,v:el.value}});
 function typed(el){if(!el.matches||!isTxt(el))return;if(/^fm[wr]\d+$/.test(el.id)){fmDraft(el);return}if(el.dataset.ed){if(el.value.trim())edFlush();return}
   const k=el.dataset.c;if(!k||!C[k])return;let v=el.value;if(!v.trim()){if(edv.el!==el)return;v=edv.v}if(el.inputMode==='decimal')v=v.replace(/\.$/,'');if(['prof','tg','lg','pig'].includes(k)&&isNaN(+v))return;
-  /* "17" may be the start of something else: an age under 18 counts when the field is left */if(k==='prof'&&el.dataset.k==='age'){if(ageOk(v)){S.profile.age=+v;save()}return}if(k==='tg'&&el.dataset.k==='kcal'&&+v<window.IB_PLAN.kcalFloor(S.profile))return;C[k](el.dataset,v,el);save()}
+  /* "17" may be the start of something else: an age under 18 counts when the field is left */if(k==='prof'&&el.dataset.k==='age'){if(ageOk(v)){S.profile.age=+v;save()}return}if(k==='tg'&&el.dataset.k==='kcal'&&+v<window.IB_PLAN.kcalFloor(S.profile))return;/* the question comes when the field is left (C.prof) */if(k==='prof'&&HCK.includes(el.dataset.k)&&!hcOn())return;C[k](el.dataset,v,el);save()}
 /* number fields: the first tap selects the whole number, so typing replaces it; a second tap places the cursor as usual.
    Text fields with a number keypad, because iPhone cannot select inside type="number". */
 const isNumF=el=>el&&el.matches&&el.matches('input[inputmode=decimal],input[inputmode=numeric],input[data-k=reps],#breps');

@@ -260,3 +260,11 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 
 ## Start = the day plus last time's exercises (v101, owner's wish)
 - `start` builds the workout with `withLast(t, newSession(t))`: exercises really done in this day the last time (`lastEx`: same day id, or same name when the old day is gone) that are not in the day are added after the one they followed, with last weights. The workout day itself never changes. Removed during a workout = not back next time. After another program nothing old comes along (`near`: at least half the same).
+
+## Launch: deleting, coach, help, consent
+- `acctDelete()` = `photosWipe()` (lists again until nothing is left, because the server can refuse without an error), then `delete_my_account`. Never the account while a photo is left. The sheet (`delSheet`) says what goes, what stays and what went wrong; every step can be repeated.
+- `coachSees()` is the exact list of what a coach gets. `loadClients()` asks for the whole synced profile, so change the list, the privacy text (`LEGAL_T` 29) and the help together with `coachDetail()`.
+- Help: `HELP` in index.html and `help.html` hold the same words (`consent_test.py` compares them). An answer must be true in the code. `repInfo()` never holds an account, a name or health data.
+- Legal texts: inside a piece, lines are paragraphs and `# ` is a small heading (`legalHtml`); still 36 pieces. A new address the app contacts must be named in piece 29 and privacy.html.
+- Consent `p.hcon={v,at,on,d}` (only the decision; `d:1` = "and delete", done once on every phone by `hcArrive`). No `hcon` = not asked yet. **Whatever saves new weight, height, sex, body fat, photos or health answers goes through `hNeed(fn)`**; `calcTargets()` is null after a no. Removing data never needs consent.
+- Tests: `python3 tools/account_test.py . [--only=delete]`, `python3 tools/consent_test.py <folder of v101>`. Made-up people in tests need `hcon`, otherwise the question opens after the first sync.

@@ -4,7 +4,7 @@ Needs: pip install playwright && python3 -m playwright install chromium"""
 import sys,os,re,json,math,shutil,subprocess,time,socket
 from playwright.sync_api import sync_playwright
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));old=sys.argv[1] if len(sys.argv)>1 else None
-HOOK="window.__d={get S(){return S},get ALL(){return ALL},set ALL(v){ALL=v;S=ALL.p[ALL.cur]},get W(){return W},A,C,V,render,go,today,save,setLang,trText,genPlan,calcTargets,dayTarget,progTemplates,wInit,textScale,withS,clientSummary,coachDetail,fill,macros};\n"
+HOOK="window.__d={get S(){return S},get ALL(){return ALL},set ALL(v){ALL=v;S=ALL.p[ALL.cur]},get W(){return W},A,C,V,render,go,today,save,setLang,trText,genPlan,calcTargets,dayTarget,progTemplates,wInit,textScale,withS,clientSummary,coachDetail,macros};\n"
 MARK="document.addEventListener('click',e=>{if(e.target.id==='modal')"
 def serve(src,name):
   d='/tmp/nuttest_'+str(os.getpid())+name;shutil.rmtree(d,ignore_errors=True);shutil.copytree(src,d,ignore=shutil.ignore_patterns('.git'));os.system('chmod -R u+w '+d)
@@ -75,7 +75,7 @@ try:
   # 2. steps never change anything, tracking stays
   g.evaluate(USER_,None);k=[]
   for st in(0,20000):
-    g.evaluate("n=>{const d=__d;d.S.log={};d.S.steps={[d.today()]:n};d.save()}",st);tab(g,'today');x=txt(g);g.evaluate("()=>{const d=__d;d.fill(d.today(),d.S.plans[0])}")
+    g.evaluate("n=>{const d=__d;d.S.log={};d.S.steps={[d.today()]:n};d.save()}",st);tab(g,'today');x=txt(g);g.evaluate("()=>{const d=__d;d.S.log={};d.S.eat={};d.A.useplan({v:d.S.plans[0].id});MEALS.many(d.S,MEALS.list(d.S,d.today()).map(m=>m.id),{today:d.today()})}")
     k.append([g.evaluate("()=>JSON.stringify([__d.dayTarget(__d.today()),__d.S.log[__d.today()].items.map(x=>x.g)])"),re.search(r'Target.*',x).group(0)]);T(f'steps {st}: nothing about calories from steps','from steps' not in x and 'extra' not in x.lower(),x);T(f'steps {st}: shown','Steps today' in x and (st==0 or '20,000' in x),x)
   T('0 and 20,000 steps: same target, same grams',k[0]==k[1],k);T('grams as in the plan',g.evaluate("()=>JSON.stringify(__d.S.log[__d.today()].items.map(x=>x.g))===JSON.stringify(__d.S.plans[0].meals.flatMap(m=>m.items).map(x=>x.g))"))
   tab(g,'more');x=txt(g);T('Me: no extra calories field',g.query_selector('[data-k=extra]') is None and 'Extra kcal' not in x);T('Me: step goal stays',g.query_selector('[data-k=stepGoal]') is not None)

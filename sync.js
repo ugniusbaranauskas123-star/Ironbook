@@ -73,7 +73,7 @@ function merge(L,R,B,rNew,now,old){const l=parts(L),r=parts(R),out=new Map(),con
   late.forEach(x=>{if(Array.isArray(x)){if(!S.open.some(o=>o.id===x[1].id))S.open.push(x[1])}});
   byDate(S.sessions);byDate(S.weights);if(late.includes('profile:weight')&&S.weights.length)S.profile.weight=S.weights[S.weights.length-1].kg;
   /* the log and the planned meals agree again; a version kept aside by an older app goes into the meals */
-  if(E&&(S.eat||S.conf.some(c=>c.k==='top:eat'))){S.eat=JSON.parse(JSON.stringify(S.eat||{}));S.conf=S.conf.filter(c=>{if(c.k!=='top:eat')return true;for(const i in c.v||{})S.eat[i]=S.eat[i]?E.pick(S.eat[i],c.v[i],{}):c.v[i];return false});
+  if(E){S.eat=JSON.parse(JSON.stringify(S.eat||{}));S.conf=S.conf.filter(c=>{if(c.k!=='top:eat')return true;for(const i in c.v||{})S.eat[i]=S.eat[i]?E.pick(S.eat[i],c.v[i],{}):c.v[i];return false});
     E.fix(S,now).forEach(d=>{const x=r.get('log:'+d);if(x&&!conf.some(c=>c.k==='log:'+d))lost('log:'+d,x,2)})}
   /* one workout must not be both finished and unfinished */
   const fin=new Map(S.sessions.map(s=>[s.id,s])),plain=x=>{const y={...x};delete y.past;return y};

@@ -51,6 +51,9 @@ function fix(S,now){const lost=new Set(),me=acc(S),no=NOACC();if(!S.eat)S.eat={}
   /* made before the first sign-in: belongs to this account now */
   if(me!==no){for(const id of Object.keys(S.eat))if(id.startsWith(no+'|')){const t=me+id.slice(no.length);S.eat[t]=S.eat[t]?join(S.eat[t],S.eat[id]):S.eat[id];delete S.eat[id]}
     for(const d in S.log||{})if(items(S,d).some(it=>it.x&&it.x.startsWith(no+'|')))S.log[d]={...S.log[d],items:items(S,d).map(it=>it.x&&it.x.startsWith(no+'|')?{...it,x:me+it.x.slice(no.length)}:it)}}
+  /* an entry that is no meal has its key once on all days: moved on one phone, eaten or moved elsewhere on the other. Eaten counts first, then the corrected one, then the later day */
+  const once={};for(const d of Object.keys(S.log||{}).sort())for(const it of items(S,d))if(it.x&&!cut(it.x)&&(!once[it.x]||once[it.x].d!==d)){const p=once[it.x],w=z=>(z.pl?0:2)+(z.g!==z.o?1:0);
+    if(!p){once[it.x]={d,it};continue}const out=w(it)>=w(p.it)?p.d:d;S.log[out]={...S.log[out],items:items(S,out).filter(z=>z.x!==it.x)};if(out===p.d)once[it.x]={d,it}}
   const seen=new Set(),ed=it=>it.g!==it.o,c1=(p,q)=>cmp(canon(p),canon(q));
   for(const d in S.log||{}){const L=items(S,d);if(!L.some(it=>it.x))continue;const G=new Map(),keep=new Set(),orph=[],sum={};L.forEach(it=>{if(it.x)G.set(it.x,(G.get(it.x)||[]).concat(it))});
     for(const [x,g] of G){const c=cut(x),R=c&&get(S,c.id);if(!R){keep.add(g.sort((p,q)=>(p.pl?1:0)-(q.pl?1:0)||(c?ed(q)-ed(p):0)||c1(p,q))[0]);continue}
@@ -80,12 +83,15 @@ const row=(id,g,food)=>{const f=food(id);return f?[id,f.name,+g||0,+f.kcal||0,+f
 /* lay out a plan on a date. The day already has meals: nothing happens, unless o.again (regenerate, other type of day), which only touches meals that were not eaten.
    o: {food, today, tz, again, look}; look = only say what would change */
 function lay(S,d,plan,o){if(d<shift(o.today,-KEEP))return {ok:0,why:'old'};fix(S);const D=recs(S,d).filter(R=>R.r.o===0);if(D.length&&!o.again)return {ok:0,why:'exists'};
-  const w=want(plan,o.food),pg=D.reduce((a,R)=>Math.max(a,R.r.pg),0)+1,tv=hash([plan.type,plan.meals]).slice(0,6),out={ok:1,changed:[],kept:[],added:[]};
+  const w=want(plan,o.food),pg=D.reduce((a,R)=>Math.max(a,R.r.pg),0)+1,tv=hash([plan.type,plan.meals]).slice(0,6),out={ok:1,changed:[],kept:[],added:[]},busy=new Set(D.filter(R=>!free(S,R)).map(R=>R.r.sl));if(!w.length)return {ok:0,why:'empty'};
   for(const R of D){if(!free(S,R)){out.kept.push(R.id);continue}const i=w.findIndex(z=>z.sl===R.r.sl);if(!R.r.del)out.changed.push(R.id);if(i<0&&!o.look){R.r.del=1;R.r.pg=pg;R.r.pid=plan.id;upd(R.r)}}
-  if(o.look)return out;
+  if(o.look){out.added=w.filter(z=>!busy.has(z.sl)).map(z=>({name:z.n,f:z.f}));return out}
   for(const z of w){const id=[acc(S),d,z.sl,0].join('|'),p=S.eat[id];if(p&&!free(S,{id,r:p}))continue;if(!p||p.del)out.added.push(id);
     const r={v:VER,r:(p?p.r:0)+1,g:p?p.g:0,d,sl:z.sl,o:0,tz:o.tz||'',n:z.n,pid:plan.id,tv,pg,f:z.f};if(p&&p.u)r.u=p.u;S.eat[id]=r}
   return out}
+
+/* the day is emptied: meals that were not eaten go too (snap/back brings them back) */
+function clear(S,d){fix(S);for(const R of recs(S,d))if(free(S,R)&&!R.r.del&&R.r.o===0){R.r.del=1;upd(R.r)}}
 
 /* ---------- marking ---------- */
 /* o: {today, by, at}: by = key of this tap, so the same tap sent twice is one marking */
@@ -131,12 +137,12 @@ function solve(S,id,w,o){fix(S);const R=get(S,id);if(!R||!R.r.alt)return {ok:0,w
 /* ---------- undo of a bigger change (plan laid out again, day cleared), restore of a backup ---------- */
 const snap=(S,d)=>cp({d,eat:Object.fromEntries(recs(S,d).map(R=>[R.id,R.r])),items:items(S,d)});
 /* the day as it was in snap(). Undone markings never live again under the old key, so they come back as new ones */
-function back(S,z){const d=z.d,pg=recs(S,d).reduce((a,R)=>Math.max(a,R.r.pg),0)+1,D=(S.log=S.log||{})[d]||(S.log[d]={type:null,items:[]});D.items=cp(z.items);S.eat=S.eat||{};
-  for(const id of new Set([...recs(S,d).map(R=>R.id),...Object.keys(z.eat)])){const c=S.eat[id],p=z.eat[id];if(!p){if(!(c.s||[]).length){c.del=1;c.pg=pg;upd(c)}continue}
+function back(S,z){const d=z.d,ids=[...new Set([...recs(S,d).map(R=>R.id),...Object.keys(z.eat)])],lk=r=>r&&canon([r.pg,r.pid,r.del]),laid=ids.some(id=>id.endsWith('|0')&&lk((S.eat||{})[id])!==lk(z.eat[id])),pg=recs(S,d).reduce((a,R)=>Math.max(a,R.r.pg),0)+1,D=(S.log=S.log||{})[d]||(S.log[d]={type:null,items:[]});D.items=cp(z.items);S.eat=S.eat||{};
+  for(const id of ids){const c=S.eat[id],p=z.eat[id];if(p&&c&&!laid&&canon(c)===canon(p))continue;if(!p){if(!(c.s||[]).length){c.del=1;c.pg=pg;upd(c)}continue}
     const r=S.eat[id]={...cp(p),r:Math.max(c?c.r:0,p.r)+1,g:Math.max(c?c.g:0,p.g)+1},U=[...new Set(((c||{}).u||[]).concat(p.u||[]))].sort(),R={id,r};if(U.length)r.u=U;
     const dead=(r.s||[]).filter(s=>keys(s).some(k=>U.includes(k)));if(!dead.length)continue;const T=dead.map(s=>[s,s.a.map((a,i)=>{const it=D.items.find(y=>y.x===id+'~'+s.q+'~'+i);return it?{...it}:null})]);
     drop(r,dead);for(const [s,L] of T)if(L.some(Boolean)){const q=r.g+'.'+(r.s||[]).length;r.s=(r.s||[]).concat({q,a:L.map(it=>it?it.o:0),by:newKey(),at:s.at});L.forEach((it,i)=>{if(it)D.items.find(y=>y.x===it.x).x=id+'~'+q+'~'+i})}}
-  for(const id in z.eat){const r=S.eat[id];if(!r.s&&r.o===0)r.pg=pg}
+  if(laid)for(const id in z.eat){const r=S.eat[id];if(!r.s&&r.o===0)r.pg=pg}
   fix(S)}
 /* a backup (next) replaces the data (cur): what was undone or removed since stays removed, markings made since are gone with the rest */
 function restore(cur,next){const C=cur.eat||{},N=next.eat=next.eat||{};
@@ -156,7 +162,7 @@ const eaten=(S,d)=>items(S,d).filter(it=>!it.pl);
 /* the meals of a date for the screen. status: planned, eaten, partly, skipped */
 function list(S,d){const N=Object.keys(SL);return recs(S,d).filter(R=>!R.r.del&&!(R.r.o>0&&free(S,R))).map(R=>{const r=R.r,l=left(S,R),any=mine(S,R).length>0,more=l.some(g=>g>0),t=sums(),bad=[];
     r.f.forEach((f,i)=>{if(l[i]>0)f[3]===null?bad.push(f[0]):plus(t,l[i],f[3],f[4],f[5],f[6])});
-    return {id:R.id,name:r.n,slot:r.sl,occ:r.o,plan:r.pid,edited:!!r.ed,status:!any?r.sk?'skipped':'planned':more?'partly':'eaten',rest:any&&more&&!r.sk,skippedRest:any&&more&&!!r.sk,foods:r.f.map((f,i)=>({food:f[0],name:f[1],g:f[2],left:l[i],bad:f[3]===null})),left:t,bad,
+    return {id:R.id,name:r.n,slot:r.sl,occ:r.o,plan:r.pid,edited:!!r.ed,status:!any?r.sk?'skipped':'planned':more?'partly':'eaten',rest:any&&more&&!r.sk,skippedRest:any&&more&&!!r.sk,foods:r.f.map((f,i)=>({food:f[0],name:f[1],g:f[2],k:f[3],left:l[i],bad:f[3]===null})),left:t,bad,
       claim:R.id+'~'+r.g+'.'+(r.s||[]).length,marks:(r.s||[]).map(p=>({q:p.q,at:p.at})),conflict:r.alt?r.alt.map(v=>({f:v.f||r.f,a:(v.s||[]).reduce((a,p)=>p.a.map((g,i)=>g+(a[i]||0)),[]),plan:!v.s})):null}})
     .sort((a,b)=>rank(a)-rank(b)||cmp(a.slot,b.slot)||a.occ-b.occ);
   function rank(m){const p=(S.plans||[]).find(p=>p.id===m.plan),i=p?p.meals.findIndex(x=>x.name===m.name):-1,j=N.indexOf(m.name);return i>=0?i:j>=0?j:9}}
@@ -164,5 +170,5 @@ function list(S,d){const N=Object.keys(SL);return recs(S,d).filter(R=>!R.r.del&&
 function totals(S,d,food,o){const e=sums(),p=sums(),bad=[];items(S,d).forEach(it=>{const f=per(S,it,food);if(!f){bad.push(it.food);return}plus(it.pl?p:e,+it.g||0,f.kcal,f.p,f.c,f.f)});
   const L=list(S,d);L.forEach(m=>{if(m.status==='planned'||m.rest){for(const k in p)p[k]+=m.left[k];bad.push(...m.bad)}});
   return {eaten:e,planned:p,sum:o&&o.sum===false?null:{kcal:e.kcal+p.kcal,p:e.p+p.p,c:e.c+p.c,f:e.f+p.f},bad:[...new Set(bad)],conflict:L.some(m=>m.conflict)}}
-const M={VER,pick,join,fix,lay,eat,part,many,more,skip,change,undo,remove,solve,snap,back,restore,unrestore,per,eaten,list,totals};
+const M={VER,pick,join,fix,lay,clear,has:(S,d)=>recs(S,d).length>0,eat,part,many,more,skip,change,undo,remove,solve,snap,back,restore,unrestore,per,eaten,list,totals};
 W.MEALS=M;if(typeof module!=='undefined'&&module.exports)module.exports=M})();

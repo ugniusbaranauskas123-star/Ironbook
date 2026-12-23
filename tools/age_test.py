@@ -116,7 +116,7 @@ try:
               T(f'keyboard {w}x{h} {sc} {k} {i}: the field is free',x[0]>=x[2]-1 and x[1]<=x[3]+1 and (x[1]<=x[4]+1 or x[0]>=x[5]-1),x)
         g.context.close()
   # an old draft of someone under 18, left at the last step
-  g=page(b,url);g.evaluate("()=>{const d=__d;d.S.onb=false;localStorage.setItem('ironbook.setup',JSON.stringify({['p:'+d.ALL.cur]:{step:5,O:{name:'',sex:'m',age:'17',height:'170',weight:'60',act:1.38,nosp:'y',sport:[],train:['gym'],cardio:[],goals:['lose'],prog:'ul',diet:['all']}}}))}");g.reload();g.wait_for_function('window.__d');T('old draft 17: goes on with what is open',g.evaluate("()=>{__d.wInit();return __d.W.step+__d.W.O.age}") in('train17','sum17'),g.evaluate("()=>__d.W"))
+  g=page(b,url);g.evaluate("()=>{const d=__d;d.S.onb=false;d.W.O=null;localStorage.setItem('ironbook.setup',JSON.stringify({['p:'+d.ALL.cur]:{step:5,O:{name:'',sex:'m',age:'17',height:'170',weight:'60',act:1.38,nosp:'y',sport:[],train:['gym'],cardio:[],goals:['lose'],prog:'ul',diet:['all']}}}))}");g.reload();g.wait_for_function('window.__d');T('old draft 17: goes on with what is open',g.evaluate("()=>{__d.wInit();return __d.W.step+__d.W.O.age}") in('train17','sum17'),g.evaluate("()=>__d.W"))
   # an adult lowers the age in Me, offline
   g=page(b,url);g.evaluate(ADULT);k=g.evaluate(KEEP);T('adult can generate',g.evaluate("()=>IB_PLAN.genOk(__d.S.profile)"));g.evaluate("()=>__d.go('more')");g.wait_for_timeout(900);g.context.set_offline(True)
   i='#app input[data-k=age]';g.click(i);g.wait_for_timeout(120);g.fill(i,'');g.wait_for_timeout(120);g.type(i,'1');g.wait_for_timeout(120);T('half-typed age does not count',g.evaluate("()=>__d.S.profile.age")==30);g.type(i,'7');T('17 while typing does not count yet',g.evaluate("()=>__d.S.profile.age")==30);g.evaluate("()=>document.activeElement.blur()");g.wait_for_timeout(150)
@@ -157,15 +157,16 @@ try:
   if old:
     s,u0=serve(old,'old');srv.append(s);R=[]
     for u in(u0,url):
-      g=page(b,u);g.evaluate("()=>{const f=Date.now;}");g.evaluate(ADULT);g.evaluate("()=>{__d.S.profile.amNo=2;__d.save()}");o=[g.evaluate(KEEP)]
+      g=page(b,u);g.evaluate(ADULT.replace("goals:['lose']","goals:['lose_s']"));# 'lose' itself is slower now, see activity_test
+      g.evaluate("()=>{__d.S.profile.amNo=2;__d.save()}");o=[g.evaluate(KEEP)]
       for tab,sub in(('today',''),('diet','plans'),('diet','log'),('diet','foods'),('train','program'),('train','workout'),('body',''),('more','')):
-        g.evaluate("([a,b])=>__d.go(a,b||undefined)",[tab,sub]);g.wait_for_timeout(1000 if tab=='more' else 80);o.append(g.inner_text('#app').replace('Activity outside gym','Daily activity'))
-      for js in("__d.A.calc()","__d.A.gen()","__d.A.swapmeal({i:0,j:1})","__d.A.regen({i:0})","__d.A.tdeeon({v:'2600'})","(__d.A.editgoals(),Object.assign(__d.W.O,{goal:'build',rate:.35}),__d.A.onbsave(),__d.A.mpuse&&__d.A.mpuse())","(__d.A.editgoals(),Object.assign(__d.W.O,{lvl:'new',h0:'n',h1:'n',h2:'n',h3:'n'}),__d.A.onbsave())"):
+        g.evaluate("([a,b])=>__d.go(a,b||undefined)",[tab,sub]);g.wait_for_timeout(1000 if tab=='more' else 80);o.append(g.inner_text('#app').replace('Activity outside gym','Daily activity').replace('Used for\nTraining and food\n','').replace('0.25–0.5%','0.4–0.75%'))
+      for js in("__d.A.calc()","__d.A.gen()","__d.A.swapmeal({i:0,j:1})","__d.A.regen({i:0})","__d.A.tdeeon({v:'2600'})","(__d.A.editgoals(),Object.assign(__d.W.O,window.IB_FLOW?{goal:'build',rate:.35}:{goals:['gain']}),__d.A.onbsave(),__d.A.mpuse&&__d.A.mpuse())","(__d.A.editgoals(),Object.assign(__d.W.O,{lvl:'new',h0:'n',h1:'n',h2:'n',h3:'n',bgd:'3',bgm:'30',bge:'gym'}),__d.A.onbsave())"):
         g.evaluate("()=>{let k=11;Math.random=()=>(k=(k*16807)%2147483647)/2147483647;"+js+"}");k=KEEP
         if "lvl:'new'" in js:# since v89 another program asks first; after "yes" the days and targets are the same (the meal plans are made with other random numbers)
           g.wait_for_timeout(700);g.evaluate("()=>{const b=document.querySelector('#modal:not([hidden]) [data-a=pguse]');b&&b.click()}");k=KEEP.replace('S.plans,','')
         o.append(re.sub(r'"id":"[^"]*"','',g.evaluate(k)))
-      o.append(g.evaluate("()=>{const o=[];for(const sex of ['m','f'])for(const age of [18,25,40,70,100])for(const goals of [['lose'],['tone'],['keep'],['gain']])for(const train of [['none'],['gym'],['cardio'],['gym','cardio']])o.push(IB_PLAN.targets({sex,age,goals,train,height:175,weight:72,act:1.465,diet:['all']}));return JSON.stringify(o)}"));R.append(o)
+      o.append(g.evaluate("()=>{const o=[];for(const sex of ['m','f'])for(const age of [18,25,40,70,100])for(const goals of [['lose_s'],['tone'],['keep'],['gain']])for(const train of [['none'],['gym'],['cardio'],['gym','cardio']])o.push(IB_PLAN.targets({sex,age,goals,train,height:175,weight:72,act:1.465,diet:['all']}));return JSON.stringify(o)}"));R.append(o)
     for n,(x,y) in enumerate(zip(*R)):T(f'18+ same as before #{n}',x==y or n==len(R[0]) ,[z for z in zip(x.split('\n'),y.split('\n')) if z[0]!=z[1]][:2])
 finally:[x.kill() for x in srv]
 print(f'passed {ok}, failed {bad}');os.system('rm -rf /tmp/wktest_%d* /tmp/agetest_%d*'%(os.getpid(),os.getpid()));sys.exit(bad>0)

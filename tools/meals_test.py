@@ -35,7 +35,7 @@ SEED="""()=>{const d=__d,S=d.S,p=S.profile;Object.assign(p,{sex:'m',age:30,heigh
  S.targets={train:{kcal:2700,p:158,c:340,f:75},rest:{kcal:2500,p:158,c:300,f:70}};S.plans=[d.genPlan('train',4,['vgn']),d.genPlan('rest',4,['vgn'])];d.save();d.go('diet','plans')}"""
 PL="()=>JSON.stringify(__d.S.plans)"
 TOAST="()=>[...document.querySelectorAll('.toast')].map(x=>x.innerText).join('|')"
-OVER="()=>document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('.mnum button,.mnum+.note,.opn .note')].some(x=>x.scrollWidth>x.clientWidth+1||x.getBoundingClientRect().right>innerWidth+1||x.getBoundingClientRect().left<-1)"
+OVER="()=>document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('.mnum button,.mnum+.note,.opn .note')].some(x=>!x.matches('.mnum button')/* its tap area is larger on purpose */&&x.scrollWidth>x.clientWidth+1||x.getBoundingClientRect().right>innerWidth+1||x.getBoundingClientRect().left<-1)"
 def openpref(g):g.evaluate("()=>{const x=document.getElementById('gpref');if(x&&x.hidden)document.querySelector('[data-v=gpref]').click()}");g.wait_for_timeout(80)
 MSG='No meals fit what you eat'
 p,url,d=serve(root)

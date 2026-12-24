@@ -73,7 +73,7 @@ try:
   for v,e in(('','Enter your age'),('0','Enter your age'),('300','Enter your age')):r=setup(g,v);T(f'setup {v!r} stays',r['st']=='age' and e in r['err'],r)
   r=setup(g,'15');T('setup 15: stopped, nothing saved',r['st']=='low' and '16 and older' in g.inner_text('#app') and g.evaluate("()=>__d.S.profile.age") is None,r)
   for v in('16','17'):
-    g=page(b,url);r=setup(g,v);T(f'setup {v} goes on',r=={'st':'train','err':''},r);x=g.inner_text('#app');T(f'setup {v} explains','you keep your own log' in x and '2/3' in x and 'start at 18' in x,x)
+    g=page(b,url);r=setup(g,v);T(f'setup {v} goes on',r=={'st':'train','err':''},r);x=g.inner_text('#app');T(f'setup {v} explains','you keep your own log' in x and 'Question 2' in x and '2/3' not in x and 'start at 18' in x,x)
     a=g.evaluate("()=>[...document.querySelectorAll('[data-a=wtog],[data-a=wpick]')].map(x=>x.dataset.k)");T(f'setup {v} asks only what they train',set(a)=={'train'},a)
     g.click('[data-v=gym][data-k=train]');g.wait_for_timeout(100);g.click('#wgo');g.wait_for_timeout(330);g.click('#wgo');g.wait_for_timeout(500)
     T(f'setup {v} done',g.evaluate("()=>{const S=__d.S;return S.onb&&S.profile.u18===1&&!S.templates.length&&!S.plans.length&&S.targets.rest.kcal===0&&S.profile.goals.join()==='keep'}"));gated(g,'new '+v);T(f'{v} no errors',not g.errs,g.errs)
@@ -167,8 +167,10 @@ try:
           g.wait_for_timeout(700);g.evaluate("()=>{const b=document.querySelector('#modal:not([hidden]) [data-a=pguse]');b&&b.click()}");k=KEEP.replace('S.plans,','')
         o.append(re.sub(r'"id":"[^"]*"','',g.evaluate(k)))
       o.append(g.evaluate("()=>{const o=[];for(const sex of ['m','f'])for(const age of [18,25,40,70,100])for(const goals of [['tone'],['keep'],['gain']])/* 'lose' is slower since v99, see activity_test */for(const train of [['none'],['gym'],['cardio'],['gym','cardio']])o.push(IB_PLAN.targets({sex,age,goals,train,height:175,weight:72,act:1.465,diet:['all']}));return JSON.stringify(o)}"));R.append(o)
-    # since v102 numbers have a thousands separator and the signs ✓ × › are drawn, not written
+    # since v105 numbers have a thousands separator and the signs ✓ × › are drawn, not written
     nm=lambda s:[q for q in (z.strip() for z in re.sub(r'(?<=\d),(?=\d{3}(?!\d))','',re.sub(r'[✓×‹›]|\.0(?= g/kg)','',s)).split('\n')) if q]
-    for n,(x,y) in enumerate(zip(*R)):T(f'18+ same as before #{n}',nm(x)==nm(y),[z for z in zip(x.split('\n'),y.split('\n')) if z[0]!=z[1]][:2])
+    # v102: no steps and no weigh-ins of the week before are not shown as 0 and — any more
+    v102=lambda s:re.sub(r'\n+—\s*vs the week before','',re.sub(r'(Steps(?: today)?)(\s+Goal: [\d,]+)?(\s+[\d,]+)?\s+(Edit|Add)\b',r'\1',s))
+    for n,(x,y) in enumerate([[v102(z) for z in q] for q in zip(*R)]):T(f'18+ same as before #{n}',nm(x)==nm(y),[z for z in zip(x.split('\n'),y.split('\n')) if z[0]!=z[1]][:2])
 finally:[x.kill() for x in srv]
 print(f'passed {ok}, failed {bad}');os.system('rm -rf /tmp/wktest_%d* /tmp/agetest_%d*'%(os.getpid(),os.getpid()));sys.exit(bad>0)

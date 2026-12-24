@@ -9,8 +9,8 @@
 
 ## Look and feel — every new screen, sheet or button must match this
 The owner wants new features to follow the current design and animations, never the old look.
-- **Always black.** Dark theme only (no light mode): the dark variables in the `<style id="unslop">` block. Background `--bg` #09090b, cards `--card`, raised `--card2`/`--field`, hairline borders `--line`.
-- **One accent: electric blue** `--ac` (#4d82ff), text-safe `--act`. Primary buttons = `button.pri` (blue). Selected chips/tabs blue. Green `--pos` only for "done/good", red `--neg` only for delete/errors.
+- **Always black.** Dark theme only (no light mode). Background `--bg` #0a0b10, cards `--card` #15171f, blocks inside a card `--card2`/`--field` #1e212b, frames `--line` rgba(255,255,255,.08). All colours: see "Colours and empty states" at the end.
+- **One accent: blue.** Filled buttons `--ac` #2b66f0 with white text (`button.pri`, selected chips), blue text `--act` #8ab0ff, blue lines and marks `--hi` #4d82ff. Green `--pos` only for "done/good", red `--neg` only for errors and delete text, amber `--over` for "over the target".
 - **No** gradients on buttons, no glows, no neon borders, no emoji as icons, no `!` in UI text, no greeting headlines. Icons are thin line SVGs (`class="ico"`, stroke 1.6).
 - **Type:** Inter only (the owner does NOT want a square/monospace font), weights 400–600. Numbers use Inter with `tabular-nums`.
 - **No "tap again to confirm".** Local deletes happen at once and show an Undo toast (`arm()` does this). Only irreversible online actions (delete account, delete photo, remove client, leave coach, reset profile, replace with a backup) ask once in a bottom sheet.
@@ -26,7 +26,7 @@ The owner wants new features to follow the current design and animations, never 
 ## Home screen (Today) — new design system, v64
 The owner approved this look. Screens that have it: the `NEW_UI` list (today, diet, train since v68, body since v69, coach since v70, more (Me) since v71). The step-by-step guide `#fm` and the rest timer since v78. The sign-in screen since v79, the first setup since v82. No screen is left in the old look.
 - Code: `<style id="home">` (tokens + rules), `V.today`, `rings()`/`ringsRun()`, `homeSkel()`, `homeIn()`, `homeLeave()`; tap feedback and springs in `motion.js`. Everything is scoped to `html[data-scr]` (set only for `NEW_UI` screens), `.hm`, `#modal.h` (sheets opened from them) and `.toast.h`, so other screens are untouched.
-- One blue button per screen (`.pri`): the workout; "Add food" only when there is no workout to start. Macro rings are three shades of blue. Type 12/14/16/20/30/44, space 4/8/12/16/24/32, radius 12 controls / 20 cards, touch targets 44px+.
+- One blue button per screen (`.pri`): the workout; "Add food" only when there is no workout to start. Macro rings: protein blue, carbs cyan, fat violet. Type 12/14/16/20/30/44, space 4/8/12/16/24/32, radius 12 controls / 20 cards, touch targets 44px+.
 - Motion: enter 240 ms + 12px, 45 ms apart, max 8 · exit 160 ms · press .97 in 120 ms, spring back (350/32) · sheets spring 350/32 · success pop spring 400/18 · rings 320 ms by rotation. Animate transform and opacity only, no animation library. Reduced motion = fades.
 - **Keep it smooth (v65):** never change text, size or SVG on every frame while cards move. Rings are HTML halves rotated with `element.animate` (graphics chip), the number counts only after a change on the same day, only blocks on screen animate (`homeSeen`), the new day is built while the old one fades (`homePre`), no `backdrop-filter` on this screen. Check with a 6x slowed processor: under 16 ms of work per frame.
 - A redraw of the same day must not replay the entrance; only new items move (`homeIn`).
@@ -99,7 +99,7 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 ## Larger text, delete and finish sheets (v81)
 - `textScale()` (first script in the page) reads the phone's text size, 100–130 %: `--fs` for ordinary text, `--fb` for titles and numbers from 24 px (half the growth). **Every font size is written `calc(Npx*var(--fs))`, never plain px.** `html.txl` = larger than 110 %: things side by side move to their own rows (`<style id="fine">`, block `@fit`). Test new screens with `textScale(1.3)` at 320 px. Do not name a state class on `<html>` like an existing class (`big` was one).
 - Menu labels: `fitNav()` gives each label the room it needs and lowers the size only when all together do not fit. Tabs (`.seg`) wrap to a second row, words are never cut.
-- Irreversible actions: `arm()` + `HARDT` say exactly what goes away and what stays; red `.kill` (#c8323f, white text), dark `.keep` = Cancel. "Finish workout" uses the same `.ask` layout: blue = main choice, outline = back to the workout.
+- Irreversible actions: `arm()` + `HARDT` say exactly what goes away and what stays; red `.kill` (`--kill` #c8323f, white text), dark `.keep` = Cancel. "Finish workout" uses the same `.ask` layout: blue = main choice, outline = back to the workout.
 - Activity in Me opens a list (`actpick`/`actset`), because a select cuts the text.
 
 ## Opening without internet and syncing (v77)
@@ -260,6 +260,22 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 
 ## Start = the day plus last time's exercises (v101, owner's wish)
 - `start` builds the workout with `withLast(t, newSession(t))`: exercises really done in this day the last time (`lastEx`: same day id, or same name when the old day is gone) that are not in the day are added after the one they followed, with last weights. The workout day itself never changes. Removed during a workout = not back next time. After another program nothing old comes along (`near`: at least half the same).
+- v102: `b` in a workout = the day's exercises when it was started. What was in `b` and is not in the day any more was taken out on purpose and never comes back; before v102 `t.no` (editor) says it and a beginner plan keeps its own exercises. An empty day takes everything. Unwanted exercises and those that load a painful place are never added.
+
+## One answer in every place (question count, scales, goal names, sync state)
+- `IB_FLOW.place()` is the only source of "question i of n". n = 0 while an open answer can still change it ("Question 5"), then "8/19"; the summary is not a question. A new question that opens or closes others belongs in `ASK` in flow.js. Never write a number of questions in a text.
+- Scales: `wrAt(k)` decides what the scale shows. It grows for a typed value outside it (limits `IB_FLOW.SIZE`); no or an impossible answer = hollow and in the middle. Change values only through `wrSet`. An impossible number (`IB_FLOW.bad`) is never saved, also after "I don't know".
+- Goal names come only from `GOALS` in planner.js through `gNames()`; `lose_s` / `gain_s` are the same goals, slower, with the same name.
+- Sync state: `syState()` / `syLine()` / `syNote()` for Me, the menu line, the sheet and the backup card. "Synced" only when the server confirmed the newest data; `ask` (before the first answer) says "Last synced". Never write another sentence about where the data is without asking `syState()`; `syDraw()` updates Me without a redraw.
+- Tests: `node tools/flow_test.js`, `PART=count python3 tools/wizard_test.py <folder of v97>`, `python3 tools/state_test.py [folder of v101]`.
+
+## Colours and empty states (v102, owner's decision)
+- Every colour is a variable in ONE place, the `:root` line in `<style id="unslop">`; no other block sets one, nothing is hard-coded (change `theme-color`, `manifest.json`, `privacy.html`, `terms.html` together with `--bg`). Protein `--rp` #4d82ff, carbs `--rc` #35c4dc, fat `--rf` #9b8cff on every screen, always beside a name (`mDot(q)`) or a letter with a spoken name (`pcf()`), never colour alone.
+- Calorie ring and bar `--rk` #2b66f0; over the target `--over` #f5c451 with a text that says by how much. Macros over 105 %: amber too. Never red. Steps `--steps` #2dd4bf, record `--pr` #ffc94d, done `--pos` #4cc38a, errors and delete text `--neg` #ff8589.
+- **At most three vivid colours are visible at once** (390x844, the blues count as one, a colour counts from 0.1 % of the screen). Status colours only where that status is real; steps beside macros = the small icon only.
+- Text is at least 4.5:1: white on `--ac`, dark on `--pos`; `--rp` on `--raise` and `--rk` anywhere are too dark for small text, so use neutral text beside a coloured mark.
+- Nothing logged = no rings, bars, zeros or dashes: `goalBox(g)` (the target) and the way to add food; without a target `noTgtDay()`; under 18 neither. The first food brings the rings (they turn from 0). New stats and charts: hide what has no data and say what to do.
+- Test: `python3 tools/colors_test.py [--shots=<folder>] [--lang=lt] [--w=320] [--scale=1.3]`.
 
 ## Signs, names, numbers and dates (small things)
 - No letters as icons (✓ × ‹ › ▾ ⚡): use `CK`, `XI`, `AL`/`AR`, `MI`, `CHEV`; a message that says "done" = `toast(text, undo, 1)`. `Back\u2060` with the invisible mark = "go back" ("Back" is the muscle). Old texts with signs keep their place in `lang/` and are listed in `UNUSED` in `tools/i18n_check.py` ("⚡ {0}" too).

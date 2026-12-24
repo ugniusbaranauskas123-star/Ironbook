@@ -620,7 +620,7 @@ html:is([data-scr=diet],[data-scr=train]) #modal.h .seg{background:var(--bg);bor
 /* no connection / sign in again: a thin line on top of the menu, so it never covers a button; the touch area is 44 px high */
 #nav #netb{position:absolute;left:0;right:0;bottom:100%;flex:none;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:auto;max-width:none;height:30px;min-height:0;margin:0;padding:0 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--sec);font:500 calc(12px*var(--fs))/1.3 Inter,system-ui,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;animation:h-fade 200ms}
 #nav #netb[hidden]{display:none}#nav #netb::before{content:"";position:absolute;inset:-14px 0 0}#nav #netb .ico{flex:none;width:16px;height:16px;margin:0;padding:0;background:none;color:var(--act)}#nav #netb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.net #timer{bottom:calc(106px + env(safe-area-inset-bottom))}html.net #btt{bottom:calc(114px + env(safe-area-inset-bottom))}html.net #timer:not([hidden])~#btt{bottom:calc(174px + env(safe-area-inset-bottom))}
+html.net #timer{bottom:calc(106px + env(safe-area-inset-bottom))}html.net #btt{bottom:calc(114px + var(--nb,0px) + env(safe-area-inset-bottom))}html.net #timer:not([hidden])~#btt{bottom:calc(174px + var(--nb,0px) + env(safe-area-inset-bottom))}
 .nets .acts2{display:flex;flex-wrap:wrap;gap:8px}.nets .acts2 button{flex:1 1 auto}
 .nets{display:grid;gap:12px;padding-top:8px}.nets>p{margin:0;line-height:1.5}.nets h3{margin-top:12px}.nets .oauth{margin:0}.nets .ordiv{margin:0}.nets .sub{margin:0;font-size:calc(14px*var(--fs));color:var(--sec,var(--mute))}.nets .cfr{display:grid;gap:8px;padding:16px;border-radius:12px;background:var(--card2)}.nets .cfr button{background:var(--raise);min-height:44px}
 /* workout editor and program sheet */
@@ -733,7 +733,7 @@ html.net #timer{bottom:calc(106px + env(safe-area-inset-bottom))}html.net #btt{b
 #rt .rtbtn{margin-top:16px}#rt .rtbtn button{min-height:56px;border-radius:16px;background:var(--raise)}#rt .rthide{width:100%;margin-top:8px}
 #timer{position:fixed;z-index:6;left:12px;right:12px;max-width:616px;margin:0 auto;bottom:calc(74px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;width:auto;transform:none;padding:8px 8px 12px 16px;border:0!important;border-radius:20px;background:var(--card2);color:var(--ink);box-shadow:0 12px 32px #000000a6;cursor:pointer;overflow:hidden}
 #timer b{flex:0 0 auto;font:600 calc(32px*var(--fb))/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--ink)}#timer span{flex:1 1 0;min-width:0;font-size:calc(14px*var(--fs));line-height:1.25;color:var(--sec)}#timer button{flex:none;min-height:44px;font-size:calc(14px*var(--fs));background:var(--raise)}#timer .rbar{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0}#timer.done b{font-size:calc(22px*var(--fs))}
-html.net #timer{bottom:calc(104px + env(safe-area-inset-bottom))}
+html.net #timer{bottom:calc(104px + var(--nb,0px) + env(safe-area-inset-bottom))}
 /* movement: enter 240 ms + 12 px, 45 ms apart; only transform and opacity */
 #fm.in .en,#fm.go .fmbody .en{animation:fm-en 240ms var(--e) calc(var(--n)*45ms) backwards}@keyframes fm-en{from{opacity:0;transform:translateY(12px)}}#fm.in{animation:h-fade 160ms ease-out}.fmrt:not([hidden]),.fmrb:not([hidden]){animation:fm-en 240ms var(--e)}#fm.still .fmrt:not([hidden]),#fm.still .fmrb:not([hidden]){animation:none}
 #rt:not([hidden]){animation:h-fade 240ms ease-out}#rt:not([hidden]) .rtbox{animation:var(--h-sheet,h-rise 380ms cubic-bezier(.2,.9,.25,1))}#timer:not([hidden]){animation:fm-en 240ms var(--e)}
@@ -854,7 +854,7 @@ html.txl .dt .bigk{flex-wrap:wrap}
 /* numbers that do not fit beside the day (narrow phone, large text, long words): day and type on top, the two numbers below with their names (clFit) */
 .cl table.stk tr{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:4px}.cl table.stk tr>*{grid-column:auto;grid-row:auto;text-align:start}.cl table.stk tr>:nth-child(-n+2){grid-column:1/-1}
 .cl table.stk thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cl .lb{display:none}.cl table.stk .lb{display:block;font-size:calc(12px*var(--fs));color:var(--sec);white-space:normal;overflow-wrap:break-word}.cl table.stk td:nth-child(n+3){white-space:normal}
-html.txl #timer button{flex:1 1 auto;min-height:44px}html.txl[data-scr] main{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
+html.txl #timer button{flex:1 1 auto;min-height:44px}html.txl[data-scr] main{padding-bottom:calc(240px + var(--nb,0px) + env(safe-area-inset-bottom))}
 html.txl .fmrb{flex-wrap:wrap}html.txl #fm .fmrb button{padding:8px;min-width:min-content}
 /* ---------- every screen fits (found by tools/screens_test.py) ---------- */
 /* sheets: never higher than the free screen; what does not fit scrolls inside */
@@ -865,9 +865,9 @@ html.txl .fmrb{flex-wrap:wrap}html.txl #fm .fmrb button{padding:8px;min-width:mi
 /* a meal's name goes above its numbers when they do not fit beside it */
 .dt .mhd{flex-wrap:wrap}.dt .mhd .mk{margin-inline-end:auto}@supports (field-sizing:content){.dt .mname{field-sizing:content;flex:1 1 auto;max-width:100%}}@supports not (field-sizing:content){html.txl .dt .mname{flex:1 1 100%}@media(max-width:374px){.dt .mname{flex:1 1 100%}}}
 .edx input{width:calc(64px*var(--fs))}.tr .row.nw:has(>.tst){flex-wrap:wrap}.tr .row.nw>select.grow{min-width:7.5em}#mmeal{min-width:10em}:is(.pf #imp,.tr textarea){min-height:calc(124px*var(--fs))}.tr .segw .seg button{min-width:44px}.dt .flr .row>span:first-child{overflow-wrap:anywhere;flex:1 1 auto}.toast.h span{min-width:0;overflow-wrap:anywhere;hyphens:auto}
-#nav #netb{height:auto;min-height:30px;padding-block:4px}#nav #netb span{white-space:normal;overflow:visible;text-align:center}@media(max-width:374px){html.txl.net #timer{bottom:calc(124px + env(safe-area-inset-bottom))}}
+#nav #netb{height:auto;min-height:30px;padding-block:4px}#nav #netb span{white-space:normal;overflow:visible;text-align:center}
 @media(max-width:340px){.tr .srow{grid-template-columns:16px minmax(0,1fr) minmax(0,1fr) 48px 44px;gap:4px}.tr .srow input{padding:0 2px}html[data-scr] .dt select{padding:0 8px}html.txl .pf .grid2{grid-template-columns:minmax(0,1fr)}html.txl .tr .card>select{font-size:calc(16px*var(--fb))}.pf input::placeholder{font-size:calc(12px*var(--fs))}}
-@media(max-width:413px){html[data-scr]:has(#timer:not([hidden])) main{padding-bottom:calc(224px + env(safe-area-inset-bottom))}}html.txl[data-scr]:has(#timer:not([hidden])) main{padding-bottom:calc(330px + env(safe-area-inset-bottom))}
+@media(max-width:413px){html[data-scr]:has(#timer:not([hidden])) main{padding-bottom:calc(224px + var(--nb,0px) + env(safe-area-inset-bottom))}}html.txl[data-scr]:has(#timer:not([hidden])) main{padding-bottom:calc(352px + var(--nb,0px) + env(safe-area-inset-bottom))}
 /* right-to-left: arrows of days turn round; numbers and names keep their own order */
 [dir=rtl] :is(.dnav [data-a=daygo],.go1) .ico{transform:scaleX(-1)}[dir=rtl] :is(.mrs b,.fmv,.mono){direction:ltr;unicode-bidi:isolate}[dir=rtl] .fig svg{direction:ltr}
 /* drawn signs: size inside buttons, arrows of a direction turn round from right to left */
@@ -2664,6 +2664,8 @@ function toastAt(d){const n=$('#nav'),m=$('#modal');if(!n||n.hidden||!document.d
   d.classList.add('bt');d.style.bottom=Math.max(12,innerHeight-y+12)+'px'}
 /* a timer or connection line that appears or goes while a message is shown moves the message too */
 const toastMove=()=>document.querySelectorAll('.toast.h:not(.bye)').forEach(d=>{d.classList.remove('bt');d.style.bottom='';toastAt(d)});
+/* the line above the menu can need two rows (long words, larger text): --nb = how much higher than one row it is */
+if(window.ResizeObserver)new ResizeObserver(()=>{const r=document.documentElement.style,v=Math.max(0,$('#netb').offsetHeight-30)+'px';if((r.getPropertyValue('--nb')||'0px')!==v){r.setProperty('--nb',v);toastMove()}}).observe($('#netb'));
 addEventListener('resize',toastMove);{const o=new MutationObserver(toastMove);for(const id of ['timer','netb']){const e=document.getElementById(id);if(e)o.observe(e,{attributes:true,attributeFilter:['hidden','class','style']})}}
 const toastBye=d=>{if(!d.classList.contains('h')){d.remove();return}d.classList.add('bye');setTimeout(()=>d.remove(),160)};
 let tEnd=0,tInt=null,tTot=0,tBig=false,tDone=false; /* tDone = the rest ended while nobody was looking: say so until it is dismissed */

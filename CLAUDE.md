@@ -302,3 +302,9 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - "Lose" with a body mass index under 18.5 is **never blocked**: `wLow(O)` shows one short warning at the top of the summary (setup and Edit goals), the button works as usual. The calorie floor (`kcalFloor`) stays. Never write the index into `S`.
 - The setup may ask a beginner up to 22 questions, but only ones whose answer is used.
 - `profile.goalAt` = when the goal or its speed was chosen (`wPut`). When both phones chose another goal, `merge()` takes the newer one whole (goals, speed, targets, `tgh`) without a question; targets typed by hand on the losing phone go to `S.conf`, and after "stop and delete" calculated targets do not come back. A new way to change the goal must set `goalAt`.
+
+## Empty state with colour (v110, approved in a preview)
+- Nothing eaten yet: `goalBox(g, day)` = the target in a thin blue outline (`.gring`, a button that opens "Add food"; thin on purpose, a thick one would look like a finished day) and the macros on 12 % of their own colour (`--rpt`, `--rct`, `--rft`). The ring grows with the text size; the text must stay inside it (`screens_test.py` checks this).
+- Block titles on Today have an icon on a light plate: `hH(colour, path, title)`; blue = food and training, violet = weight, `--steps` = steps (also without steps). The icons stay when food is logged.
+- While nothing is eaten two buttons are blue: the workout and "Add food"; "I ate this" is calm. With food logged the rule of one blue button holds.
+- There is no water tracking (owner's decision): do not add it or its icon.

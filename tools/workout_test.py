@@ -204,10 +204,9 @@ try:
   # both phones have a late clock (moved back, or a third phone was ahead): each change must keep its own number, nothing is lost
   for r in range(3):
     A,B=two()
-    for q in(A,B):q.p.evaluate("()=>{__d.S._t+=864e5}")
-    A.js("S.profile.notes0=1;d.save()");A.synced();B.synced()
+    A.js("S.profile.notes0=1;S._t=Date.now()+864e5;d.save()");A.synced();B.synced();B.synced()
     for q in(A,B):q.ph['down']=True
-    A.js("S.weights.push({date:'2026-12-01',kg:71});d.save()");B.js("S.weights.push({date:'2026-12-02',kg:72});d.save()");B.p.evaluate("()=>__d.sync()")
+    A.js("S.weights.push({date:'2026-12-01',kg:71});d.save()");B.js("S.weights.push({date:'2026-12-02',kg:72});d.save()")
     for q in(A,B):q.ph['down']=False
     LOSE[0]=0;A.synced();B.synced();A.synced();B.synced();w=[q.js("return S.weights.map(x=>x.kg).filter(k=>k===71||k===72).sort()") for q in(A,B)];T('late clocks: both changes stay on both phones',w==[[71,72],[71,72]],w)
   T('two phones never take the same number',len({A.p.evaluate("()=>{__d.save();return __d.S._t}"),B.p.evaluate("()=>{__d.S._t="+str(10**13)+";__d.save();return __d.S._t}")})==2)

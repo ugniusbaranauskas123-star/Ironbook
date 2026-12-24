@@ -2762,7 +2762,7 @@ const A={
   signup:async()=>{authDead=false;const e=$('#ae').value.trim(),p=$('#ap').value,x=ageErr($('#aa').value);if(x){fErr('aa',x);return}if(!e||p.length<6){toast('Enter an email and a password of 6+ characters');return}const {data,error}=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:site()}});if(error){toast(signErr(error));return}closeModal();toast(data.session?'Account created ✓':'Check your email to confirm your account')},
   forgot:async()=>{const e=$('#ae').value.trim();if(!e){toast('Type your email first');return}const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:site()});toast(error?signErr(error):'If that email has an account, a reset link is on its way')},
   setpw:async()=>{const p=$('#np').value;if(p.length<6){fErr('np','The password needs at least 6 characters.');return}const {error}=await sb.auth.updateUser({password:p});if(error){fErr('np',signErr(error));return}closeModal();toast('Password updated')},
-  signout:()=>{toast('Signed out');leaveNow('global')},
+  signout:()=>{if(adOn||hcBusy){toast('Deleting…');return}toast('Signed out');leaveNow('global')},
   linkme:()=>{Object.values(ALL.p).forEach(x=>{if(x.cloud===USER.id)delete x.cloud});S.cloud=USER.id;SY[USER.id]={};bootT[USER.id]=Date.now();save();push();render()},
   delacct:()=>delSheet(),delgo:()=>acctDelete(),
   coachsees:()=>coachSees(),joincoach:()=>{const c=$('#cc').value.trim();if(c)coachSees(c)},help:()=>helpSheet(),report:()=>reportSheet(),repcopy:()=>copyText(repText(),'Copied'),

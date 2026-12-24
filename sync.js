@@ -52,7 +52,8 @@ function merge(L,R,B,rNew,now,old){const l=parts(L),r=parts(R),out=new Map(),con
     /* a day of food with everything removed is an empty day, not a missing one */
     if(B&&!old&&k.startsWith('log:')&&ha!==B[k]&&hb!==B[k]&&B['#'+k]!==undefined){a=a||{items:[],type:null};b=b||{items:[],type:null}}
     if(ha===hb)v=a;
-    else if(gn&&GOAL(k))v=gn>0?a:b;
+    /* targets typed by hand on the other phone are not dropped silently: they can be taken back */
+    else if(gn&&GOAL(k)){v=gn>0?a:b;const x=gn>0?b:a;if(k.startsWith('targets:')&&!nil(x)&&(gn>0?r:l).get('profile:tgh')&&(!B||(gn>0?hb:ha)!==B[k]))lost(k,x)}
     /* planned meals: meals.js joins them. One that is missing was lost by an older version, except after a reset of the profile on that side */
     else if(E&&k.startsWith('eat:')){const was=B&&(B[k]||B['top:eat']);v=!a&&was&&rst>0&&(!B[k]||hb===B[k])||!b&&was&&rst<0&&(!B[k]||ha===B[k])?undefined:E.pick(a,b,{a:ha,b:hb,o:B?B[k]:undefined})}
     /* the under-18 mark: a missing one was only lost by an older version (whoever may take it off writes 0), and the limits win over a question */
@@ -74,6 +75,8 @@ function merge(L,R,B,rNew,now,old){const l=parts(L),r=parts(R),out=new Map(),con
     else if(B){v=a;lost(k,b)}
     else if(rNew){v=b;lost(k,a)}else v=a; /* no base and this phone is newer: the server only has an older copy */
     if(v!==undefined)out.set(k,v)}
+  /* "stop and delete" on one phone, a goal on the other: calculated targets do not come back */
+  if(gn){const h=out.get('profile:hcon');if(h&&!h.on&&h.d&&!out.get('profile:tgh')){for(const k of out.keys())if(k.startsWith('targets:'))out.set(k,0);for(let i=conf.length;i--;)if(conf[i].k.startsWith('targets:'))conf.splice(i,1)}}
   const S={};for(const k in L)if(SKIP.has(k))S[k]=L[k];for(const k of Object.keys(LISTS))S[k]=[];S.log={};S.steps={};S.profile={};S.targets={};
   for(const k in L.profile||{})S.profile[k]=null;for(const k in R.profile||{})S.profile[k]=null;
   for(const X of [L,R])for(const k in X)if(!SKIP.has(k)&&!(k in S))S[k]=null;

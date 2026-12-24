@@ -40,6 +40,11 @@ for(let q=0;q<400;q++){let srv=c(S0),P=[0,1].map(()=>({s:c(S0),b:X.base(S0)})),m
   for(const [n,l,r] of [['the older phone joins last',old1,new1],['the newer phone joins last',new1,old1]])for(const b of [B0,null])T('two goals: '+n+(b?'':', never joined before'),v(X.merge(l,r,b,false,99))==='keep,,2400,2300,0');
   /* chosen on one phone only: that choice, the other phone's records stay */
   const w=c(G0);w.weights=(w.weights||[]).concat({date:'2026-12-24',kg:70});const m=X.merge(w,new1,B0,false,99);T('goal on one phone, a weigh-in on the other',v(m)==='keep,,2400,2300,0'&&m.S.weights.some(x=>x.kg===70));
+  /* typed by hand on the phone whose goal lost: kept to choose */
+  {const h=mk('keep',null,2222,2222,'2026-12-24T10:00:00.000Z');h.profile.tgh=1;for(const [l,r] of [[h,new1],[new1,h]]){const z=X.merge(l,r,B0,false,99);T('typed targets are kept to choose',z.S.targets.train.kcal===2400&&z.S.conf.some(x=>x.k==='targets:train.kcal'&&x.v===2222),z.S.conf)}}
+  /* stop and delete here, a newer goal there */
+  {const d=mk('lose',.25,0,0,'2026-12-24T10:00:00.000Z');d.profile.hcon={v:1,at:'2026-12-24T12:00:00.000Z',on:false,d:1};for(const [l,r] of [[d,new1],[new1,d]]){const z=X.merge(l,r,B0,false,99);T('deleted body data: no calculated targets come back',z.S.targets.train.kcal===0&&z.S.targets.rest.kcal===0&&!z.S.conf.length)}
+   const h=c(new1);h.profile.tgh=1;T('… typed ones stay',X.merge(d,h,B0,false,99).S.targets.train.kcal===2400)}
   /* the other phone has a version that does not write the time: nothing is lost, the person is asked */
   const o=mk('build',.2,2700,2600);delete o.profile.goalAt;const q=X.merge(new1,o,B0,false,99);T('an old version: the other goal is kept to choose',(q.S.conf||[]).some(x=>x.k==='profile:goals'));}
 const big=c(S0);for(let i=0;i<800;i++)big.sessions.push({id:'b'+i,date:'2026-01-01',name:'U',ex:Array.from({length:7},()=>({name:'Bench press',unit:'kg',target:'4 × 6-8',sets:[1,2,3,4].map(()=>({w:'60',r:'8',done:true}))}))});let t=performance.now();const bb=X.base(big);const t1=performance.now()-t;t=performance.now();X.merge(big,c(big),bb);console.log('passed',ok,'failed',bad,'| 800 workouts: fingerprints',Math.round(t1),'ms, join',Math.round(performance.now()-t),'ms, base',Math.round(JSON.stringify(bb).length/1024),'KB');

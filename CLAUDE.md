@@ -301,4 +301,4 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 ## Goal: low weight and two phones (v109, owner's decisions)
 - "Lose" with a body mass index under 18.5 is **never blocked**: `wLow(O)` shows one short warning at the top of the summary (setup and Edit goals), the button works as usual. The calorie floor (`kcalFloor`) stays. Never write the index into `S`.
 - The setup may ask a beginner up to 22 questions, but only ones whose answer is used.
-- `profile.goalAt` = when the goal or its speed was chosen (`wPut`). When both phones chose another goal, `merge()` takes the newer one whole (goals, speed, targets, `tgh`) without a question. A new way to change the goal must set `goalAt`.
+- `profile.goalAt` = when the goal or its speed was chosen (`wPut`). When both phones chose another goal, `merge()` takes the newer one whole (goals, speed, targets, `tgh`) without a question; targets typed by hand on the losing phone go to `S.conf`, and after "stop and delete" calculated targets do not come back. A new way to change the goal must set `goalAt`.

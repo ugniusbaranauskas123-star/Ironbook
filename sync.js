@@ -75,8 +75,8 @@ function merge(L,R,B,rNew,now,old){const l=parts(L),r=parts(R),out=new Map(),con
     else if(B){v=a;lost(k,b)}
     else if(rNew){v=b;lost(k,a)}else v=a; /* no base and this phone is newer: the server only has an older copy */
     if(v!==undefined)out.set(k,v)}
-  /* "stop and delete" on one phone, a goal on the other: calculated targets do not come back */
-  if(gn){const h=out.get('profile:hcon');if(h&&!h.on&&h.d&&!out.get('profile:tgh')){for(const k of out.keys())if(k.startsWith('targets:'))out.set(k,0);for(let i=conf.length;i--;)if(conf[i].k.startsWith('targets:'))conf.splice(i,1)}}
+  /* "stop and delete" on one phone, a goal on the other: calculated targets do not come back; typed ones stay, also those of the phone whose goal lost */
+  if(gn){const h=out.get('profile:hcon');if(h&&!h.on&&h.d&&!out.get('profile:tgh')){const o=gn>0?r:l,h1=o.get('profile:tgh');for(const k of new Set([...out.keys(),...(h1?o.keys():[])]))if(k.startsWith('targets:'))out.set(k,h1?o.get(k)||0:0);if(h1)out.set('profile:tgh',h1);for(let i=conf.length;i--;)if(conf[i].k.startsWith('targets:'))conf.splice(i,1)}}
   const S={};for(const k in L)if(SKIP.has(k))S[k]=L[k];for(const k of Object.keys(LISTS))S[k]=[];S.log={};S.steps={};S.profile={};S.targets={};
   for(const k in L.profile||{})S.profile[k]=null;for(const k in R.profile||{})S.profile[k]=null;
   for(const X of [L,R])for(const k in X)if(!SKIP.has(k)&&!(k in S))S[k]=null;

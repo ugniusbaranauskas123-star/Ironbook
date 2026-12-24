@@ -44,6 +44,9 @@ for(let q=0;q<400;q++){let srv=c(S0),P=[0,1].map(()=>({s:c(S0),b:X.base(S0)})),m
   {const h=mk('keep',null,2222,2222,'2026-12-24T10:00:00.000Z');h.profile.tgh=1;for(const [l,r] of [[h,new1],[new1,h]]){const z=X.merge(l,r,B0,false,99);T('typed targets are kept to choose',z.S.targets.train.kcal===2400&&z.S.conf.some(x=>x.k==='targets:train.kcal'&&x.v===2222),z.S.conf)}}
   /* stop and delete here, a newer goal there */
   {const d=mk('lose',.25,0,0,'2026-12-24T10:00:00.000Z');d.profile.hcon={v:1,at:'2026-12-24T12:00:00.000Z',on:false,d:1};for(const [l,r] of [[d,new1],[new1,d]]){const z=X.merge(l,r,B0,false,99);T('deleted body data: no calculated targets come back',z.S.targets.train.kcal===0&&z.S.targets.rest.kcal===0&&!z.S.conf.length)}
+   /* typed 2222 + deleted on one phone (either one), a newer goal on the other, both orders */
+   for(const del of[0,1])for(const ord of[0,1]){const a=mk('keep',null,2222,2222,'2026-12-24T10:00:00.000Z');a.profile.tgh=1;const n=mk('build',.2,2700,2600,'2026-12-24T11:00:00.000Z');Object.assign((del?n:a).profile,{hcon:d.profile.hcon});if(del)n.targets={train:{kcal:0},rest:{kcal:0}};
+     const z=ord?X.merge(a,n,B0,false,99):X.merge(n,a,B0,false,99);T('typed targets, deleted data, newer goal '+del+ord,z.S.profile.goals[0]==='build'&&z.S.targets.train.kcal===2222&&z.S.targets.rest.kcal===2222&&z.S.profile.tgh===1&&!z.S.conf.length,z.S)}
    const h=c(new1);h.profile.tgh=1;T('… typed ones stay',X.merge(d,h,B0,false,99).S.targets.train.kcal===2400)}
   /* the other phone has a version that does not write the time: nothing is lost, the person is asked */
   const o=mk('build',.2,2700,2600);delete o.profile.goalAt;const q=X.merge(new1,o,B0,false,99);T('an old version: the other goal is kept to choose',(q.S.conf||[]).some(x=>x.k==='profile:goals'));}

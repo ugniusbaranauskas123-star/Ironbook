@@ -22,11 +22,11 @@ def run(lang,pg):
   pg.goto(f'http://localhost:{PORT}/index.html');pg.wait_for_timeout(600)
   pg.evaluate(f"()=>new Promise(r=>__d.setLang('{lang}',r))");pg.wait_for_timeout(600)
   grab('welcome')
-  OA="{name:'U',age:22,want:'all',goal:'build',rate:.35,gt:1,train:['gym','cardio'],cardio:['Running'],lvl:'exp',prog:'ul',h0:'y',h1:'n',h2:'n',h3:'n',bgd:4,bgm:'45',bge:'home',focus:'str',pain:['k'],dis:['sq'],sex:'m',height:182,weight:80,act:1.38,sport:[{k:'strength',n:3,min:60,i:2,on:true},{k:'run',n:2,min:30,i:1,on:false},{k:'swim',n:1,min:30,i:3,on:true}],meals:4,avoid:['fish'],bfast:[],powder:'no',fav:[]}"
-  for st in 'low age want goal rate train cardio lvl hc days min place focus prog pain dis sex height weight move sport diet meals avoid bfast powder fav name sum'.split():
-    for n,more in enumerate({'rate':["{}","{goal:'lose',rate:.3}"],'train':["{}","{want:'log'}","{age:17}"],'sum':["{}","{want:'food',sex:'',height:'',weight:'',act:'',skip:['sex','height','weight','move']}","{lvl:'back',hok:'',goal:'keep',rate:''}","{lvl:'new',hok:'y',goal:'lose',rate:.5}","{want:'train',lvl:'new',h0:'',hno:1}","{want:'log'}","{age:17}"]}.get(st,["{}"])):
+  OA="{con:'y',name:'U',age:22,want:'all',goal:'build',rate:.35,gt:1,train:['gym','cardio'],cardio:['Running'],lvl:'exp',prog:'ul',h0:'y',h1:'n',h2:'n',h3:'n',bgd:4,bgm:'45',bge:'home',focus:'str',pain:['k'],dis:['sq'],sex:'m',height:182,weight:80,act:1.38,sport:[{k:'strength',n:3,min:60,i:2,on:true},{k:'run',n:2,min:30,i:1,on:false},{k:'swim',n:1,min:30,i:3,on:true}],meals:4,avoid:['fish'],bfast:[],powder:'no',fav:[]}"
+  for st in 'low age want goal rate train cardio lvl con hc days min place focus prog pain dis sex height weight move sport diet meals avoid bfast powder fav name sum'.split():
+    for n,more in enumerate({'rate':["{}","{goal:'lose',rate:.3}"],'train':["{}","{want:'log'}","{age:17}"],'sum':["{}","{want:'food',sex:'',height:'',weight:'',act:'',skip:['sex','height','weight','move']}","{lvl:'back',hok:'',goal:'keep',rate:''}","{lvl:'new',hok:'y',goal:'lose',rate:.5}","{want:'train',lvl:'new',h0:'',hno:1}","{want:'log'}","{age:17}","{con:'n',lvl:'new'}"]}.get(st,["{}"])):
       pg.evaluate(f"()=>{{const d=__d;d.S.onb=false;d.wInit();Object.assign(d.W.O,{OA},{more});d.W.step='{st}';d.render()}}");pg.wait_for_timeout(120);grab(f'onb {st} {n}')
-  for st,q in (('age',"{age:''}"),('want',"{want:''}"),('height',"{height:'40'}"),('weight',"{weight:'2'}"),('hc',"{h1:''}")):
+  for st,q in (('age',"{age:''}"),('want',"{want:''}"),('height',"{height:'40'}"),('weight',"{weight:'2'}"),('hc',"{h1:''}"),('con',"{con:''}")):
     pg.evaluate(f"()=>{{const d=__d;d.wInit();Object.assign(d.W.O,{OA},{q});d.W.step='{st}';d.render();document.querySelector('#wgo').click()}}");pg.wait_for_timeout(80);grab('error '+st)
   pg.evaluate(f"()=>{{const d=__d;d.wInit();Object.assign(d.W.O,{OA});d.A.onbdone()}}");pg.wait_for_timeout(1900)
   # no target, later questions, Edit goals

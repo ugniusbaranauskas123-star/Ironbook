@@ -1,5 +1,5 @@
 """Sign-in rule, reset and backups, and (--age) the age limits between two phones. The app is served from memory: nothing is written to disk.
-Usage: python3 account_test.py <app folder> [--age <version before folder>]   (workout_test.py beside it, or its path in WORKOUT_TEST)"""
+Usage: python3 account_test.py <app folder> [--only=delete] [--age <version before folder>]   (workout_test.py beside it, or its path in WORKOUT_TEST)"""
 import sys,os
 ARG=sys.argv[1:];APP=os.path.abspath(ARG[0]);AGE=os.path.abspath(ARG[ARG.index('--age')+1]) if '--age' in ARG else None
 WT=os.environ.get('WORKOUT_TEST') or os.path.join(os.path.dirname(os.path.abspath(globals().get('__file__','x'))),'workout_test.py')
@@ -49,8 +49,73 @@ def keys(v):
     for k,x in v.items():yield k;yield from keys(x)
   elif isinstance(v,list):
     for x in v:yield from keys(x)
+# ---------- deleting the account: a made-up photo store beside the made-up server
+STORE={};GONE=set();CALLS=[];CO={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}
+def store(p,F):# F: what goes wrong. list=n: the first n lists fail; remove=n: the n-th removal fails; refuse={names}: not removed, no error; cut='remove'|'rpc'|'after': the connection is lost there; rpc=True: the server says no
+  def f(r):
+    q=r.request;u=U.urlparse(q.url).path;J=lambda o,s=200:r.fulfill(status=s,headers={**CO,'content-type':'application/json'},body=json.dumps(o))
+    if q.method=='OPTIONS':return r.fulfill(status=204,headers=CO)
+    if p.ph['down']:return r.abort()
+    me=json.loads(base64.urlsafe_b64decode(q.headers['authorization'].split('.')[1]+'=='))['sub'];CALLS.append(q.method+' '+u.split('/v1/')[1])
+    if u.endswith('/auth/v1/user'):return J({'code':'user_not_found','message':'User from sub claim in JWT does not exist'},403) if me in GONE else J(session(me)['user'])
+    if 'rpc/delete_my_account' in u:
+      if F.get('rpc'):return J({'message':'internal','code':'XX000'},500)
+      if F.get('cut')=='rpc':p.ph['down']=True;return r.abort()
+      ROWS.pop(me,None);GONE.add(me)
+      if F.get('cut')=='after':F.pop('cut');return r.abort()
+      return J(None)
+    b=json.loads(q.post_data or '{}');L=STORE.setdefault(me,[])
+    if '/object/list/' in u:
+      if F.get('hold') is not None and len(F['hold'])<1:F['hold'].append(lambda:J([{'name':n,'id':n} for n in L] if b['prefix']==me else []));return
+      if F.get('list'):F['list']-=1;return J({'statusCode':'500','error':'x','message':'broken'},500)
+      return J([{'name':n,'id':n} for n in L[b.get('offset') or 0:][:min(1000,b['limit'])]] if b['prefix']==me else [])
+    if q.method=='DELETE':
+      if 'remove' in F:
+        F['remove']-=1
+        if F['remove']==0:return J({'statusCode':'500','error':'x','message':'broken'},500)
+      if F.get('cut')=='remove' and sum(c.startswith('DELETE') for c in CALLS)==2:p.ph['down']=True;return r.abort()
+      N={n[len(me)+1:] for n in b['prefixes'] if n.startswith(me+'/')}-set(F.get('refuse',()));STORE[me]=[n for n in L if n not in N];return J([{'name':me+'/'+n} for n in L if n in N])
+    return J([])
+  for x in('**/storage/v1/**','**/auth/v1/user','**/rpc/delete_my_account'):p.c.route(x,f)
+def photos(n):return [f'2026-01-01_{i:05}.jpg' for i in range(n)]+[f'.t_2026-01-01_{i:05}.jpg' for i in range(n)]
+def delgo(p,again=False):
+  if not again:p.js("A.delacct({})");p.p.wait_for_selector('#modal:not([hidden]):not(.prep) [data-a=delgo]')
+  p.p.wait_for_timeout(500);p.p.click('[data-a=delgo]');p.p.wait_for_function("()=>!__d.USER||document.querySelector('#dele')",timeout=60000);p.p.wait_for_timeout(200);e=p.p.query_selector('#dele');return e.inner_text() if e else ''
+def deletion(b,new):
+  def start(n,F):
+    alone();GONE.clear();CALLS.clear();STORE.clear();STORE[UA_]=photos(n);STORE[UB]=photos(2);row(UA_);row(UB,'b');p=Phone(b,new,UA_,data(UA_));p.F=F;store(p,F);p.synced();p.js("d.hSet({pain:['k']})");return p
+  def gone(p,t):
+    T(t+': account and photos gone on the server',UA_ in GONE and not STORE[UA_] and UA_ not in ROWS,(len(STORE[UA_]),GONE));T(t+': nothing left on the phone, sign-in screen',out(p) and notok(p) and UA_ not in p.p.evaluate("()=>JSON.stringify(localStorage)"),p.p.evaluate("()=>Object.keys(localStorage)"))
+    T(t+': the other account untouched',STORE[UB]==photos(2) and UB in ROWS and UB not in GONE);T(t+': no errors',not p.errs,p.errs)
+  def kept(p,t,e,*w):
+    T(t+': the account is still there',UA_ in ROWS and UA_ not in GONE and isin(p) and UA_ in saved(p));T(t+': says why and what to do',all(x in e for x in w),e)
+  for n in(0,3,2300):
+    p=start(n,{});e=delgo(p);T(f'{n} photos: no message about an error',not e,e);gone(p,f'{n} photos');i=[k for k,c in enumerate(CALLS) if 'delete_my_account' in c];T(f'{n} photos: the account last, once, after an empty list',len(i)==1 and i[0]==len(CALLS)-1 and 'list' in CALLS[i[0]-1],CALLS[-3:])
+  p=start(3,{});p.js("A.delacct({})");p.p.wait_for_timeout(600);x=modal(p);T('the sheet: what goes, what stays, cannot be undone',all(w in x for w in('What will be deleted','All progress photos','What stays','Backup files','coach','other phones',"can't be undone")),x);p.js("A.mclose()");p.p.wait_for_timeout(300);T('Cancel: nothing happened',not CALLS or not any('DELETE' in c or 'delete_my' in c for c in CALLS))
+  p=start(3,{'list':1});e=delgo(p);kept(p,'list fails',e,'did not delete all photos');T('list fails: photos untouched',STORE[UA_]==photos(3));T('… second try',not delgo(p,True));gone(p,'… second try')
+  p=start(300,{'remove':2});e=delgo(p);kept(p,'second portion fails',e,'did not delete all photos','Try again');T('… the first 100 photos are gone (and later their small copies), the rest is there',len([x for x in STORE[UA_] if x[0]!='.'])==200 and len(STORE[UA_]) in(400,500),len(STORE[UA_]));T('… second try',not delgo(p,True));gone(p,'… second try')
+  one=photos(3)[4];p=start(3,{'refuse':[one]});e=delgo(p);kept(p,'refused without an error',e,'did not delete all photos');T('… only the refused one is left',STORE[UA_]==[one],STORE[UA_]);p.F['refuse']=[];T('… second try',not delgo(p,True));gone(p,'… second try')
+  p=start(300,{'cut':'remove'});e=delgo(p);kept(p,'connection lost between portions',e,'Check your connection');p.F.pop('cut');p.ph['down']=False;T('… second try',not delgo(p,True));gone(p,'… second try')
+  p=start(3,{'cut':'rpc'});e=delgo(p);kept(p,'connection lost before the account',e,'photos are deleted','Check your connection');T('… photos are gone',not STORE[UA_]);p.F.pop('cut');p.ph['down']=False;p.reload();T('… second try after another start',not delgo(p));gone(p,'… second try')
+  p=start(3,{'cut':'after'});e=delgo(p);T('answer lost after deleting: the app finds out by itself',not e,e);gone(p,'answer lost')
+  p=start(3,{'rpc':True});e=delgo(p);kept(p,'the server refuses the account',e,'account is still here')
+  p=start(3,{});p.ph['down']=True;p.c.set_offline(True);e=delgo(p);kept(p,'offline',e,'Check your connection');p.c.set_offline(False);p.ph['down']=False
+  # the account is changed while photos are being deleted (review v106): never the other account
+  p=start(3,{'hold':[]});p.js("A.delacct({})");p.p.wait_for_selector('#modal:not([hidden]):not(.prep) [data-a=delgo]');p.p.wait_for_timeout(500);p.p.click('[data-a=delgo]')
+  for _ in range(40):
+    p.p.wait_for_timeout(50)
+    if p.F['hold']:break
+  p.js("d.leaveNow('local')");p.p.wait_for_timeout(300);T('signing out waits while deleting',isin(p) and UA_ in saved(p))
+  p.p.evaluate("s=>{for(const st of [localStorage,sessionStorage])if(st.getItem('"+AK+"'))st.setItem('"+AK+"',s)}",json.dumps(session(UB)));p.F['hold'][0]();p.p.wait_for_timeout(1500)
+  T('another sign-in meanwhile: neither account is deleted',not GONE and UA_ in ROWS and UB in ROWS and not any('delete_my_account' in c for c in CALLS),CALLS[-4:]);T('… photos of both are there',STORE[UB]==photos(2) and STORE[UA_]==photos(3),STORE)
+  # one photo: "deleted" only when it is really gone
+  ph=photos(1)[0]
+  for F,w in(({},'Photo deleted'),({'refuse':[ph]},'Could not delete'),({'remove':1},'Could not delete')):
+    p=start(1,F);p.js("const b=document.createElement('button');b.dataset.a='phdel';b.dataset.v=a;b.textContent='x';A.phdel({v:a},b)",UA_+'/'+ph);p.p.wait_for_timeout(600);p.p.click('[data-a=hardok]');x=waitfor(p,f"()=>[...document.querySelectorAll('.toast')].some(t=>t.innerText.includes('{w}'))");T(f'one photo {F}: {w}',x and (ph in STORE[UA_])==bool(F),STORE[UA_])
 with sync_playwright() as pw:
   BR=b=pw.chromium.launch(args=['--proxy-server=direct://','--host-resolver-rules=MAP *.supabase.co 127.0.0.1:9']);s1=serve(copyapp(APP));new=f'http://127.0.0.1:{s1.server_port}/index.html'
+  deletion(b,new)
+  if '--only=delete' in ARG:alone();print(f'passed {ok}, failed {bad}');sys.exit(bad>0)
   # ---------- 1. sign-in rule
   p=norem(b,new);k=saved(p);T('no tick: in after a reload of the same tab',isin(p));away(p,1.5);T('no tick: 1.5 min away stays in',isin(p));away(p,2.5);T('no tick: 2.5 min away signs out',out(p) and notok(p));T('… data stays on the phone',json.loads(saved(p))['p']['ka']['cloud']==UA_ and json.loads(saved(p))['p']['ka']['templates']==json.loads(k)['p']['ka']['templates']);signin(p,UA_);T('… and is there after signing in',isin(p) and p.js("return S.templates.length")==2);T('sign-in rule: no errors',not p.errs,p.errs)
   p=norem(b,new);closeopen(p);T('no tick: closing signs out',out(p) and notok(p))

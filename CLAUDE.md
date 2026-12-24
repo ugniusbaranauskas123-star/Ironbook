@@ -276,3 +276,6 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Text is at least 4.5:1: white on `--ac`, dark on `--pos`; `--rp` on `--raise` and `--rk` anywhere are too dark for small text, so use neutral text beside a coloured mark.
 - Nothing logged = no rings, bars, zeros or dashes: `goalBox(g)` (the target) and the way to add food; without a target `noTgtDay()`; under 18 neither. The first food brings the rings (they turn from 0). New stats and charts: hide what has no data and say what to do.
 - Test: `python3 tools/colors_test.py [--shots=<folder>] [--lang=lt] [--w=320] [--scale=1.3]`.
+
+## Change numbers (v105)
+- `S._t` only through `nextT()`: unique on every phone, also with a late clock. Two equal numbers made a phone take the other's data for its own and lose a change. Never `Date.now()` or `+1` alone.

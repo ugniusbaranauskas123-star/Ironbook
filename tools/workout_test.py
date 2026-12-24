@@ -201,6 +201,16 @@ try:
   A,B=two();i=A.js(DO);A.synced();B.synced();B.ph['down']=True;B.js("A.reopen({v:a});S.active.ex[0].sets[0].w='66';d.save()",i);A.js("S.sessions[0].notes='from A';d.save()");A.synced();B.day(1);A.day(1);B.reload();B.ph['down']=False;B.synced();A.synced();B.synced();x,y=A.ids(),B.ids();T('changed on both: one record on both, the other version kept to choose',x['ses']==[i]==y['ses'] and once(A,i)==1 and y['conf']==1,(x,y))
   A,B=two();i=A.js(DO);A.synced();B.synced();A.js("A.reopen({v:a})",i);LOSE[0]=1;A.p.evaluate("()=>{document.querySelectorAll('.toast').forEach(t=>t.remove());return __d.sync()}");A.day(1);A.reload();A.synced();B.day(1);B.synced();B.js("A.tab({v:'today'})");B.synced();A.synced();T('answer lost on the way: still one record',A.ids()['ses']==[i]==B.ids()['ses'] and A.ids()['conf']==0,(A.ids(),B.ids()))
   A,B=two();i=A.js(DO);A.synced();B.synced();j=B.js(DO.replace('templates[0]','templates[1]'));A.js("A.reopen({v:a})",i);A.synced();B.synced();A.synced();T('A reopens while B finishes another: both there',once(A,i)==1 and once(A,j)==1 and once(B,i)==1,(A.ids(),B.ids()));A.day(1);B.day(1);A.reload();A.synced();B.reload();B.synced();A.synced();T('… next day both finished',sorted(A.ids()['ses'])==sorted([i,j])==sorted(B.ids()['ses']) and not A.ids()['open'],(A.ids(),B.ids()))
+  # both phones have a late clock (moved back, or a third phone was ahead): each change must keep its own number, nothing is lost
+  for r in range(3):
+    A,B=two()
+    for q in(A,B):q.p.evaluate("()=>{__d.S._t+=864e5}")
+    A.js("S.profile.notes0=1;d.save()");A.synced();B.synced()
+    for q in(A,B):q.ph['down']=True
+    A.js("S.weights.push({date:'2026-12-01',kg:71});d.save()");B.js("S.weights.push({date:'2026-12-02',kg:72});d.save()");B.p.evaluate("()=>__d.sync()")
+    for q in(A,B):q.ph['down']=False
+    LOSE[0]=0;A.synced();B.synced();A.synced();B.synced();w=[q.js("return S.weights.map(x=>x.kg).filter(k=>k===71||k===72).sort()") for q in(A,B)];T('late clocks: both changes stay on both phones',w==[[71,72],[71,72]],w)
+  T('two phones never take the same number',len({A.p.evaluate("()=>{__d.save();return __d.S._t}"),B.p.evaluate("()=>{__d.S._t="+str(10**13)+";__d.save();return __d.S._t}")})==2)
   # one phone still has the version before
   A,B=two(new,oldu);i=A.js(DO);A.synced();B.synced();A.js("A.reopen({v:a})",i);A.synced();B.synced();B.day(1);B.reload();B.synced();T('old phone puts it aside',B.ids()['open']==[i],B.ids());A.day(1);A.synced();A.js("A.tab({v:'today'})");A.synced();B.synced();x,y=A.ids(),B.ids();T('… the new phone brings it back, once on both',x['ses']==[i]==y['ses'] and not x['open'] and not y['open'],(x,y));T('… complete',has((B.hist(),B.opened(i))[1]))
   A,B=two(oldu,new);i=A.js(DO);A.js("A.reopen({v:a})",i);A.day(1);A.reload();A.synced();B.day(1);B.synced();h=B.hist();T('hidden by the old phone: visible on the new one',len(h)==1 and 'Unfinished' in h[0],h);T('… and unchanged',B.ids()['open']==[i] and has(B.opened(i)))

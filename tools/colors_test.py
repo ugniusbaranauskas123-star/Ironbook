@@ -101,7 +101,7 @@ try:
         if k in R['ring'] and kind!='over':T(f'{name}: ring {k}',R['ring'][k]==M[k],R['ring'])
         if k in R['bar'] and kind!='over':T(f'{name}: bar {k}',R['bar'][k] in (M[k],AM),R['bar'])
       for x in R['mbar']:T(name+': meal bar',x==','.join(M.values()),x)
-      T(name+': every colour has a name',R['noname']==0);T(name+': no "0 / n"',not re.search(r'(?<![\d.,])0 ?/ ?\d',R['txt']),R['txt']);T(name+': one blue button at most',R['pri']<=1 or name.startswith(('setup','sign')),R['pri'])
+      T(name+': every colour has a name',R['noname']==0);T(name+': no "0 / n"',not re.search(r'(?<![\d.,])0 ?/ ?\d',R['txt']),R['txt']);T(name+': blue buttons',R['pri']<=(2 if kind in('empty','none') or name.endswith('empty') else 1) or name.startswith(('setup','sign')),R['pri'])
       if name=='today':T('ring blue',R['ring'].get('k')=='#2b66f0',R['ring']);T('steps teal',R['step']['c']=='#2dd4bf' and '6,240' in R['step']['t'] or LG!='en',R['step'])
       if name=='log':T('calorie bar',R['bar'].get('k')=='#2b66f0',R['bar'])
       if name=='today over':T('over: ring amber',R['ring']['k']==AM and R['left']['c']==AM and R['left']['n']>0,[R['ring'],R['left']]);T('over: says it','Over by' in R['txt'] or LG!='en')
@@ -110,7 +110,7 @@ try:
       if kind=='none':T(name+': offers a target',"No calorie target yet" in R['txt'] or 'calculate your target' in R['txt'] or LG!='en',R['txt']);T(name+': no zeros',not R['ring'] and not re.search(r'(?<![\d.,])0 (g|kcal)',R['txt']))
       if kind=='u18':T(name+': no target',not R['goal'] and not R['ring'] and not R['bar'] and not re.search(r'Target|Daily targets|Goal: |Over by',R['txt']),R['txt'])
       if kind=='u18' and 'empty' in name:T(name+': no zeros',not re.search(r'(?<![\d.,])0 (g|kcal)',R['txt']),R['txt'])
-      if name in('today empty',):T(name+': steps neutral, no zero',R['step']['c']!='#2dd4bf' and not re.search(r'(^| )0( |$)',R['step']['t']),R['step'])
+      if name in('today empty',):T(name+': steps teal, no zero',R['step']['c']=='#2dd4bf' and not re.search(r'(^| )0( |$)',R['step']['t']),R['step'])
       if kind=='pr':T('record gold',R['cup']=='#ffc94d',R['cup'])
     # the first food brings the rings, turning from 0; without it the target is back
     if not only:

@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=104">
-<link rel="apple-touch-icon" href="icon-180.png?v=104">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=105">
+<link rel="apple-touch-icon" href="icon-180.png?v=105">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -889,15 +889,15 @@ html.txl .hm .grid2>label.f:has(select){grid-column:1/-1}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=104"></script>
-<script src="planner.js?v=104"></script>
-<script src="flow.js?v=104"></script>
-<script src="lang/master.js?v=104"></script>
-<script src="lang/rev.js?v=104"></script>
-<script src="supabase.js?v=104"></script>
-<script src="sync.js?v=104"></script>
-<script src="meals.js?v=104"></script>
-<script src="motion.js?v=104" defer></script>
+<script src="foods.js?v=105"></script>
+<script src="planner.js?v=105"></script>
+<script src="flow.js?v=105"></script>
+<script src="lang/master.js?v=105"></script>
+<script src="lang/rev.js?v=105"></script>
+<script src="supabase.js?v=105"></script>
+<script src="sync.js?v=105"></script>
+<script src="meals.js?v=105"></script>
+<script src="motion.js?v=105" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1200,7 +1200,7 @@ function migrate(x){if(!x)return x;const p=x.profile||(x.profile={});
    The copy on this phone gets the mark after joining, as a change of its own (sync1, loadMe) */
 function migrateR(x){const v=((x||{}).profile||{}).u18;migrate(x);if(x){if(v==null)delete x.profile.u18;else x.profile.u18=v}return x}
 /* a mark added when the app opens (first start after the update) counts as a change too, so it is sent */
-const migrateP=x=>{const v=((x||{}).profile||{}).u18;migrate(x);if(x&&x.profile.u18!==v&&x._t)x._t++};
+const migrateP=x=>{const v=((x||{}).profile||{}).u18;migrate(x);if(x&&x.profile.u18!==v&&x._t)x._t=nextT(x._t)};
 try{Object.values(ALL.p).forEach(migrateP)}catch(e){DEAD=RAW||'?';ALL=blank();Object.values(ALL.p).forEach(migrate)}RAW=null;
 let S=ALL.p[ALL.cur];
 /* everything is written to the phone here. If that fails (no free space), a warning stays on screen until saving works again */
@@ -1210,7 +1210,9 @@ function saveWarn(bad){saveBad=bad;setTimeout(syDraw,0);const o=document.getElem
 /* the answers a beginner plan was made for. Painful areas are health: they stay on this phone (ironbook.health, pk), never in the synced key. Keys of v98 and earlier had them: cleaned at the first save */
 const painSig=()=>JSON.stringify(hGet().pain||[]),bgSet=(p,key)=>{p.bgKey=key;hSet({pk:painSig()})},
   bgClean=p=>{if((S.conf||[]).some(c=>c.k==='profile:bgKey'))S.conf=S.conf.filter(c=>c.k!=='profile:bgKey');const k=p&&p.bgKey,i=typeof k==='string'?k.indexOf(']['):-1;if(i<0)return;let d=[];try{d=JSON.parse(k.slice(i+1))[1]||[]}catch(e){}p.bgKey=k.slice(0,i+1)+(d.length?JSON.stringify({d}):'')};
-function save(){uMark(S.profile);bgClean(S.profile);S._t=Math.max(Date.now(),(S._t||0)+1);ALL.p[ALL.cur]=S;store();if(typeof authMove==='function')authMove();if(typeof schedulePush==='function')schedulePush()}
+/* the number of a change must differ on every phone: two phones with a late clock both took "last + 1", and one phone then believed that the other's data on the server was its own (its change was lost) */
+function nextT(t){const n=Date.now(),l=+t||0;return n>l?n+Math.random():l+1+Math.random()*1e6}
+function save(){uMark(S.profile);bgClean(S.profile);S._t=nextT(S._t);ALL.p[ALL.cur]=S;store();if(typeof authMove==='function')authMove();if(typeof schedulePush==='function')schedulePush()}
 /* a workout that is going on right now: started less than 6 hours ago and not an earlier day */
 const WK_MS=6*3600*1000;
 const wkNow=a=>{const d=a&&a.t0?Date.now()-a.t0:-1;return !!a&&!a.past&&d>=0&&d<WK_MS};
@@ -1989,7 +1991,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v104</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v105</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span>${genOk(x.profile)?` · ${r0(x.targets.rest.kcal)} kcal`:''}</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -2094,7 +2096,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=104';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=105';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 /* the chosen language first, then the phone's own languages, then the rest */
 function langModal(){const own=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase()),rank=c=>{const l=c.toLowerCase(),i=own.findIndex(x=>x===l||x.split('-')[0]===l);return c===LANG?-1:i<0?99:i};
   openModal('Language',`<div id="mlist" class="lgs">${LANGS.slice().sort((a,b)=>rank(a[0])-rank(b[0])).map(([c,n])=>`<button data-a="setlang" data-v="${c}" lang="${c}" data-noi18n${c===LANG?' class="on" aria-current="true"':''}>${c===LANG?`<span>${esc(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:esc(n)}</button>`).join('')}</div>`);const l=$('#mlist');if(l)l.scrollTop=0}
@@ -2182,7 +2184,7 @@ async function sync1(u){await authed();
         const sent=(m.s||[]).find(x=>x.t===R._t&&sy===R._t),b=sent?sent.b:m.b||null,g=SYNC.merge(st,R,b,Date.parse(at)>(bootT[u]||st._t||0)+2000,Date.now(),!!b&&sy!==R._t);
         const hc0=(st.profile.hcon||{}).at;if(g.changed){if(fmOn&&g.S.active!==st.active)return 'wait';for(const k in st)if(!(k in g.S))delete st[k];Object.assign(st,g.S)}
         const u0=st.profile.u18;uMark(st.profile);const mk=[st.profile.u18!==u0,S===st&&hcArrive(hc0)].some(Boolean);if(mk)g.same=false;
-        delete st.sy;st._t=g.same?R._t||Date.now():Math.max(Date.now(),(st._t||0)+1);store();
+        delete st.sy;st._t=g.same?R._t||Date.now():nextT(st._t);store();
         m.at=at;m.b=SYNC.base(R);m.s=[];m.t=g.same?st._t:0;syPut(u);if(st.onb)wDrop(u);
         if(g.changed||mk)render();if(g.conf)toast('Changed in two places')}
       else if(!R||!R.onb)m.at=at;
@@ -2206,7 +2208,7 @@ async function loadMe(){if(!sb||!USER)return;const u=USER.id;let row=null;try{aw
     if(USER&&USER.id===u&&!ME_READY){if(wDraft(u)&&unused(S)){S.cloud=u;save();NOCON=true;ME_READY=true;render();return}LOADERR=true;ME_READY=true;render()}return}
   if(!USER||USER.id!==u)return;if(profOf(u)){LOADERR=false;ME_READY=true;render();sync();return}
   const R=migrateR(row.data),free=unused(S),m=SY[u]={at:row.updated_at||null};
-  if(R&&inUse(R)){delete R.sy;const k=free?ALL.cur:uid();ALL.p[k]=Object.assign(R,{cloud:u});ALL.cur=k;S=ALL.p[k];m.b=SYNC.base(S);m.t=S._t;const w=S.profile.u18;uMark(S.profile);if(S.profile.u18!==w)S._t=(S._t||0)+1;store();jdel(AGE_K);m.ok=Date.now();m.s=[];syPut(u);authMove()}
+  if(R&&inUse(R)){delete R.sy;const k=free?ALL.cur:uid();ALL.p[k]=Object.assign(R,{cloud:u});ALL.cur=k;S=ALL.p[k];m.b=SYNC.base(S);m.t=S._t;const w=S.profile.u18;uMark(S.profile);if(S.profile.u18!==w)S._t=nextT(S._t);store();jdel(AGE_K);m.ok=Date.now();m.s=[];syPut(u);authMove()}
   else{if(!free&&!(S.pre&&!S.cloud)){const k=uid();ALL.p[k]=migrate(fresh(''));ALL.cur=k;S=ALL.p[k];W.O=null}delete S.pre;S.cloud=u;save()}
   LOADERR=false;NOCON=false;syFirst=false;ME_READY=true;setMe(row);render();netDraw();afterFirst();sync()}
 addEventListener('online',()=>{syN=0;if(LOADERR)A.loadagain();else if(USER)sync();netDraw()});
@@ -3094,7 +3096,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
   SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
   /* the chosen language is kept for opening without a connection too */
-  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=104').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=105').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),dayTarget:d=>dayTarget(d),save:()=>save(),render:()=>render()};
 }

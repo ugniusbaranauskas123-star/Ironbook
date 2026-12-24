@@ -683,6 +683,9 @@ html.net #timer{bottom:calc(106px + env(safe-area-inset-bottom))}html.net #btt{b
 .hlp p{margin:0 0 16px;font-size:calc(16px*var(--fs));line-height:1.5;color:var(--sec);overflow-wrap:break-word}#modal #mlist.hlp{padding-bottom:24px;overscroll-behavior:contain}#modal#modal .hlp>button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:var(--card2);font-size:calc(16px*var(--fs));font-weight:500;color:var(--ink);text-align:center}
 #modal .repi{margin:0;padding:12px;border-radius:12px;background:var(--card2);font:calc(14px*var(--fs))/1.45 Inter,system-ui,sans-serif;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;text-align:start;direction:ltr}
 #modal#modal .ask .abt{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 16px;border-radius:12px;background:var(--ac);color:#fff;font-size:calc(16px*var(--fs));line-height:1.3;font-weight:600;text-decoration:none;text-align:center}#modal#modal .ask .abt:active{transform:scale(.97)}#modal#modal .ask .pri{background:var(--ac);color:#fff}
+/* the same list and tick box on the question of the setup */
+.wzc .hl{margin:0;padding-inline-start:20px;display:grid;gap:8px;line-height:1.45;overflow-wrap:break-word}.wzc .hct{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:center;min-height:44px;padding:8px 0;line-height:1.45;font-weight:500;cursor:pointer}
+.wz.wz .wzc .hct input{-webkit-appearance:none;appearance:none;width:24px;height:24px;min-height:0;margin:0;padding:0;border:1.5px solid var(--edge);border-radius:8px;background:var(--field) center/18px no-repeat}.wz.wz .wzc .hct input:checked{border-color:var(--ac);background-color:var(--ac);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
 /* language sheet: the chosen one first, the rest in two columns */
 #modal .sheet{max-height:88dvh}
 #modal #mlist.lgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(132px*var(--fs))),1fr));gap:8px;align-content:start;padding:4px 0 16px;overscroll-behavior:contain}
@@ -1038,7 +1041,7 @@ function ageBox(){const p=S.profile,s=ageState(p.age);return s==='ok'?`<div clas
   :s==='none'?'<div class="agb"><h2>Add your age to get plans and targets</h2><p class="note">Enter your age, from 16 to 100.</p></div>'
   :uBox(s==='low')}
 const uBox=low=>`<div class="agb"><h2>${low?'Ironbook is for people 16 and older.':'At 16–17 you keep your own log'}</h2><p class="note">Log workouts, food, weight and photos, build your own workout days and meals, and work with a coach. Ready-made programs, generated plans and calorie targets start at 18.</p></div>`;
-const ageState=window.IB_PLAN.ageState,ageOk=window.IB_PLAN.ageOk,genOk=window.IB_PLAN.genOk,bgAge=p=>!genOk(p),bgAllowed=p=>{const h=hGet().hc;return !bgAge(p)&&!!h&&(!h.yes||!!h.ok)};
+const ageState=window.IB_PLAN.ageState,ageOk=window.IB_PLAN.ageOk,genOk=window.IB_PLAN.genOk,bgAge=p=>!genOk(p),bgAllowed=p=>{const h=hGet().hc;return !bgAge(p)&&!hcOff(p)&&!!h&&(!h.yes||!!h.ok)};
 /* ---------- consent for body and health data ----------
    p.hcon = {v:1, at:when, on:true|false}: only the decision, it syncs and the newest one counts (sync.js). d:1 = "and delete": the other phones delete theirs too when it arrives (hcArrive).
    No p.hcon = not asked yet: what is saved keeps working. Everything that saves new body or health data goes through hNeed(fn). Without consent calcTargets() gives nothing. */
@@ -1046,13 +1049,14 @@ const HCON_V=1,HCK=['weight','height','sex','bf'],hcOn=p=>{const h=(p||S.profile
   hcSave=(on,d)=>{S.profile.hcon=Object.assign({v:HCON_V,at:new Date().toISOString(),on:!!on},d?{d:1}:{});save()};
 let hcFn=null;
 /* the same text for the sheet and for the setup */
-const hcText=()=>`<p>Ironbook needs your permission to use:</p>${ulN(['Weight, height, sex and body fat','Progress photos','Answers to the health questions and painful areas. They stay only on this phone.'])}<p class="s">What for: calorie targets, your weight trend and a training plan that suits you. A coach sees weight, height and photos only if you join one.</p>`,
+const hcWhy='What for: calorie targets, your weight trend and a training plan that suits you. A coach sees weight, height and photos only if you join one.',hcList0=()=>ulN(['Weight, height, sex and body fat','Progress photos','Answers to the health questions and painful areas. They stay only on this phone.']),
+  hcText=()=>`<p>Ironbook needs your permission to use:</p>${hcList0()}<p class="s">${hcWhy}</p>`,
   hcTick=on=>`<label class="hct"><input type="checkbox" id="hcok"${on?' checked':''}><span>I agree that Ironbook uses my body and health data for this</span></label>`;
 function hcSheet(fn){hcFn=fn||null;openModal('Body and health data',`<div class="ask">${hcText()}${hcTick()}<p class="ferr" id="hcoke" role="alert" hidden>Tick the box if you agree.</p><p class="s">Without it you can still log workouts and food. You can change your mind any time in Me.</p><button class="pri" data-a="hcyes">Allow</button><button class="keep" data-a="hcno">Not now</button><button class="lnk" data-a="hclegal">Privacy policy</button></div>`)}
 const hNeed=fn=>hcOn()?fn():hcSheet(fn);
-/* people from before this version are asked once, on a quiet Today screen after syncing (another phone may have the answer). Closed without an answer = asked again only when such data is entered */
-let hcT=0;const hcAskable=()=>S.onb&&!S.profile.hcon&&!hGet().cq&&!(S.active&&S.active.t0)&&tab==='today'&&!uiBusy()&&!fmOn&&!document.hidden;
-function hcOnce(){clearTimeout(hcT);if(hcAskable())hcT=setTimeout(()=>{if(!hcAskable())return;hSet({cq:1});hcSheet()},1500)}
+/* people from before this version are asked once, on a quiet Today screen after syncing (another phone may have the answer). At most once a day, only somebody who has such data, never over a workout, a sheet or typing */
+let hcT=0;const hcAskable=()=>ME_READY&&!LOADERR&&S.onb&&!S.profile.hcon&&(S.weights.length>0||HCK.some(k=>S.profile[k])||!!S.photoConsent||!!hGet().hc||(hGet().pain||[]).length>0)&&hGet().cq!==today()&&!S.active&&tab==='today'&&!uiBusy()&&!fmOn&&!document.hidden;
+function hcOnce(){clearTimeout(hcT);if(hcAskable())hcT=setTimeout(()=>{if(!hcAskable())return;hSet({cq:today()});hcSheet()},1500)}
 /* everything the consent is about, on this phone; syncing removes it on the server. Targets typed by hand are the person's own and stay */
 function hcWipe(){const p=S.profile;S.weights=[];HCK.concat('tdee').forEach(k=>p[k]=null);if(!p.tgh)S.targets={train:{kcal:0,p:0,c:0,f:0},rest:{kcal:0,p:0,c:0,f:0}};S.photoConsent=null;S.conf=(S.conf||[]).filter(c=>!/^weights:|^targets:|^profile:(weight|height|sex|bf|tdee)$/.test(c.k));hSet({hc:undefined,pain:undefined,pk:undefined})}
 /* was = the decision before joining: "delete" that has just come from another phone is done here too, once */
@@ -1459,10 +1463,10 @@ const V={};
 let W={step:'hi',dir:1,O:null,edit:false};
 /* Which questions, in which order and what is still open: flow.js. Here are the screens. W.step = 'hi' (first screen), a question id, 'low' (under 16) or 'sum' (summary).
    W.edit = "Edit goals": opens on the summary and saves only what differs from W.o0 (wCh). W.one = one question opened from the summary of the first setup */
-const FL=window.IB_FLOW,wBlank=()=>({name:'',age:'',sex:'',height:'',weight:'',act:'',nosp:'',sport:[],want:'',goal:'',rate:'',train:[],cardio:[],lvl:'',h0:'',h1:'',h2:'',h3:'',hok:'',hre:'',hno:0,pain:[],dis:[],bgd:'',bgm:'',bge:'',focus:'',prog:'',diet:['all'],meals:4,avoid:[],bfast:[],powder:'',fav:[],skip:[]}),
+const FL=window.IB_FLOW,wBlank=()=>({name:'',age:'',sex:'',height:'',weight:'',act:'',nosp:'',sport:[],want:'',goal:'',rate:'',train:[],cardio:[],lvl:'',h0:'',h1:'',h2:'',h3:'',hok:'',hre:'',hno:0,pain:[],dis:[],bgd:'',bgm:'',bge:'',focus:'',prog:'',diet:['all'],meals:4,avoid:[],bfast:[],powder:'',fav:[],skip:[],con:'',conAt:''}),
   wAge=()=>W.edit?S.profile.age:W.O.age,/* Edit goals: the program is asked only when something about training was changed; own days without a ready-made program are an answer too */wTR=['want','train','cardio','lvl','hc','days','min','place','focus','prog','pain','dis'],wFull=O=>W.edit&&!wUp()&&!O.prog&&!wTR.some(wCh)?Object.assign({},O,{prog:'custom'}):O,
   wUp=()=>!!S.profile.u18&&ageOk(wAge()),/* turning plans on at 18, also in a new setup after a reset */
-  wCtx=()=>{const h=hGet().hc;return {edit:W.edit,one:!!W.one,held:!W.edit&&W.O.held===1,up:wUp(),hc:h?h.yes&&!h.ok?'wait':true:false,own:W.edit&&S.templates.length>0}};
+  wCtx=()=>{const h=hGet().hc;return {edit:W.edit,one:!!W.one,held:!W.edit&&W.O.held===1,up:wUp(),hc:h?h.yes&&!h.ok?'wait':true:false,own:W.edit&&S.templates.length>0,con:hcOn()}};
 function wInit(edit){const p=S.profile;W={step:'hi',dir:1,edit:!!edit,one:false,O:wBlank()};
   if(edit){Object.assign(W.O,FL.fromProfile(p,{program:PROGS[S.program]||['custom','beginner'].includes(S.program)?S.program:'',pain:hGet().pain,up:wUp()}),{dis:(p.dislike||[]).slice()});W.o0=JSON.parse(JSON.stringify(W.O));W.step=wUp()?FL.open(W.O,wCtx()):'sum';return}
   const a=ageHeld(),d=wDraft(wKey());if(a){W.O.age=a;W.O.held=1}if(d)wLoad(d)}
@@ -1516,6 +1520,7 @@ const WQ={
   prog:()=>['Pick your gym split','It fills your workout days. You can change them later.',wOpts('prog',Object.entries(PROGS).map(([k,g])=>[k,g.name,g.days+' · '+g.t.map(x=>trText(x[0])).join(', ')]).concat([['custom','Custom program','Build every workout yourself from 100+ exercises']]))],
   pain:()=>['Anything that hurts?','We leave out exercises that load these areas.',wChips('pain',PAIN_A)+'<p class="note">Nothing hurts? Just tap Continue.</p>'],
   dis:()=>["Exercises you don't want",'Pick all that fit you.',wChips('dis',BG_DIS)],
+  con:O=>['Body and health data','Ironbook needs your permission to use:',hcList0()+`<p class="note">${hcWhy}</p>${hcTick(O.con==='y')}<p class="note">Without it you can still log workouts and food. You can change your mind any time in Me.</p><button class="wide" data-a="legal" data-v="privacy">Privacy policy</button>`,'Not now'],
   sex:()=>['Sex','The calorie formula is different for men and women.',wOpts('sex',[['f','Female'],['m','Male']]),'Skip'],
   height:O=>['How tall are you?','Taller people use more energy.',wFld('o_h','Height (cm)',O.height)+wRng('height','Height (cm)'),'Skip'],
   weight:O=>['How much do you weigh?','Your calories and protein depend on it.',wFld('o_w','Weight (kg)',O.weight)+wRng('weight','Weight (kg)'),"I don't know"],
@@ -1529,13 +1534,13 @@ const WQ={
   fav:()=>['Foods you like','Your plans will use these more often.',wChips('fav',Object.entries(FAVS()).map(([k,v])=>[k,v[0]]))],
   name:O=>['Your name','Your coach sees it too, if you have one.',wFld('o_name','Your name',O.name,'')]};
 /* the summary: every answer of this branch is a line that opens its question */
-const WS=[['About you',[['name','Your name'],['age','Age'],['want','Used for'],['goal','Goal'],['rate','How fast?'],['sex','Sex'],['height','Height'],['weight','Weight'],['move','Daily movement'],['sport','Sport']]],
+const WS=[['About you',[['name','Your name'],['age','Age'],['want','Used for'],['goal','Goal'],['rate','How fast?'],['con','Body and health data'],['sex','Sex'],['height','Height'],['weight','Weight'],['move','Daily movement'],['sport','Sport']]],
   ['Training',[['train','Training'],['cardio','Cardio'],['lvl','Your experience'],['hc','Health questions'],['days','Days a week'],['min','Time per workout'],['place','Where you train'],['focus','What matters more to you?'],['prog','Program'],['pain','Pain'],['dis',"Exercises you don't want"]]],
   ['Food',[['diet','How do you eat?'],['meals','Meals per day'],['avoid',"Don't eat"],['bfast','Breakfast'],['powder','Protein powder'],['fav','Foods you like']]]];
 function wVal(id){const O=W.O,x=wCtx(),t=(k,L)=>{const m=L.find(q=>String(q[0])===String(O[k]));return m?trText(m[1]):''},l=(k,f)=>(O[k]||[]).map(f).filter(Boolean).map(v=>trText(v)).join(', '),
     pick={want:[['all','Training and food'],['train','Only training'],['food','Only food'],['log','Only a log']],goal:['lose','build','keep'].map(k=>[k,wGoal(k)]),lvl:[['new','New to training'],['back','I had a long break'],['exp','I already train']],focus:[['str','Strength'],['car','Both the same']],sex:[['m','Male'],['f','Female']],powder:[['yes','Yes, I use it'],['no','No, only regular food']]};
   if(pick[id]){if(id==='goal'&&O.goal==='old')return gNames(S.profile.goals).map(g=>trText(g)).join(', ');return t(id,pick[id])}
-  switch(id){case 'name':return O.name;case 'age':return String(O.age);case 'rate':return WR.rate().t(O.rate);case 'train':return l('train',v=>({gym:'Gym / weights',cardio:'Cardio',none:'No training'})[v]);case 'cardio':return l('cardio',v=>v);
+  switch(id){case 'con':return trText(O.con==='y'?'Yes':'No');case 'name':return O.name;case 'age':return String(O.age);case 'rate':return WR.rate().t(O.rate);case 'train':return l('train',v=>({gym:'Gym / weights',cardio:'Cardio',none:'No training'})[v]);case 'cardio':return l('cardio',v=>v);
     case 'hc':{const s=FL.hcState(O,x);return s==='yes'?'✓':s==='no'&&!O.hno?trText('Please talk to a doctor before you start. We build your plan once they say you may train.'):''}
     case 'days':return String(O.bgd);case 'min':return trText('{0} min').replace('{0}',O.bgm);case 'place':return t('bge',[['gym','Gym'],['db','Dumbbells'],['home','Home']]);case 'prog':return O.prog==='custom'?trText('Custom program'):PROGS[O.prog]?trText(PROGS[O.prog].name):'';
     case 'pain':return l('pain',v=>(PAIN_A.find(q=>q[0]===v)||[])[1]);case 'dis':return l('dis',v=>(BG_DIS.find(q=>q[0]===v)||[])[1]);
@@ -1550,7 +1555,8 @@ function wSum(card){const O=W.O,x=wCtx(),P=FL.path(O,x),R=FL.result(O,x),low=!ag
     if(!low&&R.limits)L.push('<p>Plans and targets are off. Your plans and history stay.</p>');
     else if(!low){if(R.targets){p.u18=0;p.age=wAge();wPut(p,!W.edit);const t=calcTargets(p);if(t&&!amFix(S.profile))L.push(`<div class="wzk"><b data-noi18n>≈ ${esc(trText('{0} kcal').replace('{0}',nf(Math.round(t.rest.kcal/50)*50)))}</b><span data-noi18n>${esc(trText('{0} g protein').replace('{0}',Math.round(t.rest.p/5)*5))}</span></div><p class="note">This is an estimate. It gets more exact after 2–3 weeks of food and weight logs.</p>`)}
       else if(R.gaps.length)L.push(`<p><b>No calorie target yet</b></p><p data-noi18n>${esc(trText('Missing: {0}').replace('{0}',R.gaps.map(k=>trText(names[k]||'Age')).join(', ')))}</p><p class="note">You can log food without it.</p>`);
-      if(!W.edit&&FL.plans(O))L.push(R.plan==='beginner'?'<p><b>A beginner plan is built for you</b></p>':R.plan==='program'?'':FL.hcState(O,x)==='no'&&O.lvl!=='exp'?`<p><b>No training plan yet</b></p><p class="note">${hcYes(O)?'Please talk to a doctor before you start. We build your plan once they say you may train.':'Answer the health questions'}</p>`:'')}
+      else if(R.no&&FL.eats(O))L.push('<p><b>No calorie target yet</b></p><p class="note">It is calculated from your body data, and you have not allowed that. You can log food without it.</p>');
+      if(!W.edit&&FL.plans(O))L.push(R.no&&O.lvl!=='exp'?'<p><b>No training plan yet</b></p><p class="note">Not allowed. Workouts and food work without it.</p>':R.plan==='beginner'?'<p><b>A beginner plan is built for you</b></p>':R.plan==='program'?'':FL.hcState(O,x)==='no'&&O.lvl!=='exp'?`<p><b>No training plan yet</b></p><p class="note">${hcYes(O)?'Please talk to a doctor before you start. We build your plan once they say you may train.':'Answer the health questions'}</p>`:'')}
     else if(low&&!W.edit)L.push(uBox());
     if(L.some(Boolean))top=card('top',L.join(''))}
   return top+WS.map(([h,L])=>{const r=rows(L);return r?card('s-'+h,`<h2>${h}</h2><div class="wzrs">${r}</div>`):''}).join('')}
@@ -2098,7 +2104,7 @@ const langName=()=>(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1];
 const OWNER='Ironbook',CONTACT='ironbooklt@gmail.com';
 /* terms and privacy: the words are in lang/master.js (English) and lang/*.js, 36 pieces in the same order everywhere:
    0 "Last updated", 1 + nine sections (title, text) + 20 contact = terms, 21 + seven sections = privacy. Menu names and dates are filled in here. */
-const LEGAL={terms:['Terms of use','2026-12-22',1,9],privacy:['Privacy policy','2026-12-23',21,7]};
+const LEGAL={terms:['Terms of use','2026-12-22',1,9],privacy:['Privacy policy','2026-12-24',21,7]};
 function legalHtml(k){const [,d,at,n]=LEGAL[k],A=window.LEGAL_T||{},T=A[LANG]||A.en,nm={me:'Me',bk:'Backup',ac:'Account',da:'Delete account',tu:'Terms of use',hc:'Body and health data'};
   let day=d;try{day=new Date(d+'T12:00:00Z').toLocaleDateString(T===A.en?'en-GB':LANG+'-u-ca-gregory'+(LANG==='fa'?'':'-nu-latn'),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
   const f=t=>esc(t).replace(/\{(\w+)\}/g,(_,x)=>x==='c'?`<bdi>${CONTACT}</bdi>`:esc(trText(nm[x]))),/* lines are paragraphs, "# " is a small heading */p=t=>t.split('\n').map(x=>x.startsWith('# ')?`<h3>${f(x.slice(2))}</h3>`:`<p>${f(x)}</p>`).join('');let h=`<p class="sub">${f(T[0])} ${esc(day)}</p>`+p(T[at]);
@@ -2702,7 +2708,7 @@ function copyText(t,ok){navigator.clipboard.writeText(t).then(()=>toast(ok),()=>
 
 /* the generated meal plans again, for new targets; plans made or changed by hand stay */
 const A={
-  bgopen:()=>{if(!genOk(S.profile)){bgSheet();return}bgFromProfile(S.profile);{const K=bgKeep(S.program==='beginner'?S.templates:[],true);BG.keep=K.keep;BG.lock=K.lock}if(!BG.gym&&!BG.cardio.length)BG.gym=true;BG.out=bgMake(BG);bgSheet()},
+  bgopen:()=>{if(!genOk(S.profile)){bgSheet();return}if(hcOff()){hNeed(()=>A.bgopen());return}bgFromProfile(S.profile);{const K=bgKeep(S.program==='beginner'?S.templates:[],true);BG.keep=K.keep;BG.lock=K.lock}if(!BG.gym&&!BG.cardio.length)BG.gym=true;BG.out=bgMake(BG);bgSheet()},
   bgtog:d=>{const y=($('#bgs')||{}).scrollTop||0;if(d.v==='gym')BG.gym=!BG.gym;else{const i=BG.cardio.indexOf(d.v);if(i>=0)BG.cardio.splice(i,1);else BG.cardio.push(d.v)}BG.cardioOn=BG.cardio.length>0;BG.out=(BG.gym||BG.cardio.length)?bgMake(BG):null;bgSheet();const g=$('#bgs');if(g)g.scrollTop=y},
   bgopt:d=>{const y=($('#bgs')||{}).scrollTop||0;BG[d.k]=d.k==='eq'?d.v:+d.v;if(BG.gym||BG.cardio.length)BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g)g.scrollTop=y},
   bggen:()=>{const first=!BG.out;if(!BG.gym&&!BG.cardio.length)return;BG.out=bgMake(BG);bgSheet();const g=$('#bgs');if(g&&!first)g.scrollTop=0},
@@ -2773,12 +2779,13 @@ const A={
   csel:d=>{coachSel=d.v||null;go('coach')},
   rmclient:(d,b)=>arm(b,async()=>{const {error}=await sb.rpc('remove_client',{p:d.v});if(error){toast(authErr(error));return}SYNC.kv.set('cl.'+USER.id,(CL||[]).filter(x=>x.id!==d.v));coachSel=null;CL=null;render();toast('Client removed')}),
   wnext:()=>{if(wBusy||!W.O)return;wSave();const O=W.O,id=W.step;if(id==='hi'){wTo(FL.path(O,wCtx())[0],1);return}if(id==='low'){wTo('age',-1);return}if(id==='sum'){A.onbdone();return}
+    if(id==='con'){const c=$('#hcok');if(!c.checked){wErr('Tick the box if you agree.');c.focus({preventScroll:true});return}O.con='y';O.conAt=new Date().toISOString()}
     O.skip=O.skip.filter(i=>i!==id);if(id==='age'&&ageState(O.age)==='low'){wDrop(wKey());jdel(AGE_K);wTo('low',1);return}
     if(['cardio','pain','avoid'].includes(id)&&!FL.ok(id,O,wCtx()))O.skip.push(id);/* nothing picked = none */
     const e=wBad(id);if(e){wBadShow(e);return}wTo(FL.next(id,wFull(O),wCtx()),1)},
   wback:()=>{if(wBusy)return;wSave();if(W.step==='low'){wTo('age',-1);return}const b=FL.back(W.step,W.O,wCtx());if(b)wTo(b,-1);else if(W.edit)wLeave(()=>{W.edit=false;W.O=null;render();scrTop(0)});else wTo('hi',-1)},
-  wskip:()=>{if(wBusy)return;const O=W.O,id=W.step,k={move:'act'}[id]||id;if(id==='hc'){O.hno=1;['h0','h1','h2','h3','hok'].forEach(q=>O[q]='')}else{O[k]='';if(!O.skip.includes(id))O.skip.push(id)}wTo(FL.next(id,wFull(O),wCtx()),1)},
-  wropen:d=>{if(wBusy)return;W.one=!W.edit;wTo(d.v,1)},
+  wskip:()=>{if(wBusy)return;const O=W.O,id=W.step,k={move:'act'}[id]||id;if(id==='hc'){O.hno=1;['h0','h1','h2','h3','hok'].forEach(q=>O[q]='')}/* no: what was already typed about the body goes too (in Edit goals the saved answers stay) */else if(id==='con'){O.con='n';O.conAt=new Date().toISOString();const b=W.edit?W.o0:wBlank();['sex','height','weight','h0','h1','h2','h3','hok','hre','hno','pain'].forEach(q=>O[q]=JSON.parse(JSON.stringify(b[q]===undefined?'':b[q])));O.skip=O.skip.filter(q=>!['sex','height','weight','pain'].includes(q))}else{O[k]='';if(!O.skip.includes(id))O.skip.push(id)}wTo(FL.next(id,wFull(O),wCtx()),1)},
+  wropen:d=>{if(wBusy)return;if(W.edit&&!hcOn()&&['hc','pain','sex','height','weight'].includes(d.v)){hNeed(()=>A.wropen(d));return}W.one=!W.edit;wTo(d.v,1)},
   wstep:d=>{if(wBusy)return;const {r,on,x}=wrAt(d.k);/* to the next step of the scale, also from a value between two */wrSet(d.k,on?(d.v>0?Math.floor(x/r.s+1e-6)+1:Math.ceil(x/r.s-1e-6)-1)*r.s:x)},
   wpick:(d,b)=>{if(wBusy)return;const O=W.O,id=W.step,g0=O.goal;O[d.k]=d.v;if(d.k==='goal'){O.gt=1;if(g0!==d.v)O.rate=''}
     /* someone who only kept a log chooses the program now */if(d.k==='want'&&W.edit&&W.o0.want==='log'&&!wCh('lvl'))O.lvl=O.prog='';
@@ -2826,8 +2833,9 @@ const A={
     const up=wUp(),x=wCtx(),stop=(id,t,ids)=>{W.step=id;W.one=!edit;render();scrTop(0);wErr(t,ids)};
     if(!edit&&!['teen','ok'].includes(ageState(O.age))){stop('age',ageState(O.age)==='low'?'Ironbook is for people 16 and older.':'Enter your age, from 16 to 100.',['o_age']);return}
     /* a branch that got new questions is answered first. The health questions alone never stop somebody who only changes something else */
-    const TR=wTR,op=FL.open(wFull(O),x);if(op!=='sum'&&!(edit&&!up&&op==='hc')){const e=wBad(op)||['Answer every question first'];W.step=op;W.one=!edit;render();scrTop(0);wBadShow(e);return}
+    const TR=wTR,op=FL.open(wFull(O),x);if(op!=='sum'&&!(edit&&!up&&(op==='hc'||op==='con'))){const e=wBad(op)||['Answer every question first'];W.step=op;W.one=!edit;render();scrTop(0);wBadShow(e);return}
     if(edit&&!wAny()){/* opened and closed: nothing is written; meal plans that do not fit may be offered again */mpNo=[];const mp=p.mp;if(tgOn(p)&&mpBads().length)mpCheck();if(mp===undefined)delete p.mp;else p.mp=mp;W.O=null;W.edit=false;tab='today';render();scrTop(0);mpNo.length?noDish():toast('Saved');return}
+    /* the permission first: everything below depends on it */if(O.con&&!x.con&&FL.path(wFull(O),x).includes('con'))p.hcon={v:HCON_V,at:O.conAt||new Date().toISOString(),on:O.con==='y'};
     const lv0=p.lvl||(S.program==='beginner'?'new':''),gym0=gymOn(p),calc0=JSON.stringify(calcTargets(p)),ask=edit&&S.templates.length>0,lim=FL.result(O,x).limits,zero=()=>({kcal:0,p:0,c:0,f:0}),
       done=t=>{planOpen=null;wDrop(wKey());S.onb=true;W.O=null;W.edit=false;save();tab='today';render();scrTop(0);toast(t)};
     if(!edit){S.name=(O.name||'').trim()||'Me';p.age=+O.age;p.ageAt=p.setAt=today();if(!up)p.u18=0;/* nothing of the empty profile may stay as if it was an answer */['sex','height','weight','act','am','sport','rate','want','back'].forEach(k=>{p[k]=null})}
@@ -2836,7 +2844,7 @@ const A={
     if(lim){if(O.train.length){p.train=O.train.slice();p.cardio=O.cardio.slice()}else if(!edit)p.train=['none'];if(!edit){p.goals=['keep'];p.goal=0;p.lvl='';S.program=gymOn(p)?'custom':'none';S.pname='';S.templates=[];S.plans=[];S.targets={train:zero(),rest:zero()}}
       done(edit?'Saved':'Your profile is ready');return}
     wPut(p,!edit);const plan=FL.plans(O),gym=plan&&gymOn(p),H=hGet().hc;if(!edit||wCh('lvl')){p.lvl=plan?O.lvl==='back'?'new':O.lvl:'';if(O.lvl==='back')p.back=1;else p.back=null}else if(lv0==='new'&&!p.lvl)p.lvl='new';
-    const beg=plan&&p.lvl==='new'&&trains(p);if(beg&&(!edit||wCh('pain'))){if(edit&&hGet().pk===undefined)hSet({pk:painSig()});hSet({pain:O.pain.slice()})}
+    const beg=plan&&p.lvl==='new'&&trains(p);if(beg&&!hcOff(p)&&(!edit||wCh('pain'))){if(edit&&hGet().pk===undefined)hSet({pk:painSig()});hSet({pain:O.pain.slice()})}
     if(beg||up){if(up||hcAsk(O)){if(hcDone(O)){const y=hcYes(O);hSet({hc:{v:1,d:today(),yes:y,ok:y&&O.hok==='y'}})}}else if(H&&H.yes&&!H.ok&&O.hok==='y')hSet({hc:Object.assign({},H,{ok:true,d:today()})})}
     if(!edit&&O.want==='log'){S.program=gymOn(p)?'custom':'none';S.pname='';S.templates=[]}
     else if(edit&&(O.want==='log'||up&&S.templates.length||!TR.some(wCh))){/* own workout days stay; programs are chosen in Train */}
@@ -2857,7 +2865,7 @@ const A={
     if(edit&&mpNo.length)noDish();else toast(up?'Plans and targets are on':edit?'Saved':'Your profile is ready');if(gym&&pr==='custom'&&!S.templates.length&&p.lvl!=='new')setTimeout(()=>edNew(),400)},
   latok:d=>{const k=d.k,v=d.v,p=S.profile;if(v==='ok'||v==='age'){if(k==='age'&&v==='ok')p.ageAt=today();latPut(k,k==='age'?'skip':'done');v==='age'?go('more'):render();return}
     if(v==='tdee'){const r=measureTDEE();latPut(k,'done');if(r.ok)A.tdeeon({v:r.tdee});return}latPut(k,v==='start'?'skip':'done');if(v==='start'){A.amstart({k:k.slice(6)});render();return}
-    if(v==='pain'||v==='len'){wOpen(v==='len'?'days':'pain');return}if(v==='days'){go('train','program');return}
+    if(v==='len'){wOpen('days');return}if(v==='pain'){hNeed(()=>wOpen('pain'));return}if(v==='days'){go('train','program');return}
     if(BEG()&&+((p.bg||{}).min||30)===(v==='easy'?30:45)){wOpen('min');return}render();openModal(v==='easy'?'Too easy':'Too hard','<p class="note" style="padding:8px 0 16px">Pick a weight you could lift 2–3 more times. When you hit the top of the rep range on every set, add a little weight.</p><button class="wide" data-a="closem">Continue</button>')},
   latno:d=>{latPut(d.k,d.v);render()},
   /* another type of day: the meals change only after the person agrees */

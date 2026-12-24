@@ -1,7 +1,7 @@
 /* The questions of the first setup and of "Edit goals": which ones, in which order, what is still missing.
    Only rules, no screen and no storage, so tools/flow_test.js can walk every branch. Age limits come from planner.js.
    O = the answers, x = what is known besides them:
-   {edit: opened from Me, held: age already typed at sign-up, hc: health check on this phone, true = may train, 'wait' = a yes that still needs a doctor, up: was under 18 here and is 18+ now, own: has workout days already, one: one question opened from the summary of the first setup} */
+   {edit: opened from Me, held: age already typed at sign-up, hc: health check on this phone, true = may train, 'wait' = a yes that still needs a doctor, up: was under 18 here and is 18+ now, own: has workout days already, con: has already allowed body and health data, one: one question opened from the summary of the first setup} */
 window.IB_FLOW=(()=>{
 const ageState=window.IB_PLAN.ageState,num=v=>{const s=String(v==null?'':v).trim().replace(',','.');return s===''?NaN:+s},within=(v,a,b)=>{const n=num(v);return n>=a&&n<=b};
 /* never written to the phone while the setup is unfinished */
@@ -14,12 +14,15 @@ const spOk=x=>within(x.n,1,14)&&within(x.min,5,300)&&+x.i>0&&x.on!=null;
 const has=(O,k,v)=>(O[k]||[]).includes(v),skipped=(O,id)=>has(O,'skip',id);
 const eats=O=>O.want==='all'||O.want==='food',plans=O=>O.want==='all'||O.want==='train';
 /* health check: yes = answered and may train, no = refused or waiting for a doctor, '' = not answered */
-const hcState=(O,x)=>{if(O.hno)return 'no';const L=[0,1,2,3].map(i=>O['h'+i]);if(x.hc&&!O.hre&&!x.up&&!L.some(Boolean))return x.hc==='wait'&&O.hok!=='y'?'no':'yes';if(!L.every(v=>v==='y'||v==='n'))return '';return L.includes('y')&&O.hok!=='y'?'no':'yes'};
+/* con: body and health data may be used only after a yes. After a no the health questions, pain, sex, height and weight are not asked; everything else is */
+const denied=(O,x)=>!x.con&&O.con==='n';
+const hcState=(O,x)=>{if(O.hno||denied(O,x))return 'no';const L=[0,1,2,3].map(i=>O['h'+i]);if(x.hc&&!O.hre&&!x.up&&!L.some(Boolean))return x.hc==='wait'&&O.hok!=='y'?'no':'yes';if(!L.every(v=>v==='y'||v==='n'))return '';return L.includes('y')&&O.hok!=='y'?'no':'yes'};
 /* questions that can be passed without an answer: nothing unsafe comes out of it, only less is made */
 const MAY=new Set(['pain','sex','height','weight','move','sport','avoid','focus','cardio']);
 /* a change of these can make a new training plan, so the health questions may be needed */
-const PLAN=new Set(['want','train','cardio','lvl','hc','days','min','place','focus']);
+const PLAN=new Set(['want','train','cardio','lvl','hc','days','min','place','focus','con']);
 const DONE={
+ con:(O,x)=>!!x.con||O.con==='y'||O.con==='n',
  age:O=>['teen','ok'].includes(ageState(O.age)),
  want:O=>['all','train','food','log'].includes(O.want),
  goal:O=>['lose','build','keep','old'].includes(O.goal),
@@ -37,16 +40,18 @@ const DONE={
 function path(O,x){x=x||{};const P=[],a=ageState(O.age);if(!x.edit&&!x.held)P.push('age');if(a!=='teen'&&a!=='ok')return P.length?P:['age'];
   if(a==='teen'){P.push('train');if(has(O,'train','cardio'))P.push('cardio');return P.concat('sum')}
   P.push('want');if(!DONE.want(O))return P;
-  const gym=has(O,'train','gym'),car=has(O,'train','cardio');
+  const gym=has(O,'train','gym'),car=has(O,'train','cardio'),no=denied(O,x);
+  /* the permission comes just before the first question it is about; true = not answered yet. Edit goals: only when the health questions have to be answered now */
+  const con=()=>{if(!x.con&&!P.includes('con')&&(!x.edit||x.up||O.con||!DONE.hc(O,x)))P.push('con');return P.includes('con')&&!DONE.con(O,x)};
   if(O.want==='log'){P.push('train');if(car)P.push('cardio');return P.concat('sum')}
   /* 18 after having been under 18 here: nothing is made before the health questions */
-  if(x.up){P.push('hc');if(hcState(O,x)!=='yes'){if(!DONE.hc(O,x))return P;if(plans(O)){P.push('train');if(car)P.push('cardio')}return P.concat('sum')}}
+  if(x.up){if(con())return P;if(!no)P.push('hc');if(hcState(O,x)!=='yes'){if(!no&&!DONE.hc(O,x))return P;if(plans(O)){P.push('train');if(car)P.push('cardio')}return P.concat('sum')}}
   if(eats(O)){P.push('goal');if(O.goal==='lose'||O.goal==='build')P.push('rate')}
   if(plans(O)){P.push('train');if(!DONE.train(O))return P;if(car)P.push('cardio');P.push('lvl');if(!DONE.lvl(O))return P;
     if(!(x.up&&x.own)){
       if(O.lvl==='exp'){if(gym)P.push('prog')}
-      else{if(!x.up&&!(x.hc===true&&!O.hre&&![0,1,2,3].some(i=>O['h'+i])))P.push('hc');if(hcState(O,x)==='yes'){P.push('days','min');if(gym)P.push('place');if(gym&&car&&+O.bgd===4&&O.goal!=='build')P.push('focus');if(gym)P.push('pain')}else if(!DONE.hc(O,x))return P}}}
-  if(eats(O)){P.push('sex','height','weight','move');if(!skipped(O,'move')||DONE.move(O))P.push('sport');P.push('diet','meals','avoid')}
+      else{if(con())return P;const pl=()=>{P.push('days','min');if(gym)P.push('place');if(gym&&car&&+O.bgd===4&&O.goal!=='build')P.push('focus')};if(no)pl();else{if(!x.up&&!(x.hc===true&&!O.hre&&![0,1,2,3].some(i=>O['h'+i])))P.push('hc');if(hcState(O,x)==='yes'){pl();if(gym)P.push('pain')}else if(!DONE.hc(O,x))return P}}}}
+  if(eats(O)){if(!x.edit&&con())return P;if(!no||x.edit)P.push('sex','height','weight');P.push('move');if(!skipped(O,'move')||DONE.move(O))P.push('sport');P.push('diet','meals','avoid')}
   return P.concat('sum')}
 /* questions outside the path (name, breakfast ...) are only opened from the summary and never needed */
 const ok=(id,O,x)=>!DONE[id]||DONE[id](O,x||{})||MAY.has(id)&&skipped(O,id);
@@ -55,14 +60,14 @@ const bad=(id,O)=>!!SIZE[id]&&String(O[id]==null?'':O[id]).trim()!==''&&!DONE[id
 /* the first question of the branch without an answer; "sum" when nothing is left */
 const open=(O,x)=>path(O,x).find(id=>!ok(id,O,x))||'sum';
 /* after a question: the next one. In edit mode only what the change made necessary, then back to the summary. Not answered = the same question */
-function next(id,O,x){x=x||{};if(!ok(id,O,x)||bad(id,O))return id;const P=path(O,x),i=P.indexOf(id);if(!x.edit&&!x.one&&i>=0)return P[i+1]||open(O,x);const o=open(O,x);return o==='hc'&&!x.up&&!PLAN.has(id)?'sum':o}
+function next(id,O,x){x=x||{};if(!ok(id,O,x)||bad(id,O))return id;const P=path(O,x),i=P.indexOf(id);if(!x.edit&&!x.one&&i>=0)return P[i+1]||open(O,x);const o=open(O,x);return (o==='hc'||o==='con')&&!x.up&&!PLAN.has(id)?'sum':o}
 function back(id,O,x){x=x||{};const P=path(O,x),i=P.indexOf(id);if(id==='sum'&&x.edit)return null;if(id!=='sum'&&(x.edit||x.one||i<0))return 'sum';return i>0?P[i-1]:null}
 /* THE ONLY SOURCE of "which question is this and of how many" (number, line, texts). The summary is not a question.
    i = its number, always known. n = how many there are, 0 while an answer that is still open can change that: this question's own answer counts as open.
    max = the longest way from here, only for the length of the line, so the line never goes back.
    ASK = the answers that open or close other questions. Skipping "move" is not one: it takes one question away at that moment */
 const ASK={age:[{age:17},{age:30}],want:['all','train','food','log'].map(want=>({want})),goal:['lose','build','keep'].map(goal=>({goal})),train:[['gym'],['cardio'],['gym','cardio']].map(train=>({train})),
-  lvl:[{lvl:'new'},{lvl:'exp'}],hc:[{h0:'n',h1:'n',h2:'n',h3:'n',hno:0},{h0:'',h1:'',h2:'',h3:'',hno:1}],days:[{bgd:3},{bgd:4}]};
+  lvl:[{lvl:'new'},{lvl:'exp'}],hc:[{h0:'n',h1:'n',h2:'n',h3:'n',hno:0},{h0:'',h1:'',h2:'',h3:'',hno:1}],days:[{bgd:3},{bgd:4}],con:[{con:'y'},{con:'n'}]};
 /* past = already behind the person. A health check that waits for a doctor can still be answered until then */
 function span(O,x,now,past){const wait=x.hc==='wait'&&!past.includes('hc')&&!O.hno&&O.hok!=='y'&&![0,1,2,3].some(i=>O['h'+i]),P=path(O,x),q=P.find(k=>ASK[k]&&(k===now||!DONE[k](O,x)||k==='hc'&&wait));if(!q)return [P.length-1,P.length-1];
   const R=ASK[q].map(a=>span({...O,...a},x,q===now?'':now,past));return [Math.min(...R.map(r=>r[0])),Math.max(...R.map(r=>r[1]))]}
@@ -71,7 +76,7 @@ function place(id,O,x){x=x||{};if(x.edit||x.one)return {i:0,n:0,max:0};const P=p
 const gaps=O=>[ageState(O.age)==='ok'?'':'age',DONE.sex(O)?'':'sex',DONE.height(O)?'':'height',DONE.weight(O)?'':'weight',+O.act>0?'':'move'].filter(Boolean);
 /* what is made at the end */
 function result(O,x){x=x||{};const adult=ageState(O.age)==='ok',h=hcState(O,x),free=adult&&(!x.up||O.want!=='log'&&h==='yes'),p=free&&plans(O)&&!(x.up&&x.own);
-  return {limits:!free,plan:!p||!(O.train||[]).some(t=>t==='gym'||t==='cardio')?'':O.lvl==='exp'?(has(O,'train','gym')?'program':''):h==='yes'?'beginner':'',targets:free&&eats(O)&&!gaps(O).length,gaps:free&&eats(O)?gaps(O):[]}}
+  return {limits:!free,plan:!p||!(O.train||[]).some(t=>t==='gym'||t==='cardio')?'':O.lvl==='exp'?(has(O,'train','gym')?'program':''):h==='yes'?'beginner':'',targets:free&&eats(O)&&!denied(O,x)&&!gaps(O).length,gaps:free&&eats(O)&&!denied(O,x)?gaps(O):[],...(denied(O,x)?{no:true}:{})}}
 /* one main goal -> the keys the generator and older versions know. Goals of earlier versions that were not touched stay exactly the same */
 function goals(O,old){old=old||[];if(!O.gt||O.goal==='old')return old.slice();const k=O.goal==='lose'?(+O.rate>=.5?'lose':'lose_s'):O.goal==='build'?(+O.rate>=.3?'gain':'gain_s'):'keep';
   return [k].concat(old.filter(g=>!WG.includes(g)))}

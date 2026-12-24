@@ -78,7 +78,7 @@ try:
   g.evaluate(USER_,None);k=[]
   for st in(0,20000):
     g.evaluate("n=>{const d=__d;d.S.log={};d.S.steps={[d.today()]:n};d.save()}",st);tab(g,'today');x=txt(g);g.evaluate("()=>{const d=__d;d.S.log={};d.S.eat={};d.A.useplan({v:d.S.plans[0].id});MEALS.many(d.S,MEALS.list(d.S,d.today()).map(m=>m.id),{today:d.today()})}")
-    k.append([g.evaluate("()=>JSON.stringify([__d.dayTarget(__d.today()),__d.S.log[__d.today()].items.map(x=>x.g)])"),re.search(r'Target.*|Daily targets\s+.*',x).group(0)]);T(f'steps {st}: nothing about calories from steps','from steps' not in x and 'extra' not in x.lower(),x);T(f'steps {st}: shown','Steps today' in x and (st==0 or '20000' in x),x)
+    k.append([g.evaluate("()=>JSON.stringify([__d.dayTarget(__d.today()),__d.S.log[__d.today()].items.map(x=>x.g)])"),g.inner_text('.tg0')]);T(f'steps {st}: nothing about calories from steps','from steps' not in x and 'extra' not in x.lower(),x);T(f'steps {st}: shown','Steps today' in x and (st==0 or '20000' in x),x)
   T('0 and 20,000 steps: same target, same grams',k[0]==k[1],k);T('grams as in the plan',g.evaluate("()=>JSON.stringify(__d.S.log[__d.today()].items.map(x=>x.g))===JSON.stringify(__d.S.plans[0].meals.flatMap(m=>m.items).map(x=>x.g))"))
   tab(g,'more');x=txt(g);T('Me: no extra calories field',g.query_selector('[data-k=extra]') is None and 'Extra kcal' not in x);T('Me: step goal stays',g.query_selector('[data-k=stepGoal]') is not None)
   g.evaluate("()=>{const d=__d;d.wInit(true);d.W.step='move';d.render()}");x=txt(g);T('setup: no step or training calories','extra calories' not in x and 'Counts as about' not in x and 'Daily activity' in x,x);g.evaluate("()=>{const d=__d;d.W.O=null;d.W.edit=false;d.render()}")

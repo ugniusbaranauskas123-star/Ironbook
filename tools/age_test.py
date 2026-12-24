@@ -55,7 +55,7 @@ def gated(g,name):
   for tab,sub in(('today',''),('diet','plans'),('diet','log'),('train','program'),('train','workout'),('body',''),('more','')):
     g.evaluate("([a,b])=>__d.go(a,b||undefined)",[tab,sub]);g.wait_for_timeout(700 if tab=='more' else 60);a=g.evaluate(SEE)
     T(f'{name}: {tab} {sub} offers nothing generated',not set(a)&{'gen','regen','swapmeal','calc','tdeeon','tdeeoff','setprog','bgopen','toplans','gtype'},a)
-    x=g.inner_text('#app');T(f'{name}: {tab} {sub} shows no target',not re.search(r'You can still eat|Under by|Over by|Target \d|of \d+ kcal|/ \d+ ?g|\d / \d+|Daily targets|Fat loss is set',x),x)
+    x=g.inner_text('#app');T(f'{name}: {tab} {sub} shows no target',not re.search(r'You can still eat|Under by|Over by|Target \d|of \d+ kcal|/ \d+ ?g|\d / \d+|Daily targets|Fat loss is set',x) and not g.query_selector('#app .tg0,#app .gring'),x)
     T(f'{name}: {tab} {sub} manual way',{'today':'addfood','diet plans':'addplan','diet log':'addfood','train program':'ownplan','train workout':'ownplan','body':'addw','more':'reset'}[(tab+' '+sub).strip()] in a)
 def setage(g,v):
   g.evaluate("()=>__d.go('more')");g.wait_for_timeout(900);i='#app input[data-k=age]';g.click(i);g.fill(i,'');g.type(i,v);g.evaluate("()=>document.activeElement.blur()");g.wait_for_timeout(200)

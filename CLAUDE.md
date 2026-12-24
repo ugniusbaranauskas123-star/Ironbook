@@ -308,3 +308,10 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Block titles on Today have an icon on a light plate: `hH(colour, path, title)`; blue = food and training, violet = weight, `--steps` = steps (also without steps). The icons stay when food is logged.
 - While nothing is eaten two buttons are blue: the workout and "Add food"; "I ate this" is calm. With food logged the rule of one blue button holds.
 - There is no water tracking (owner's decision): do not add it or its icon.
+
+## Rest timer and gym mode (v111)
+- The rest is only its end time (`tEnd`). `tBack()` runs when the app is seen again: the number and the line are taken again from it, because iPhone stops timers and animations in the background. Ended unseen = "Rest is over" until dismissed, without a late sound. `wkKeep()` also remembers that the workout list was open (`tr`), so a restart returns to it.
+- Gym mode (`gymSheet`, button `gymBtn` in the list, `.gymg` in the guide): the screen stays on (`wakeSync()`) only during a live workout of today, at most `WK_MS`; released on finish, discard and when switched off. The phone may refuse: `gymTxt()` says why. After anything that ends a workout in a new way `wakeSync()` must run (a tap does it by itself).
+- Sound (`beep`) and vibration when the rest ends: `restCall()`. The sound is prepared by a tap (`acOn`) and thrown away in the background (`acOff`), because iPhone leaves an old one silent. The choices are in `ironbook.gym` on this phone only, never in `S`.
+- Notifications (Web Push) are not made: they need a server that sends them. Never ask for the permission before it exists, and only after a tap. No floating timer (a web app cannot).
+- Test: `python3 tools/gym_test.py [folder for pictures]`.

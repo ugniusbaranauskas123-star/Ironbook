@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=110">
-<link rel="apple-touch-icon" href="icon-180.png?v=110">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=111">
+<link rel="apple-touch-icon" href="icon-180.png?v=111">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -811,6 +811,10 @@ html[data-scr] #scr{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom
 #modal.h .mck{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;min-height:56px;padding:12px;text-align:start;background:var(--card2);font-weight:400;line-height:1.35}.mck i{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--sec)}.mck i .ico{width:16px;height:16px;opacity:0}.mck[aria-checked=true] i{background:var(--ac);box-shadow:none;color:#fff}.mck[aria-checked=true] i .ico{opacity:1}.mck b{font-weight:500;overflow-wrap:anywhere}.mck .num{font-variant-numeric:tabular-nums;color:var(--sec);white-space:nowrap}.mck small{grid-column:2/-1;font-size:calc(14px*var(--fs));color:var(--sec);overflow-wrap:anywhere}
 #modal.h .mft{display:grid;gap:8px;padding-top:12px}#modal.h .mft p{margin:0;font-weight:600;font-variant-numeric:tabular-nums}#modal.h .mft button{margin:0;min-height:48px;font-size:calc(16px*var(--fs))}#modal.h .mft .pri:disabled{opacity:.4}
 html.txl #modal.h .mck{grid-template-columns:24px minmax(0,1fr)}html.txl .mck .num{grid-column:2}html.txl #modal.h .msh .trow{flex-wrap:wrap}html.txl #modal.h .msh .trow .grow{flex:1 1 60%}
+/* gym mode (v111) */
+.gymb.gymb{display:flex;align-items:center;gap:12px;text-align:start}.gymb b,.gymb small{display:block}.gymb b{font-weight:500}.gymb small{color:var(--sec);font-size:calc(14px*var(--fs));font-weight:400;line-height:1.4;overflow-wrap:break-word}.gymb .grow{min-width:0}
+.gymi{width:22px;height:22px;flex:none;color:var(--sec)}.gymi.on{color:var(--act)}#fm .fmtop .gymg{flex:none;width:44px;padding:0;display:grid;place-items:center}
+#modal#modal .gymr{display:grid;gap:4px;padding-bottom:8px}#modal#modal .gymr p{margin:0}
 </style>
 <style id="fine">
 /* ---------- v81: delete and finish sheets, larger text, labels that did not fit ---------- */
@@ -901,15 +905,15 @@ html.txl .hm .grid2>label.f:has(select){grid-column:1/-1}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=110"></script>
-<script src="planner.js?v=110"></script>
-<script src="flow.js?v=110"></script>
-<script src="lang/master.js?v=110"></script>
-<script src="lang/rev.js?v=110"></script>
-<script src="supabase.js?v=110"></script>
-<script src="sync.js?v=110"></script>
-<script src="meals.js?v=110"></script>
-<script src="motion.js?v=110" defer></script>
+<script src="foods.js?v=111"></script>
+<script src="planner.js?v=111"></script>
+<script src="flow.js?v=111"></script>
+<script src="lang/master.js?v=111"></script>
+<script src="lang/rev.js?v=111"></script>
+<script src="supabase.js?v=111"></script>
+<script src="sync.js?v=111"></script>
+<script src="meals.js?v=111"></script>
+<script src="motion.js?v=111" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1818,7 +1822,7 @@ function wkView(){const s=S.active;if(!s){const nx=nextTpl(),L=nx?[nx].concat(S.
   return `<section class="card en" style="--n:2"><h2>Start a workout</h2>${L.length?'':`<div class="mt0"><i>${DUMB}</i><p class="grow sub">No workout days yet — build one below.</p></div>`}${nx?`<div class="hero"><button class="pri go1" data-a="start" data-v="${nx.id}"><span class="grow"><span class="tag hot">Next</span><b>${esc(nx.name)}</b><span class="small">${exs(nx)}</span></span>${ARR}</button>${pen(nx)}</div>`:''}<div class="rows">${L.filter(t=>t!==nx).map(t=>`<div class="tplr"><button class="tpl" data-a="start" data-v="${t.id}"><span><b>${esc(t.name)}</b><span class="small mute">${exs(t)}</span></span></button>${pen(t)}</div>`).join('')}<button class="tpl" data-a="start" data-v=""><b>Empty workout</b><span class="plus" aria-hidden="true">+</span></button></div></section><section class="card en" style="--n:3"><div><h2>Your own plan</h2><p class="note">Pick the exercises, sets and reps yourself.</p></div><div class="st8"><button class="wide${L.length?'':' pri'}" data-a="ownplan">Create my own plan</button>${S.templates.length?'<button class="ghost wide" data-a="sub" data-k="train" data-v="program">Edit my program</button>':''}</div></section>`}
   /* one blue button: the guide, then "Finish workout" when every set is ticked; an empty workout starts with adding an exercise */
   const main=!s.ex.length?'add':s.ex.every(e=>e.sets.every(x=>x.done))?'finish':'guide',pri=k=>k===main?' pri':'';
-  return `<section class="card en" style="--n:2"><input class="wname" data-c="sname" value="${esc(trText(s.name))}" aria-label="Workout name"><label class="f">Date<input type="date" data-c="sdate" value="${s.date}" max="${today()}"></label><div class="st4"><p class="sub">Rest timer</p><div class="row nw"><select data-c="rest" class="grow" aria-label="Rest timer">${[30,45,60,90,120,150,180,240,300].map(v=>`<option${v==s.rest?' selected':''} value="${v}">${v<60?v+' s':Math.floor(v/60)+':'+pad(v%60)+' min'}</option>`).join('')}</select><button class="tst" data-a="tstart"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg> Start timer</button></div></div><button class="wide${pri('guide')}" data-a="fmopen"><span>Step by step</span> ${AR}</button></section>
+  return `<section class="card en" style="--n:2"><input class="wname" data-c="sname" value="${esc(trText(s.name))}" aria-label="Workout name"><label class="f">Date<input type="date" data-c="sdate" value="${s.date}" max="${today()}"></label><div class="st4"><p class="sub">Rest timer</p><div class="row nw"><select data-c="rest" class="grow" aria-label="Rest timer">${[30,45,60,90,120,150,180,240,300].map(v=>`<option${v==s.rest?' selected':''} value="${v}">${v<60?v+' s':Math.floor(v/60)+':'+pad(v%60)+' min'}</option>`).join('')}</select><button class="tst" data-a="tstart"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg> Start timer</button></div></div>${gymBtn()}<button class="wide${pri('guide')}" data-a="fmopen"><span>Step by step</span> ${AR}</button></section>
   ${lazyList('trest','a|'+s.id,s.ex.map((e,i)=>()=>{const cd=e.unit==='min';return `<section class="card en${ssCls(s.ex,i)}" style="--n:${Math.min(7,i+3)}"><div><div class="row between nw exh"><h2 class="grow">${esc(e.name)}</h2><button class="x" data-a="delex" data-i="${i}" aria-label="${nmOf('Remove exercise',e.name)}">${XI}</button></div>${inSS(s.ex,i)||e.target?`<div class="row tgs">${inSS(s.ex,i)?'<span class="tag ss">Superset</span>':''}${e.target?`<span class="tag">${esc(e.target)}</span>`:''}</div>`:''}
     ${(()=>{const li=lastInfo(e.name);if(!li)return `<div class="hint">First time — find your working weight.</div>`;const pg=progress(e,li);
       const bk=brk();if(bk&&pg&&pg.up)pg.up=false;
@@ -2022,7 +2026,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v110</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v111</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}" aria-pressed="${id===ALL.cur}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span>${genOk(x.profile)?` · ${n0(x.targets.rest.kcal)} kcal`:''}</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -2127,7 +2131,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=110';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=111';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 /* the chosen language first, then the phone's own languages, then the rest */
 function langModal(){const own=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase()),rank=c=>{const l=c.toLowerCase(),i=own.findIndex(x=>x===l||x.split('-')[0]===l);return c===LANG?-1:i<0?99:i};
   openModal('Language',`<div id="mlist" class="lgs">${LANGS.slice().sort((a,b)=>rank(a[0])-rank(b[0])).map(([c,n])=>`<button data-a="setlang" data-v="${c}" lang="${c}" data-noi18n${c===LANG?' class="on" aria-current="true"':''}>${c===LANG?`<span>${esc(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:esc(n)}</button>`).join('')}</div>`);const l=$('#mlist');if(l)l.scrollTop=0}
@@ -2590,7 +2594,7 @@ function fmRender(){const el=$('#fm');if(!el)return;if(!fmOn||!S.active){el.hidd
   else{main=`<section class="fmcur fin en" style="--n:0"><p class="fmnow">All sets done</p><h2>Workout complete</h2><p class="sub">${done} sets · ${n0(vol(S.active))} kg volume</p></section>`;dock=`<button class="pri fmgo" data-a="fmfinish">Finish workout</button><div class="fmbk">${bk}</div>`}
   const key=S.active.id+'|'+(cur?cur.key:'fin'),fresh=key!==fmKey;fmKey=key;
   /* a rest that is already running does not come in again */const had=$('#fmrt');el.classList.toggle('still',!!had&&!had.hidden);
-  el.innerHTML=`<div class="fmtop"><button class="ghost" data-a="fmexit">${AL} <span>List</span></button><b id="fmtt">${esc(trText(S.active.name))}</b><span class="mono">${done}/${T.length}</span></div>
+  el.innerHTML=`<div class="fmtop"><button class="ghost" data-a="fmexit">${AL} <span>List</span></button><b id="fmtt">${esc(trText(S.active.name))}</b>${live()?`<button class="ghost gymg" data-a="gym" aria-label="Gym mode">${gymIc()}</button>`:''}<span class="mono">${done}/${T.length}</span></div>
   <div class="fmbar"><i style="transform:scaleX(${T.length?done/T.length:0})"></i></div>
   <div class="fmbody"><div class="fmrt" id="fmrt" hidden><span id="fmrtl">Rest</span><b id="fmrtn">0:00</b><div class="rbar"><i></i></div></div>
   ${main}${next?`<div class="fmls en" style="--n:1"><p class="fmh">Up next</p>${next}</div>`:''}${doneRows?`<div class="fmls en" style="--n:2">${doneRows}</div>`:''}</div>
@@ -2686,13 +2690,16 @@ const toastBye=d=>{if(!d.classList.contains('h')){d.remove();return}d.classList.
 let tEnd=0,tInt=null,tTot=0,tBig=false,tDone=false; /* tDone = the rest ended while nobody was looking: say so until it is dismissed */
 /* where the workout was: the guide (open, skipped steps) and the end time of the rest. Kept on this phone only, never synced */
 const WK_K='ironbook.workout';let resumed=false;
-function wkKeep(){if(!resumed)return;try{if(!S.active)localStorage.removeItem(WK_K);else localStorage.setItem(WK_K,JSON.stringify({id:S.active.id,at:Date.now(),fm:fmOn,skip:[...fmSkip],hist:fmHid===S.active.id?fmHist:[],cur:fmAt,end:tEnd,tot:tTot,big:tBig}))}catch(e){}}
+function wkKeep(){if(!resumed)return;try{if(!S.active)localStorage.removeItem(WK_K);else localStorage.setItem(WK_K,JSON.stringify({id:S.active.id,at:Date.now(),fm:fmOn,skip:[...fmSkip],hist:fmHid===S.active.id?fmHist:[],cur:fmAt,tr:tab==='train'&&sub.train==='workout',end:tEnd,tot:tTot,big:tBig}))}catch(e){}}
 const wkForget=()=>{resumed=false;try{localStorage.removeItem(WK_K)}catch(e){}};
 function wkResume(){let w=null;try{w=JSON.parse(localStorage.getItem(WK_K))}catch(e){}resumed=true;const a=S.active,now=Date.now();if(!w||!a||a.id!==w.id||!(now-w.at<WK_MS)){wkKeep();return}
   if(w.end>0){tEnd=w.end;tTot=w.tot;tDone=tEnd<=now;tBig=!!w.big&&!tDone&&!w.fm;clearInterval(tInt);tInt=tDone?null:setInterval(()=>tick(),100)}
-  if(Array.isArray(w.hist)){fmHid=a.id;fmHist=w.hist}if(w.fm){go('train','workout');fmOpen();fmSkip=new Set(w.skip||[]);fmAt=w.cur||null;fmRender()}
-  if(tEnd>0)tick();wkKeep()}
+  if(Array.isArray(w.hist)){fmHid=a.id;fmHist=w.hist}if(w.fm){go('train','workout');fmOpen();fmSkip=new Set(w.skip||[]);fmAt=w.cur||null;fmRender()}else if(w.tr&&tab!=='train')go('train','workout');
+  if(tEnd>0)tick();wkKeep();wakeSync()}
 addEventListener('pagehide',()=>wkKeep());
+/* back in the app: the phone may have stopped every timer and animation meanwhile, so the time and the line are taken again from the end time */
+function tBack(){if(document.hidden)return;if(tEnd>0){document.querySelectorAll('.rbar i').forEach(i=>delete i.dataset.k);runT();wkKeep()}wakeSync()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wkKeep();acOff()}else tBack()});addEventListener('pageshow',e=>{if(e.persisted)tBack()});
 function tOff(){tEnd=0;tDone=false;clearInterval(tInt);tInt=null;tBig=false;$('#timer').hidden=true;$('#rt').hidden=true;fmRest(false)}
 const tLab=(e,t)=>{if(e&&e.dataset.l!==t){e.dataset.l=t;e.textContent=t}};
 /* the line under the time shrinks on the graphics chip: one animation for the whole rest, started again only when the end changes */
@@ -2706,7 +2713,27 @@ function tick(still){const bar=$('#timer'),rt=$('#rt');if(!bar||!rt)return;const
   bar.querySelector('b').textContent=txt;$('#rtnum').textContent=txt;restBar($('#rtarc'));restBar(bar.querySelector('.rbar i'));
   const fr=$('#fmrt'),on=tEnd>0&&(sec>0||tDone||Date.now()-tEnd<3500);if(fr){fmRest(on,still===true);$('#fmrtn').textContent=txt;restBar(fr.querySelector('.rbar i'));fr.classList.toggle('done',sec<=0)}
   rt.hidden=!tBig||fmOn;bar.hidden=tBig||fmOn;if(!rt.hidden)rtNext();rt.classList.toggle('done',sec<=0);bar.classList.toggle('done',tDone);
-  if(sec<=0&&tInt){clearInterval(tInt);tInt=null;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>{if(!tInt&&!tDone&&tEnd>0&&Date.now()>=tEnd){tOff();wkKeep()}},3500)}}
+  if(sec<=0&&tInt){clearInterval(tInt);tInt=null;if(!tDone)restCall();setTimeout(()=>{if(!tInt&&!tDone&&tEnd>0&&Date.now()>=tEnd){/* nobody saw it: say so when the person is back */if(document.hidden||Date.now()-tEnd>6000){tDone=true;tBig=false;tick()}else tOff();wkKeep()}},3500)}}
+/* ---------- gym mode (v111): the screen stays on during today's workout, a sound when the rest ends. Choices of this phone only (GYM_K), on until switched off ---------- */
+const GYM_K='ironbook.gym',gymGet=k=>(jget(GYM_K)||{})[k]!==0,canWake=()=>!!(navigator.wakeLock&&navigator.wakeLock.request),VIB=()=>typeof navigator.vibrate==='function';
+let wkL=null,wkB=false,wkNo=false;
+/* only while a workout of today is open, at most as long as the sign-in rule calls it a workout (WK_MS) */
+const wakeWant=()=>!document.hidden&&!DEAD&&!!S&&live()&&!(S.active.t0&&Date.now()-S.active.t0>=WK_MS)&&gymGet('awake');
+async function wakeSync(){if(!wakeWant()){const l=wkL;wkL=null;wkNo=false;if(l)l.release().catch(()=>{});gymDraw();return}if(wkL||wkB||!canWake()){gymDraw();return}
+  wkB=true;try{const l=await navigator.wakeLock.request('screen');if(!wakeWant())l.release().catch(()=>{});else{wkL=l;wkNo=false;l.addEventListener('release',()=>{if(wkL===l){wkL=null;gymDraw()}})}}catch(e){wkNo=true}wkB=false;gymDraw()}
+setInterval(()=>{if(wkL)wakeSync()},60000);
+const gymTxt=()=>!gymGet('awake')?'The screen turns off as usual':!canWake()?'This phone or browser can’t keep the screen on. An iPhone needs iOS 18.4 or newer.':wkL?'The screen stays on':wkNo?'The phone did not allow it. Low Power Mode may be on.':'The screen turns off as usual';
+function gymDraw(){const g=trText(gymTxt());document.querySelectorAll('.gymt').forEach(e=>{if(e.textContent!==g)e.textContent=g});document.querySelectorAll('.gymi').forEach(e=>e.classList.toggle('on',!!wkL))}
+const I_SUN='<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',gymIc=()=>`<svg class="ico gymi${wkL?' on':''}" viewBox="0 0 24 24" aria-hidden="true">${I_SUN}</svg>`,
+  gymBtn=()=>live()?`<button class="wide gymb" data-a="gym">${gymIc()}<span class="grow"><b>Gym mode</b><small class="gymt" data-noi18n>${esc(trText(gymTxt()))}</small></span></button>`:'';
+function gymSheet(){const c=(k,l,n)=>`<div class="gymr"><label class="hct"><input type="checkbox" data-gym="${k}"${gymGet(k)?' checked':''} aria-describedby="gym${k}"><span>${l}</span></label>${n}</div>`;
+  openModal('Gym mode',`<div class="ask">${c('awake','Keep the screen on during a workout','<p class="s gymt" id="gymawake" role="status" data-noi18n>'+esc(trText(gymTxt()))+'</p>')}${c('sound',VIB()?'Sound and vibration when the rest ends':'Sound when the rest ends','<p class="s" id="gymsound">You may not hear it when the phone is on silent or the app is closed.</p>')}
+  <div class="gymr"><p><b>Notification when the rest ends</b></p><p class="s">Not available yet: it needs a server that is not set up. Until then keep the app open to see and hear the end of the rest.</p></div><button class="keep" data-a="mclose">Close</button></div>`)}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.gym;if(!k)return;const o=jget(GYM_K)||{};if(e.target.checked)delete o[k];else o[k]=0;jset(GYM_K,o);if(k==='sound'){if(e.target.checked){acOn();beep()}else acOff()}wakeSync()});
+/* a sound may only be prepared by a tap, and iPhone leaves an old one silent after the app was in the background: a new one is made at the next tap */
+let AC=null;const acOn=()=>{if(!gymGet('sound'))return;try{const X=window.AudioContext||window.webkitAudioContext;if(!X)return;if(!AC)AC=new X();if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}},acOff=()=>{const a=AC;AC=null;if(a)try{a.close().catch(()=>{})}catch(e){}};
+function beep(){const a=AC;if(!a)return;try{[0,.22,.44].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+.03+d;o.frequency.value=i<2?740:988;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+(i<2?.16:.4));o.connect(g).connect(a.destination);o.start(t);o.stop(t+.45)})}catch(e){}}
+function restCall(){if(!gymGet('sound')||Date.now()-tEnd>3500)return;beep();try{if(VIB())navigator.vibrate([200,100,200])}catch(e){}}
 /* what comes after this rest */
 function rtNext(){const c=S.active&&fmCur(fmSteps()),x=$('#rtnx');x.hidden=!c;if(!c)return;tLab(x.querySelector('b'),c.it.map(t=>trText(t.e.name)).join(' + '));tLab(x.querySelector('em'),trText(c.ss?'Round {0} of {1}':'Set {0} of {1}').replace('{0}',c.j+1).replace('{1}',c.n))}
 function startTimer(sec){const rtEl=$('#rt');if(rtEl&&rtEl.hidden&&!fmOn){rtEl.classList.remove('in');void rtEl.offsetWidth;rtEl.classList.add('in')}tTot=sec;tEnd=Date.now()+sec*1000;tDone=false;tBig=!fmOn;clearInterval(tInt);tInt=setInterval(()=>tick(),100);tick();wkKeep()}
@@ -3083,7 +3110,7 @@ const A={
   deadcopy:()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([DEAD],{type:'application/json'}));a.download='ironbook-damaged-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()}catch(e){copyText(DEAD,'Backup copied — paste it into Notes')}},
   deadload:async()=>{if(noNet()){toast(NONET);return}const k=await SYNC.kv.set('damaged.'+Date.now(),DEAD);if(k===undefined)A.deadcopy();jdel(KEY);jset(KN_K,1);location.reload()},
   saveagain:()=>{if(store())return;saveWarn(true)},
-  tskip:()=>{tOff();wkKeep()},
+  gym:()=>gymSheet(),tskip:()=>{tOff();wkKeep()},
   thide:()=>{tBig=false;tick();wkKeep()},tshow:()=>{if(tDone){A.tskip();return}tBig=true;tick();wkKeep()},
   tstart:()=>startTimer(+(S.active&&S.active.rest)||120)
 };
@@ -3102,6 +3129,8 @@ const C={
     ts.forEach(t=>{T[t][d.k]=x});p.tgh=1},prof:(d,v,el)=>{if(d.k==='age')return setAge(v,el);if(HCK.includes(d.k)&&!hcOn()&&v!==''/* removing is always allowed */){if(String(v)!==String(S.profile[d.k]??''))hcSheet(()=>{S.profile[d.k]=d.k==='sex'?v:+v;save();render()});return 1}S.profile[d.k]=d.k==='sex'?v||null:v===''?null:+v;if(d.k==='pk'&&$('#pkn'))$('#pkn').textContent=pkNote(v)},progex:(d,v)=>{progEx=v;return 1}
 };
 document.addEventListener('click',e=>{if(e.target.id==='modal'){if(!e.target.classList.contains('prep'))edClose();return}const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;e.preventDefault();A[b.dataset.a](b.dataset,b)});
+/* gym mode: after the action of the tap, still inside it (a sound and the screen lock may need a tap) */
+document.addEventListener('click',()=>{if(!S||!live()){if(AC)acOff();if(wkL)wakeSync();return}acOn();wakeSync()});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='impf'&&el.files[0]){el.files[0].text().then(restore);el.value='';return}if(el.id==='phf'&&el.files[0]){const f=el.files[0];hNeed(()=>uploadPhoto(f));el.value='';return}const k=el.dataset&&el.dataset.c;if(!k||!C[k])return;
   /* an emptied field gets its earlier value back, except where empty means something (notes, "auto", program name) */
   if(isTxt(el)&&!el.value.trim()&&!mayClear(el)&&edv.el===el)el.value=edv.v;if(el.inputMode==='decimal')el.value=el.value.replace(/\.$/,'');
@@ -3132,7 +3161,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
   SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
   /* the chosen language is kept for opening without a connection too */
-  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=110').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=111').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),dayTarget:d=>dayTarget(d),save:()=>save(),render:()=>render()};
 }

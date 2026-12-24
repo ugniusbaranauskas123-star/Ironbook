@@ -268,6 +268,8 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Help: `HELP` in index.html and `help.html` hold the same words (`consent_test.py` compares them). An answer must be true in the code. `repInfo()` never holds an account, a name or health data.
 - Legal texts: inside a piece, lines are paragraphs and `# ` is a small heading (`legalHtml`); still 36 pieces. A new address the app contacts must be named in piece 29 and privacy.html.
 - Consent `p.hcon={v,at,on,d}` (only the decision; `d:1` = "and delete", done once on every phone by `hcArrive`). No `hcon` = not asked yet. **Whatever saves new weight, height, sex, body fat, photos or health answers goes through `hNeed(fn)`**; `calcTargets()` is null after a no. Removing data never needs consent.
+- In the setup the permission is the question `con` (`O.con` y/n, `O.conAt`), just before the first question about the body or health; not for a log, at 16–17, or when it was given. After a no: no health questions, pain, sex, height, weight, target or beginner plan; all other questions stay. A new question about the body or health must stand behind `con()` in `path()`; in Edit goals its row goes through `hNeed`. `hcOnce()`: at most once a day, only somebody who has such data.
+- Legal texts say only what the app does or asks the server to do, never what the server guarantees.
 - Tests: `python3 tools/account_test.py . [--only=delete]`, `python3 tools/consent_test.py <folder of v101>`. Made-up people in tests need `hcon`, otherwise the question opens after the first sync.
 
 ## One answer in every place (question count, scales, goal names, sync state)

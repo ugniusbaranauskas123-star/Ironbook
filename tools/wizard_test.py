@@ -48,7 +48,7 @@ def new(b,url,w=390,h=844):g=page(b,url,w,h);g.evaluate("()=>{const d=__d;d.S.on
 CON=lambda L:(lambda i:L if i is None else L[:i]+['con']+L[i:])(next((i for i,q in enumerate(L) if q in('hc','sex')),None))# the permission stands before the first question about the body or health
 def fin(g):g.click('#wgo');g.wait_for_function("()=>__d.S.onb&&!__d.W.O",timeout=3000);g.wait_for_timeout(500);return g.evaluate(S_)
 FOOD=['sex','height','weight','move','sport','diet','meals','avoid'];txt=lambda g:g.inner_text('#app');off=lambda s:s['targets']['rest']['kcal']==0
-def person(g,**k):g.evaluate(ADULT);g.evaluate("a=>{const d=__d,S=d.S;Object.assign(S.profile,a);S.targets=d.calcTargets(S.profile);S.profile.stepGoal=8000;d.hSet({hc:{v:1,d:'2026-12-01',yes:false,ok:false}});d.save();d.go('today')}",k);g.wait_for_timeout(60)
+def person(g,**k):g.evaluate(ADULT);g.evaluate("a=>{const d=__d,S=d.S;Object.assign(S.profile,a);S.targets=d.calcTargets(S.profile);S.profile.stepGoal=8000;S.profile.hcon={v:1,at:'2026-12-01T10:00:00.000Z',on:true};d.hSet({hc:{v:1,d:'2026-12-01',yes:false,ok:false}});d.save();d.go('today')}",k);g.wait_for_timeout(60)
 ALLJ="()=>JSON.stringify([__d.ALL,localStorage.getItem('ironbook.health'),localStorage.getItem('ironbook.v2')])"
 srv=[]
 try:

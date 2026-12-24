@@ -1046,7 +1046,7 @@ const ageState=window.IB_PLAN.ageState,ageOk=window.IB_PLAN.ageOk,genOk=window.I
    p.hcon = {v:1, at:when, on:true|false}: only the decision, it syncs and the newest one counts (sync.js). d:1 = "and delete": the other phones delete theirs too when it arrives (hcArrive).
    No p.hcon = not asked yet: what is saved keeps working. Everything that saves new body or health data goes through hNeed(fn). Without consent calcTargets() gives nothing. */
 const HCON_V=1,HCK=['weight','height','sex','bf'],hcOn=p=>{const h=(p||S.profile).hcon;return !!h&&h.on===true},hcOff=p=>{const h=(p||S.profile).hcon;return !!h&&!h.on},
-  hcSave=(on,d)=>{S.profile.hcon=Object.assign({v:HCON_V,at:new Date().toISOString(),on:!!on},d?{d:1}:{});save()};
+  hcSave=(on,d)=>{const l=Date.parse((S.profile.hcon||{}).at)||0;/* always later than the decision before it, also with a late clock */S.profile.hcon=Object.assign({v:HCON_V,at:new Date(Math.max(Date.now(),l+1)).toISOString(),on:!!on},d?{d:1}:{});save()};
 let hcFn=null;
 /* the same text for the sheet and for the setup */
 const hcWhy='What for: calorie targets, your weight trend and a training plan that suits you. A coach sees weight, height and photos only if you join one.',hcList0=()=>ulN(['Weight, height, sex and body fat','Progress photos','Answers to the health questions and painful areas. They stay only on this phone.']),
@@ -1058,17 +1058,17 @@ const hNeed=fn=>hcOn()?fn():hcSheet(fn);
 let hcT=0;const hcAskable=()=>ME_READY&&!LOADERR&&S.onb&&!S.profile.hcon&&(S.weights.length>0||HCK.some(k=>S.profile[k])||!!S.photoConsent||!!hGet().hc||(hGet().pain||[]).length>0)&&hGet().cq!==today()&&!S.active&&tab==='today'&&!uiBusy()&&!fmOn&&!document.hidden;
 function hcOnce(){clearTimeout(hcT);if(hcAskable())hcT=setTimeout(()=>{if(!hcAskable())return;hSet({cq:today()});hcSheet()},1500)}
 /* everything the consent is about, on this phone; syncing removes it on the server. Targets typed by hand are the person's own and stay */
-function hcWipe(){const p=S.profile;S.weights=[];HCK.concat('tdee').forEach(k=>p[k]=null);if(!p.tgh)S.targets={train:{kcal:0,p:0,c:0,f:0},rest:{kcal:0,p:0,c:0,f:0}};S.photoConsent=null;S.conf=(S.conf||[]).filter(c=>!/^weights:|^targets:|^profile:(weight|height|sex|bf|tdee)$/.test(c.k));hSet({hc:undefined,pain:undefined,pk:undefined})}
+function hcWipe(after){const p=S.profile;S.weights=after?S.weights.filter(w=>w.date>after):[];/* weighed after the deletion on a phone that did not know of it: stays */HCK.concat('tdee').forEach(k=>p[k]=null);if(S.weights.length)p.weight=S.weights.reduce((a,w)=>w.date>=a.date?w:a).kg;if(!p.tgh)S.targets={train:{kcal:0,p:0,c:0,f:0},rest:{kcal:0,p:0,c:0,f:0}};S.photoConsent=null;S.conf=(S.conf||[]).filter(c=>!/^weights:|^targets:|^profile:(weight|height|sex|bf|tdee)$/.test(c.k));hSet({hc:undefined,pain:undefined,pk:undefined})}
 /* was = the decision before joining: "delete" that has just come from another phone is done here too, once */
-const hcArrive=was=>{const h=S.profile.hcon;if(!h||h.on||!h.d||was===h.at)return false;hcWipe();return true};
+const hcArrive=was=>{const h=S.profile.hcon;if(!h||h.on||!h.d||was===h.at)return false;hcWipe(ds(new Date(h.at)));return true};
 const hcList=()=>['All weigh-ins','Weight, height, sex and body fat','Calorie and macro targets calculated from them','All progress photos','Answers to the health questions and painful areas'];
 let hcBusy=false;
 function hcOutSheet(del,msg){openModal(del?'Delete body and health data':'Withdraw permission',del?`<div class="ask"><p><b>What will be deleted</b></p>${ulN(hcList())}<p class="s">Also on your other phones when they sync. Workouts, food log, your plans, your age and targets you typed yourself stay.</p><p class="s">This can't be undone.</p>${msg?`<p class="ferr" id="hcer" role="alert">${msg}</p>`:''}<button class="kill" data-a="hcdel"${hcBusy?' disabled':''}>${hcBusy?'Deleting…':'Delete these data'}</button><button class="keep" data-a="mclose">${hcBusy?'Close':'Cancel'}</button></div>`
   :`<div class="ask fin"><p>Ironbook will not take new weight, body measures, photos or health answers, and will not calculate calorie targets from them. Workouts and food still work.</p><button class="alt" data-a="hcstop"><b>Only stop adding</b><span>What is already saved stays.</span></button><button class="alt" data-a="hcask"><b>Stop and delete these data</b><span>You will see the exact list first.</span></button><button class="keep" data-a="mclose">Cancel</button></div>`);const e=$('#hcer');if(e)sheetAfter(()=>e.scrollIntoView({block:'nearest',behavior:'instant'}))}
 /* photos first (they need a connection); when that fails nothing else is changed */
-async function hcDelete(){if(hcBusy)return;hcBusy=true;hcOutSheet(1);const u=USER&&USER.id,p=S.profile;let msg='';
-  if(sb&&u)try{await photosWipe()}catch(e){msg=isNet(e)||e.message==='no sign-in'?phNet:phNo}
-  hcBusy=false;if((USER&&USER.id)!==u||S.profile!==p)return;if(msg){hcOutSheet(1,msg);return}
+async function hcDelete(){if(hcBusy)return;hcBusy=true;hcOutSheet(1);const u=USER&&USER.id,k=ALL.cur;let msg='';
+  if(sb&&u)try{await photosWipe(u)}catch(e){msg=isNet(e)||e.message==='no sign-in'?phNet:phNo}
+  hcBusy=false;if((USER&&USER.id)!==u||ALL.cur!==k)return;if(msg){hcOutSheet(1,msg);return}
   hcWipe();if(u){PH=null;phCount(0)}hcSave(false,1);closeModal();render();toast('Body and health data deleted')}
 const hcCard=()=>{const h=S.profile.hcon;return `<section class="card"><div><h2>Body and health data</h2><p class="note">${hcOn()?trText('You allowed this on {0}.').replace('{0}',fmtD(ds(new Date(h.at)),{day:'numeric',month:'long',year:'numeric'})):'Not allowed. Workouts and food work without it.'}</p></div><button class="wide" data-a="${hcOn()?'hcout':'hcin'}">${hcOn()?'Withdraw permission':'Allow'}</button></section>`};
 /* health check result and painful areas: kept ONLY on this phone (ironbook.health, per account or profile), never in the synced data,
@@ -2183,7 +2183,7 @@ async function sync1(u){await authed();
       if(R&&inUse(R)&&!(at===m.at&&m.b)){if(uiBusy())return 'wait';
         const sent=(m.s||[]).find(x=>x.t===R._t&&sy===R._t),b=sent?sent.b:m.b||null,g=SYNC.merge(st,R,b,Date.parse(at)>(bootT[u]||st._t||0)+2000,Date.now(),!!b&&sy!==R._t);
         const hc0=(st.profile.hcon||{}).at;if(g.changed){if(fmOn&&g.S.active!==st.active)return 'wait';for(const k in st)if(!(k in g.S))delete st[k];Object.assign(st,g.S)}
-        const u0=st.profile.u18;uMark(st.profile);const mk=[st.profile.u18!==u0,S===st&&hcArrive(hc0)].some(Boolean);if(mk)g.same=false;
+        const u0=st.profile.u18,bk0=st.profile.bgKey;uMark(st.profile);bgClean(st.profile);const mk=[st.profile.u18!==u0,st.profile.bgKey!==bk0,S===st&&hcArrive(hc0)].some(Boolean);if(mk)g.same=false;
         delete st.sy;st._t=g.same?R._t||Date.now():nextT(st._t);store();
         m.at=at;m.b=SYNC.base(R);m.s=[];m.t=g.same?st._t:0;syPut(u);if(st.onb)wDrop(u);
         if(g.changed||mk)render();if(g.conf)toast('Changed in two places')}
@@ -2225,7 +2225,7 @@ function outNow(scope){let k='';try{k=(JSON.parse(authStore.getItem(AK))||{}).ac
   if(k)try{Promise.resolve(sb.auth.admin.signOut(k,scope)).catch(()=>{})}catch(e){}try{sessionStorage.removeItem(OPEN_K)}catch(e){}if(USER)signedOut()}
 /* the person signs out (or takes another account): nothing of this account stays readable for the next one.
    Synced data is removed from the phone. Changes the server does not have yet are sent; if that fails they stay hidden until the same account signs in */
-function leaveNow(scope){const u=USER&&USER.id,k=u&&profOf(u);wkForget();if(!u){outNow(scope);return}
+function leaveNow(scope){if(adOn||hcBusy){toast('Deleting…');return}const u=USER&&USER.id,k=u&&profOf(u);wkForget();if(!u){outNow(scope);return}
   const tok=tokenNow().access_token,todo=k&&inUse(ALL.p[k])&&unsynced(u),m=syGet(u);jdel(ME_K);jset(KN_K,1);let ask=null;
   if(todo){const p=ALL.p[k];ask=lastPush(u,p,m,tok).then(ok=>{if(USER&&USER.id===u)return;if(ok&&ALL.p[k]===p)dropAcc(u);else if(profOf(u))toast('Signed out. Changes that are not synced yet stay hidden on this phone until you sign in again.')})}
   outNow(scope);if(!todo){dropAcc(u);render()}return ask}
@@ -2390,8 +2390,10 @@ const thName=path=>path.replace(/([^/]+)$/,'.t_$1'),signed=new Map();
 async function photoNames(folder){await authed();const {data,error}=await sb.storage.from('progress').list(folder,{limit:1000,sortBy:{column:'name',order:'desc'}});if(error)throw error;return (data||[]).map(f=>f.name).filter(Boolean)}
 /* every file in this account's folder is removed: photos and their small copies. A list has at most 1000 names, so it is asked again until it is empty.
    The server can refuse without an error: a name that is still there after two tries stops it (REFUSED) */
-async function photosWipe(){const u=USER.id,st=sb.storage.from('progress'),was=new Map();for(;;){await authed();const {data,error}=await late(st.list(u,{limit:1000}),20000);if(error)throw error;const L=(data||[]).map(f=>f.name).filter(Boolean);if(!L.length)return;
-    if(L.some(x=>was.get(x)>1))throw new Error('REFUSED');for(let i=0;i<L.length;i+=100){const N=L.slice(i,i+100),r=await late(st.remove(N.map(x=>u+'/'+x)),20000);if(r.error)throw r.error;N.forEach(x=>was.set(x,(was.get(x)||0)+1))}}}
+/* deleting is always for account u: before every step the person and the sign-in must still be u (somebody can sign out and in while it runs) */
+const stillU=async u=>{await authed();if(!USER||USER.id!==u)throw new Error('other account')};
+async function photosWipe(u){const st=sb.storage.from('progress'),was=new Map();for(;;){await stillU(u);const {data,error}=await late(st.list(u,{limit:1000}),20000);if(error)throw error;const L=(data||[]).map(f=>f.name).filter(Boolean);if(!L.length)return;
+    if(L.some(x=>was.get(x)>1))throw new Error('REFUSED');for(let i=0;i<L.length;i+=100){await stillU(u);const N=L.slice(i,i+100),r=await late(st.remove(N.map(x=>u+'/'+x)),20000);if(r.error)throw r.error;N.forEach(x=>was.set(x,(was.get(x)||0)+1))}}}
 /* Delete account: photos first, the account only when none is left. Every step can be repeated, so a second try works after a lost connection.
    The sheet stays open: it says what is being done and what went wrong */
 const phNet='Not all photos are deleted, so nothing else was changed. Check your connection and try again.',phNo='The server did not delete all photos, so nothing else was changed. Try again later.';
@@ -2401,7 +2403,8 @@ function delSheet(msg){openModal('Delete account',`<div class="ask"><p><b>What w
 /* the answer got lost: is the account gone? Only the server's own "there is no such user" counts */
 async function acctGone(){try{const {error}=await late(sb.auth.getUser());return !!error&&(error.code==='user_not_found'||/sub claim in JWT does not exist/i.test(error.message||''))}catch(e){return false}}
 async function acctDelete(){const u=USER&&USER.id;if(!u||adOn)return;adOn=true;delSheet();let wiped=false,msg='';
-  try{await photosWipe();wiped=true;const {error}=await late(sb.rpc('delete_my_account'),20000);if(error)throw error}
+  try{await photosWipe(u);wiped=true;await stillU(u);const ses=((await late(sb.auth.getSession())).data||{}).session;if(!ses||ses.user.id!==u)throw new Error('other account');
+    /* sent with the key of this very account, whatever happens to the sign-in meanwhile */const {error}=await late(sb.rpc('delete_my_account').setHeader('Authorization','Bearer '+ses.access_token),20000);if(error)throw error}
   catch(e){const net=isNet(e);if(!(wiped&&await acctGone()))msg=!wiped&&(NOTOK||e.message==='no sign-in')?'Your account was not deleted. Sign in again, then delete it.'
     :!wiped?(net?phNet:phNo)
     :net?'The photos are deleted, but we do not know yet if the account is. Check your connection and try again.':'The photos are deleted, but the account is still here. Try again later.'}

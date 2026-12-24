@@ -66,6 +66,7 @@ def store(p,F):# F: what goes wrong. list=n: the first n lists fail; remove=n: t
       return J(None)
     b=json.loads(q.post_data or '{}');L=STORE.setdefault(me,[])
     if '/object/list/' in u:
+      if F.get('hold') is not None and len(F['hold'])<1:F['hold'].append(lambda:J([{'name':n,'id':n} for n in L] if b['prefix']==me else []));return
       if F.get('list'):F['list']-=1;return J({'statusCode':'500','error':'x','message':'broken'},500)
       return J([{'name':n,'id':n} for n in L[b.get('offset') or 0:][:min(1000,b['limit'])]] if b['prefix']==me else [])
     if q.method=='DELETE':
@@ -99,6 +100,14 @@ def deletion(b,new):
   p=start(3,{'cut':'after'});e=delgo(p);T('answer lost after deleting: the app finds out by itself',not e,e);gone(p,'answer lost')
   p=start(3,{'rpc':True});e=delgo(p);kept(p,'the server refuses the account',e,'account is still here')
   p=start(3,{});p.ph['down']=True;p.c.set_offline(True);e=delgo(p);kept(p,'offline',e,'Check your connection');p.c.set_offline(False);p.ph['down']=False
+  # the account is changed while photos are being deleted (review v106): never the other account
+  p=start(3,{'hold':[]});p.js("A.delacct({})");p.p.wait_for_selector('#modal:not([hidden]):not(.prep) [data-a=delgo]');p.p.wait_for_timeout(500);p.p.click('[data-a=delgo]')
+  for _ in range(40):
+    p.p.wait_for_timeout(50)
+    if p.F['hold']:break
+  p.js("d.leaveNow('local')");p.p.wait_for_timeout(300);T('signing out waits while deleting',isin(p) and UA_ in saved(p))
+  p.p.evaluate("s=>{for(const st of [localStorage,sessionStorage])if(st.getItem('"+AK+"'))st.setItem('"+AK+"',s)}",json.dumps(session(UB)));p.F['hold'][0]();p.p.wait_for_timeout(1500)
+  T('another sign-in meanwhile: neither account is deleted',not GONE and UA_ in ROWS and UB in ROWS and not any('delete_my_account' in c for c in CALLS),CALLS[-4:]);T('… photos of both are there',STORE[UB]==photos(2) and STORE[UA_]==photos(3),STORE)
   # one photo: "deleted" only when it is really gone
   ph=photos(1)[0]
   for F,w in(({},'Photo deleted'),({'refuse':[ph]},'Could not delete'),({'remove':1},'Could not delete')):

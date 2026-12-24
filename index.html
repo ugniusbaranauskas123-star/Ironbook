@@ -2787,7 +2787,7 @@ const A={
   copycode:()=>copyText(ME.coach_code||'','Coach code copied'),
   phretry:()=>{PHERR=false;phDraw();loadPhotos()},
   phconsent:()=>hNeed(()=>{S.photoConsent=today();save();render()}),
-  hcin:()=>hcSheet(),hclegal:()=>{openLegal('privacy');$('#mlist').insertAdjacentHTML('afterbegin',`<button class="wide" data-a="hcback">${esc(trText('‹ Back'))}</button>`)},hcback:()=>hcSheet(hcFn),hcout:()=>hcOutSheet(),hcask:()=>hcOutSheet(1),hcdel:()=>hcDelete(),
+  hcin:()=>hcSheet(),hclegal:()=>{openLegal('privacy');$('#mlist').insertAdjacentHTML('afterbegin',`<button class="wide" data-a="hcback">${AL} <span>${esc(trText('Back\u2060'))}</span></button>`)},hcback:()=>hcSheet(hcFn),hcout:()=>hcOutSheet(),hcask:()=>hcOutSheet(1),hcdel:()=>hcDelete(),
   hcyes:()=>{const c=$('#hcok'),e=$('#hcoke');if(!c.checked){e.hidden=false;c.focus();return}const f=hcFn;hcFn=null;hcSave(true);closeModal();render();if(f)f()},
   hcno:()=>{hcFn=null;hcSave(false);closeModal();render()},
   hcstop:()=>{hcSave(false);closeModal();render();toast('Saved')},

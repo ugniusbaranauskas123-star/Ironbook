@@ -96,6 +96,12 @@ try:
     T('Back through every question',B==['height']+p[::-1],B);T('… the answers are still there',g.evaluate("()=>[__d.W.O.goal,__d.W.O.lvl,__d.W.O.sex].join()")=='lose,new,f');g.context.set_offline(True);p=walk(g);s=fin(g);T('without a connection to the end',s['onb'] and s['program']=='beginner' and not off(s))
     # 6. summary: one line opened, a changed branch asks the rest
     g=new(b,url);walk(g,{'want':'food'});g.click('[data-a=wropen][data-v=meals]');stepto(g,'sum');act(g,'meals','3');stepto(g,'meals');T('summary: one answer changed',g.evaluate(W)=='sum' and g.evaluate("()=>__d.W.O.meals")==3);g.click('[data-a=wropen][data-v=name]');stepto(g,'sum');act(g,'name','Ona');stepto(g,'name');T('summary: name',g.evaluate(W)=='sum' and 'Ona' in txt(g));g.click('[data-a=wropen][data-v=want]');stepto(g,'sum');act(g,'want','all');stepto(g,'want');p=walk(g);T('summary: food → all asks only what is new',p==['train','lvl','hc','days','min','place','pain'],p);s=fin(g);T('… saved',s['name']=='Ona' and s['program']=='beginner' and s['profile']['meals']==3)
+    # low weight for the height and "lose": a warning, never a block
+    def low(h,w,goal='lose'):
+      g=new(b,url);walk(g,{'want':'food','goal':goal,'height':h,'weight':w});return g
+    g=low('170','50');T('BMI 17.3 and lose: a short warning',g.locator('#wlow').count()==1 and g.is_enabled('#wgo'));s=fin(g);T('… it can be finished, the goal stays',s['onb'] and s['profile']['goals'][0] in('lose','lose1','cut') or 'lose' in s['profile']['goals'],s['profile']['goals']);T('… and there is a target',s['targets']['rest']['kcal']>0);T('… the time of the choice is kept',bool(s['profile'].get('goalAt')))
+    for h,w,goal,want in [('170','53.5','lose',0),('170','53.4','lose',1),('170','50','keep',0),('170','50','build',0)]:
+      g=low(h,w,goal);T(f'warning {h} cm {w} kg {goal}: {want}',g.locator('#wlow').count()==want)
     # 7. scale: + − , drag, field, comma
     g=new(b,url);walk(g,{'want':'food'},'rate');R="()=>[__d.W.O.rate,document.querySelector('#wro').textContent,document.querySelector('[data-wr]').value]";T('speed: starts at 0.5 %',g.evaluate(R)[0]==.5);[g.click('[data-a=wstep][data-v="-1"]') for _ in range(9)];T('speed: not under 0.25',g.evaluate(R)==[.25,'0.25 % of body weight a week','0.25'],g.evaluate(R));[g.click('[data-a=wstep][data-v="1"]') for _ in range(9)];T('speed: not over 0.5',g.evaluate(R)[0]==.5);g.focus('[data-wr]');g.keyboard.press('ArrowLeft');T('speed: keyboard',g.evaluate(R)[0]==.45,g.evaluate(R))
     walk(g,{'rate':None},'height');T('height: nothing chosen yet',g.evaluate("()=>document.querySelector('[data-wr]').classList.contains('un')&&document.querySelector('#o_h').value===''"));g.click('#wgo');g.wait_for_timeout(60);T('height: empty is not taken','100 to 250' in g.inner_text('#werr'));act(g,'height','40');g.wait_for_timeout(60);T('height 40 is not taken',g.evaluate(W)=='height');bx=g.locator('[data-wr]').bounding_box();g.mouse.click(bx['x']+bx['width']*.6,bx['y']+bx['height']/2);T('height: the scale fills the field',170<float(g.input_value('#o_h'))<190,g.input_value('#o_h'));T('scale: no errors',not g.errs,g.errs)
@@ -209,6 +215,16 @@ try:
     for _ in range(3):A.synced();B.synced()
     p,q=A.js(PR),B.js(PR);T('two phones: the same',p==q,(p,q));T('… later answers joined, the newer one counts',p['later']=={'pain':{'d':'2026-12-20','a':'done'},'len':{'d':'2026-12-21','a':'no'}},p['later']);T('… dates: first setup, last age',p['setAt']=='2026-12-10' and p['ageAt']=='2026-12-12',p);T('… nothing to choose',A.ids()['conf']==0 and B.ids()['conf']==0)
     k=len(N['SENT']);[(A.synced(),B.synced()) for _ in range(3)];T('… and it is quiet',len(N['SENT'])==k)
+    # both phones offline choose another goal: the newer choice, whole, also when the older phone joins last
+    G="return [S.profile.goals,S.profile.rate,S.targets.train.kcal,S.targets.rest.kcal]"
+    for last in(0,1):
+      for q in(A,B):q.ph['down']=True
+      A.js("Object.assign(S.profile,{goals:['lose'],rate:.25,goalAt:'2026-12-2"+str(3+last*2)+"T10:00:00.000Z'});S.targets={train:{kcal:2100,p:1,c:1,f:1},rest:{kcal:2000,p:1,c:1,f:1}};d.save()");B.js("Object.assign(S.profile,{goals:['keep'],rate:null,goalAt:'2026-12-2"+str(4+last*2)+"T10:00:00.000Z'});S.targets={train:{kcal:2400,p:2,c:2,f:2},rest:{kcal:2300,p:2,c:2,f:2}};d.save()")
+      for q in((A,B) if last else (B,A)):q.ph['down']=False;q.synced()
+      for _ in range(3):A.synced();B.synced()
+      x,y=A.js(G),B.js(G);T('two goals offline, '+('newer' if last else 'older')+' phone joins last: the newer goal on both, no question',x==y==[['keep'],None,2400,2300] and A.ids()['conf']==0==B.ids()['conf'],(x,y,A.ids()['conf']))
+    A.js("Object.assign(S.profile,{rate:.3,goalAt:'2026-12-27T10:00:00.000Z'});d.save()")
+    for _ in range(3):A.synced();B.synced()
     C=Ph(b,ou,UA,data(UA))
     for _ in range(3):C.synced();A.synced()
     C.js("S.weights.push({date:'2026-12-02',kg:81});d.save()")

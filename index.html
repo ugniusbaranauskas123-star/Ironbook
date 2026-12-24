@@ -1565,6 +1565,8 @@ function wVal(id){const O=W.O,x=wCtx(),t=(k,L)=>{const m=L.find(q=>String(q[0])=
     case 'height':return FL.ok('height',{...O,skip:[]},x)?WR.height().t(n(O.height)):'';case 'weight':return FL.ok('weight',{...O,skip:[]},x)?WR.weight().t(n(O.weight)):'';
     case 'move':return +O.act>0?trText(mvName(O.act)):'';case 'sport':return O.nosp==='y'?trText('No training'):O.sport.map(spText).join(lsep());
     case 'diet':return l('diet',v=>(DIETS()[v]||{}).name);case 'meals':return String(O.meals);case 'avoid':return l('avoid',v=>(AVOIDS()[v]||{}).name);case 'bfast':return l('bfast',v=>BFASTS()[v]);case 'fav':return l('fav',v=>(FAVS()[v]||[])[0])}return ''}
+/* the goal "lose" with a weight that is already low for the height (body mass index under 18.5): only a warning, never a block (owner's decision) */
+const wLow=O=>{const x=wCtx(),h=n(O.height)/100;return O.goal==='lose'&&FL.eats(O)&&ageOk(wAge())&&['height','weight'].every(k=>FL.ok(k,{...O,skip:[]},x)&&!FL.bad(k,O))&&n(O.weight)/(h*h)<18.5};
 function wSum(card){const O=W.O,x=wCtx(),P=FL.path(O,x),R=FL.result(O,x),low=!ageOk(wAge()),
     /* in Edit goals sex, height and weight are changed in Me; here only when one is missing */miss=W.edit&&!x.up?FL.gaps({...W.o0,age:S.profile.age}):null,
     show=id=>id==='name'?!W.edit:id==='age'?!W.edit:['bfast','powder','fav'].includes(id)?P.includes('diet'):id==='dis'?P.includes('pain'):id==='hc'?P.includes('hc')||W.edit&&P.includes('days'):P.includes(id)&&!(miss&&['sex','height','weight'].includes(id)&&!miss.includes(id))&&!(id==='sport'&&!aqNeed()),
@@ -1577,6 +1579,7 @@ function wSum(card){const O=W.O,x=wCtx(),P=FL.path(O,x),R=FL.result(O,x),low=!ag
       if(!W.edit&&FL.plans(O))L.push(R.no&&O.lvl!=='exp'?'<p><b>No training plan yet</b></p><p class="note">Not allowed. Workouts and food work without it.</p>':R.plan==='beginner'?'<p><b>A beginner plan is built for you</b></p>':R.plan==='program'?'':FL.hcState(O,x)==='no'&&O.lvl!=='exp'?`<p><b>No training plan yet</b></p><p class="note">${hcYes(O)?'Please talk to a doctor before you start. We build your plan once they say you may train.':'Answer the health questions'}</p>`:'')}
     else if(low&&!W.edit)L.push(uBox());
     if(L.some(Boolean))top=card('top',L.join(''))}
+  if(wLow(O))top=card('lowkg',`<p id="wlow">Your weight is already low for your height. Losing more can harm your health, so talk to a doctor first. You can still continue.</p>`)+top;
   return top+WS.map(([h,L])=>{const r=rows(L);return r?card('s-'+h,`<h2>${h}</h2><div class="wzrs">${r}</div>`):''}).join('')}
 V.onb=()=>{if(!W.O)wInit();const O=W.O,st=W.step,x=wCtx(),up=x.up,up1=up&&!FL.result(O,x).limits;let cn=1;
   const card=(k,h)=>`<section class="wzc en" data-key="${k}" style="--n:${++cn}">${h}</section>`,
@@ -1607,11 +1610,12 @@ const wErr=(t,ids)=>{(ids||[]).forEach(id=>{const i=$('#'+id);i.setAttribute('ar
 document.addEventListener('input',e=>{if(e.target.closest('.wz')){const x=$('#werr');if(x)x.hidden=true;wKeep()}});document.addEventListener('change',e=>{if(e.target.closest('.wz'))wKeep()});
 addEventListener('pagehide',()=>{if($('#app>.wz'))wKeep()});
 /* writes the answers about the person and the food into a profile: all = first setup, otherwise only what was changed */
-function wPut(p,all){const O=W.O,g0=all?'':JSON.stringify(p.goals),ch=id=>all||wCh(id),eat=FL.eats(O),P=FL.path(O,wCtx()),val=v=>n(v)>0?n(v):null;
+function wPut(p,all){const O=W.O,g0=all?'':JSON.stringify(p.goals),r0=p.rate,ch=id=>all||wCh(id),eat=FL.eats(O),P=FL.path(O,wCtx()),val=v=>n(v)>0?n(v):null;
   if(ch('want'))p.want=O.want;if(ch('sex'))p.sex=O.sex||null;for(const k of ['height','weight'])if(ch(k)&&(all||!FL.bad(k,O)))p[k]=FL.bad(k,O)?null:val(O[k]);
   if(eat&&(all||wCh('move')||wCh('sport'))){if(aqMvOk(O)){p.act=+O.act;p.am=2;p.sport=aqVal(O);delete p.amNo}else p.act=null}
   if(eat?ch('goal')||ch('rate'):all){O.gt=1;p.goals=eat?FL.goals(O,all?[]:p.goals):['keep'];if(eat&&FL.LIM[O.goal])p.rate=+O.rate;else p.rate=null}
   if(P.includes('focus')&&ch('focus'))p.goals=(p.goals||[]).filter(g=>g!=='strong').concat(O.focus==='str'?['strong']:[]);if(JSON.stringify(p.goals)!==g0)p.goal=window.IB_PLAN.goalAdj(p.goals);
+  /* when the goal was chosen: with two different choices on two phones the newer one counts (sync.js) */if(all||JSON.stringify(p.goals)!==g0||p.rate!==r0)p.goalAt=new Date().toISOString();
   if(ch('want')||ch('train'))p.train=O.want==='food'||!O.train.length?['none']:O.train.slice();if(ch('cardio'))p.cardio=O.cardio.slice();
   for(const k of ['diet','avoid','bfast','fav'])if(ch(k))p[k]=O[k].slice();if(ch('powder'))p.powder=O.powder||'';if(ch('dis'))p.dislike=O.dis.slice();if(ch('meals'))p.meals=Math.max(1,Math.min(6,+O.meals||4))}
 const wBg=p=>{const O=W.O;p.bg={days:+O.bgd||3,min:+O.bgm||30,eq:O.bge||'gym',wk:(p.bg||{}).wk||1}};

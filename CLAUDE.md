@@ -297,3 +297,8 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 
 ## Change numbers (v105)
 - `S._t` only through `nextT()`: unique on every phone, also with a late clock. Two equal numbers made a phone take the other's data for its own and lose a change. Never `Date.now()` or `+1` alone.
+
+## Goal: low weight and two phones (v109, owner's decisions)
+- "Lose" with a body mass index under 18.5 is **never blocked**: `wLow(O)` shows one short warning at the top of the summary (setup and Edit goals), the button works as usual. The calorie floor (`kcalFloor`) stays. Never write the index into `S`.
+- The setup may ask a beginner up to 22 questions, but only ones whose answer is used.
+- `profile.goalAt` = when the goal or its speed was chosen (`wPut`). When both phones chose another goal, `merge()` takes the newer one whole (goals, speed, targets, `tgh`) without a question. A new way to change the goal must set `goalAt`.

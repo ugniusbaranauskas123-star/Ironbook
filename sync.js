@@ -45,10 +45,14 @@ function foods(a,b,old){const ha=(a||[]).map(hash),hb=(b||[]).map(hash),X=new Se
    Returns the joined data plus: same = equal to the server, changed = this phone's data changed */
 function merge(L,R,B,rNew,now,old){const l=parts(L),r=parts(R),out=new Map(),conf=[],H=(M,k)=>M.has(k)?hash(M.get(k)):undefined,
   lost=(k,v,both)=>{const c={id:hash([k,v]),k,v,at:now||0};if(both)c.both=both;if(!conf.some(x=>x.id===c.id))conf.push(c)},late=[],E=window.MEALS,rst=(L.rst||0)-(R.rst||0);
+  /* a goal chosen on both phones: the newer choice counts, whole (goal, speed and targets together), without a question */
+  const GOAL=k=>k.startsWith('targets:')||['profile:goals','profile:goal','profile:rate','profile:tgh','profile:goalAt'].includes(k),
+    ga=l.get('profile:goalAt'),gb=r.get('profile:goalAt'),gn=ga&&gb&&ga!==gb&&(!B||H(l,'profile:goalAt')!==B['profile:goalAt']&&H(r,'profile:goalAt')!==B['profile:goalAt'])?(ga>gb?1:-1):0;
   for(const k of new Set([...l.keys(),...r.keys()])){let a=l.get(k),b=r.get(k),v;const ha=H(l,k),hb=H(r,k);
     /* a day of food with everything removed is an empty day, not a missing one */
     if(B&&!old&&k.startsWith('log:')&&ha!==B[k]&&hb!==B[k]&&B['#'+k]!==undefined){a=a||{items:[],type:null};b=b||{items:[],type:null}}
     if(ha===hb)v=a;
+    else if(gn&&GOAL(k))v=gn>0?a:b;
     /* planned meals: meals.js joins them. One that is missing was lost by an older version, except after a reset of the profile on that side */
     else if(E&&k.startsWith('eat:')){const was=B&&(B[k]||B['top:eat']);v=!a&&was&&rst>0&&(!B[k]||hb===B[k])||!b&&was&&rst<0&&(!B[k]||ha===B[k])?undefined:E.pick(a,b,{a:ha,b:hb,o:B?B[k]:undefined})}
     /* the under-18 mark: a missing one was only lost by an older version (whoever may take it off writes 0), and the limits win over a question */

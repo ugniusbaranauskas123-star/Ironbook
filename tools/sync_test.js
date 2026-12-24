@@ -34,4 +34,12 @@ for(let q=0;q<400;q++){let srv=c(S0),P=[0,1].map(()=>({s:c(S0),b:X.base(S0)})),m
   for(const y of[P[0],P[1],P[0]]){const g=X.merge(y.s,srv,y.b,false,99);y.s=c(g.S);srv=c(g.S);y.b=X.base(srv)}
   const e=JSON.stringify(X.base(P[0].s))&&X.canon(X.base(P[0].s))===X.canon(X.base(P[1].s));const ids=P[0].s.sessions.map(s=>s.id);
   if(!e||new Set(ids).size!==ids.length||[...made].some(i=>!del.has(i)&&!ids.includes(i))){T('random round '+q,false);break}ok++}
+/* a goal chosen differently on two phones: the newer one, whole, whoever comes online last */
+{const G0=c(S0);Object.assign(G0.profile,{goals:['lose'],goal:-300,rate:.5});G0.targets={train:{kcal:2000},rest:{kcal:1900}};const B0=X.base(G0),mk=(g,r,kt,kr,at)=>{const s=c(G0);Object.assign(s.profile,{goals:[g],rate:r,goalAt:at});s.targets={train:{kcal:kt},rest:{kcal:kr}};return s},v=m=>[m.S.profile.goals[0],m.S.profile.rate,m.S.targets.train.kcal,m.S.targets.rest.kcal,(m.S.conf||[]).length].join();
+  const old1=mk('lose',.25,2100,2000,'2026-12-24T10:00:00.000Z'),new1=mk('keep',null,2400,2300,'2026-12-24T11:00:00.000Z');
+  for(const [n,l,r] of [['the older phone joins last',old1,new1],['the newer phone joins last',new1,old1]])for(const b of [B0,null])T('two goals: '+n+(b?'':', never joined before'),v(X.merge(l,r,b,false,99))==='keep,,2400,2300,0');
+  /* chosen on one phone only: that choice, the other phone's records stay */
+  const w=c(G0);w.weights=(w.weights||[]).concat({date:'2026-12-24',kg:70});const m=X.merge(w,new1,B0,false,99);T('goal on one phone, a weigh-in on the other',v(m)==='keep,,2400,2300,0'&&m.S.weights.some(x=>x.kg===70));
+  /* the other phone has a version that does not write the time: nothing is lost, the person is asked */
+  const o=mk('build',.2,2700,2600);delete o.profile.goalAt;const q=X.merge(new1,o,B0,false,99);T('an old version: the other goal is kept to choose',(q.S.conf||[]).some(x=>x.k==='profile:goals'));}
 const big=c(S0);for(let i=0;i<800;i++)big.sessions.push({id:'b'+i,date:'2026-01-01',name:'U',ex:Array.from({length:7},()=>({name:'Bench press',unit:'kg',target:'4 × 6-8',sets:[1,2,3,4].map(()=>({w:'60',r:'8',done:true}))}))});let t=performance.now();const bb=X.base(big);const t1=performance.now()-t;t=performance.now();X.merge(big,c(big),bb);console.log('passed',ok,'failed',bad,'| 800 workouts: fingerprints',Math.round(t1),'ms, join',Math.round(performance.now()-t),'ms, base',Math.round(JSON.stringify(bb).length/1024),'KB');

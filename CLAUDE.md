@@ -355,3 +355,10 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - **Never ask or store why somebody pauses** (illness is health data).
 - A new way to finish a workout must call `rhyNote()` before `save()`.
 - Tests: `node tools/rhythm_test.js` (also with `TZ=Pacific/Kiritimati`), `python3 tools/rhythm_test.py <folder of v112> [folder for pictures]`.
+
+
+## Equipment busy (v117)
+- `IB_LIFT.busy(name, {place, pain, no, has, only})` in `lift.js`: the same movement on another station (`MOVE`: joints, station, kind). A new exercise that belongs to a movement needs an entry there; no honest match = not there. Beginner plans offer only exercises of `BG_META`.
+- `busyUse(i,x)` changes only `S.active`: the entry of today gets `sub:'<exercise of the plan>'`, its own last weight or nothing. Done sets stay with the original, placed in front of the superset; rounds that are over are places with `off:2` in the substitute (never shown, dropped by `wkClean`), so supersets stay in step.
+- **A substitute never counts for the plan**: `lastInfo(n)`, `lastInfo2`, `progress` skip it (`lastInfo(n,1)` = for a substitute), `subBack()` gives "next time" the original again. Whatever reads "last time" for a new workout must do the same.
+- Tests: `node tools/busy_test.js [--list]`, `python3 tools/busy_ui_test.py [folder for pictures]`.

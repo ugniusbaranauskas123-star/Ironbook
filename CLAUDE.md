@@ -322,3 +322,11 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - `hcList0` / `hcWhy` say what really happens: change them together with `noHealth()`, `coachSees()` and what `loadClients()` loads.
 - "Synced · 14:32" comes from `syLine('ok')`. The restore sheet warns in its first line (`.rwarn`), the backup card before a backup is chosen (`#impn`).
 - Test: `python3 tools/small_test.py`.
+
+## Warm-up and plates (v113)
+- `lift.js` (`IB_LIFT`, numbers only): `KIND` = which exercises use a loaded bar (s straight, z EZ, t trap; Smith and machines are not here), `load(w,kind,gear)` = plates of one side, the closest weight (equal = the lighter one), fewest plates, `warm(name,w,gear,few)` = warm-up steps. A new barbell exercise belongs in `KIND`.
+- The typed weight is the total with the bar. The line `.wup` (`wuIn`, guide `#fmwu…`, list `#wku…`) shows steps until the first set is done, then only the plates; typing changes only the line (`wuDraw`). It is hidden with the keyboard open.
+- **Warm-up sets are never stored**: not in `S.active`, volume, progress or records. Never add them as sets.
+- `S.profile.gear={bars:{s,z,t},pl:{kg:pairs},at}`, saved only through `gearSave` (newer `at` wins in `sync.js`, never a question). No gear or damaged = the usual set (`LIFT.gear`).
+- Beginners (`wuFew`): two steps at most, nothing over about 80 %.
+- Tests: `node tools/plates_test.js [rounds]` (against brute force), `python3 tools/plates_ui_test.py [folder for pictures]`.

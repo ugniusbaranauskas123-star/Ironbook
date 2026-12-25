@@ -189,7 +189,7 @@ try:
   p=fresh(b,new);x=p.js("A.cdsave;S.sessions.push({id:'c1',date:d.today(),name:'Running',cardio:true,ex:[{name:'Running',unit:'min',sets:[{w:'',r:'30',done:true}]}]});d.save();d.go('today');return document.querySelector('#app').innerText");T('cardio as before','30' in x and '30 kg' not in x)
   # ---- old and new give the same for ordinary records (signs that were letters before v102 are drawn now)
   sg=lambda x:[q.strip() for q in re.sub(r'Gym mode\n+The screen [^\n]*(\n|$)','',x)# the button of v111
-    .replace(' ›','').split('\n') if q.strip() not in('×','✓','−','')] if isinstance(x,str) else x
+    .replace(' ›','').split('\n') if q.strip() not in('×','✓','−','') and not re.match(r'(Warm-up|Each side|Empty bar|Bar and plates|Closest)',q.strip())] if isinstance(x,str) else x# also without the lines of v113
   R=[]
   for u in(oldu,new):
     p=fresh(b,u);p.js("let n=0;const D=k=>{const x=new Date();x.setDate(x.getDate()-k);return x.toISOString().slice(0,10)};S.sessions=[14,10,7,3].map((k,q)=>({id:'s'+k,date:D(k),name:'Upper A',tpl:'taa',rest:120,notes:q?'':'note',ex:S.templates[0].ex.map((e,i)=>({name:e.name,unit:'kg',target:'3 × 8-10',sets:[1,2,3].map(j=>({w:String(50+q*5+i),r:String(8+(q+j)%3),done:true}))}))}));d.save()")

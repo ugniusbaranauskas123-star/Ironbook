@@ -75,6 +75,8 @@ function merge(L,R,B,rNew,now,old){const l=parts(L),r=parts(R),out=new Map(),con
     else if(k==='profile:hcon'&&a&&b)v=String(a.at)>=String(b.at)?a:b;
     /* the bars and plates somebody has: the newest answer, never a question */
     else if(k==='profile:gear'&&a&&b)v=String(a.at)>=String(b.at)?a:b;
+    /* weekly rhythm (rhythm.js): the same week's number or the same pause changed on both: the later choice counts, a number taken from the plan is the earliest; never a question */
+    else if((k.startsWith('profile:rhn:')||k.startsWith('profile:rhp:'))&&a&&b){const x=String(a.at||''),y=String(b.at||'');v=x>y||x===y&&canon(a)>canon(b)?a:b}
     else if(k==='profile:ageAt'&&a&&b)v=a>b?a:b;else if(k==='profile:setAt'&&a&&b)v=a<b?a:b;
     else if(k==='profile:mp'||k==='profile:bgKey')v=a; /* only remembers an answer about meal plans: nothing to choose */
     else if(k==='top:active'&&a.id!==b.id){v=a;late.push(['open',b])}

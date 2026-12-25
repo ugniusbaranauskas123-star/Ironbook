@@ -346,3 +346,12 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Sections: `SECT` + `sectOf(f)`; amounts `shopAmt(f, g)` round up, never down. A new food category needs a section.
 - Never use a translated pattern as short as "{0} of {1}": it would also translate names people typed.
 - Test: `python3 tools/shop_test.py <folder of v112> [folder for pictures]`.
+
+
+## Weekly rhythm (v116)
+- Instead of a streak: workout days of a week (Monday to Sunday) against a number, and how many weeks in a row it was reached. `rhythm.js` (`RHYTHM`, no screen, no storage) calculates everything from the dates of finished workouts, so nothing about weeks is ever stored. Card `rhyCard()` (today only, who trains), sheet `rhySheet()`, styles `<style id="rhythm">`.
+- Rules: a day counts once; the running week never takes anything away; one quieter week keeps the count, two in a row end it; a week with a pause and the first week never break it. Words stay kind: never "lost", "broken", "streak", no red, no push. The end is only mentioned the week after, and not to somebody who sees the rhythm for the first time (`ended`).
+- Stored, one key each in `S.profile`: `rhn:<monday>` = {n, t, at} (days a week from that week; `t:1` chosen by the person, otherwise taken from the plan, `rhyPlan()`), `rhp:<id>` = {a, b, at, x} (pause; `x:1` = removed, never delete the key). In `sync.js` the later `at` wins, never a question. Change them only through `rhyPut()` / `rhyNote()`. An earlier week keeps its number (`RHYTHM.put` writes it down first).
+- **Never ask or store why somebody pauses** (illness is health data).
+- A new way to finish a workout must call `rhyNote()` before `save()`.
+- Tests: `node tools/rhythm_test.js` (also with `TZ=Pacific/Kiritimati`), `python3 tools/rhythm_test.py <folder of v112> [folder for pictures]`.

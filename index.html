@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=115">
-<link rel="apple-touch-icon" href="icon-180.png?v=115">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=116">
+<link rel="apple-touch-icon" href="icon-180.png?v=116">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -827,6 +827,14 @@ html.txl #modal.h .mck{grid-template-columns:24px minmax(0,1fr)}html.txl .mck .n
 .gymi{width:22px;height:22px;flex:none;color:var(--sec)}.gymi.on{color:var(--act)}#fm .fmtop .gymg{flex:none;width:44px;padding:0;display:grid;place-items:center}
 #modal#modal .gymr{display:grid;gap:4px;padding-bottom:8px}#modal#modal .gymr p{margin:0}
 </style>
+<style id="rhythm">
+.hm .rhb{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;margin:0;border:0;background:none;color:var(--ink);text-align:start;font-weight:400}.rhb .grow{min-width:0;display:grid;gap:2px}.rhb b{font-size:calc(16px*var(--fs));font-weight:600;line-height:1.3}.rhb .sub{font-size:calc(14px*var(--fs));line-height:1.4;overflow-wrap:break-word}.rhb>.ico{flex:none;color:var(--sec)}
+[dir=rtl] .rhb>.ico{transform:scaleX(-1)}.rhd{display:flex;gap:4px}.rhd i{flex:1 1 0;height:6px;border-radius:3px;background:var(--raise)}.rhd i.on{background:var(--hi)}
+#modal#modal .rhs{display:grid;grid-template-columns:minmax(0,1fr);overflow-wrap:break-word;gap:12px;padding:8px 0 16px}#modal#modal .rhs p{margin:0}#modal#modal .rhs h3{margin:8px 0 0}.rhn{display:grid;gap:12px}#modal#modal .rhn p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}.rhn b{font-weight:600;font-size:calc(16px*var(--fs));font-variant-numeric:tabular-nums}
+.rhl{list-style:none;margin:0;padding:0}.rhl li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:4px 0;border-bottom:1px solid var(--line);font-size:calc(14px*var(--fs))}.rhl li>span{flex:1 1 0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;overflow-wrap:break-word}.rhl small{color:var(--sec);font-size:calc(13px*var(--fs))}.rhl b{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.rhl .x{flex:none;width:44px;min-height:44px}
+#modal .rhs .mnum{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#modal .rhs .mnum button{padding:0;min-height:48px;font-family:inherit;font-weight:600;font-size:calc(16px*var(--fs))}#modal .rhs .mnum button::before{inset:-4px 0}@media(max-width:374px){#modal .rhs .mnum{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
+.rhf{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(150px*var(--fs)),1fr));gap:12px;align-items:end}.rhf input{width:100%;min-width:0}
+</style>
 <style id="fine">
 /* ---------- v81: delete and finish sheets, larger text, labels that did not fit ---------- */
 #modal#modal .ask{display:grid;gap:8px;padding-top:4px;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:max-content}#modal#modal .ask p{margin:0;font-size:calc(16px*var(--fs));line-height:1.5;color:var(--ink);overflow-wrap:anywhere}#modal#modal .ask p.s{font-size:calc(14px*var(--fs));color:var(--sec)}
@@ -916,16 +924,17 @@ html.txl .hm .grid2>label.f:has(select){grid-column:1/-1}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=115"></script>
-<script src="planner.js?v=115"></script>
-<script src="flow.js?v=115"></script>
-<script src="lift.js?v=115"></script>
-<script src="lang/master.js?v=115"></script>
-<script src="lang/rev.js?v=115"></script>
-<script src="supabase.js?v=115"></script>
-<script src="sync.js?v=115"></script>
-<script src="meals.js?v=115"></script>
-<script src="motion.js?v=115" defer></script>
+<script src="foods.js?v=116"></script>
+<script src="planner.js?v=116"></script>
+<script src="flow.js?v=116"></script>
+<script src="lift.js?v=116"></script>
+<script src="lang/master.js?v=116"></script>
+<script src="lang/rev.js?v=116"></script>
+<script src="supabase.js?v=116"></script>
+<script src="sync.js?v=116"></script>
+<script src="meals.js?v=116"></script>
+<script src="rhythm.js?v=116"></script>
+<script src="motion.js?v=116" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1672,6 +1681,26 @@ function laterQ(){const p=S.profile,L=p.later||{},t=today(),ago=d=>d?Math.round(
 function laterCard(){const q=laterQ();return q?`<section class="card en lat" data-key="lat-${q[0]}" style="--n:7"><h2>${esc(q[1])}</h2>${q[2]?`<p class="note">${esc(q[2])}</p>`:''}<div class="days">${q[3].map(([v,l])=>`<button data-a="latok" data-k="${q[0]}" data-v="${v}">${l}</button>`).join('')}</div><div class="latb"><button class="ghost" data-a="latno" data-k="${q[0]}" data-v="skip">Skip</button><button class="ghost" data-a="latno" data-k="${q[0]}" data-v="no">Don't ask again</button></div></section>`:''}
 const latPut=(k,a)=>{const p=S.profile;p.later=Object.assign({},p.later,{[k]:{d:today(),a}});save()},
   /* opens one question of Edit goals */wOpen=id=>{closeModal();wInit(true);W.step=id;render();scrTop(0)};
+/* ---------- weekly rhythm (v116): rhythm.js calculates, here are the card on Today and its sheet ---------- */
+/* training days a week of the person's own plan: the beginner plan's days, the days a ready-made program is made for, own workout days; without gym the planned sessions of the sports */
+const rhyPlan=()=>{const p=S.profile,rot=S.templates.filter(t=>t.rot).length,sp=(p.sport||[]).filter(x=>x.on===true&&x.k!=='strength').reduce((a,x)=>a+(+x.n||0),0);return gymOn(p)?S.program==='beginner'?+(p.bg||{}).days||rot||3:rot||3:sp||rot||3},
+  rhyO=()=>({today:today(),profile:S.profile,plan:rhyPlan(),days:S.sessions.filter(s=>!s.cardio||cardioOn(S.profile)).map(s=>s.date)}),
+  /* with every finished workout, before save() */rhyNote=()=>{if(trains(S.profile))Object.assign(S.profile,RHYTHM.note(rhyO()))},
+  I_WEEK='<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>',rhyT=(k,...a)=>a.reduce((s,v,i)=>s.replace('{'+i+'}',v),trText(k)),
+  rhyDots=r=>`<span class="rhd" aria-hidden="true">${Array.from({length:r.n},(_,i)=>`<i${i<r.done?' class="on"':''}></i>`).join('')}</span>`;
+function rhyCard(){const r=RHYTHM.calc(rhyO());return `<section class="card en" data-key="rhy" style="--n:2"><button class="rhb" data-a="rhy">${hIc('b',I_WEEK)}<span class="grow"><b>Weekly rhythm</b><span class="sub" data-noi18n>${esc(rhyT('This week: {0} of {1}',r.done,r.n))}</span>${r.paused?'<span class="sub">Paused. Your rhythm is kept.</span>':r.weeks?`<span class="sub" data-noi18n>${esc(rhyT('Weeks in a row: {0}',r.weeks))}</span>`:''}</span>${AR}</button>${rhyDots(r)}</section>`}
+const RHS={ok:'Reached',now:'This week',first:'First week',kept:'Quieter week, rhythm kept',quiet:'Quieter week',pause:'Pause'},/* every date is kept whole on its own, so a range reads right also in Arabic */rhD=d=>'\u2068'+fmtD(d,{day:'numeric',month:LANG==='lt'?'long':'short'})+'\u2069',rhR=(a,b)=>rhD(a)+' – '+rhD(b);
+const rhPs=p=>p.b?rhR(p.a,p.b):rhyT('From {0}',rhD(p.a));
+function rhySheet(){const o=rhyO(),r=RHYTHM.calc(o),open=r.pauses.some(p=>p.a<=o.today&&(!p.b||p.b>=o.today)),plan=RHYTHM.num(o.plan);
+  const say=r.paused?'Paused. Your rhythm is kept.':r.done>=r.n?'This week’s number is reached.':r.ended?'The last two weeks were quieter. A new rhythm can start this week.':r.kept?'Last week was quieter. Your rhythm is kept.':!r.weeks?'Reach this week’s number and a rhythm starts.':'';
+  openModal('Weekly rhythm',`<div class="rhs"><div class="rhn"><p><b data-noi18n>${esc(rhyT('This week: {0} of {1}',r.done,r.n))}</b><b data-noi18n>${esc(rhyT('Weeks in a row: {0}',r.weeks))}</b></p>${rhyDots(r)}</div>${say?`<p>${say}</p>`:''}<p class="sub">Train on any days. Rest days never break the rhythm. A day counts once, even with two workouts.</p>
+  ${r.list.length>1?`<h3>Last weeks</h3><ul class="rhl">${r.list.slice(-7,-1).reverse().map(x=>`<li><span><span data-noi18n>${esc(rhR(x.w,x.e))}</span><small>${RHS[x.s]}</small></span><b data-noi18n>${esc(rng(x.done+' / '+x.n))}</b></li>`).join('')}</ul>`:''}
+  <h3 id="rhnl">Training days a week</h3><div class="mnum" role="radiogroup" aria-labelledby="rhnl" aria-describedby="rhnn">${[1,2,3,4,5,6,7].map(v=>`<button role="radio" aria-checked="${v===r.n}" class="${v===r.n?'on':''}" data-a="rhnum" data-v="${v}">${v}</button>`).join('')}</div><p class="sub" id="rhnn">A change counts from this week. Earlier weeks keep their number.</p>${r.typed&&plan!==r.n?`<button class="wide" data-a="rhauto" data-noi18n>${esc(rhyT('Use the number from my plan: {0}',plan))}</button>`:''}
+  <h3>Pause (illness, holiday)</h3><p class="sub">Weeks with a pause never break the rhythm.</p>${r.pauses.length?`<ul class="rhl">${r.pauses.slice(-4).reverse().map(p=>`<li><span data-noi18n>${esc(rhPs(p))}</span><button class="x" data-a="rhprm" data-v="${esc(p.id)}" aria-label="${nmOf('Remove',rhPs(p))}">${XI}</button></li>`).join('')}</ul>`:''}
+  ${open?'<button class="wide" data-a="rhpend">End the pause</button>':`<div class="rhf"><label class="f">First day<input type="date" id="rha" value="${o.today}" aria-describedby="rhe"></label><label class="f">Last day, if you know it<input type="date" id="rhz" aria-describedby="rhe"></label></div><p class="note err" id="rhe" role="alert"></p><button class="wide" data-a="rhpadd">Pause (illness, holiday)</button>`}</div>`)}
+/* a pause or a number is saved at once and can be undone; the undo is a newer choice, so it also wins on the other phone */
+const rhyAt=()=>new Date().toISOString();function rhyPut(put,msg){const p=S.profile,was={};for(const k in put){const v=p[k];was[k]=v?JSON.parse(JSON.stringify(v)):null;p[k]=put[k]}save();render();rhySheet();
+  toast(msg,()=>{for(const k in was)p[k]=was[k]?Object.assign(was[k],{at:rhyAt()}):k.startsWith('rhp:')?Object.assign({},put[k],{x:1,at:rhyAt()}):null;save();render();if(!$('#modal').hidden&&$('.rhs'))rhySheet();toast('Restored')},1)}
 /* ---------- shopping list (v115) ----------
    Made from the meals of the coming days, never stored: what is laid out in S.eat and not eaten or skipped, other days from the plan of their type.
    S.shop = {food id: {g bought grams (0 = tick taken off), d the day of the tick, e grams of planned meals of that day eaten before it, at when}, '@': {c when the marks were cleared, days, tr {days: training days}, at}}.
@@ -1682,7 +1711,7 @@ const shopAll=()=>S.shop&&typeof S.shop==='object'?S.shop:{},shopSet=()=>shopAll
 function shopNow(){const c=+shopSet().c||0,t=today();let L=Object.entries(shopAll()).filter(([k,x])=>k!=='@'&&x&&+x.g>0&&+x.at>c&&x.d<=shiftD(t,1)/* a phone in another time zone */).sort((a,b)=>a[1].d.localeCompare(b[1].d));
   while(L.length&&shiftD(L[0][1].d,7)<=t){const e=shiftD(L[0][1].d,7);L=L.filter(([,x])=>x.d>=e)}return {from:L.length&&L[0][1].d<t?L[0][1].d:t,got:new Map(L)}}
 /* training days in a normal week: the beginner program, the workout days, or the usual sport */
-const trWeek=()=>{const p=S.profile,sp=(p.sport||[]).reduce((a,x)=>a+(x.on===true?+x.n||0:0),0),r=S.templates.filter(x=>x.rot).length;return !trains(p)?0:Math.max(1,Math.min(7,BEG()&&+(p.bg||{}).days||(gymOn(p)?r:0)||sp||3))};
+const trWeek=()=>trains(S.profile)?RHYTHM.calc(rhyO()).n:0;/* the same weekly number as in the rhythm */
 /* grams of a food in planned meals that were eaten since day d */
 const shopEaten=(id,d)=>Object.keys(S.log).filter(k=>k>=d&&k<=today()).reduce((a,k)=>a+(S.log[k].items||[]).reduce((b,x)=>b+(x.food===id&&!x.pl&&String(x.x||'').includes('~')?+x.o||0:0),0),0);
 function shopNeed(){const {from,got}=shopNow(),n=shopDays(),t=today(),p=S.profile,D=Array.from({length:n},(_,i)=>shiftD(from,i)),need=new Map(),add=(id,g)=>{if(+g>0&&foodOr(id))need.set(id,(need.get(id)||0)+ +g)},
@@ -1816,7 +1845,7 @@ V.today=()=>{const d=day();mealsDay(d);const past=d<today(),fut=d>today(),off=pa
   ${done.map(sesCard).join('')}
   ${past&&!done.length&&!other?'<p class="note">No workout this day.</p>':''}
   ${fut||(past?other:act)?'':`<div class="st8">${past?`<p class="sub">${done.length?'Add a workout':'What did you train?'}</p>`:''}<div class="days">${S.templates.filter(x=>past||!nx||x.id!==nx.id).map(x=>`<button data-a="start" data-v="${x.id}" data-d="${d}">${esc(x.name)}</button>`).join('')}<button data-a="start" data-v="" data-d="${d}">Empty</button></div></div>`}</section>`:''}
-  <section class="card en" style="--n:2"><div class="row between nw">${hH('b',I_FORK,tr||off?'Food':'Today\'s food')}${tr&&!past&&!dayKnown(d)?`<button class="dayt" data-a="dtask" data-d="${d}">Set day type</button>`:tr?`<button class="dayt" data-a="dtype" data-d="${d}" data-v="${t==='train'?'rest':'train'}" aria-label="Switch day type"><span>${t==='train'?'Training day':'Rest day'}</span>${ic('<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>')}</button>`:''}</div>
+  ${d===today()&&tr?rhyCard():''}<section class="card en" style="--n:2"><div class="row between nw">${hH('b',I_FORK,tr||off?'Food':'Today\'s food')}${tr&&!past&&!dayKnown(d)?`<button class="dayt" data-a="dtask" data-d="${d}">Set day type</button>`:tr?`<button class="dayt" data-a="dtype" data-d="${d}" data-v="${t==='train'?'rest':'train'}" aria-label="Switch day type"><span>${t==='train'?'Training day':'Rest day'}</span>${ic('<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>')}</button>`:''}</div>
   ${fut?!P.length&&!MO.length?tgOn(p)?goalBox(g,d):'':eatenBox(planSum(d),'Planned')+(tgOn(p)?`<p class="sub" style="text-align:center">${trText('Target {0} kcal').replace('{0}',n0(g.kcal))}</p>`:'')+'<p class="note">Planned food counts only after you tap “I ate this”.</p>':!E.length?tgOn(p)?goalBox(g,d):'':!tgOn(p)?eatenBox(tot):`${rings(tot,g,past)}
   <p class="sub" style="text-align:center;font-variant-numeric:tabular-nums">${trText('Target {0} kcal').replace('{0}',n0(g.kcal))} · ${trText('Eaten {0} kcal').replace('{0}',n0(tot.kcal))}</p>`}
   ${trainBar(d)}
@@ -2089,7 +2118,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v115</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v116</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}" aria-pressed="${id===ALL.cur}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span>${genOk(x.profile)?` · ${n0(x.targets.rest.kcal)} kcal`:''}</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -2194,7 +2223,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=115';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=116';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 /* the chosen language first, then the phone's own languages, then the rest */
 function langModal(){const own=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase()),rank=c=>{const l=c.toLowerCase(),i=own.findIndex(x=>x===l||x.split('-')[0]===l);return c===LANG?-1:i<0?99:i};
   openModal('Language',`<div id="mlist" class="lgs">${LANGS.slice().sort((a,b)=>rank(a[0])-rank(b[0])).map(([c,n])=>`<button data-a="setlang" data-v="${c}" lang="${c}" data-noi18n${c===LANG?' class="on" aria-current="true"':''}>${c===LANG?`<span>${esc(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:esc(n)}</button>`).join('')}</div>`);const l=$('#mlist');if(l)l.scrollTop=0}
@@ -2955,6 +2984,10 @@ const A={
   calnav:d=>{if(!calOn())return;const e=document.activeElement,k=e&&e.closest('#calbox .calh')&&e.dataset.v;calM=new Date(calM.getFullYear(),calM.getMonth()+ +d.v,1);$('#calbox').innerHTML=calendar();if(k)calFocus(`.calh [data-v="${k}"]`);say($('#calt').textContent)},
   calsheet:()=>calSheet(),
   hardok:()=>{const f=hardFn;hardFn=null;closeModal();f&&f()},
+  rhy:()=>rhySheet(),rhnum:d=>{const o=rhyO(),r=RHYTHM.calc(o);if(+d.v===r.n)return;rhyPut(RHYTHM.put(o,{n:+d.v,t:1,at:rhyAt()}),'Saved')},rhauto:()=>{const o=rhyO();rhyPut(RHYTHM.put(o,{n:RHYTHM.num(o.plan),at:rhyAt()}),'Saved')},
+  rhpadd:()=>{const a=$('#rha').value,b=$('#rhz').value;if(!RHYTHM.day(a)||b&&(!RHYTHM.day(b)||b<a)){badField(RHYTHM.day(a)?'#rhz':'#rha','#rhe','Choose a first day, and a last day that is not before it.');return}rhyPut({['rhp:'+uid()]:{a,b:b||'',at:rhyAt()}},'Saved')},
+  rhpend:()=>{const T=today(),put={};RHYTHM.calc(rhyO()).pauses.filter(p=>p.a<=T&&(!p.b||p.b>=T)).forEach(p=>put['rhp:'+p.id]={a:p.a,b:RHYTHM.add(T,-1)<p.a?p.a:RHYTHM.add(T,-1),at:rhyAt()});rhyPut(put,'Saved')},
+  rhprm:d=>{const k='rhp:'+d.v,v=S.profile[k];if(v)rhyPut({[k]:{...v,x:1,at:rhyAt()}},'Removed')},
   stepsheet:d=>stepSheet(d.d),
   calday:d=>{const f=calCb;calCb=null;closeModal();if(f)f(d.v);else dayShow(d.v)},
   daygo:d=>dayShow(shiftD(day(),+d.v)),daytoday:()=>dayShow(today()),
@@ -2978,7 +3011,7 @@ const A={
   cdtype:(d,b)=>{document.querySelectorAll('#cdt button').forEach(x=>onSt(x,x===b))},
   cdsave:d=>{if(d.d>today()){toast(NOTYET);return}const m=n($('#cdm').value),b=document.querySelector('#cdt button.on'),type=b?b.dataset.v:'Cardio';if(!(m>0)){badField('#cdm','#cdn','Type how many minutes you did.');return}
     S.sessions.push({id:uid(),date:d.d,name:type,tpl:null,rest:0,notes:'',cardio:true,ex:[{name:type,unit:'min',target:'',sets:[{w:'',r:String(m),done:true}]}]});
-    const l=dayLog(d.d);if(!l.type)l.type='train';save();closeModal();render();toast(trText(type)+' · '+trText('{0} min').replace('{0}',m),null,1)},
+    const l=dayLog(d.d);if(!l.type)l.type='train';rhyNote();save();closeModal();render();toast(trText(type)+' · '+trText('{0} min').replace('{0}',m),null,1)},
   editgoals:()=>{if(ageState(S.profile.age)==='none'){go('more');return}closeModal();VD=null;wInit(true);render();scrTop(0)},
   onbdone:()=>{if(wBusy)return;if($('#app>.wz')){wLeave(()=>A.onbsave());return}A.onbsave()},
   onbsave:()=>{if(!W.O)return;wSave();const O=W.O,p=S.profile,edit=W.edit;/* an impossible age in the profile was corrected here */if(edit&&!ageOk(p.age)&&ageState(p.age)!=='teen'&&['teen','ok'].includes(ageState(O.age))){uMark(p);p.age=+O.age;p.ageAt=today();save()}
@@ -3067,7 +3100,7 @@ const A={
   mxok:()=>{const q=$('#mxq'),v=q.value.trim();if(!v){q.focus();return}if(pickOne){pickCb&&pickCb(v);return}if(!pickSel.includes(v))pickSel.push(v);q.value='';$('#mlist').innerHTML=exGroups();lazyWatch('xrest');trayEx()},
   xrm:d=>{pickSel.splice(+d.i,1);trayEx()},
   xadd:()=>{const L=pickSel.slice(),cb=pickCb;if(!L.length||!cb)return;L.forEach(n=>cb(n));if(ED){save();ED.y=1e6;edRender()}toast(trText(L.length===1?'Added 1 exercise':'Added {0} exercises').replace('{0}',L.length))},
-  finish:()=>{const s=S.active;if(!s)return;if(!wkAny(s)){finCopy='';toast('No sets are ticked yet');return}S.last=s.orig?null:{id:s.id,w:finCopy||JSON.stringify(s)};finCopy='';const back=RET||(tab==='today'?day():null);RET=null;wkClean(s);tOff();S.sessions.push(s);S.active=null;wkKeep();const l=dayLog(s.date);if(!l.type)l.type='train';save();hist=s.id;if(back){VD=s.date<today()?s.date:null;go('today')}else render();toast('Workout saved — see History',()=>A.reopen({v:s.id}))},
+  finish:()=>{const s=S.active;if(!s)return;if(!wkAny(s)){finCopy='';toast('No sets are ticked yet');return}S.last=s.orig?null:{id:s.id,w:finCopy||JSON.stringify(s)};finCopy='';const back=RET||(tab==='today'?day():null);RET=null;wkClean(s);tOff();S.sessions.push(s);S.active=null;wkKeep();const l=dayLog(s.date);if(!l.type)l.type='train';rhyNote();save();hist=s.id;if(back){VD=s.date<today()?s.date:null;go('today')}else render();toast('Workout saved — see History',()=>A.reopen({v:s.id}))},
   reopen:d=>{RET=tab==='today'&&VD?day():null;wkReopen(d.v);go('train','workout')},
   discard:(d,b)=>arm(b,()=>{/* an edited old workout goes back as it was */const o=S.active.orig,f=S.active.fin;if(o)S.sessions.push(JSON.parse(o));else if(f&&!S.sessions.some(x=>x.id===S.active.id))S.sessions.push(JSON.parse(f).s);RET=null;S.active=null;tOff();save();wkKeep();render()}),
   hist:d=>{hist=hist===d.v?null:d.v;render()},
@@ -3266,7 +3299,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
   SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
   /* the chosen language is kept for opening without a connection too */
-  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=115').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=116').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),dayTarget:d=>dayTarget(d),save:()=>save(),render:()=>render()};
 }

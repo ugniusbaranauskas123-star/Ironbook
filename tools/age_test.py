@@ -170,7 +170,8 @@ try:
     # since v105 numbers have a thousands separator and the signs ✓ × › are drawn, not written
     nm=lambda s:[q for q in (z.strip() for z in re.sub(r'(?<=\d),(?=\d{3}(?!\d))','',re.sub(r'[✓×‹›]|\.0(?= g/kg)','',s)).split('\n')) if q]
     # v102: no steps and no weigh-ins of the week before are not shown as 0 and — any more
+    nv=lambda s:[q for q in nm(s) if not re.fullmatch(r'Ironbook v\d+|Restoring a backup overwrites your current data on all your devices\.',q)]# the note of v112
     v102=lambda s:re.sub(r'\n+—\s*vs the week before','',re.sub(r'(Steps(?: today)?)(\s+Goal: [\d,]+)?(\s+[\d,]+)?\s+(Edit|Add)\b',r'\1',s))
-    for n,(x,y) in enumerate([[v102(z) for z in q] for q in zip(*R)]):T(f'18+ same as before #{n}',nm(x)==nm(y),[z for z in zip(x.split('\n'),y.split('\n')) if z[0]!=z[1]][:2])
+    for n,(x,y) in enumerate([[v102(z) for z in q] for q in zip(*R)]):T(f'18+ same as before #{n}',nv(x)==nv(y),(set(nv(x))^set(nv(y))))
 finally:[x.kill() for x in srv]
 print(f'passed {ok}, failed {bad}');os.system('rm -rf /tmp/wktest_%d* /tmp/agetest_%d*'%(os.getpid(),os.getpid()));sys.exit(bad>0)

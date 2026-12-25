@@ -110,7 +110,7 @@ try:
   if 'count' in PART:
     # the number above the question, on the real screens: 1, 2, 3 … with no jump, the total only when it is true, also on the way back and after a reload
     WN="()=>[(document.querySelector('.wzn')||{}).textContent||'',+(((document.querySelector('.wzs i')||{style:{}}).style.transform||'').match(/[\\d.]+/)||[0])[0]]"
-    def num(g):t,f=g.evaluate(WN);m=re.fullmatch(r'Question (\d+)|(\d+)/(\d+)',t);return (int(m[1] or m[2]),int(m[3] or 0),f) if m else (0,0,f)
+    def num(g):t,f=g.evaluate(WN);m=re.fullmatch(r'Question (\d+) · (?:\d+)%|(\d+)/(\d+)',t);return (int(m[1] or m[2]),int(m[3] or 0),f,int(re.search(r'(\d+)%|$',t)[1] or 0)) if m else (0,0,f,0)
     def count(g,over):
       a={**BASE,**over};L=[]
       if g.evaluate(W)=='hi':g.click('#wgo');stepto(g,'hi')
@@ -120,7 +120,7 @@ try:
         L.append(num(g));act(g,k,a[k])
         if not stepto(g,k):return L+['STOP']
     for nm,ov in{'all, beginner':{},'all, trains already':{'lvl':'exp'},'the longest':{'train':['gym','cardio'],'days':[1]},'training':{'want':'train'},'food':{'want':'food'},'log':{'want':'log','train':['gym','cardio']},'17':{'age':'17','train':['gym','cardio']},'health check refused':{'hc':'SKIP'},'permission refused':{'con':'SKIP'},'keeping weight':{'goal':'keep'}}.items():
-      g=new(b,url);L=count(g,ov);q=len(L);T(f'number, {nm}: 1 to {q}','STOP' not in L and [x[0] for x in L]==list(range(1,q+1)),L);T(f'… the total is only shown when true ({q})',{x[1] for x in L}<={0,q} and L[-1][1]==q,L);T('… the line never goes back',all(x[2]<=y[2]+1e-9 for x,y in zip(L,L[1:])),L);T('… none on the summary',num(g)[0]==0 and num(g)[2]==0,num(g))
+      g=new(b,url);L=count(g,ov);q=len(L);T(f'number, {nm}: 1 to {q}','STOP' not in L and [x[0] for x in L]==list(range(1,q+1)),L);T(f'… the total is only shown when true ({q})',{x[1] for x in L}<={0,q} and L[-1][1]==q,L);T('… a percent like the line while the total is open',all(x[1] or abs(x[3]-x[2]*100)<1.01 for x in L),L);T('… the line never goes back',all(x[2]<=y[2]+1e-9 for x,y in zip(L,L[1:])),L);T('… none on the summary',num(g)[0]==0 and num(g)[2]==0,num(g))
       if nm=='all, trains already':# back to the experience, another answer: 6, 7, 8
         g.click('[data-a=wback]');stepto(g,'sum');B=[]
         while g.evaluate(W)!='lvl':B.append(num(g)[:2]);k=g.evaluate(W);g.click('[data-a=wback]');stepto(g,k)

@@ -1,0 +1,28 @@
+"""The small fixes of v112: type of the day on Today, what the health text promises, the warning before a restore.
+Real page, real supabase.js, made-up server of workout_test.py.   Usage: python3 tools/small_test.py [folder for pictures]"""
+import sys,os,json
+here=os.path.dirname(os.path.abspath(__file__));shots=sys.argv[1] if len(sys.argv)>1 else None
+w=open(here+'/workout_test.py').read();sys.argv=[here+'/workout_test.py','-'];w=w[:w.index('srv=[]\ntry:')];__file__=here+'/workout_test.py'
+exec(compile(w,__file__,'exec'));HOOK=HOOK.replace('uiBusy,','uiBusy,day,')
+srv=[];W=lambda p,ms=450:p.p.wait_for_timeout(ms)
+PRI="()=>[...document.querySelectorAll('#app>:not(.sk) .pri')].filter(x=>x.offsetWidth).map(x=>x.dataset.a)"
+def shot(p,n):
+  if shots:os.makedirs(shots,exist_ok=True);p.p.screenshot(path=f'{shots}/{n}.png')
+with sync_playwright() as pw:
+  b=pw.chromium.launch(args=['--ignore-certificate-errors','--proxy-server=direct://','--host-resolver-rules=MAP *.supabase.co 127.0.0.1:9']);s=serve(copyapp(root,'sm'));url=f'http://127.0.0.1:{s.server_port}/index.html'
+  def start():alone();row(UA_);p=Phone(b,url,UA_,data(UA_));p.synced();return p
+  app=lambda p:p.p.inner_text('#app');typ=lambda p:p.js("return (S.log[d.today()]||{}).type||null")
+  # ---- nobody chose the type of the day
+  p=start();p.js("d.go('today')");W(p);t=app(p);T('new day: no "Rest day"','Rest day' not in t and 'Set day type' in t,t[:500]);T('… the workout is the main button','start' in p.p.evaluate(PRI) and 'Start ' in t);shot(p,'day-open');T('… nothing is written by looking',typ(p) is None)
+  p.p.click('[data-a=dtask]');W(p,600);x=p.p.inner_text('#modal');T('sheet: both types','Training day' in x and 'Rest day' in x,x);shot(p,'day-sheet');p.p.click('#modal [data-v=rest]');W(p,700);t=app(p);T('rest day chosen',typ(p)=='rest' and p.p.is_hidden('#modal') and 'Rest day' in t and 'Set day type' not in t);T('… says one can still train','You chose a rest day. You can still train.' in t and 'Start ' in t,t[:500]);T('… the start button is calm, Add food is blue',p.p.evaluate(PRI)==['addfood'],p.p.evaluate(PRI));shot(p,'day-rest')
+  p.p.click('#app [data-a=dtype]');W(p);T('the chip goes back to a training day',typ(p)=='train' and 'You chose a rest day' not in app(p) and 'start' in p.p.evaluate(PRI));p.p.click('#app [data-a=dtype]');W(p);T('… and to a rest day',typ(p)=='rest')
+  p.p.click('#app .go1');W(p,700);T('training on a rest day: the day becomes a training day',typ(p)=='train' and p.js("return S.active.date===d.today()"));p.js("A.fmexit();d.go('today')");W(p);t=app(p);T('… the open workout and "Rest day" are not together','Continue:' in t and 'Rest day' not in t and 'Training day' in t,t[:500]);p.synced();T('… also on the server',(ROWS[UA_]['data']['log'].get(p.js('return d.today()')) or {}).get('type')=='train')
+  p.js("A.start({});S.active.ex=S.active.ex.length?S.active.ex:[];A.fmexit&&A.fmexit();S.active.ex[0].sets[0].r='8';S.active.ex[0].sets[0].done=true;A.finish();d.go('today')");W(p);T('finished: still a training day','Training day' in app(p) and 'Set day type' not in app(p))
+  p.js("A.daygo({v:'-1'})");W(p);T('yesterday without a workout stays "Rest day"','Rest day' in app(p) and 'Set day type' not in app(p));p.js("A.daytoday();A.daygo({v:'1'})");W(p);T('tomorrow: not chosen yet','Set day type' in app(p) and 'Rest day' not in app(p));p.p.click('[data-a=dtask]');W(p,600);p.p.click('#modal [data-v=rest]');W(p,700);T('… can be chosen, no word about training',p.js("return S.log[d.day()].type")=='rest' and 'You chose a rest day' not in app(p));T('day type: no errors',not p.errs,p.errs)
+  # ---- what the health text says is true on the server
+  p=start();p.js("Object.assign(S.profile,{sex:'m',height:180,weight:80,bf:18});d.hSet({hc:{v:1,d:d.today(),yes:false,ok:false},pain:['k']});d.save()");p.synced();r=ROWS[UA_]['data'];T('height, weight, sex, body fat are synced',[r['profile'].get(k) for k in('height','weight','sex','bf')]==[180,80,'m',18],r['profile']);T('health answers and painful areas are not',not any(k in r['profile'] for k in('hc','pain')) and '"pain"' not in json.dumps(r) and p.js("const h=JSON.parse(localStorage.getItem('ironbook.health'));return JSON.stringify(h).includes('pain')"))
+  # ---- restore
+  bk=p.p.evaluate("()=>JSON.stringify(__d.myAll())");p.js("d.go('more')");p.p.wait_for_selector('#impn');W(p,900);T('the backup card warns before a backup is chosen',p.p.inner_text('#impn')=='Restoring a backup overwrites your current data on all your devices.');p.p.set_viewport_size({'width':320,'height':568});p.js("d.textScale(1.3)");p.p.evaluate("t=>__d.restoreText(t)",bk);W(p,700)
+  z=p.p.evaluate("()=>{const e=document.querySelector('#modal .rwarn'),r=e.getBoundingClientRect(),t=document.querySelector('#modal .bkt');return [r.top>=0&&r.bottom<=innerHeight,!!(e.compareDocumentPosition(t)&4),e.innerText,document.querySelector('#modal').innerText]}");T('restore: the warning is seen first, without scrolling',z[0] and z[1] and z[2]=='This overwrites everything you have now, on all your devices.',z);T('… said once',z[3].count('overwrit')==1 and 'will be replaced' not in z[3],z[3]);shot(p,'restore')
+  k=p.js("return JSON.stringify(S.sessions)");p.js("S.weights.push({date:'2026-12-01',kg:99});d.save()");p.p.click('[data-a=bkok]');W(p);T('restored',not p.js("return S.weights.some(x=>x.kg===99)"));p.p.click('.toast [data-a=undo]');W(p);T('… Undo brings it back',p.js("return S.weights.some(x=>x.kg===99)") and p.js("return JSON.stringify(S.sessions)")==k);T('no errors',not p.errs,p.errs);b.close()
+print(f'{ok} ok, {bad} failed');sys.exit(bad>0)

@@ -1,6 +1,6 @@
 """Is it synced? One answer (syState), the same in Me, above the menu, in the sheet and in the note about backups, and never "Synced" while the server lacks something.
 Real page, real supabase.js, made-up server of workout_test.py.   Usage: python3 tools/state_test.py [folder of v101, to see the old contradiction]"""
-import sys,os,json
+import sys,os,json,re
 here=os.path.dirname(os.path.abspath(__file__));old=sys.argv[1] if len(sys.argv)>1 else None
 w=open(here+'/workout_test.py').read();sys.argv=[here+'/workout_test.py',old or '-'];w=w[:w.index('srv=[]\ntry:')];__file__=here+'/workout_test.py'
 exec(compile(w,__file__,'exec'));HOOK0=HOOK;HOOK=HOOK.replace('uiBusy,','uiBusy,syState,syLine,netSheet,')
@@ -28,8 +28,8 @@ try:
     alone();row(UA_);row(UB,'b');p=Phone(b,url,UA_,data(UA_));p.c.add_init_script(OFF);p.p.evaluate(OFF);p.synced();me(p);return p
   if old:
     HK=HOOK;HOOK=HOOK0;so=serve(copyapp(old,'so'));HOOK=HK;alone();row(UA_);p=Phone(b,f'http://127.0.0.1:{so.server_port}/index.html',UA_,data(UA_));p.synced();p.js("d.go('more')");p.p.wait_for_timeout(1500);x=p.p.inner_text('#app');T('version before: both sentences at once','Synced ✓' in x and 'on this phone only' in x)
-  p=start();see(p,'synced','ok')
-  p.js(CH%2);x=p.js(SEE);T('a change: Saving at once, not Synced',x['k']=='send' and x['me']=='Saving…',x);see(p,'just changed','send');till(p,'ok');see(p,'sent by itself, Me not redrawn','ok')
+  p=start();x=see(p,'synced','ok');T('… with the time',re.fullmatch(r'Synced · \d\d:\d\d',x['me']),x['me'])
+  p.js(CH%2);x=p.js(SEE);T('a change: Saving at once, not Synced',x['k']=='send' and x['me']=='Saving…',x);see(p,'just changed','send');till(p,'ok');x=see(p,'sent by itself, Me not redrawn','ok');T('… the time of the server answer',x['me']=='Synced · '+p.js("const t=new Date(JSON.parse(localStorage.getItem('ironbook.sync.'+a)).ok);return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')",UA_),x['me'])
   # the server does not answer
   p.ph['down']=True;p.js(CH%3);till(p,'retry');x=see(p,'server silent, unsent','retry');T('… says not synced','Not synced' in x['me'],x);p.p.click('#netb');p.p.wait_for_timeout(500);t=p.p.inner_text('#modal');T('… the sheet too','Not synced' in t and 'Last synced' in t and 'Synced ' not in t.replace('Last synced',''),t)
   p.ph['down']=False;p.p.click('#modal [data-a=netgo]');till(p,'ok');p.p.wait_for_timeout(400);see(p,'tried again','ok')

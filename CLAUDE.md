@@ -337,3 +337,12 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - New dishes are sized to fit beside what is still planned. No room: they take the place of the next planned meal (`rep`: it is skipped). `tight` = less is left than is planned.
 - Screen: `enBtn(d)` (only today, `genOk` and `tgOn`), `enSheet()`, `A.enadd`. A planned meal is marked through `MEALS.eat`, single planned food loses `pl`, new food gets `fkey`. Nothing new is stored. Under 100 kcal left or over the target nothing is offered.
 - Tests: `node tools/eatnow_check.js [rounds]` (random people and days), `python3 tools/eatnow_test.py [folder for pictures]`.
+
+## Shopping list (v115)
+- `shopNeed()` makes the list each time from the meals of the coming days (`S.eat`, otherwise the plan of the day type; training days that are not chosen are spread, `trWeek()` or the person's number). Only the ticks are stored: `S.shop[food id] = {g, d, e, at}` and `S.shop['@']` = when the marks were cleared, number of days, training days. The comment above the code explains every field.
+- Missing = still needed + planned meals eaten since the tick − bought. So eating, skipping or undoing a planned meal opens nothing; a changed meal opens only what is missing (a few grams, up to 15 g or 5 %, do not count).
+- The list holds 7 days from its first tick; older ticks do not count any more, nothing is deleted. A tick taken off is `g:0`, never a missing key.
+- `sync.js`: `shop:` records, `shopJoin` = the newest tap for each food, never a question; missing = not known there, except after a reset. v112 carries `S.shop` as one value and never changes it. Whoever replaces `S` (restore, its Undo) calls `shopOver(next, cur)`, otherwise newer ticks come back from the server.
+- Sections: `SECT` + `sectOf(f)`; amounts `shopAmt(f, g)` round up, never down. A new food category needs a section.
+- Never use a translated pattern as short as "{0} of {1}": it would also translate names people typed.
+- Test: `python3 tools/shop_test.py <folder of v112> [folder for pictures]`.

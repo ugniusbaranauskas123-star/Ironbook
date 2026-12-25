@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=114">
-<link rel="apple-touch-icon" href="icon-180.png?v=114">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=115">
+<link rel="apple-touch-icon" href="icon-180.png?v=115">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -817,6 +817,9 @@ html.txl #modal.h .mck{grid-template-columns:24px minmax(0,1fr)}html.txl .mck .n
 .lbar{flex:none;display:flex;align-items:center;gap:2px}.lbar i{display:block;border-radius:2px}.lb0{width:16px;height:6px;background:var(--edge)}.lb1{width:12px;height:6px;background:var(--edge)}.lpl{background:var(--hi)}
 #modal#modal .gbar{display:grid;gap:8px;padding-bottom:12px}#modal#modal .gch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#modal#modal .gch button{min-height:48px;margin:0;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font-variant-numeric:tabular-nums}#modal#modal .gch button.on{background:var(--ac);color:#fff}#modal#modal .gch label{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:0;color:var(--sec)}#modal#modal .gch input{flex:0 0 112px;width:112px;padding:8px;min-height:48px;margin:0;text-align:center}
 #modal#modal .gpl{display:grid;grid-template-columns:minmax(0,1fr) 48px 40px 48px;align-items:center;gap:8px}#modal#modal .gpl button{min-height:48px;margin:0;padding:0;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font-size:calc(20px*var(--fs))}.gpl b{font-weight:500}.gpl span{text-align:center;font-variant-numeric:tabular-nums}
+/* shopping list (v115) */
+#modal#modal #mbody>.msh:has(.shp){flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}.shp{display:grid;gap:12px}#modal.h .shp h3{margin:12px 0 0}.shl{display:grid;gap:8px}#modal.h .shl .mck b{font-weight:500;overflow-wrap:anywhere;font-size:calc(16px*var(--fs))}#modal.h .shl .mck small{grid-column:2/-1;font-size:calc(14px*var(--fs));line-height:1.35;color:var(--sec)}#modal.h .shl .got b,#modal.h .shl .got .num{color:var(--sec)}#modal.h .shl .got b{text-decoration:line-through}
+.shtr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}.shtr p{display:grid;gap:4px;flex:1 1 auto}.shtr b{font-weight:600;font-variant-numeric:tabular-nums}#modal.h .shtr button{width:48px;min-height:48px;margin:0;padding:0;font-size:calc(20px*var(--fs))}.shtr button:disabled{opacity:.4}
 /* what to eat now (v114) */
 #modal#modal #mbody>.msh:has(.enc){flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}.enl b{font-size:calc(20px*var(--fs));font-weight:600;font-variant-numeric:tabular-nums}.enc{display:grid;gap:8px;padding:16px;border-radius:16px;background:var(--card2)}#modal.h .enc h3{margin:0;overflow-wrap:anywhere}#modal.h .enc .mfs{padding-block:4px}#modal.h .enc button{margin:4px 0 0;min-height:48px}#modal.h .enc button:not(.pri){background:var(--raise)}.enc .num{font-variant-numeric:tabular-nums}
 /* gym mode (v111) */
@@ -913,16 +916,16 @@ html.txl .hm .grid2>label.f:has(select){grid-column:1/-1}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=114"></script>
-<script src="planner.js?v=114"></script>
-<script src="flow.js?v=114"></script>
-<script src="lift.js?v=114"></script>
-<script src="lang/master.js?v=114"></script>
-<script src="lang/rev.js?v=114"></script>
-<script src="supabase.js?v=114"></script>
-<script src="sync.js?v=114"></script>
-<script src="meals.js?v=114"></script>
-<script src="motion.js?v=114" defer></script>
+<script src="foods.js?v=115"></script>
+<script src="planner.js?v=115"></script>
+<script src="flow.js?v=115"></script>
+<script src="lift.js?v=115"></script>
+<script src="lang/master.js?v=115"></script>
+<script src="lang/rev.js?v=115"></script>
+<script src="supabase.js?v=115"></script>
+<script src="sync.js?v=115"></script>
+<script src="meals.js?v=115"></script>
+<script src="motion.js?v=115" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1669,14 +1672,47 @@ function laterQ(){const p=S.profile,L=p.later||{},t=today(),ago=d=>d?Math.round(
 function laterCard(){const q=laterQ();return q?`<section class="card en lat" data-key="lat-${q[0]}" style="--n:7"><h2>${esc(q[1])}</h2>${q[2]?`<p class="note">${esc(q[2])}</p>`:''}<div class="days">${q[3].map(([v,l])=>`<button data-a="latok" data-k="${q[0]}" data-v="${v}">${l}</button>`).join('')}</div><div class="latb"><button class="ghost" data-a="latno" data-k="${q[0]}" data-v="skip">Skip</button><button class="ghost" data-a="latno" data-k="${q[0]}" data-v="no">Don't ask again</button></div></section>`:''}
 const latPut=(k,a)=>{const p=S.profile;p.later=Object.assign({},p.later,{[k]:{d:today(),a}});save()},
   /* opens one question of Edit goals */wOpen=id=>{closeModal();wInit(true);W.step=id;render();scrTop(0)};
-/* ---------- shopping list ---------- */
-let shopPlan=0,shopDays=7;
-function shopItems(){const pl=S.plans[shopPlan];if(!pl)return [];const tot={};pl.meals.forEach(m=>m.items.forEach(x=>{tot[x.food]=(tot[x.food]||0)+x.g*shopDays}));
-  return Object.entries(tot).map(([id,g])=>({f:food(id),g})).sort((a,b)=>(a.f.cat||'').localeCompare(b.f.cat||'')||trText(a.f.name).localeCompare(trText(b.f.name)))}
-const shopAmt=x=>x.f.name==='Eggs, whole'?trText('≈ {0} eggs').replace('{0}',Math.round(x.g/50)):x.g>=1000?trText('{0} kg').replace('{0}',n1(x.g/1000)):trText('{0} g').replace('{0}',nf(Math.round(x.g/10)*10));
-function shopText(){let cat='',out=trText('Shopping list')+' · '+trText(shopDays===1?'1 day':shopDays+' days')+'\n';shopItems().forEach(x=>{if(x.f.cat!==cat){cat=x.f.cat;out+='\n'+trText(cat||'')+'\n'}out+='• '+trText(x.f.name)+' — '+shopAmt(x)+'\n'});return out}
-function shopModal(){let cat='';const L=shopItems().map(x=>{let h='';if(x.f.cat!==cat){cat=x.f.cat;h=`<h3 style="margin:14px 4px 4px">${esc(cat||'')}</h3>`}return h+`<div class="row between nw" style="padding:6px 4px;border-bottom:1px solid var(--line)"><span>${esc(x.f.name)}</span><b data-noi18n>${esc(shopAmt(x))}</b></div>`}).join('');
-  openModal('Shopping list',`<div style="overflow-y:auto;padding-top:8px">${seg('shopdays',String(shopDays),[['1','1 day'],['3','3 days'],['7','7 days']])}${L}<p class="note">Grams are raw/dry weight unless the food says cooked.</p><button class="pri" style="width:100%;margin-top:10px" data-a="shopcopy">Copy list</button></div>`)}
+/* ---------- shopping list (v115) ----------
+   Made from the meals of the coming days, never stored: what is laid out in S.eat and not eaten or skipped, other days from the plan of their type.
+   S.shop = {food id: {g bought grams (0 = tick taken off), d the day of the tick, e grams of planned meals of that day eaten before it, at when}, '@': {c when the marks were cleared, days, tr {days: training days}, at}}.
+   Joined food by food in sync.js. The list starts with its first tick and holds 7 days; after them its ticks no longer count, so the next one starts clean. Nothing is deleted. */
+const shopAll=()=>S.shop&&typeof S.shop==='object'?S.shop:{},shopSet=()=>shopAll()['@']||{},shopDays=()=>[1,3,7].includes(+shopSet().days)?+shopSet().days:7,
+  shopPut=(k,o)=>{S.shop={...shopAll(),[k]:{...o,at:Math.max(Date.now(),(+(shopAll()[k]||{}).at||0)+1,k==='@'?0:(+shopSet().c||0)+1)}}};
+/* the list that is open now: its first day and its ticks */
+function shopNow(){const c=+shopSet().c||0,t=today();let L=Object.entries(shopAll()).filter(([k,x])=>k!=='@'&&x&&+x.g>0&&+x.at>c&&x.d<=shiftD(t,1)/* a phone in another time zone */).sort((a,b)=>a[1].d.localeCompare(b[1].d));
+  while(L.length&&shiftD(L[0][1].d,7)<=t){const e=shiftD(L[0][1].d,7);L=L.filter(([,x])=>x.d>=e)}return {from:L.length&&L[0][1].d<t?L[0][1].d:t,got:new Map(L)}}
+/* training days in a normal week: the beginner program, the workout days, or the usual sport */
+const trWeek=()=>{const p=S.profile,sp=(p.sport||[]).reduce((a,x)=>a+(x.on===true?+x.n||0:0),0),r=S.templates.filter(x=>x.rot).length;return !trains(p)?0:Math.max(1,Math.min(7,BEG()&&+(p.bg||{}).days||(gymOn(p)?r:0)||sp||3))};
+/* grams of a food in planned meals that were eaten since day d */
+const shopEaten=(id,d)=>Object.keys(S.log).filter(k=>k>=d&&k<=today()).reduce((a,k)=>a+(S.log[k].items||[]).reduce((b,x)=>b+(x.food===id&&!x.pl&&String(x.x||'').includes('~')?+x.o||0:0),0),0);
+function shopNeed(){const {from,got}=shopNow(),n=shopDays(),t=today(),p=S.profile,D=Array.from({length:n},(_,i)=>shiftD(from,i)),need=new Map(),add=(id,g)=>{if(+g>0&&foodOr(id))need.set(id,(need.get(id)||0)+ +g)},
+    pt=planFor('train'),pr=planFor('rest'),two=trains(p)&&!!pt&&!!pr,typ=d=>{const C=cards(d),y=C.length&&(S.plans.find(x=>x.id===C[0].plan)||{}).type;return y||(S.log[d]||{}).type||(d<t||S.sessions.some(s=>s.date===d)?dayType(d):'')},
+    K=D.map(typ),base=(shopSet().tr||{})[n],want=base!=null?+base:Math.round(trWeek()*n/7),free=D.map((d,i)=>i).filter(i=>!K[i]),sure=K.filter(x=>x==='train').length,left=Math.max(0,Math.min(free.length,want-sure)),tr=sure+left;
+  /* training days that are not chosen yet are spread over the open days */
+  free.forEach((i,j)=>{K[i]=Math.floor((j+1)*left/free.length)>Math.floor(j*left/free.length)?'train':'rest'});
+  D.forEach((d,i)=>{if(d<t)return;planned(d).forEach(x=>add(x.food,x.g));if(MEALS.has(S,d)){cards(d).filter(openMeal).forEach(m=>m.foods.forEach(f=>add(f.food,f.left)));return}
+    if(d===t&&eaten(d).length)return;const q=K[i]==='train'?pt||pr:pr||pt;if(q)q.meals.forEach(m=>m.items.forEach(x=>add(x.food,x.g)))});
+  const rows=[...need].map(([id,g])=>{const b=got.get(id),miss=b?g+shopEaten(id,b.d)-(+b.e||0)-b.g:g,on=!!b&&miss<=Math.max(15,b.g*.05);return {id,f:food(id),need:g,g:on?g:miss,on,had:b&&!on?b.g:0}});
+  return {rows,from,to:D[n-1],n,tr,lo:sure,hi:sure+free.length,two,any:got.size>0,none:!pt&&!pr&&!need.size}}
+/* sections in the order of a shop */
+const SECT=['Fruit & vegetables','Bread','Meat','Fish','Eggs & dairy','Plant protein','Grains & pasta','Canned food','Nuts & seeds','Oils & sauces','Frozen food','Meals & fast food','Drinks','Snacks & sweets','Supplements','Other'],
+  sectOf=f=>{const n=f.name,c=f.cat;return /frozen|^(Ice cream|Fish fingers|Oven fries|Chicken nuggets)$/.test(n)?'Frozen food':/canned|^(Olives|Pickled|Sauerkraut)/.test(n)&&c!=='My foods'?'Canned food':c==='Grains & bread'&&/bread|Bagel|Tortilla|Pita|Croissant/.test(n)?'Bread':c==='Fruit'&&/dried|Raisins|Prunes/.test(n)?'Nuts & seeds':c==='Vegetables'||c==='Fruit'||c==='Potatoes & starch'?'Fruit & vegetables':
+    c==='Plant protein'&&/, dry$|cooked/.test(n)||c==='Rice & pasta'||c==='Grains & bread'?'Grains & pasta':/^(Butter|Ghee|Margarine)$/.test(n)?'Eggs & dairy':c==='Oils & fats'||c==='Sauces & sweeteners'?'Oils & sauces':SECT.includes(c)?c:'Other'};
+/* never less than needed: whole eggs, then 5 g, 10 g and 100 g steps */
+const shopAmt=(f,g)=>{const up=s=>Math.ceil(g/s-1e-6)*s;return f.name==='Eggs, whole'?trText(up(50)===50?'≈ {0} egg':'≈ {0} eggs').replace('{0}',nf(up(50)/50)):g>950?trText('{0} kg').replace('{0}',n1(up(100)/1000)):trText('{0} g').replace('{0}',nf(up(g<100?5:10)))};
+const shopSects=R=>SECT.map(s=>[s,R.filter(x=>sectOf(x.f)===s).sort((a,b)=>a.on-b.on||trText(a.f.name).localeCompare(trText(b.f.name)))]).filter(x=>x[1].length);
+const shopWhen=N=>fmtD(N.from<today()?today():N.from,{day:'numeric',month:'short'})+(N.n>1?' – '+fmtD(N.to,{day:'numeric',month:'short'}):'');
+function shopText(){const N=shopNeed();return trText('Shopping list')+' · '+shopWhen(N)+'\n'+shopSects(N.rows.filter(x=>!x.on)).map(([s,L])=>'\n'+trText(s)+'\n'+L.map(x=>'• '+trText(x.f.name)+' — '+shopAmt(x.f,x.g)+'\n').join('')).join('')}
+function shopModal(first){const N=shopNeed(),left=N.rows.filter(x=>!x.on).length,y=first?0:($('#modal .msh')||{}).scrollTop||0;
+  if(N.none){mSheet('Shopping list','<p><b>No meal plans yet</b></p><p class="note">The list is made from your meal plans. Build one or create your own, and it fills in by itself.</p>','<button class="pri" data-a="shopplan">Go to meal plans</button>');return}
+  mSheet('Shopping list',`<div class="shp"><p class="sub" data-noi18n>${esc(shopWhen(N))}</p>${seg('shopdays',String(N.n),[['1','1 day'],['3','3 days'],['7','7 days']])}
+  ${N.two?`<div class="shtr"><p><span>Training days</span><b data-noi18n>${esc(trText('{0} of {1} days').replace('{0}',N.tr).replace('{1}',N.n))}</b></p><div class="row nw"><button data-a="shoptr" data-v="-1"${N.tr>N.lo?'':' disabled'} aria-label="${nmOf('Training days','Less')}">−</button><button data-a="shoptr" data-v="1"${N.tr<N.hi?'':' disabled'} aria-label="${nmOf('Training days','More')}">+</button></div></div>`:''}
+  <p role="status"><b>${!N.rows.length?'Nothing to buy for these days.':left?esc(trText('Left to buy: {0}').replace('{0}',nf(left))):'Everything is bought.'}</b></p>
+  ${shopSects(N.rows).map(([s,L])=>`<h3>${esc(s)}</h3><div class="shl">${L.map(x=>`<button class="mck${x.on?' got':''}" role="checkbox" aria-checked="${x.on}" data-a="shoptick" data-v="${esc(x.id)}"><i>${CK}</i><b>${esc(x.f.name)}</b><span class="num" data-noi18n>${esc(shopAmt(x.f,x.g))}</span>${x.had?`<small data-noi18n>${esc(trText('Bought: {0}. This is still missing.').replace('{0}',shopAmt(x.f,x.had)))}</small>`:''}</button>`).join('')}</div>`).join('')}
+  ${N.any?'<button class="wide" data-a="shopclear">Clear marks</button>':''}<p class="note">Grams are raw/dry weight unless the food says cooked.</p></div>`,`<button class="pri" data-a="shopcopy"${left?'':' disabled'}>Copy list</button>`);const m=$('#modal .msh');if(m)m.scrollTop=y}
+/* a backup or its Undo replaces the marks too: written as new taps, otherwise the newer ones on the server would come back */
+function shopOver(next,cur){const A=cur.shop&&typeof cur.shop==='object'?cur.shop:{},B=next.shop&&typeof next.shop==='object'&&!Array.isArray(next.shop)?next.shop:{},K=new Set([...Object.keys(A),...Object.keys(B)]);if(!K.size){delete next.shop;return next}
+  const cb=+(B['@']||{}).c||0,top=Math.max(Date.now(),...[...K].flatMap(k=>[+(A[k]||{}).at||0,+(B[k]||{}).at||0,+(A[k]||{}).c||0]))+1,o={};for(const k of K)if(k==='@')o[k]={...(B[k]||{}),c:top,at:top};else{const b=B[k];o[k]=b&&+b.g>0&&+b.at>cb?{...b,at:top+1}:{...(b||A[k]),g:0,at:top+1}}next.shop=o;return next}
 
 /* ---------- calendar ---------- */
 let calM=null;
@@ -1956,7 +1992,7 @@ function planView(){const p=S.profile,D=DIETS(),gen=tgOn(p),same=gen&&tSame();re
   <button class="ddh" data-a="ddt" data-v="gpref" aria-expanded="false"><span><span class="small mute">Change preferences</span><b>${trText('{0} meals').replace('{0}',+p.meals||4)} · ${(p.diet||['all']).map(k=>esc(trText((D[k]||{name:k}).name))).join(lsep())}</b></span><i>${CHEV}</i></button><div id="gpref" hidden>
   <h3 class="wsec">Meals per day</h3>${mealN('gmeals',+p.meals||4)}
   <h3 class="wsec">How do you eat?</h3><div class="chipw">${Object.entries(D).map(([k,d])=>`<button data-a="gdiet" data-v="${k}" class="${(p.diet||[]).includes(k)?'on':''}" aria-pressed="${(p.diet||[]).includes(k)}">${esc(d.name)}</button>`).join('')}</div>
-  </div><div class="st8"><button class="pri wide" data-a="gen">Generate plan</button><button class="wide" data-a="addplan">Create my own meal plan</button></div></section>`:`<section class="card en" style="--n:2">${genOk(p)?'':ageBox()}<button class="wide${ageOk(p.age)?'':' pri'}" data-a="addplan">Create my own meal plan</button></section>`)+(S.plans.length?`<div class="row between nw hd en" style="--n:3"><h2>Your meal plans</h2>${S.plans.length>1?'<button class="ghost" data-a="delplans">Delete all</button>':''}</div>`:`<section class="card en" data-key="empty" style="--n:3"><div class="mt0"><i>${FORK}</i><p class="grow"><b>No meal plans yet</b>${gen?'<span class="sub">Generate one here or create your own.</span>':''}</p></div></section>`)+
+  </div><div class="st8"><button class="pri wide" data-a="gen">Generate plan</button><button class="wide" data-a="addplan">Create my own meal plan</button></div></section>`:`<section class="card en" style="--n:2">${genOk(p)?'':ageBox()}<button class="wide${ageOk(p.age)?'':' pri'}" data-a="addplan">Create my own meal plan</button></section>`)+(S.plans.length?`<div class="row between nw hd en" style="--n:3"><h2>Your meal plans</h2>${S.plans.length>1?'<button class="ghost" data-a="delplans">Delete all</button>':''}</div><button class="wide en" style="--n:3" data-a="shop">Shopping list</button>`:`<section class="card en" data-key="empty" style="--n:3"><div class="mt0"><i>${FORK}</i><p class="grow"><b>No meal plans yet</b>${gen?'<span class="sub">Generate one here or create your own.</span>':''}</p></div></section>`)+
   S.plans.map((p,i)=>{const tot=macros(p.meals.flatMap(m=>m.items)),g=S.targets[p.type],op=planOpen===p.id,fib=Math.round(p.meals.flatMap(m=>m.items).reduce((a,x)=>a+window.IB_PLAN.fiberOf(food(x.food).name,x.g),0)),SA=window.IB_PLAN.SAT,its=p.meals.flatMap(m=>m.items),sat=its.length&&tot.kcal>0&&its.every(x=>SA[food(x.food).name]!=null)?Math.round(its.reduce((a,x)=>a+SA[food(x.food).name]*x.g/100,0)*900/tot.kcal):null,sug=sat!=null?Math.round(its.reduce((a,x)=>a+window.IB_PLAN.SUGAR[food(x.food).name]*x.g/100,0)*400/tot.kcal):null;
   return `<section class="card en" id="pl-${p.id}" data-key="pl-${p.id}" style="--n:${Math.min(7,i+4)}"><button class="ph0" data-a="openplan" data-v="${p.id}" aria-expanded="${op}"><span class="grow"><b>${esc(p.name)}</b><span class="small mute">${trains(S.profile)?(p.type==='train'?'Training day':'Rest day'):'Every day'} · ${p.meals.length} meals</span>${macTags(tot)}${fib?`<span class="small mute">${trText('Fiber ≈ {0} g').replace('{0}',fib)}${sat!=null?' · '+trText('Saturated fat ≈ {0}% of calories').replace('{0}',sat)+' · '+trText('Added sugar ≈ {0}% of calories').replace('{0}',sug):''}</span>`:''}</span>${op?`<span class="mute up">${CHEV}</span>`:''}</button>${gen&&mpOff(p)?`<div class="mpn"><p class="note">Made for your earlier goals</p><button class="ghost" data-a="mpsee">See new plans</button></div>`:''}${op?'':`<div class="row nw"><button class="grow" data-a="openplan" data-v="${p.id}">Edit</button><button class="ghost" data-a="delplan" data-i="${i}">Delete</button></div>`}
   ${op?`<div class="opn" data-key="op-${p.id}"><div class="st12"><label class="f">Plan name<input data-c="pn" data-i="${i}" value="${esc(trText(p.name))}"></label>${trains(S.profile)?`<label class="f">Day type<select data-c="pt" data-i="${i}"><option value="train"${p.type==='train'?' selected':''}>Training day</option><option value="rest"${p.type==='rest'?' selected':''}>Rest day</option></select></label>`:''}</div>
@@ -1964,7 +2000,7 @@ function planView(){const p=S.profile,D=DIETS(),gen=tgOn(p),same=gen&&tSame();re
   ${p.meals.map((m,j)=>{const mt=macros(m.items);return `<div class="meal" data-key="m-${p.id}-${j}"><div class="mhd"><input class="mname" data-c="pm" data-i="${i}" data-j="${j}" value="${esc(trText(m.name))}" aria-label="Meal name"><b class="mk">${n0(mt.kcal)}<small> kcal</small></b>${gen?`<button class="ib" data-a="swapmeal" data-i="${i}" data-j="${j}" aria-label="Swap this meal" title="Swap this meal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.6L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.6L20 16M20 20v-4h-4"/></svg></button>`:''}<button class="ib" data-a="delmeal" data-i="${i}" data-j="${j}" aria-label="${nmOf('Remove meal',m.name)}">${XI}</button></div>${mbar(mt)}
     ${m.items.map((x,k)=>{const fn=food(x.food).name,pr=window.IB_PLAN.TAGS[fn]?((S.profile.like||[]).includes(fn)?CK:''):null;return `<div class="item"><div class="fnw"><button class="fnm" data-a="foodpref" data-i="${i}" data-j="${j}" data-k="${k}"><span>${esc(fn)}</span>${pr||''}</button>${eggs(x)}</div><label class="gw"><input type="text" inputmode="decimal" autocomplete="off" data-c="pig" data-i="${i}" data-j="${j}" data-k="${k}" value="${esc(x.g)}" aria-label="${nmOf(fn,'grams')}"><span>g</span></label><button class="x" data-a="delitem" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="${nmOf('Remove',fn)}">${XI}</button></div>`}).join('')}
     <button class="addf" data-a="additem" data-i="${i}" data-j="${j}">+ Food</button></div>`}).join('')}
-  <div class="acts"><button data-a="addmeal" data-i="${i}">+ Meal</button>${p.auto&&gen?`<button data-a="regen" data-i="${i}">New mix</button>`:''}<button data-a="useplan" data-v="${p.id}">Use today</button><button data-a="shop" data-i="${i}"><span>Shopping list</span></button><button data-a="copyplan" data-i="${i}">Copy as text</button><button data-a="dupplan" data-i="${i}">Duplicate</button><button class="ghost" data-a="delplan" data-i="${i}">Delete</button></div></div>`:''}</section>`}).join('')+(gen&&(S.planBak||[]).length?'<button class="wide en" data-key="mpback" style="--n:7;margin-bottom:12px" data-a="mpback">Bring back earlier plans</button>':'')+`<p class="note en" style="--n:7">Grams are raw/dry weight unless the food says cooked.</p>`}
+  <div class="acts"><button data-a="addmeal" data-i="${i}">+ Meal</button>${p.auto&&gen?`<button data-a="regen" data-i="${i}">New mix</button>`:''}<button data-a="useplan" data-v="${p.id}">Use today</button><button data-a="copyplan" data-i="${i}">Copy as text</button><button data-a="dupplan" data-i="${i}">Duplicate</button><button class="ghost" data-a="delplan" data-i="${i}">Delete</button></div></div>`:''}</section>`}).join('')+(gen&&(S.planBak||[]).length?'<button class="wide en" data-key="mpback" style="--n:7;margin-bottom:12px" data-a="mpback">Bring back earlier plans</button>':'')+`<p class="note en" style="--n:7">Grams are raw/dry weight unless the food says cooked.</p>`}
 const fName=f=>trText(f.name);
 /* the foods you logged most recently, newest first, so you rarely have to search */
 function recentRows(){const seen=new Set(),ids=[];Object.keys(S.log).sort().reverse().forEach(k=>{(S.log[k].items||[]).slice().reverse().forEach(x=>{if(ids.length<8&&!seen.has(x.food)){seen.add(x.food);ids.push(x.food)}})});
@@ -2053,7 +2089,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v114</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v115</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}" aria-pressed="${id===ALL.cur}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span>${genOk(x.profile)?` · ${n0(x.targets.rest.kcal)} kcal`:''}</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -2158,7 +2194,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=114';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=115';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 /* the chosen language first, then the phone's own languages, then the rest */
 function langModal(){const own=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase()),rank=c=>{const l=c.toLowerCase(),i=own.findIndex(x=>x===l||x.split('-')[0]===l);return c===LANG?-1:i<0?99:i};
   openModal('Language',`<div id="mlist" class="lgs">${LANGS.slice().sort((a,b)=>rank(a[0])-rank(b[0])).map(([c,n])=>`<button data-a="setlang" data-v="${c}" lang="${c}" data-noi18n${c===LANG?' class="on" aria-current="true"':''}>${c===LANG?`<span>${esc(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:esc(n)}</button>`).join('')}</div>`);const l=$('#mlist');if(l)l.scrollTop=0}
@@ -3115,7 +3151,12 @@ const A={
     const adj=window.IB_PLAN.goalAdj(p.goals||[]),mode=adj<=-.05?'cut':adj>=.04?'bulk':'keep';
     const items=window.IB_PLAN.swapMeal({kcal:T.kcal,p:T.p,c:T.c,f:T.f},m.name,Object.assign({age:p.age,u18:p.u18,diet:p.diet||['all'],mode,ttype:ttypeOf(p),weight:+p.weight||75,dayKcal:(S.targets[pl.type]||{}).kcal},prefsOf(p)),m.items.map(x=>food(x.food).name));
     if(!items){if(!quiet)noDish();return false}m.items=items.map(x=>({food:ID(x.name),g:x.g}));save();render();if(!quiet)toast('Meal swapped',null,1)},
-  shop:d=>{shopPlan=d.i;shopModal()},shopdays:d=>{shopDays=+d.v;shopModal()},
+  shop:()=>shopModal(1),shopdays:d=>{shopPut('@',{...shopSet(),days:+d.v});save();shopModal(1)},shopplan:()=>{closeModal();go('diet','plans')},
+  shoptr:d=>{const N=shopNeed();shopPut('@',{...shopSet(),tr:{...(shopSet().tr||{}),[N.n]:Math.max(N.lo,Math.min(N.hi,N.tr+ +d.v))}});save();shopModal();const L=[...document.querySelectorAll('#modal [data-a=shoptr]')],b=L.find(x=>x.dataset.v===d.v);if(b)focusOn(b.disabled?L.find(x=>x!==b):b)},
+  /* bought = everything that is missing now is there; a tick taken off stays as g:0, so the other phone learns it */
+  shoptick:d=>{const x=shopNeed().rows.find(y=>y.id===d.v),b=shopNow().got.get(d.v);if(!x)return;if(x.on)shopPut(d.v,{g:0,d:b.d,e:b.e});else if(b)shopPut(d.v,{g:Math.round((b.g+x.g)*10)/10,d:b.d,e:b.e});else shopPut(d.v,{g:Math.round(x.g*10)/10,d:today(),e:shopEaten(d.v,today())});
+    save();shopModal();const e=[...document.querySelectorAll('#modal [data-a=shoptick]')].find(y=>y.dataset.v===d.v);if(e)focusOn(e)},
+  shopclear:()=>{const old=shopAll();shopPut('@',{...shopSet(),c:Math.max(Date.now(),...Object.values(old).map(x=>+x.at||0))+1});save();shopModal(1);toast('Marks cleared',()=>{const nw={shop:shopAll()};S.shop=old;shopOver(S,nw);save();if(!$('#modal').hidden&&$('.shp'))shopModal();toast('Restored')},1)},
   shopcopy:async()=>{const t=shopText();try{await navigator.clipboard.writeText(t);toast('List copied',null,1)}catch(e){openModal('Shopping list',`<textarea style="width:100%;min-height:50vh">${esc(t)}</textarea>`)}},
   gmeals:d=>{S.profile.meals=+d.v;save();render()},
   gdiet:d=>{const L=S.profile.diet=(S.profile.diet||['all']).slice(),v=d.v,i=L.indexOf(v);if(i>=0)L.splice(i,1);else if(v==='all')L.splice(0,L.length,'all');else{L.push(v);const a=L.indexOf('all');if(a>=0)L.splice(a,1);if(['veg','vgn','pes'].includes(v))['veg','vgn','pes'].filter(x=>x!==v).forEach(x=>{const j=L.indexOf(x);if(j>=0)L.splice(j,1)})}
@@ -3156,8 +3197,8 @@ const A={
   import:()=>restore($('#imp').value),
   /* empties the profile and starts the setup again. It stays the profile of the same account, so the empty one replaces the data on the server and on the other phones */
   reset:(d,b)=>arm(b,()=>{VD=null;wkForget();tOff();W.O=null;W.edit=false;S=keepOf(S,fresh(S.name));hDrop(hKey());if(S.cloud){S.rst=Date.now();wDrop(S.cloud)}ALL.p[ALL.cur]=S;save();render();scrTop(0)}),
-  bkok:()=>{const n=bkNew;/* a backup brings the body data back: after "no" that needs a yes */if(hcOff()&&n){hNeed(()=>{bkNew=n;A.bkok()});return}bkNew=null;closeModal();if(!n||!USER||USER.id!==n.u||S.cloud!==n.u)return;const before=JSON.stringify(ALL);wkForget();tOff();planOpen=null;S=ALL.p[ALL.cur]=keepOf(S,MEALS.restore(S,n.p));/* chosen now */if(S.profile)S.profile.goalAt=new Date().toISOString();save();render();
-    toast('Backup restored',()=>{const now=S;ALL=JSON.parse(before);S=ALL.p[ALL.cur];MEALS.unrestore(now,S);save();render();toast('Restored')},1)},
+  bkok:()=>{const n=bkNew;/* a backup brings the body data back: after "no" that needs a yes */if(hcOff()&&n){hNeed(()=>{bkNew=n;A.bkok()});return}bkNew=null;closeModal();if(!n||!USER||USER.id!==n.u||S.cloud!==n.u)return;const before=JSON.stringify(ALL);wkForget();tOff();planOpen=null;S=ALL.p[ALL.cur]=shopOver(keepOf(S,MEALS.restore(S,n.p)),S);/* chosen now */if(S.profile)S.profile.goalAt=new Date().toISOString();save();render();
+    toast('Backup restored',()=>{const now=S;ALL=JSON.parse(before);S=ALL.p[ALL.cur];MEALS.unrestore(now,S);shopOver(S,now);save();render();toast('Restored')},1)},
   t30:()=>{const now=Date.now();tDone=false;if(tEnd<now){tEnd=now;tTot=0}tEnd+=30000;tTot=Math.max(tTot+30,(tEnd-now)/1000);runT();wkKeep()},
   tm15:()=>{if(tDone)return;tEnd=Math.max(Date.now(),tEnd-15000);tick();wkKeep()},
   net:()=>netSheet(),netgo:()=>{closeModal();syN=0;if(noNet())toast(NONET);else sync().then(()=>{if(NOCON)toast(NONET)})},
@@ -3225,7 +3266,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
   SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
   /* the chosen language is kept for opening without a connection too */
-  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=114').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=115').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),dayTarget:d=>dayTarget(d),save:()=>save(),render:()=>render()};
 }

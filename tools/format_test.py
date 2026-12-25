@@ -45,7 +45,7 @@ def main():
         eq(l,'cardio',v("f.setsTxt({unit:'min',sets:[{w:'',r:'45'}]})"),MIN[l]);eq(l,'+30 s',v("f.trText('+30 s')"),S30[l])
         if has('{0} g'):
           eq(l,'grams',v("f.trText('135 g')"),G[l]);eq(l,'a of b',v("f.trText('204 / 198 g')"),'204 / 198 '+G[l].split(' ')[1]);eq(l,'g/kg',v("f.trText('1.5 g/kg')").split(' ')[0],'1.5')
-          eq(l,'shopping',v("f.shopAmt({f:{name:'Oats'},g:1940})"),KG[l].replace('82','1').replace('5','9',1));eq(l,'shopping g',v("f.shopAmt({f:{name:'Oats'},g:133})"),G[l].replace('135','130'))
+          eq(l,'shopping',v("f.shopAmt({name:'Oats'},1840)"),KG[l].replace('82','1').replace('5','9',1));eq(l,'shopping g',v("f.shopAmt({name:'Oats'},123)"),G[l].replace('135','130'))
         else:skip+=5
         # dates: this year without the year, another year with it, always Latin digits and the Gregorian year
         for i,o in enumerate(('undefined',"{day:'numeric',month:'short'}",'f.DTAB')):

@@ -3,7 +3,7 @@
    short fingerprints of what both sides had the last time they were the same. So it is known WHO changed a record, not only that it differs.
    Changed on one side -> that side. Changed on both -> this phone's version is used and the other one is kept in S.conf, never dropped. */
 window.SYNC=(()=>{
-const LISTS={sessions:'id',templates:'id',plans:'id',custom:'id',open:'id',conf:'id',weights:'date'},MAPS=['log','steps','eat'],OBJ=['profile'],SKIP=new Set(['_t','cloud','last','v','sy']);
+const LISTS={sessions:'id',templates:'id',plans:'id',custom:'id',open:'id',conf:'id',weights:'date'},MAPS=['log','steps','eat','shop'],OBJ=['profile'],SKIP=new Set(['_t','cloud','last','v','sy']);
 /* the server returns object keys in another order, so fingerprints use sorted keys */
 function canon(v){if(v===undefined||v===null)return 'null';if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(typeof v==='object')return '{'+Object.keys(v).filter(k=>v[k]!==undefined&&v[k]!==null).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v)}
 function hash(v){const s=canon(v);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
@@ -13,7 +13,7 @@ function parts(S){const M=new Map(),put=(k,v)=>{if(!nil(v))M.set(k,v)};
   for(const k in S){const v=S[k];if(SKIP.has(k)||nil(v))continue;
     if(LISTS[k]&&Array.isArray(v))v.forEach((x,i)=>put(k+':'+(nil(x&&x[LISTS[k]])?'#'+i:x[LISTS[k]]),x));
     else if(k==='log')for(const d in v){const x=v[d];if(x&&((x.items||[]).length||x.type))put('log:'+d,x)}
-    else if(k==='steps'||k==='eat')for(const d in v)put(k+':'+d,v[d]);
+    else if((k==='steps'||k==='eat'||k==='shop')&&typeof v==='object')for(const d in v)put(k+':'+d,v[d]);
     else if(OBJ.includes(k))for(const q in v)put(k+':'+q,v[q]);
     else if(k==='targets')for(const t in v)for(const q in v[t]||{})put('targets:'+t+'.'+q,v[t][q]);
     else put('top:'+k,v)}
@@ -40,6 +40,8 @@ function foods(a,b,old){const ha=(a||[]).map(hash),hb=(b||[]).map(hash),X=new Se
   if(O)(a||[]).forEach((x,i)=>{const h=ha[i],o=O.get(h)||0;if(x.pl||x.x||!C.has(h)||D.has(h))return;const p=hash({...x,pl:1}),d=Math.min(A.get(h)-o,C.get(h)-o,(O.get(p)||0)-Math.max(A.get(p)||0,C.get(p)||0));if(d>0){D.set(h,d);D.set(p,-d)}});
   for(const h of new Set([...A.keys(),...C.keys(),...(O?O.keys():[])])){const d=D.get(h)||0,q=Math.max(0,d),x=(A.get(h)||0)-q,y=(C.get(h)||0)-q,o=(O?O.get(h)||0:0)+Math.min(0,d);left.set(h,X.has(h)&&x&&y?1:O?Math.max(0,x+y-o)+q:Math.max(x,y));if(O){if(x<o&&y<o)gone=true;if(x>o&&!auto.has(h)){na=true;if(!X.has(h))loose=true}if(y>o&&!auto.has(h)){nb=true;if(!X.has(h))loose=true}}}
   const take=(L,H)=>L.forEach((x,i)=>{if(left.get(H[i])>0){left.set(H[i],left.get(H[i])-1);out.push(x)}});take(a||[],ha);take(b||[],hb);return {items:out,both:gone&&na&&nb?loose?1:2:0}}
+/* two versions of one food on the shopping list ({g,d,e,at}) or of the list itself ("@": {c,at,days,tr}, c = when the marks were cleared: the later one) */
+function shopJoin(k,a,b){if(!a||!b)return a||b;const x=(+a.at||0)-(+b.at||0),v=x>0||!x&&canon(a)>canon(b)?a:b;return k==='shop:@'?{...v,c:Math.max(+a.c||0,+b.c||0)}:v}
 /* L = this phone, R = server, B = base or null (never joined before), rNew = without a base: is the server's copy newer.
    old = the server's copy was written by an app version that overwrites everything: a record missing there is not a deletion.
    Returns the joined data plus: same = equal to the server, changed = this phone's data changed */
@@ -56,6 +58,8 @@ function merge(L,R,B,rNew,now,old){const l=parts(L),r=parts(R),out=new Map(),con
     else if(gn&&GOAL(k)){v=gn>0?a:b;const x=gn>0?b:a;if(k.startsWith('targets:')&&!nil(x)&&(gn>0?r:l).get('profile:tgh')&&(!B||(gn>0?hb:ha)!==B[k]))lost(k,x)}
     /* planned meals: meals.js joins them. One that is missing was lost by an older version, except after a reset of the profile on that side */
     else if(E&&k.startsWith('eat:')){const was=B&&(B[k]||B['top:eat']);v=!a&&was&&rst>0&&(!B[k]||hb===B[k])||!b&&was&&rst<0&&(!B[k]||ha===B[k])?undefined:E.pick(a,b,{a:ha,b:hb,o:B?B[k]:undefined})}
+    /* shopping list: every food on its own, the newest tap counts, never a question. A missing one was only not known there (taking a tick off writes g:0), except after a reset */
+    else if(k.startsWith('shop:')){const was=B&&(B[k]||B['top:shop']);v=!a&&was&&rst>0&&(!B[k]||hb===B[k])||!b&&was&&rst<0&&(!B[k]||ha===B[k])?undefined:shopJoin(k,a,b)}
     /* the under-18 mark: a missing one was only lost by an older version (whoever may take it off writes 0), and the limits win over a question */
     else if(k==='profile:u18'&&(a||b)&&(nil(a)||nil(b)||ha!==(B&&B[k])&&hb!==(B&&B[k])))v=a||b;
     else if(old&&b===undefined)v=a;

@@ -315,6 +315,7 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Sound (`beep`) and vibration when the rest ends: `restCall()`. The sound is prepared by a tap (`acOn`) and thrown away in the background (`acOff`), because iPhone leaves an old one silent. The choices are in `ironbook.gym` on this phone only, never in `S`.
 - Notifications (Web Push) are not made: they need a server that sends them. Never ask for the permission before it exists, and only after a tap. No floating timer (a web app cannot).
 - Test: `python3 tools/gym_test.py [folder for pictures]`.
+
 ## Small fixes (v112)
 - Setup header: "Question 5 · 24%" while the total is open (percent = the line, `i/max`, rounded down), "8/19" when it is known. Both only from `IB_FLOW.place()`.
 - `dayKnown(d)` = somebody chose the type of the day or a workout was finished. Without it Today says "Set day type" (sheet `dtask`), never "Rest day"; plan and target still use `dayType()`. Rest day chosen = the start button is calm; starting anyway today sets the type to `train`.

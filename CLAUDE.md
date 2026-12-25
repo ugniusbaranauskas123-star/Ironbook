@@ -362,3 +362,10 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - `busyUse(i,x)` changes only `S.active`: the entry of today gets `sub:'<exercise of the plan>'`, its own last weight or nothing. Done sets stay with the original, placed in front of the superset; rounds that are over are places with `off:2` in the substitute (never shown, dropped by `wkClean`), so supersets stay in step.
 - **A substitute never counts for the plan**: `lastInfo(n)`, `lastInfo2`, `progress` skip it (`lastInfo(n,1)` = for a substitute), `subBack()` gives "next time" the original again. Whatever reads "last time" for a new workout must do the same.
 - Tests: `node tools/busy_test.js [--list]`, `python3 tools/busy_ui_test.py [folder for pictures]`.
+
+## Personal record (v118)
+- `prSets(workout)` = Map(set -> 'w' heavier / 'r' more reps), **always worked out from the workouts, never stored**, so editing, deleting and Undo need nothing. Markers: `prLine` (list, history, day), cup `.prc` in the guide. `prSay(sets)` says it once, right when a set is done; every new way to tick a set must call it.
+- Heavier = above everything before, with at least the lowest reps of the goal; more reps = more than ever with this weight or a heavier one. The first workout with an exercise is only the base. Never for cardio, seconds, assisted machines, or jumps over 50 % (a slip of the finger). A substitute (v117) counts as its own exercise.
+- Beginners (`prBeg`): only from 5 reps, and Progress shows the heaviest set instead of an estimated 1RM. Never write a text that invites to try a heavy single.
+- `--pr` colours only the cup, always beside the words. Test: `python3 tools/record_test.py [folder for pictures]` (the rule is written a second time there: change both).
+- The list has 288 px of room below while `#timer` is shown (`@fit`, `<style id="fine">`): a message above the timer must never cover "Finish workout". `screens_test.py` puts the message in its place before it measures.

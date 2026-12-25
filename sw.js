@@ -1,5 +1,5 @@
 /* The app opens from the phone's copy, with or without a connection. A new version is downloaded in the background as a whole and then takes over. */
-const V='117',C='ironbook-v'+V,FN='ironbook-fonts',F=['./','./index.html','./foods.js','./planner.js','./flow.js','./lift.js','./supabase.js','./sync.js','./meals.js','./rhythm.js','./motion.js','./lang/master.js','./lang/rev.js','./manifest.json','./icon-192.png','./icon-512.png','./icon-180.png','./brand/ironbook-symbol.svg','./privacy.html','./terms.html','./help.html'];
+const V='118',C='ironbook-v'+V,FN='ironbook-fonts',F=['./','./index.html','./foods.js','./planner.js','./flow.js','./lift.js','./supabase.js','./sync.js','./meals.js','./rhythm.js','./motion.js','./lang/master.js','./lang/rev.js','./manifest.json','./icon-192.png','./icon-512.png','./icon-180.png','./brand/ironbook-symbol.svg','./privacy.html','./terms.html','./help.html'];
 const ver=u=>/\.js$/.test(u)?u+'?v='+V:u;
 async function install(){
   /* languages the old copy had are needed in the new one too */

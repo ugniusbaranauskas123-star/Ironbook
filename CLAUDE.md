@@ -330,3 +330,10 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - `S.profile.gear={bars:{s,z,t},pl:{kg:pairs},at}`, saved only through `gearSave` (newer `at` wins in `sync.js`, never a question). No gear or damaged = the usual set (`LIFT.gear`).
 - Beginners (`wuFew`): two steps at most, nothing over about 80 %.
 - Tests: `node tools/plates_test.js [rounds]` (against brute force), `python3 tools/plates_ui_test.py [folder for pictures]`.
+
+
+## What to eat now? (v114)
+- `eatNow(q)` in planner.js chooses (pure, no storage): open planned meals, then dishes of the person's own plans, then dishes made only of foods they have (eaten in 14 days, favourites, own foods), then the app's dishes. Always three different ones, sorted by fit. A new source of food must go through `eatable()`: diet, "what I don't eat" and "never again" hold for every source. Own foods carry no diet marks, so they are left out when there is a diet or "what I don't eat".
+- New dishes are sized to fit beside what is still planned. No room: they take the place of the next planned meal (`rep`: it is skipped). `tight` = less is left than is planned.
+- Screen: `enBtn(d)` (only today, `genOk` and `tgOn`), `enSheet()`, `A.enadd`. A planned meal is marked through `MEALS.eat`, single planned food loses `pl`, new food gets `fkey`. Nothing new is stored. Under 100 kcal left or over the target nothing is offered.
+- Tests: `node tools/eatnow_check.js [rounds]` (random people and days), `python3 tools/eatnow_test.py [folder for pictures]`.

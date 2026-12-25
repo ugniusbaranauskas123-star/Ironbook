@@ -552,5 +552,47 @@ function targets(p){if(!genOk(p)||tMiss(p).length)return null;const w=+p.weight,
   const day=()=>({kcal:k,p:pr,c,f});
   return {train:day(),rest:day(),meta:{target:Math.round(tdee+delta),bmr:Math.round(bmr),formula:Math.round(formula),tdee:Math.round(tdee),measured:!!measured,delta:Math.round(delta),bf:!!bf,...(amOn(p)?{sport:Math.round(sportKcal(p))}:{})}}}
 
-window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,targets,tMiss,MOVE,SPORT,amOn,upkeep,kcalFloor,PMAX,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN},vegan:VEG_POOL,why:''};
+/* ---------- "What to eat now?" (v114): up to three meals for the calories and protein that are left. Pure: no screen, no storage ----------
+   q: {left:{kcal,p}, later:{kcal,p} = everything still planned today, day: kcal of the day, n: meals a day, min: minutes since midnight, o: the same options as generate(),
+       plan:[{id,name,items,bad}] = open meals of today, in order · mine:[{name,items}] = dishes of the person's own plans · have:[food names] · own:[item with g = usual grams] = own foods
+       seen:[keys already offered]}      item = {id,name,g,kcal,p,c,f} with values per 100 g
+   answer: {why:'' | 'age' | 'over' | 'full' | 'food', L:[{src:'plan'|'mine'|'have'|'app', key, name, id, rep, items, kcal, p}], again: the offers start from the beginning}
+   rep = the planned meal it would replace, when nothing else fits beside the plan. The foods that must not be eaten (diet, "what I don't eat", never again) hold for every source. */
+const sumOf=L=>L.reduce((a,x)=>{const g=x.g/100;a.kcal+=x.kcal*g;a.p+=x.p*g;a.c+=x.c*g;a.f+=x.f*g;return a},{kcal:0,p:0,c:0,f:0});
+const nowKind=m=>m<630?'B':m<930?'M':m<1020?'S':m<1290?'D':'S',NOWN={B:'Breakfast',M:'Lunch',D:'Dinner',S:'Snack'},NOSAUCE=/mayonnaise|Salsa|sauce$/i;
+function eatNow(q){const o=q.o||{},out=(why,L,again,tight)=>({why,L:L||[],again:!!again,tight:!!tight});if(!genOk(o))return out('age');
+  const left=q.left,lk=Math.round(left.kcal);if(lk<0)return out('over');if(lk<100)return out('full');
+  setPrefs(o);PLO=1;const lc=(o.diet||[]).includes('lc'),bl=prefBlocked(o),wide=new Set(bl);wide.vgn=bl.vgn;wide.delete('rare');wide.delete('plant');
+  const eatable=L=>L.length>0&&!L.some(x=>!(x.kcal>=0)||(o.dislike||[]).includes(x.name)||BY[x.name]&&!okFood(x.name,wide)),later=q.later||{kcal:0,p:0},day=q.day||2000,strict=(o.diet||[]).some(d=>d!=='all'&&d!=='lc')||(o.avoid||[]).length>0;
+  /* the room beside the meals that are still planned; without room a new dish can only take the place of the next planned meal */
+  const open=(q.plan||[]).filter(m=>sumOf(m.items).kcal>0),beside=left.kcal-later.kcal,next=beside<150&&open[0]||null,ns=next&&sumOf(next.items),rest=next?left.kcal-Math.max(0,later.kcal-ns.kcal):0,/* less is left than is planned: not everything planned fits any more */tight=!!next&&rest<Math.min(150,ns.kcal*.8),room=next?Math.min(tight?left.kcal:rest,ns.kcal*1.15):beside,roomP=next?Math.max(ns.p,left.p-(later.p-ns.p)):left.p-later.p;
+  let kd=nowKind(q.min);if(next)kd={B:'B',S:'S',P:'S',Q:'S',E:'S'}[kindOf(next.name)]||(q.min<930?'M':'D');else if(room<Math.min(320,day*.16))kd='S';
+  const kind=kd==='D'?'M':kd,size=Math.min(room,Math.max(100,day*(kind==='S'?.17:Math.min(.4,1.3/Math.max(3,+q.n||4))),kind==='S'?0:Math.min(room,350))),pT=Math.max(size*.05/4,Math.min(size*.45/4,roomP*Math.min(1,size/Math.max(room,1)))),seen=new Set(q.seen||[]);
+  const keyOf=L=>L.map(x=>x.id||x.name).sort().join('+'),mainOf=L=>{const b=L.slice().sort((a,c)=>c.p*c.g-a.p*a.g)[0];return /^(Chicken|Turkey|Beef|Pork|Oats|Soy milk|Milk|Whey|Eggs?|Tuna|Salmon|Tofu)\b/.exec(b.name)?.[1].replace(/^Egg$/,'Eggs')||b.name};
+  const fit=(k,p,sz)=>Math.abs(k-sz)/sz+.9*Math.max(0,pT-p)/Math.max(pT,20),mk=(src,name,items,x)=>{const s=sumOf(items);return Object.assign({src,name,items,kcal:s.kcal,p:s.p,key:src==='plan'?'plan:'+x.id:keyOf(items),main:mainOf(items),fit:fit(s.kcal,s.p,src==='plan'?Math.max(size,Math.min(s.kcal,left.kcal)):size)},x)};
+  const name=next?next.name:NOWN[kd],rep=next?{rep:next.id,repName:next.name}:{},okSize=c=>c.kcal>=Math.max(60,size*.5)&&c.kcal<=Math.min(size*1.15+15,room+15);
+  /* 1. what is planned */
+  const plan=open.filter(m=>!m.bad&&eatable(m.items)&&sumOf(m.items).kcal<=left.kcal*1.1+30).slice(0,2).map(m=>mk('plan',m.name,m.items,{id:m.id})),here=new Set(open.map(m=>keyOf(m.items)));
+  /* 2. the person's own dishes, the same foods in another amount */
+  const kn=n=>({B:'B',S:'S',P:'S',Q:'S',E:'S'}[kindOf(n)]||'M'),rnd=(g,x)=>{const st=x.name==='Eggs, whole'?50:g>150?10:5;return Math.max(st,Math.round(g/st)*st)};
+  const mine=(q.mine||[]).filter(m=>kn(m.name)===kind&&eatable(m.items)&&!here.has(keyOf(m.items))).map(m=>{const k=Math.max(.6,Math.min(1.5,size/Math.max(1,sumOf(m.items).kcal)));return mk('mine',name,k>.93&&k<1.07&&sumOf(m.items).kcal<=room+15?m.items:m.items.map(x=>({...x,g:Math.min(rnd(x.g*k,x),Math.max(x.g,600))})),rep)}).filter(okSize);
+  /* 3. foods the person has: simple dishes made only of them, and own foods in about the usual amount (own foods carry no diet marks, so not with a diet or "what I don't eat") */
+  const HV=new Set((q.have||[]).filter(n=>BY[n]&&okFood(n,wide)&&!NOSAUCE.test(n))),D=poolsOf(o),pool=kind==='B'?D.B:kind==='S'?D.S:D.M,clean=tp=>{const r=tp.map(([a,l,h,w])=>[Object.assign(a.filter(n=>!NOSAUCE.test(n)||n==='Tomato pasta sauce'&&l>0),a.first?{first:true}:{}),l,h,w]).filter(x=>x[0].length||x[1]>0);r.style=tp.style;return r};
+  const T={kcal:size,p:pT,fib:fibGoal(day)*size/day};T.f=lc?size*.4/9:size*.27/9;T.c=Math.max(0,(size-pT*4-T.f*9)/4);
+  const cook=(tp,b)=>{const items=realise(tp,b,lc,Math.max(.4,Math.min(2.6,size/(kind==='S'?300:600))),false,new Map(),o.mode);if(!items)return null;const m={share:1,items,kind};let it=solve([m],T);const MINU={p:40,c:20,v:40,f:10};
+    if(it.some(x=>x.lo===0&&x.x<MINU[x.role])){m.items=m.items.filter(x=>!(x.lo===0&&x.x<MINU[x.role]));it=solve([m],T)}
+    const L=it.filter(x=>x.x>=5).map(x=>({name:x.name,g:x.x,kcal:x.f.kcal,p:x.f.p,c:x.f.c,f:x.f.f}));return L.length&&eatable(L)?L:null};
+  const dishes=(src,P,b,tries)=>P.filter(tp=>!(lc&&LC_SKIP.has(tp))).flatMap(tp=>Array.from({length:tries},()=>{const L=cook(tp,b);return L&&mk(src,name,L,{...rep,st:BSTYLE.length&&kind==='B'&&!BSTYLE.includes(tp.style)?1:0})}).filter(c=>c&&okSize(c)));
+  const have=dishes('have',pool.map(tp=>clean(tp).map(([a,l,h,w])=>[Object.assign(a.filter(n=>HV.has(n)),a.first?{first:true}:{}),l,h,w])).filter(tp=>tp.every(x=>x[0].length||!x[1])),wide,2);
+  const own=strict?[]:(q.own||[]).filter(x=>x.kcal>=20&&x.kcal<=600&&x.g>0&&!(o.dislike||[]).includes(x.name)).map(x=>mk('have',name,[{...x,g:rnd(Math.max(x.g*.5,Math.min(x.g*1.5,size/x.kcal*100)),x)}],rep)).filter(okSize);
+  const app=()=>dishes('app',pool.map(clean),bl,3),alt=()=>dishes('app',(kind==='B'?D.S:D.B).concat(kind==='M'?D.S:[]).map(clean),bl,1);
+  /* choose: sources in this order, a different main food each time; the ones already offered only when nothing else is left */
+  const tiers=[plan,mine,have.concat(own),null,null],rank=L=>L.slice().sort((a,b)=>(a.st||0)-(b.st||0)||a.fit-b.fit);let again=false;const L=[],has=c=>L.some(x=>x.key===c.key),same=c=>L.some(x=>x.main===c.main);
+  const add=(old,dup)=>{for(let i=0;i<5&&L.length<3;i++){if(!tiers[i])tiers[i]=i>3?alt():app();for(const c of rank(tiers[i])){if(L.length>2)break;if(has(c)||!old&&seen.has(c.key)||!dup&&same(c))continue;/* a poor fit waits for the next sources */if(!old&&!dup&&i&&i<3&&c.fit>.6)continue;if(old&&seen.has(c.key))again=true;L.push(c)}}};
+  add(0,0);
+  /* small rests: one simple food is a snack too */
+  if(L.length<3)for(const n of ['Apple','Banana','Orange','Skyr','Greek yogurt 0%','Soy milk, unsweetened','Almonds','Walnuts','Blueberries','Carrot','Rice cakes','Cottage cheese','Eggs, whole']){if(L.length>2)break;const f=BY[n];if(!f||!okFood(n,wide))continue;const g=Math.min(CAP(n,o.mode),n==='Eggs, whole'?100:f.cat==='Fruit'||f.cat==='Vegetables'?200:300,size/f.kcal*100),x=[{name:n,g:n==='Eggs, whole'?Math.floor(g/50)*50:Math.floor(g/5)*5,kcal:f.kcal,p:f.p,c:f.c,f:f.f}];if(x[0].g<15)continue;const c=mk('app',name,x,rep);if(c.kcal>=50&&c.kcal<=room+15&&!has(c)&&!same(c)&&!seen.has(c.key))L.push(c)}
+  if(L.length<3)add(1,0);if(L.length<3)add(1,1);L.sort((a,b)=>a.fit-b.fit);return L.length?out('',L,again,tight):out('food')}
+
+window.IB_PLAN={ageState,ageOk,genOk,AVOID,BREAKFAST,generate,fiberOf,SUGAR:Object.fromEntries(FOODS.map(f=>[f.name,f.fs])),SAT:Object.fromEntries(FOODS.map(f=>[f.name,f.sat])),swapMeal,eatNow,targets,tMiss,MOVE,SPORT,amOn,upkeep,kcalFloor,PMAX,GOALS,goalAdj,DIETS,FAV,TAGS,okFood,notEaten,blocked,templates:{B,M,SN},vegan:VEG_POOL,why:''};
 })();

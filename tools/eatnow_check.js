@@ -1,0 +1,23 @@
+// "What to eat now?" (planner.js, eatNow) with random people, days and rests. node tools/eatnow_check.js [rounds]
+// Always: nothing that the person does not eat, never more than what is left, at most three different ones, planned meals never doubled, no sauces.
+const fs=require('fs'),path=require('path'),window={};for(const f of['foods.js','planner.js'])new Function('window',fs.readFileSync(path.join(__dirname,'..',f),'utf8'))(window);
+const P=window.IB_PLAN,F=Object.fromEntries(window.FOODS.map(f=>[f[0],{name:f[0],cat:f[1],kcal:f[2],p:f[3],c:f[4],f:f[5]}])),N=+process.argv[2]||4000;let k=7;Math.random=()=>(k=(k*16807)%2147483647)/2147483647;
+const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],some=(a,p)=>a.filter(()=>Math.random()<p),it=(n,g)=>({id:n,...F[n],g});
+let ok=0,bad=[],stat={3:0,2:0,1:0,0:0},src={},why={},few=[],T=(n,x,i)=>{x?ok++:bad.length<20&&bad.push([n,i]);if(!x)T.n=(T.n||0)+1};
+const D=[['all'],['veg'],['vgn'],['pes'],['df'],['gf'],['halal'],['lc'],['veg','gf'],['df','gf'],['vgn','gf'],['lc','halal']],names=Object.keys(F),sum=L=>L.reduce((a,x)=>({kcal:a.kcal+x.kcal*x.g/100,p:a.p+x.p*x.g/100}),{kcal:0,p:0});
+for(let i=0;i<N;i++){const diet=pick(D),o={age:30,diet,weight:R(50,110),mode:pick(['cut','keep','bulk']),avoid:some(Object.keys(P.AVOID),i%3?0:.3),dislike:some(names,i%4?0:R(0,.3)),like:some(['Oats','Banana','Salmon, raw'],.3),powder:pick(['','no','yes']),breakfast:[]},day=R(1500,3800),n=Math.floor(R(1,7)),dp=day*R(.15,.35)/4;
+  const g=P.generate({kcal:day,p:dp,c:day*.45/4,f:day*.28/9},{...o,meals:n,lc:diet.includes('lc'),tries:1,...(i%5?{}:{diet:['all'],avoid:[],dislike:[]})}),mm=g?g.meals.map((m,j)=>({id:'m'+j,name:m.name,items:m.items.map(x=>it(x.name,x.g))})):[],plan=i%2?mm.slice(Math.floor(R(0,mm.length))):[],lt=plan.reduce((a,m)=>{const s=sum(m.items);return {kcal:a.kcal+s.kcal,p:a.p+s.p}},{kcal:0,p:0});
+  const left={kcal:pick([R(-300,0),R(0,120),R(100,400),R(300,1200),R(300,1200),day,lt.kcal,lt.kcal+R(0,700)]),p:R(-20,dp)},q={left,later:lt,day,n,min:R(300,1439),o,plan,mine:i%3===1?mm:[],have:some(names,pick([0,.05,.3])),own:[{id:'c1',name:'Home pie',kcal:245,p:12,c:28,f:7,g:200}],seen:[]};
+  const a=P.eatNow(q),info=()=>JSON.stringify({diet,avoid:o.avoid,nd:o.dislike.length,left,lt,a:a.L.map(c=>[c.src,c.name,Math.round(c.kcal),c.items.map(x=>x.name+' '+x.g)])}).slice(0,600);
+  if(left.kcal<0){T('over',a.why==='over'&&!a.L.length,info());continue}if(Math.round(left.kcal)<100){T('full',a.why==='full'&&!a.L.length,info());continue}
+  why[a.why]=(why[a.why]||0)+1;stat[a.L.length]++;if(a.L.length<3&&o.dislike.length<10&&o.avoid.length<4)few.push(info());
+  const bans=P.notEaten(a.L.flatMap(c=>c.items.map(x=>x.name)),o);T('nothing that is not eaten',!bans.length,[bans,info()]);T('no disliked own food',a.L.every(c=>c.items.every(x=>!o.dislike.includes(x.name))),info());
+  T('at most three, different',a.L.length<=3&&new Set(a.L.map(c=>c.key)).size===a.L.length,info());T('a reason when there is nothing',a.L.length>0||a.why==='food',info());
+  for(const c of a.L){src[c.src]=(src[c.src]||0)+1;const s=sum(c.items);T('kcal and protein are right',Math.abs(s.kcal-c.kcal)<1e-6&&Math.abs(s.p-c.p)<1e-6,info());T('whole, sensible grams',c.items.every(x=>x.g>0&&x.g<=650&&(c.src==='plan'||c.src==='mine'||x.name!=='Eggs, whole'||x.g%50===0)),info());
+    if(c.src==='plan')T('planned: as planned, fits',plan.some(m=>m.id===c.id)&&s.kcal<=left.kcal*1.1+30,info());
+    else{const r=c.rep?sum(plan.find(m=>m.id===c.rep).items).kcal:0;T('new: with what is still planned not over',s.kcal<=left.kcal-lt.kcal+r+16||c.rep&&(a.tight||left.kcal-lt.kcal+r>140)&&s.kcal<=left.kcal+16&&s.kcal<=r*1.15+16,info());T('one meal, not the day',s.kcal<=Math.max(400,day*.45),info());if(c.src!=='mine')T('no sauces',!c.items.some(x=>/mayonnaise|Salsa/i.test(x.name)),info())}}
+  T('sorted by fit',a.L.every((c,j)=>!j||a.L[j-1].fit<=c.fit),info());
+  if(!o.dislike.length&&!o.avoid.length&&a.L.length===3&&!a.again)T('main foods differ',new Set(a.L.map(c=>c.main)).size===3||diet.length>1||diet[0]==='vgn'||left.kcal<250,info());
+  const b=P.eatNow({...q,seen:a.L.map(c=>c.key)});T('others: new ones first',b.again||!b.L.some(c=>a.L.some(z=>z.key===c.key)),info())}
+T('under 18: nothing',P.eatNow({left:{kcal:900,p:50},o:{age:17}}).why==='age');T('18 with the mark: nothing',P.eatNow({left:{kcal:900,p:50},o:{age:18,u18:1}}).why==='age');
+console.log('passed',ok,'failed',T.n||0,'offers',JSON.stringify(stat),'sources',JSON.stringify(src),'why',JSON.stringify(why));bad.forEach(b=>console.log('FAIL',b[0],typeof b[1]==='string'?b[1]:JSON.stringify(b[1])));few.slice(0,+process.env.FEW||0).forEach(x=>console.log('FEW',x));process.exit(T.n?1:0);

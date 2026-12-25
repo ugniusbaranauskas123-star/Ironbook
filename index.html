@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ironbook">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=113">
-<link rel="apple-touch-icon" href="icon-180.png?v=113">
+<link rel="icon" href="brand/ironbook-symbol.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png?v=114">
+<link rel="apple-touch-icon" href="icon-180.png?v=114">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
 <style>
 /* VOICE: night gym — loud, fast, thumb-first.
@@ -817,6 +817,8 @@ html.txl #modal.h .mck{grid-template-columns:24px minmax(0,1fr)}html.txl .mck .n
 .lbar{flex:none;display:flex;align-items:center;gap:2px}.lbar i{display:block;border-radius:2px}.lb0{width:16px;height:6px;background:var(--edge)}.lb1{width:12px;height:6px;background:var(--edge)}.lpl{background:var(--hi)}
 #modal#modal .gbar{display:grid;gap:8px;padding-bottom:12px}#modal#modal .gch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#modal#modal .gch button{min-height:48px;margin:0;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font-variant-numeric:tabular-nums}#modal#modal .gch button.on{background:var(--ac);color:#fff}#modal#modal .gch label{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:0;color:var(--sec)}#modal#modal .gch input{flex:0 0 112px;width:112px;padding:8px;min-height:48px;margin:0;text-align:center}
 #modal#modal .gpl{display:grid;grid-template-columns:minmax(0,1fr) 48px 40px 48px;align-items:center;gap:8px}#modal#modal .gpl button{min-height:48px;margin:0;padding:0;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font-size:calc(20px*var(--fs))}.gpl b{font-weight:500}.gpl span{text-align:center;font-variant-numeric:tabular-nums}
+/* what to eat now (v114) */
+#modal#modal #mbody>.msh:has(.enc){flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}.enl b{font-size:calc(20px*var(--fs));font-weight:600;font-variant-numeric:tabular-nums}.enc{display:grid;gap:8px;padding:16px;border-radius:16px;background:var(--card2)}#modal.h .enc h3{margin:0;overflow-wrap:anywhere}#modal.h .enc .mfs{padding-block:4px}#modal.h .enc button{margin:4px 0 0;min-height:48px}#modal.h .enc button:not(.pri){background:var(--raise)}.enc .num{font-variant-numeric:tabular-nums}
 /* gym mode (v111) */
 .gymb.gymb{display:flex;align-items:center;gap:12px;text-align:start}.gymb b,.gymb small{display:block}.gymb b{font-weight:500}.gymb small{color:var(--sec);font-size:calc(14px*var(--fs));font-weight:400;line-height:1.4;overflow-wrap:break-word}.gymb .grow{min-width:0}
 .gymi{width:22px;height:22px;flex:none;color:var(--sec)}.gymi.on{color:var(--act)}#fm .fmtop .gymg{flex:none;width:44px;padding:0;display:grid;place-items:center}
@@ -911,16 +913,16 @@ html.txl .hm .grid2>label.f:has(select){grid-column:1/-1}
 <button data-a="tab" data-v="coach" id="navcoach" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Clients</button>
 <button data-a="tab" data-v="more"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </nav>
-<script src="foods.js?v=113"></script>
-<script src="planner.js?v=113"></script>
-<script src="flow.js?v=113"></script>
-<script src="lift.js?v=113"></script>
-<script src="lang/master.js?v=113"></script>
-<script src="lang/rev.js?v=113"></script>
-<script src="supabase.js?v=113"></script>
-<script src="sync.js?v=113"></script>
-<script src="meals.js?v=113"></script>
-<script src="motion.js?v=113" defer></script>
+<script src="foods.js?v=114"></script>
+<script src="planner.js?v=114"></script>
+<script src="flow.js?v=114"></script>
+<script src="lift.js?v=114"></script>
+<script src="lang/master.js?v=114"></script>
+<script src="lang/rev.js?v=114"></script>
+<script src="supabase.js?v=114"></script>
+<script src="sync.js?v=114"></script>
+<script src="meals.js?v=114"></script>
+<script src="motion.js?v=114" defer></script>
 <script>
 {
 const KEY='ironbook.v2';
@@ -1782,7 +1784,7 @@ V.today=()=>{const d=day();mealsDay(d);const past=d<today(),fut=d>today(),off=pa
   ${fut?!P.length&&!MO.length?tgOn(p)?goalBox(g,d):'':eatenBox(planSum(d),'Planned')+(tgOn(p)?`<p class="sub" style="text-align:center">${trText('Target {0} kcal').replace('{0}',n0(g.kcal))}</p>`:'')+'<p class="note">Planned food counts only after you tap “I ate this”.</p>':!E.length?tgOn(p)?goalBox(g,d):'':!tgOn(p)?eatenBox(tot):`${rings(tot,g,past)}
   <p class="sub" style="text-align:center;font-variant-numeric:tabular-nums">${trText('Target {0} kcal').replace('{0}',n0(g.kcal))} · ${trText('Eaten {0} kcal').replace('{0}',n0(tot.kcal))}</p>`}
   ${trainBar(d)}
-  <div class="st8"><div class="row nw"><button class="grow${E.length&&(hero||other||nm)?'':' pri'}" data-a="addfood" data-d="${d}">+ Add food</button>${pt&&!MC.length&&planOk(d)?`<button class="grow" data-a="pickplan" data-v="${pt}" data-d="${d}" data-m="useplan">Fill in from meal plan</button>`:''}</div>${S.plans.length||past||!tgOn(p)?'':'<button class="wide" data-a="toplans">Build a meal plan</button>'}</div>
+  <div class="st8"><div class="row nw"><button class="grow${E.length&&(hero||other||nm)?'':' pri'}" data-a="addfood" data-d="${d}">+ Add food</button>${pt&&!MC.length&&planOk(d)?`<button class="grow" data-a="pickplan" data-v="${pt}" data-d="${d}" data-m="useplan">Fill in from meal plan</button>`:''}</div>${enBtn(d)}${S.plans.length||past||!tgOn(p)?'':'<button class="wide" data-a="toplans">Build a meal plan</button>'}</div>
   ${E.length||P.length||MC.length?`<div class="meals">${ml(E)}${MO.map(mc).join('')}${ml(P,1)}<button class="wide" data-a="calopen" data-v="${d}">Open food log</button></div>`
   :past?`<div class="mt0"><i>${FORK}</i><p class="grow sub">Nothing logged for this day yet.</p></div>`:fut?`<div class="mt0"><i>${FORK}</i><p class="grow sub">Nothing planned for this day yet.</p></div>`:`<div class="mt0"><i>${ic('<path d="M7 3v5a3 3 0 0 0 6 0V3M10 3v18M18 21v-7h-2V8c0-3 1-5 2-5z"/>')}</i><p class="grow"><b>No food logged yet</b>${tgOn(p)?'<span class="sub">Add your first meal and the ring starts to fill.</span>':''}</p></div>`}
   ${fut?'':`<button class="steprow${st?' has':''}" data-a="stepsheet" data-d="${d}">${hIc('s',SHOE)}<span><span>${past?'Steps':'Steps today'}</span>${genOk(p)&&+p.stepGoal>0?`<small data-noi18n>${esc(trText('Goal: {0}').replace('{0}',nf(+p.stepGoal)))}</small>`:''}</span>${st?`<b>${nf(st)}</b>`:''}<span class="mute">${st?'Edit':'Add'}</span></button>`}</section>${E.length||fut?'':noTgtDay()}
@@ -1924,8 +1926,24 @@ function logView(){const D=day();mealsDay(D);const fut=D>today(),l=S.log[D]||{it
   return `<div class="dayw en" style="--n:2">${dayNav(D)}</div><section class="card en" style="--n:2">${segN('type','dtype',t,[['train','Training day'],['rest','Rest day']],`data-d="${D}" `)}
   ${fut&&!hasPlan(D)?ok?goalBox(g,D):'':fut?`<div><p class="plt">Planned</p><div class="bigk"><b id="bign" data-noi18n data-to="${pk}">${nf(pk)}</b><small>${ok?`of ${n0(g.kcal)} kcal`:'kcal'}</small></div>${macTags(pt)}</div><p class="note">Planned food counts only after you tap “I ate this”.</p>`:`${!eaten(D).length?ok?goalBox(g,D):'':`<div class="bigk"><b id="bign" data-noi18n data-to="${r0(tot.kcal)}">${n0(tot.kcal)}</b><small>${ok?`of ${n0(g.kcal)} kcal`:'kcal'}</small></div>${ok?barsN('log',tot,g)+(r0(tot.kcal)>r0(g.kcal)?`<div class="msum"><div class="ovt"><span>Over by</span><b>${n0(r0(tot.kcal)-r0(g.kcal))} kcal</b></div></div>`:''):macTags(tot)}`}${hasPlan(D)?`<div class="msum"><div><span>Still planned</span><b>${nf(pk)} kcal</b></div>${ok&&eaten(D).length?`<div><span>Eaten + planned</span><b>${n0(tot.kcal+pt.kcal)} kcal</b></div>`:''}</div><p class="note">Planned food counts only after you tap “I ate this”.</p>`:''}`}
   ${trainBar(D)}
-  <div class="mca"><button class="${next&&eaten(D).length?'main':'pri'}" data-a="addfood" data-d="${D}">+ Add food</button>${many>1?`<button data-a="mchoose" data-d="${D}">Choose several</button>`:''}</div>${S.plans.length&&planOk(D)?`<div class="st8"><p class="sub">Fill in from meal plan</p>${planBtns(t,'applyplan','grow')}</div>`:''}${l.items.length||MC.length?`<button class="ghost neg" data-a="clearday" data-d="${D}">Clear this day</button>`:''}</section>
+  <div class="mca"><button class="${next&&eaten(D).length?'main':'pri'}" data-a="addfood" data-d="${D}">+ Add food</button>${many>1?`<button data-a="mchoose" data-d="${D}">Choose several</button>`:''}</div>${enBtn(D)}${S.plans.length&&planOk(D)?`<div class="st8"><p class="sub">Fill in from meal plan</p>${planBtns(t,'applyplan','grow')}</div>`:''}${l.items.length||MC.length?`<button class="ghost neg" data-a="clearday" data-d="${D}">Clear this day</button>`:''}</section>
   ${meals.filter(m=>l.items.some(x=>x.meal===m)||MC.some(c=>c.name===m)).map((m,q)=>{const its=l.items.map((x,i)=>[x,i]).filter(([x])=>x.meal===m),pl=its.filter(([x])=>isPl(x,D)),e=its.filter(([x])=>!isPl(x,D)),mt=macros(e.map(([x])=>x));return `<section class="card en" data-key="meal-${esc(m)}" style="--n:${Math.min(7,q+3)}"><div class="row between"><h2>${esc(m)}</h2>${e.length?`<span class="sub num">${n0(mt.kcal)} kcal · ${n0(mt.p)} g protein</span>`:''}</div>${e.length?`<div class="rows">${e.map(row).join('')}</div>`:''}${MC.filter(c=>c.name===m).map(c=>mealCard(c,D,c===next&&eaten(D).length>0)).join('')}${pl.length?`<div><p class="sub num" style="margin-bottom:8px"><span class="plt">Planned</span> · <span>${n0(macros(pl.map(([x])=>x)).kcal)} kcal</span></p><div class="rows">${pl.map(row).join('')}</div></div>`:''}<button data-a="addfood" data-d="${D}" data-m="${esc(m)}">+ Add to ${esc(m)}</button></section>`}).join('')||`<section class="card en" data-key="empty" style="--n:3"><div class="mt0"><i>${FORK}</i><p class="grow sub">${fut?'Nothing planned for this day yet.':'Nothing logged for this day yet.'}</p></div></section>`}${fut||eaten(D).length?'':noTgtDay()}`}
+/* ---------- "What to eat now?" (v114): only today, only with a target of one's own. The choice is made by eatNow() in planner.js; nothing is saved until a tap ---------- */
+let EN=null;const enOn=d=>d===today()&&genOk(S.profile)&&tgOn(S.profile),enBtn=d=>enOn(d)?`<button class="wide" data-a="eatnow">What to eat now?</button>`:'';
+function enAsk(seen){const d=today(),p=S.profile,g=dayTarget(d),e=macros(eaten(d)),P=planSum(d),it=(id,g)=>{const f=foodOr(id);return f&&{id,name:f.name,g:+g||0,kcal:+f.kcal||0,p:+f.p||0,c:+f.c||0,f:+f.f||0}},whole=L=>L.every(Boolean)?L:null,
+    C=cards(d).filter(m=>openMeal(m)&&!m.conflict).map(m=>({id:m.id,name:m.name,bad:m.bad.length>0,items:m.foods.filter(f=>f.left>0&&!f.bad).map(f=>({...it(f.food,f.left),id:f.food,name:f.name,g:f.left,kcal:+f.k||0}))})),
+    /* single foods planned one by one: one meal for each name */pl=[...new Set(planned(d).map(x=>x.meal))].map(n=>{const L=planned(d).filter(x=>x.meal===n).map(x=>it(x.food,x.g));return {id:'pl|'+n,name:n,bad:!whole(L),items:L.filter(Boolean)}}),
+    mine=S.plans.flatMap(x=>x.meals).map(m=>({name:m.name,items:whole(m.items.map(x=>it(x.food,x.g)))})).filter(m=>m.items&&m.items.length),
+    days=Array.from({length:14},(_,i)=>shiftD(d,-i)),ate=[...new Set(days.flatMap(x=>eaten(x).map(y=>y.food)))],pr=prefsOf(p),fav=(p.fav||[]).flatMap(k=>(FAVS()[k]||[]).slice(1)),T=new Date(),adj=window.IB_PLAN.goalAdj(p.goals||[]),
+    /* the values of a meal card are the ones it was laid out with */fix=C.map(m=>({...m,items:m.items.map(x=>{const f=((S.eat||{})[m.id]||{f:[]}).f.find(y=>y[0]===x.id);return f?{...x,p:+f[4]||0,c:+f[5]||0,f:+f[6]||0}:x})}));
+  return {d,left:{kcal:g.kcal-e.kcal,p:g.p-e.p},r:window.IB_PLAN.eatNow({left:{kcal:g.kcal-e.kcal,p:g.p-e.p},later:P,day:g.kcal,n:+p.meals||4,min:T.getHours()*60+T.getMinutes(),
+    o:Object.assign({age:p.age,u18:p.u18,diet:p.diet||['all'],mode:adj<=-.05?'cut':adj>=.04?'bulk':'keep',weight:+p.weight||75},pr),plan:fix.concat(pl).filter(m=>m.items.length),mine,have:ate.map(id=>food(id).name).concat(pr.like,fav),own:S.custom.filter(f=>ate.includes(f.id)).map(f=>it(f.id,lastG(f.id))),seen})}}
+const ENS={plan:'Planned for today',mine:'From your meal plan',have:'From foods you have',app:'Simple dish'};
+function enSheet(seen=[]){EN=Object.assign(enAsk(seen),{seen});const {r,left,d}=EN,/* the same number as in the ring */k=r0(dayTarget(d).kcal)-r0((eatSum(d)||{}).kcal),later=cards(d).filter(m=>openMeal(m)).map(m=>m.name).concat(planned(d).map(x=>x.meal)),nw=r.L.find(c=>c.src!=='plan'),names=[...new Set(later)].map(x=>trText(x)).join(lsep());
+  if(!r.L.length){mSheet('What to eat now?',`<p><b>${r.why==='over'?'Your target for today is reached.':r.why==='full'?'Your day is nearly full.':'Nothing fits what you eat.'}</b></p><p class="note">${r.why==='over'?'One day over the target changes little. Eat if you are hungry, and carry on as usual tomorrow.':r.why==='full'?esc(trText('About {0} kcal left. You don’t have to fill them.').replace('{0}',n0(k))):'Every dish has something you don’t eat. You can change that in your goals.'}</p>`,`${r.why==='food'?`<button class="pri" data-a="addfood" data-d="${d}">+ Add food</button>`:''}<button data-a="mclose">Close</button>`);return}
+  mSheet('What to eat now?',`<div class="enl"><p class="sub">Left today</p><p><b data-noi18n>${esc(trText('{0} kcal').replace('{0}',n0(k)))}</b> · <b data-noi18n>${esc(trText('{0} g protein').replace('{0}',n0(Math.max(0,left.p))))}</b></p></div>
+  ${r.tight?'<p class="note">Not everything planned fits today any more.</p>':nw&&!nw.rep&&names?`<p class="note" data-noi18n>${esc(trText('What is planned still fits: {0}').replace('{0}',names))}</p>`:''}
+  ${r.L.map((c,i)=>`<section class="enc" data-key="en-${i}" aria-labelledby="enh${i}"><h3 id="enh${i}">${esc(c.name)}</h3><p class="sub"><span>${ENS[c.src]}</span>${c.rep?` · <span data-noi18n>${esc(trText('Instead of: {0}').replace('{0}',trText(c.repName)))}</span>`:''}</p><ul class="mfs">${c.items.map(x=>`<li><span>${esc(x.name)}</span><span class="num"><bdi dir="ltr">${nf(Math.round(x.g*10)/10)} g</bdi></span></li>`).join('')}</ul><p class="num" data-noi18n><b>${esc(trText('{0} kcal').replace('{0}',n0(c.kcal)))}</b> · ${esc(trText('{0} g protein').replace('{0}',n0(c.p)))}</p><button class="wide${i?'':' pri'}" data-a="enadd" data-i="${i}" aria-describedby="enh${i}">${c.src==='plan'?'I ate this':'Add to today'}</button></section>`).join('')}`,`<button data-a="enmore">Other options</button>`)}
 /* a meal's macros as one thin stacked bar (share of calories) with the grams underneath */
 function mbar(m){const P=m.p*4,C=m.c*4,F=m.f*9,T=P+C+F||1;return `<div class="mbar"><i style="width:${P/T*100}%;background:var(--rp)"></i><i style="width:${C/T*100}%;background:var(--rc)"></i><i style="width:${F/T*100}%;background:var(--rf)"></i></div><div class="mleg">${pcf(m)}</div>`}
 /* number of meals: the person chooses; 4–5 are only marked as recommended (a dot and a sentence), nothing is changed for them */
@@ -2035,7 +2053,7 @@ function mePut(el){const s=$('#scr'),k=el.dataset.me,b=document.createElement('d
 function meFill(all){clearTimeout(meT);const e=tab==='more'&&$('#app>.pf:not(.sk) [data-me]');if(e){mePut(e);if(all)meFill(1);else requestAnimationFrame(()=>meFill());return}
   if(tab!=='more'||!$('#app>.pf:not(.sk)'))return;meFull=true;const H={};document.querySelectorAll('#app [data-mk]').forEach(x=>H[x.dataset.mk]=x.offsetHeight);try{localStorage.setItem(meKey(),JSON.stringify(H))}catch(e){}}
 V.more=()=>{const full=meFull||!settleIn(),H=full?0:meH();if(!full){clearTimeout(meT);meT=setTimeout(meFill,settleIn())}else meFull=true;
-  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v113</p></section>${accountCard()}
+  return `<div class="hm dt pf"><header class="top en" style="--n:0"><h1>Me</h1></header>${genOk(S.profile)?'<p class="sub cp en" style="--n:0">Account, profiles, targets and your data</p>':''}<section class="card en" style="--n:1"><button class="ddh" data-a="langm"><span><span class="small mute">Language</span><b data-noi18n>${esc(langName())}</b></span><i>${CHEV}</i></button><p class="sub ver" data-noi18n>Ironbook v114</p></section>${accountCard()}
   ${sb?`<section class="card en" style="--n:3"><div><h2>Accounts</h2><p class="note">Everyone uses their own account and signs in with their own email. Your data stays in your account.</p></div><div class="row"><button class="grow" data-a="newacct">+ New account</button><button class="ghost" data-a="swacct">Switch account</button></div></section>`:`<section class="card en" style="--n:3"><div><h2>Profiles</h2><p class="note">Track yourself, a friend or a client — each profile has its own plans and logs.</p></div><div class="pfs">${Object.entries(ALL.p).map(([id,x])=>`<button data-a="swprof" data-v="${id}" class="${id===ALL.cur?'on':''}" aria-pressed="${id===ALL.cur}"><b>${esc(x.name)}</b><span><span>${esc(progName(x))}</span>${genOk(x.profile)?` · ${n0(x.targets.rest.kcal)} kcal`:''}</span></button>`).join('')}</div>
   <div class="row"><button class="grow" data-a="newprof">+ New profile</button>${Object.keys(ALL.p).length>1?'<button class="ghost" data-a="delprof">Delete this profile</button>':''}</div></section>`}
   ${goalsCard()}
@@ -2140,7 +2158,7 @@ function setLang(code,cb){LANG=code;trMem.clear();const L=LANGS.find(l=>l[0]===c
     trMem.clear();const M=window.I18N_EN||[],D=(window.I18N||{})[code];if(!D){TR=null;render();cb&&cb();return}TR=new Map();TRP=[];
     M.forEach((en,i)=>{const t=D[i];if(!t)return;if(/\{\d\}/.test(en)){const re=new RegExp('^'+en.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{(\d)\\?\}/g,'(.+?)')+'$');TRP.push([re,t])}else TR.set(en,t)});
     TRP.sort((a,b)=>b[0].source.replace(/\(\.\+\?\)/g,'').length-a[0].source.replace(/\(\.\+\?\)/g,'').length);render();trNode(document.body);cb&&cb()};
-  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=113';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
+  if((window.I18N||{})[code])return ready();const sc=document.createElement('script');sc.src='lang/'+code+'.js?v=114';sc.onload=ready;sc.onerror=()=>{toast('Language file could not load');ready()};document.head.appendChild(sc)}
 /* the chosen language first, then the phone's own languages, then the rest */
 function langModal(){const own=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase()),rank=c=>{const l=c.toLowerCase(),i=own.findIndex(x=>x===l||x.split('-')[0]===l);return c===LANG?-1:i<0?99:i};
   openModal('Language',`<div id="mlist" class="lgs">${LANGS.slice().sort((a,b)=>rank(a[0])-rank(b[0])).map(([c,n])=>`<button data-a="setlang" data-v="${c}" lang="${c}" data-noi18n${c===LANG?' class="on" aria-current="true"':''}>${c===LANG?`<span>${esc(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:esc(n)}</button>`).join('')}</div>`);const l=$('#mlist');if(l)l.scrollTop=0}
@@ -3050,6 +3068,14 @@ const A={
   dellog:(d,b)=>goneThen(b,'.item',()=>{const dt=d.d||day(),u=snap(dt);MEALS.remove(S,dt,+d.i);save();render();toast('Removed',u)}),
   /* ---- meals of the day ---- */
   mate:(d,b)=>{if(mFast(d,b))return;const m=mOne(d.v),r=MEALS.eat(S,d.v,{today:today()});if(mSay(r))mDone([r],m.name)},
+  eatnow:()=>enSheet(),
+  enmore:()=>{const {r,seen}=EN;enSheet((r.again?[]:seen).concat(r.L.map(c=>c.key)));const m=$('#modal .msh');if(m)m.scrollTop=0},
+  /* one tap: a planned meal is marked through MEALS, single planned food becomes eaten, everything else is new food. Undo brings back the day */
+  enadd:d=>{const c=EN&&EN.r.L[+d.i],dt=EN&&EN.d;if(!c)return;if(dt!==today()){enSheet();return}EN=null;const has=c.id&&!c.id.startsWith('pl|')?mOne(c.id):1;
+    if(c.src==='plan'&&!c.id.startsWith('pl|')){const r=has?MEALS.eat(S,c.id,{today:today()}):{why:'done'};closeModal();if(mSay(r))mDone([r],c.name);return}
+    const u=snap(dt),l=dayLog(dt);if(c.src==='plan'){const n=c.id.slice(3),L=l.items.filter(x=>x.pl&&x.meal===n);if(!L.length){closeModal();mSay({why:'done'});return}L.forEach(x=>delete x.pl)}
+    else{if(c.rep){if(c.rep.startsWith('pl|')){const n=c.rep.slice(3);for(let i=l.items.length;i--;)if(l.items[i].pl&&l.items[i].meal===n)MEALS.remove(S,dt,i)}else MEALS.skip(S,c.rep)}c.items.forEach(x=>dayLog(dt).items.push(fkey({food:x.id||ID(x.name),g:Math.round(x.g*10)/10,meal:c.name})))}
+    save();closeModal();render();toast('Added to '+c.name,u,1)},
   mmore:(d,b)=>{if(mFast(d,b))return;const m=mOne(d.v),r=MEALS.more(S,d.v,{today:today()});if(mSay(r))mDone([r],m.name)},
   mundo:d=>{const dt=mDay(d.v),u=snap(dt),r=MEALS.undo(S,d.v);save();render();toast(r.kept?'Food you corrected stays in the log.':'Removed',u)},
   mskip:d=>{if(mSay(MEALS.skip(S,d.v))){save();render();toast('Skipped',()=>A.munskip(d))}},munskip:d=>{MEALS.skip(S,d.v,false);save();render()},
@@ -3199,7 +3225,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){try{const SWC=nav
   let rl=0;const again=()=>{if(rl)return;if(uiBusy()||fmOn||noNet()){setTimeout(again,3000);return}rl=1;location.reload()};
   SWC.addEventListener('controllerchange',()=>{if(hadSW)again();else keepLang()});
   /* the chosen language is kept for opening without a connection too */
-  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=113').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
+  const keepLang=()=>{if(LANG!=='en'&&SWC.controller)fetch('lang/'+LANG+'.js?v=114').catch(()=>{})};setTimeout(keepLang,3000)}catch(e){}}
 /* test hook */
 window.__ib={get S(){return S},today:()=>today(),pd:x=>pd(x),ds:x=>ds(x),dayTarget:d=>dayTarget(d),save:()=>save(),render:()=>render()};
 }

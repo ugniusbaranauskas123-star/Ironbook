@@ -369,3 +369,11 @@ The owner approved this look. Screens that have it: the `NEW_UI` list (today, di
 - Beginners (`prBeg`): only from 5 reps, and Progress shows the heaviest set instead of an estimated 1RM. Never write a text that invites to try a heavy single.
 - `--pr` colours only the cup, always beside the words. Test: `python3 tools/record_test.py [folder for pictures]` (the rule is written a second time there: change both).
 - The list has 288 px of room below while `#timer` is shown (`@fit`, `<style id="fine">`): a message above the timer must never cover "Finish workout". `screens_test.py` puts the message in its place before it measures.
+
+## Plans for a client (v119)
+- The coach builds workout days and meal plans on the client's page ("Plans from you", `coCard`); they are drafts on this phone (`ironbook.coplans.<account>`, `CW` = open in the editor) until "Send to client". Table `coach_plans`, rules and columns: `docs/supabase-coach-plans.sql` (the owner runs it once; without it `COP` = 'off' and clients notice nothing).
+- `coach.js` (`COACH`, no screen, no network) puts the rows into the client's data: a normal day / plan with `co` and id `co_<row>`. `S.profile['co:<row>']` = the version taken over (later one wins in `sync.js`): what the client deletes stays deleted until a newer version comes. A plan the client changed is kept as a copy.
+- Own days are never touched: whoever replaces `S.templates` writes `coT().concat(new)` and asks about `ownT()` only. `rotT()` = the coach's days lead "Next". `planFor()` prefers a coach's plan from the day it came, until another one is used.
+- No calorie targets are ever sent; 16–17 get days and meals without them. After leaving the coach the plans stay as the client's own.
+- `ED.co` = the workout editor works on a coach's draft: save there only with `edSave()`. Everything from the server goes through `COACH.clean()`.
+- Test: `python3 tools/coach_test.py [folder for pictures]`.
